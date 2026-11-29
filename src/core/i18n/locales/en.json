@@ -202,7 +202,8 @@
       "title": "Train with your coach",
       "description": "Enter the code your coach gave you to get started.",
       "haveAccount": "Already have an account? Sign in",
-      "isCoach": "Are you a coach? Create your business"
+      "isCoach": "Are you a coach? Create your business",
+      "accountDeleted": "Your account has been deleted."
     },
     "inviteForm": {
       "label": "Your coach's code",
@@ -257,7 +258,34 @@
       "legalTitle": "Legal",
       "terms": "Terms of use",
       "privacy": "Privacy policy",
-      "poweredBy": "Powered by ATHLETE CORE"
+      "poweredBy": "Powered by ATHLETE CORE",
+      "export": {
+        "title": "Download my data",
+        "description": "A file (JSON) with everything of yours in the app: profile, spaces, consents, workouts, weight, measurements and programs. Nothing from other people.",
+        "button": "Download my data",
+        "preparing": "Preparing…",
+        "done": "Your data is ready.",
+        "fileName": "athlete-core-my-data"
+      },
+      "delete": {
+        "title": "Delete account",
+        "button": "Delete my account",
+        "explanation": "This deletes your account and your data for good:",
+        "whatClient": "Your workouts, weight, measurements, notes and setups with every coach.",
+        "whatOwner": "Your business, with its programs, exercises, brand and the data of your removed clients.",
+        "whatAccount": "Your profile and your access to the app.",
+        "noUndo": "It cannot be undone. If you want a copy, download your data first.",
+        "passwordLabel": "Your password",
+        "passwordRequired": "Type your password to confirm.",
+        "confirm": "Delete my account for good",
+        "deleting": "Deleting…",
+        "cancel": "Cancel",
+        "goToClients": "Go to Clients",
+        "errors": {
+          "wrongPassword": "The password is not correct.",
+          "activeClients": "First remove your clients: you still have active clients in your business."
+        }
+      }
     },
     "changePassword": {
       "title": "Change password",

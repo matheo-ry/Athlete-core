@@ -202,7 +202,8 @@
       "title": "Entrena con tu coach",
       "description": "Escribe el código que te ha dado tu coach para empezar.",
       "haveAccount": "¿Ya tienes cuenta? Entrar",
-      "isCoach": "¿Eres coach? Crea tu negocio"
+      "isCoach": "¿Eres coach? Crea tu negocio",
+      "accountDeleted": "Tu cuenta se ha borrado."
     },
     "inviteForm": {
       "label": "Código de tu coach",
@@ -257,7 +258,34 @@
       "legalTitle": "Textos legales",
       "terms": "Términos de uso",
       "privacy": "Política de privacidad",
-      "poweredBy": "Con tecnología de ATHLETE CORE"
+      "poweredBy": "Con tecnología de ATHLETE CORE",
+      "export": {
+        "title": "Descargar mis datos",
+        "description": "Un archivo (JSON) con todo lo tuyo en la app: perfil, espacios, consentimientos, entrenos, peso, medidas y rutinas. Nada de otras personas.",
+        "button": "Descargar mis datos",
+        "preparing": "Preparando…",
+        "done": "Tus datos están listos.",
+        "fileName": "athlete-core-mis-datos"
+      },
+      "delete": {
+        "title": "Borrar la cuenta",
+        "button": "Borrar mi cuenta",
+        "explanation": "Esto borra tu cuenta y tus datos para siempre:",
+        "whatClient": "Tus entrenos, peso, medidas, notas y set-ups con todos tus coaches.",
+        "whatOwner": "Tu negocio, con sus rutinas, ejercicios, marca y los datos de tus clientes dados de baja.",
+        "whatAccount": "Tu perfil y tu acceso a la app.",
+        "noUndo": "No se puede deshacer. Si quieres una copia, descarga antes tus datos.",
+        "passwordLabel": "Tu contraseña",
+        "passwordRequired": "Escribe tu contraseña para confirmar.",
+        "confirm": "Borrar mi cuenta para siempre",
+        "deleting": "Borrando…",
+        "cancel": "Cancelar",
+        "goToClients": "Ir a Clientes",
+        "errors": {
+          "wrongPassword": "La contraseña no es correcta.",
+          "activeClients": "Primero da de baja a tus clientes: todavía tienes clientes activos en tu negocio."
+        }
+      }
     },
     "changePassword": {
       "title": "Cambiar contraseña",

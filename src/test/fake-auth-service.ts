@@ -5,6 +5,8 @@ import type {
   AuthResult,
   AuthService,
   AuthUser,
+  DeleteAccountResult,
+  ExportDataResult,
   SignupProfile,
   UserProfile,
 } from '@/core/auth';
@@ -44,6 +46,8 @@ interface FakeAuthOptions {
   signedInWith?: 'password' | 'code';
   /** Perfiles de partida, por email. Sin perfil: el nombre del email, inglés y kg. */
   profiles?: Readonly<Record<string, Partial<UserProfile>>>;
+  /** Emails de dueños con clientes activos: no pueden borrar su cuenta (D-fase4-9). */
+  ownersWithActiveClients?: readonly string[];
 }
 
 export interface FakeAuthService extends AuthService {
@@ -58,6 +62,8 @@ export interface FakeAuthService extends AuthService {
   passwordOf(email: string): string | undefined;
   /** Los datos guardados al completar el registro, por email. */
   readonly completedProfiles: ReadonlyMap<string, SignupProfile>;
+  /** Las cuentas borradas con "Borrar mi cuenta", en orden. */
+  readonly deletedAccounts: readonly string[];
 }
 
 const OK: AuthResult = { ok: true };
@@ -75,6 +81,7 @@ export function createFakeAuthService({
   signedInAs = 'coach@example.test',
   signedInWith = 'password',
   profiles: initialProfiles = {},
+  ownersWithActiveClients = [],
 }: FakeAuthOptions = {}): FakeAuthService {
   const store = new Map(accounts.map((account) => [account.email, { ...account }]));
   let current: AuthUser | null = signedInAs === null ? null : userFor(signedInAs);
@@ -84,6 +91,7 @@ export function createFakeAuthService({
   const completedProfiles = new Map<string, SignupProfile>();
   const profiles = new Map<string, UserProfile>();
   let otherSessionsClosed = 0;
+  const deletedAccounts: string[] = [];
 
   const profileOf = (email: string): UserProfile => {
     const stored = profiles.get(email);
@@ -141,6 +149,9 @@ export function createFakeAuthService({
     },
     get completedProfiles() {
       return completedProfiles;
+    },
+    get deletedAccounts() {
+      return deletedAccounts;
     },
     profileOf,
 
@@ -250,6 +261,30 @@ export function createFakeAuthService({
         completedProfiles.set(account.email, profile);
       }
       return Promise.resolve(OK);
+    },
+
+    exportMyData(): Promise<ExportDataResult> {
+      if (current === null) {
+        return Promise.resolve({ ok: false, reason: 'unknown' });
+      }
+      return Promise.resolve({
+        ok: true,
+        data: { schema_version: 1, profile: { email: current.email } },
+      });
+    },
+
+    deleteMyAccount(): Promise<DeleteAccountResult> {
+      if (current === null) {
+        return Promise.resolve('error');
+      }
+      if (ownersWithActiveClients.includes(current.email)) {
+        return Promise.resolve('owner_has_active_clients');
+      }
+      // Como en la base de datos: la cuenta deja de existir; la sesión la
+      // cierra después la app.
+      store.delete(current.email);
+      deletedAccounts.push(current.email);
+      return Promise.resolve('ok');
     },
 
     signOut() {

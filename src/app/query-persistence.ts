@@ -30,6 +30,13 @@ const persistedSchema = z.object({
   state: dehydratedStateSchema,
 });
 
+/** Borra la caché guardada en el teléfono (tras borrar la cuenta, D-fase4-9). */
+export async function clearPersistedQueryCache(
+  store: DeviceStore = getDeviceStore(),
+): Promise<void> {
+  await store.remove(KEY);
+}
+
 /** Recupera lo guardado. Se llama una vez, antes de pintar. */
 export async function restoreQueryCache(
   client: QueryClient,

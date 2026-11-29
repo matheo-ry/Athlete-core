@@ -61,7 +61,11 @@ export function TenancyProvider({ children, source }: TenancyProviderProps) {
     if (status === 'signed-out') {
       queryClient.clear();
     }
-    if (status === 'signed-out' && signedOutReason === 'explicit') {
+    // Tras borrar la cuenta (D-fase4-9), lo mismo que al cerrar sesión.
+    if (
+      status === 'signed-out' &&
+      (signedOutReason === 'explicit' || signedOutReason === 'deleted')
+    ) {
       clearPendingInvite();
       clearCoachIntent();
       clearLastSpace();

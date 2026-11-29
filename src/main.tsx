@@ -4,8 +4,9 @@ import { createRoot } from 'react-dom/client';
 import { AppProviders } from '@/app/providers';
 import { createAppQueryClient } from '@/app/query-client';
 import { AppRouter } from '@/app/router';
+import { env } from '@/core/config';
 import { initI18n, loadModuleTranslations } from '@/core/i18n';
-import { logger } from '@/core/lib';
+import { initErrorReporting, logger } from '@/core/lib';
 import { startNativeShell } from '@/core/native';
 import { registeredModules } from '@/modules';
 
@@ -16,6 +17,10 @@ async function bootstrap(): Promise<void> {
   if (container === null) {
     throw new Error('Root element #root not found');
   }
+
+  // Avisos de errores (D-fase4-3): lo primero, para no perder los fallos del
+  // arranque. Sin DSN no hace nada ni descarga Sentry.
+  await initErrorReporting({ dsn: env.sentryDsn, environment: env.appEnv });
 
   // En la app del móvil: botón "atrás" y barra de estado. En el navegador, nada.
   startNativeShell();

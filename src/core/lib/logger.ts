@@ -1,9 +1,11 @@
 // Único punto de salida de los registros de la app. El resto del código no usa
-// `console` (lo prohíbe ESLint): así, cuando exista un servicio de avisos de
-// errores (DECISIONES P-10), solo habrá que conectarlo aquí.
+// `console` (lo prohíbe ESLint). Los errores, además, van al servicio de avisos
+// de errores si está conectado (Sentry, D-fase4-3; ver `error-reporting.ts`).
 //
 // IMPORTANTE: en los registros no se escriben datos personales (emails, nombres,
 // medidas). En `context` solo van identificadores y datos técnicos.
+
+import { reportError } from './error-reporting';
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
@@ -27,5 +29,8 @@ export const logger = {
   debug: (message: string, context?: LogContext) => write('debug', message, context),
   info: (message: string, context?: LogContext) => write('info', message, context),
   warn: (message: string, context?: LogContext) => write('warn', message, context),
-  error: (message: string, context?: LogContext) => write('error', message, context),
+  error: (message: string, context?: LogContext) => {
+    write('error', message, context);
+    reportError(message, context);
+  },
 };

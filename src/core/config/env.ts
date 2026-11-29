@@ -19,6 +19,9 @@ const rawEnvSchema = z.object({
   // Opcional: la dirección pública de la web, para los enlaces de invitación
   // (/join?code=…). Sin ella se usa la dirección desde la que se ve la app.
   VITE_PUBLIC_APP_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  // Opcional: el email de contacto que sale en la página pública de borrado
+  // (/legal/delete-account, D-fase4-18). Sin él, esa línea no se muestra.
+  VITE_SUPPORT_EMAIL: z.preprocess(emptyToUndefined, z.email().optional()),
   // Solo para desarrollo y tests: deja registrar entrenos en el navegador, que
   // normalmente solo se puede en la app del móvil (DECISIONES D-116).
   VITE_ALLOW_WEB_WORKOUTS: z.preprocess(
@@ -39,6 +42,8 @@ export interface AppEnv {
   supabase: SupabaseEnv;
   /** Sin la barra final. `null` si no se ha configurado. */
   publicAppUrl: string | null;
+  /** El email de soporte. `null` si no se ha configurado. */
+  supportEmail: string | null;
   /**
    * Si el navegador puede registrar entrenos. Nunca en un build de producción,
    * aunque la variable esté puesta. Quién decide de verdad es `core/native`.
@@ -59,6 +64,7 @@ export function parseEnv(raw: unknown): AppEnv {
     appEnv: data.VITE_APP_ENV,
     supabase: { url: data.VITE_SUPABASE_URL, publishableKey: data.VITE_SUPABASE_PUBLISHABLE_KEY },
     publicAppUrl: data.VITE_PUBLIC_APP_URL?.replace(/\/+$/, '') ?? null,
+    supportEmail: data.VITE_SUPPORT_EMAIL ?? null,
     // Un `.env.local` con la variable puesta no debe colarse en lo que se publica.
     allowWebWorkouts: data.VITE_ALLOW_WEB_WORKOUTS === 'true' && !data.PROD,
   };

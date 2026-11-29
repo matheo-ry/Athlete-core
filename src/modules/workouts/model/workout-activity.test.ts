@@ -146,6 +146,66 @@ describe('countRecords', () => {
 
     expect(countRecords(currentWorkout, [previousWorkout])).toBe(0);
   });
+
+  it('ignora las series de calentamiento al contar récords', () => {
+    const previousWorkout: WorkoutActivityRecord = {
+      id: 'w-prev',
+      clientId: 'client-1',
+      performedOn: '2026-10-01',
+      dayNumber: 1,
+      dayName: 'Lunes',
+      exercises: [
+        {
+          id: 'we-p1',
+          exerciseId: 'ex-1',
+          replacesExerciseId: null,
+          dayNote: null,
+          isSkipped: false,
+          sets: [
+            {
+              setNumber: 1,
+              weightKg: 100,
+              reps: 5,
+              intensityType: 'rir',
+              intensityValue: 2,
+              isWarmup: false,
+              isDone: true,
+            },
+          ],
+        },
+      ],
+    };
+
+    const currentWorkout: WorkoutActivityRecord = {
+      id: 'w-curr',
+      clientId: 'client-1',
+      performedOn: '2026-10-08',
+      dayNumber: 1,
+      dayName: 'Lunes',
+      exercises: [
+        {
+          id: 'we-c1',
+          exerciseId: 'ex-1',
+          replacesExerciseId: null,
+          dayNote: null,
+          isSkipped: false,
+          sets: [
+            {
+              setNumber: 1,
+              weightKg: 140,
+              reps: 10,
+              intensityType: null,
+              intensityValue: null,
+              isWarmup: true,
+              isDone: true,
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(countRecords(currentWorkout, [previousWorkout])).toBe(0);
+  });
 });
 
 describe('countReplacements y countNotes', () => {

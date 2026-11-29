@@ -1,0 +1,17 @@
+# Cabeceras que Cloudflare Pages añade a cada respuesta (D-fase4-13, D-4.2-2).
+# Guía: docs/referencia/guia-cloudflare-pages.md.
+#
+# Si dos reglas ponen la misma cabecera, Cloudflare junta los valores con comas.
+# Por eso /assets/* quita ("! Cache-Control") la caché de /* antes de poner la suya,
+# y va después de /* (las reglas se aplican en orden).
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: no-cache
+
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

@@ -19,6 +19,7 @@ build/
 *.pem
 *.mobileprovision
 *.cer
+keystore.properties
 
 # Tests
 coverage/

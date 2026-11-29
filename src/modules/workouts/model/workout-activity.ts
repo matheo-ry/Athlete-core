@@ -11,6 +11,7 @@ export interface ActivitySet {
   reps: number | null;
   intensityType: string | null;
   intensityValue: number | null;
+  isWarmup?: boolean;
   isDone: boolean;
 }
 
@@ -38,6 +39,7 @@ function toRecordInputs(sets: readonly ActivitySet[]): SetWithRecordInput[] {
     reps: set.reps,
     intensityType: set.intensityType,
     intensityValue: set.intensityValue,
+    isWarmup: set.isWarmup ?? false,
     isDone: set.isDone,
   }));
 }

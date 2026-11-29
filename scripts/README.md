@@ -8,4 +8,5 @@ Scripts de ayuda del repositorio. Todos en Node (sin bash), para que funcionen e
 - `android-build.mjs`: genera el APK de pruebas de Android contra staging en `build/athlete-core-staging.apk` (`npm run android:build`). Busca solo el Java y las herramientas que instala Android Studio. Guía: `android/README.md`.
 - `eslint-alias-resolver.cjs`: enseña a ESLint a resolver el alias `@/`, para poder comprobar las fronteras.
 - `eslint-boundaries.test.mjs`: test de las fronteras de arquitectura. Pasa por ESLint imports prohibidos y permitidos; si alguien afloja `eslint.boundaries.js` o `eslint.config.js`, falla. Se ejecuta con `npm run test`.
+- `cloudflare-pages.test.mjs`: lee `public/_redirects` y `public/_headers` y comprueba las reglas que necesita la web en Cloudflare Pages (PR 4.2). Se ejecuta con `npm run test`.
 - **Qué no va aquí:** código de la app (va en `src/`) ni migraciones (van en `supabase/`).

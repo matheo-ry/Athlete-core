@@ -52,3 +52,5 @@ El tiempo de espera hasta tener el resultado no cambia (~8 min): `check` y `data
 ## Deuda
 
 - Los navegadores de Playwright se descargan en cada ejecución (~15 s). Se podrían guardar en caché, pero `--with-deps` instala paquetes del sistema igualmente; el ahorro no llega a un minuto facturado.
+
+<!-- Prueba temporal del filtro de rutas del CI (PR 123). No fusionar. -->

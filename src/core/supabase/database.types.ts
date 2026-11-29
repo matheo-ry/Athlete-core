@@ -1472,12 +1472,14 @@ export type Database = {
         Returns: string;
       };
       create_tenant: { Args: { p_coach_terms_version: string; p_name: string }; Returns: string };
+      delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       discard_workout: { Args: { p_tenant: string; p_workout: string }; Returns: undefined };
       email_status: { Args: { p_email: string }; Returns: string };
       end_program: {
         Args: { p_program: string; p_tenant: string; p_today: string };
         Returns: undefined;
       };
+      export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       generate_invite_code: { Args: Record<PropertyKey, never>; Returns: string };
       grant_health_consent: {
         Args: { p_tenant: string; p_text_version: string };

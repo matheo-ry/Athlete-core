@@ -114,7 +114,8 @@
         "archived": "No estás activo con este coach. Pídele que te reactive.",
         "ownBusiness": "Este es el código de tu propio negocio."
       },
-      "back": "Volver"
+      "back": "Volver",
+      "openInApp": "¿Tienes la app? Ábrela"
     },
     "notFound": {
       "title": "Página no encontrada",

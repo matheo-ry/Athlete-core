@@ -114,7 +114,8 @@
         "archived": "You're not active with this coach. Ask them to reactivate you.",
         "ownBusiness": "This is your own business's code."
       },
-      "back": "Back"
+      "back": "Back",
+      "openInApp": "Have the app? Open it"
     },
     "notFound": {
       "title": "Page not found",

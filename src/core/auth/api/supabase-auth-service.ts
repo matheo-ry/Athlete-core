@@ -11,6 +11,7 @@ import type {
   AuthResult,
   AuthService,
   AuthUser,
+  DeleteAccountResult,
 } from '../auth-types';
 import { storedSessionUser } from '../offline-session';
 import { PROFILE_COLUMNS, parseProfile } from '../profile';
@@ -19,6 +20,10 @@ import type { SignupProfile } from '../signup';
 // El AuthService real: el único sitio de la app que habla con Supabase Auth.
 
 const emailStatusSchema = z.enum(['none', 'unconfirmed', 'confirmed']);
+
+// Lo de dentro lo genera la base de datos y se descarga tal cual (D-fase4-10):
+// aquí solo se comprueba que es un objeto con su versión.
+const exportSchema = z.looseObject({ schema_version: z.number() });
 
 type EmailStatusResult =
   { ok: true; status: EmailStatus } | { ok: false; reason: AuthFailureReason };
@@ -331,6 +336,30 @@ export function createSupabaseAuthService(): AuthService {
         .map((entry) => (typeof entry === 'string' ? { method: entry, timestamp: 0 } : entry))
         .sort((a, b) => b.timestamp - a.timestamp)[0];
       return latest === undefined || latest.method === 'password';
+    },
+
+    async exportMyData() {
+      const { data, error } = await client.rpc('export_my_data');
+      if (error !== null) {
+        return failure(error, 'export my data');
+      }
+      const parsed = exportSchema.safeParse(data);
+      if (!parsed.success) {
+        logger.error('Auth: unexpected export response');
+        return { ok: false, reason: 'unknown' };
+      }
+      return { ok: true, data: parsed.data };
+    },
+
+    async deleteMyAccount(): Promise<DeleteAccountResult> {
+      const { error } = await client.rpc('delete_my_account');
+      if (error === null) {
+        return 'ok';
+      }
+      if (error.message === 'owner_has_active_clients') {
+        return 'owner_has_active_clients';
+      }
+      return failure(error, 'delete my account').reason === 'offline' ? 'offline' : 'error';
     },
 
     async signOut() {

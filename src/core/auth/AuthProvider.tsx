@@ -25,10 +25,13 @@ interface AuthState {
   signedOutReason: SignedOutReason;
 }
 
-/** Al perder la sesión: ¿la cerró el usuario, caducó, o nunca la hubo? */
-function signedOutReasonAfter(previous: AuthState, explicit: boolean): SignedOutReason {
-  if (explicit) {
-    return 'explicit';
+/** Al perder la sesión: ¿la cerró el usuario (o borró su cuenta), caducó, o nunca la hubo? */
+function signedOutReasonAfter(
+  previous: AuthState,
+  requested: 'explicit' | 'deleted' | null,
+): SignedOutReason {
+  if (requested !== null) {
+    return requested;
   }
   if (previous.status === 'signed-in' || previous.signedOutReason === 'expired') {
     return 'expired';
@@ -50,17 +53,17 @@ export function AuthProvider({ service, children, now = Date.now }: AuthProvider
   });
   // Lo marca signOut(): así un cierre pedido por el usuario no se confunde con
   // una sesión caducada.
-  const explicitSignOut = useRef(false);
+  const requestedSignOut = useRef<'explicit' | 'deleted' | null>(null);
 
   useEffect(() => {
     const unsubscribe = service.onChange((user, event) => {
       if (user === null) {
-        const explicit = explicitSignOut.current;
-        explicitSignOut.current = false;
+        const requested = requestedSignOut.current;
+        requestedSignOut.current = null;
         setState((previous) => ({
           status: 'signed-out',
           user: null,
-          signedOutReason: signedOutReasonAfter(previous, explicit),
+          signedOutReason: signedOutReasonAfter(previous, requested),
         }));
         return;
       }
@@ -96,16 +99,19 @@ export function AuthProvider({ service, children, now = Date.now }: AuthProvider
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [state.status, now]);
 
-  const signOut = useCallback(async () => {
-    explicitSignOut.current = true;
-    try {
-      await service.signOut();
-      clearLastActiveAt();
-    } catch (error) {
-      explicitSignOut.current = false;
-      throw error;
-    }
-  }, [service]);
+  const signOut = useCallback(
+    async (options?: { accountDeleted?: boolean }) => {
+      requestedSignOut.current = options?.accountDeleted === true ? 'deleted' : 'explicit';
+      try {
+        await service.signOut();
+        clearLastActiveAt();
+      } catch (error) {
+        requestedSignOut.current = null;
+        throw error;
+      }
+    },
+    [service],
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({ ...state, service, signOut }),

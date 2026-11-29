@@ -9,6 +9,8 @@ export type {
   AuthService,
   AuthStatus,
   AuthUser,
+  DeleteAccountResult,
+  ExportDataResult,
   SignedOutReason,
 } from './auth-types';
 export {

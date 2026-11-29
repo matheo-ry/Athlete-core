@@ -140,9 +140,9 @@ begin
           device_since = v_new.device_since, note = v_new.note
       where id = v_id;
       if v_stored.closed_at is null
-         or (v_new.started_at, v_new.closed_at, v_new.close_reason, v_new.open_device_id, v_new.device_since)
+         or (v_new.started_at, v_new.performed_on, v_new.closed_at, v_new.close_reason, v_new.open_device_id, v_new.device_since)
             is distinct from
-            (v_stored.started_at, v_stored.closed_at, v_stored.close_reason, v_stored.open_device_id, v_stored.device_since) then
+            (v_stored.started_at, v_stored.performed_on, v_stored.closed_at, v_stored.close_reason, v_stored.open_device_id, v_stored.device_since) then
         v_changes := 1;
       end if;
     end if;

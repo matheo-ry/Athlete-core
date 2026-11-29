@@ -26,8 +26,12 @@ export default defineConfig({
             {
               name: 'react',
               test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
-              priority: 2,
+              priority: 3,
             },
+            // Sentry solo se descarga si hay DSN (D-fase4-12, D-4.1-6): en su
+            // propio archivo, fuera de `vendor`, que se carga siempre al arrancar.
+            // Por debajo de `react`, para no arrastrar React a este archivo.
+            { name: 'sentry', test: /node_modules[\\/]@sentry[\\/]/, priority: 2 },
             { name: 'vendor', test: /node_modules/, priority: 1 },
           ],
         },

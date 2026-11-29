@@ -1,7 +1,7 @@
 # CI — gastar menos minutos de Actions
 
 - **Fecha:** 2026-11-30
-- **PR:** #N (rama `ci/ahorrar-minutos`)
+- **PR:** #123 (rama `ci/ahorrar-minutos`)
 
 ## Qué cambió
 

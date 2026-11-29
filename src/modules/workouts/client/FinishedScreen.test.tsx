@@ -171,4 +171,17 @@ describe('FinishedScreen · nota final del entreno (PR 3.10b)', () => {
       expect(mockMutateAsync).not.toHaveBeenCalled();
     });
   });
+
+  it('muestra un mensaje de error si falla al guardar la nota final', async () => {
+    mockMutateAsync.mockRejectedValueOnce(new Error('disk full'));
+
+    await renderFinished(makeClosedWorkout({ closeReason: 'completed' }));
+    const textarea = screen.getByRole('textbox');
+    fireEvent.change(textarea, { target: { value: 'Nota con error' } });
+    fireEvent.click(screen.getByRole('button', { name: /guardar nota|save note/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+    });
+  });
 });

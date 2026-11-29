@@ -164,6 +164,7 @@
     "noteSave": "Guardar nota",
     "noteSkip": "Saltar",
     "noteSaved": "Nota guardada",
+    "noteSaveError": "No se pudo guardar la nota. Inténtalo de nuevo.",
     "noteEdit": "Editar",
     "noteNoConsent": "Para guardar la nota del entreno hace falta tu consentimiento de datos de salud."
   },

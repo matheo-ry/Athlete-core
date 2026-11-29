@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { cn } from '@/core/lib';
+import { cn, logger } from '@/core/lib';
 import { useHealthConsent, useHealthConsentPrompt, useTenantSettings } from '@/core/tenancy';
 import { Button, Card, Icon, StateOrbit, buttonClassName } from '@/core/ui';
 
@@ -86,6 +86,8 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
   const [draft, setDraft] = useState(workout.note ?? '');
   const [skipped, setSkipped] = useState(false);
   const [editing, setEditing] = useState(workout.note === null);
+  const [saveError, setSaveError] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
 
   if (skipped && workout.note === null) {
     return null;
@@ -95,12 +97,22 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
     return (
       <Card data-testid="finished-workout-note" className="flex w-full flex-col gap-2 text-left">
         <div className="flex items-center justify-between gap-2">
-          <span className="eyebrow text-xs font-semibold">{t('workouts.finished.noteTitle')}</span>
+          <div className="flex items-center gap-2">
+            <span className="eyebrow text-xs font-semibold">
+              {t('workouts.finished.noteTitle')}
+            </span>
+            {justSaved ? (
+              <span className="text-primary-readable text-xs font-medium">
+                {t('workouts.finished.noteSaved')}
+              </span>
+            ) : null}
+          </div>
           <button
             type="button"
             className="text-primary-readable text-xs font-medium underline"
             onClick={() => {
               setDraft(workout.note ?? '');
+              setSaveError(false);
               setEditing(true);
             }}
           >
@@ -147,6 +159,11 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
       {!isGranted ? (
         <p className="text-muted text-xs">{t('workouts.finished.noteNoConsent')}</p>
       ) : null}
+      {saveError ? (
+        <p role="alert" className="text-danger text-xs">
+          {t('workouts.finished.noteSaveError')}
+        </p>
+      ) : null}
       <div className="flex gap-2">
         <Button
           type="button"
@@ -166,15 +183,24 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
           disabled={save.isPending || draft.trim() === (workout.note ?? '')}
           onClick={() => {
             void (async () => {
-              if (!isGranted) {
-                const ok = await ensure();
-                if (!ok) {
-                  return;
+              try {
+                if (!isGranted) {
+                  const ok = await ensure();
+                  if (!ok) {
+                    return;
+                  }
                 }
+                const updated = setWorkoutNote(workout, draft, new Date().toISOString());
+                await save.mutateAsync(updated);
+                setSaveError(false);
+                setJustSaved(true);
+                setEditing(false);
+              } catch (err) {
+                logger.error('Failed to save final workout note', {
+                  message: err instanceof Error ? err.message : String(err),
+                });
+                setSaveError(true);
               }
-              const updated = setWorkoutNote(workout, draft, new Date().toISOString());
-              await save.mutateAsync(updated);
-              setEditing(false);
             })();
           }}
         >

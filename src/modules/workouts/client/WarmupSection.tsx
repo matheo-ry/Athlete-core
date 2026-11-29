@@ -141,7 +141,7 @@ function WarmupSetRow({
               onClick={() => {
                 onCopy(previous);
               }}
-              className={buttonClassName('ghost', 'min-h-8 px-2.5 text-xs')}
+              className={buttonClassName('ghost', 'min-h-11 px-3 text-xs')}
             >
               {t('workouts.set.same')}
             </button>
@@ -150,7 +150,7 @@ function WarmupSetRow({
             type="button"
             aria-label={t('workouts.set.removeWarmup')}
             onClick={onRemove}
-            className="focus-ring text-muted hover:text-foreground min-h-8 min-w-8 rounded-lg px-2 text-xs font-medium"
+            className="focus-ring text-muted hover:text-foreground min-h-11 min-w-11 rounded-lg px-2 text-xs font-medium"
           >
             ✕
           </button>

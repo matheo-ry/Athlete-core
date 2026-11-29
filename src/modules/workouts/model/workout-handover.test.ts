@@ -89,6 +89,7 @@ function local(overrides: Partial<ActiveWorkout> = {}): ActiveWorkout {
     closeReason: null,
     deviceSince: null,
     lastExercise: 1,
+    note: null,
     exercises: [
       {
         id: 'e1',
@@ -241,5 +242,43 @@ describe('takeOver con lados, saltados y cambiados (PR 3.8)', () => {
     const taken = takeOver({ ...oneSided, remote: cloud, local: swapped });
     expect(taken.exercises[0]).toMatchObject({ exerciseId: 'ex-2', replacesExerciseId: 'ex-1' });
     expect(taken.exercises[0]?.sets.map((item) => item.reps)).toEqual([10, 3, 8]);
+  });
+
+  it('conserva los calentamientos separados de las efectivas en bilaterales y unilaterales (D-ideas-2)', () => {
+    const warmup1 = {
+      ...remoteSet(1, '2026-11-16T08:05:00.000Z'),
+      id: 'w-1',
+      weightKg: 20,
+      reps: 12,
+      isWarmup: true,
+    };
+    const effective1 = {
+      ...remoteSet(1, '2026-11-16T08:15:00.000Z'),
+      id: 'e-1',
+      weightKg: 80,
+      reps: 8,
+      isWarmup: false,
+    };
+    const cloud = withExercise({ sets: [warmup1, effective1] });
+    const takenBilateral = takeOver({ ...oneSided, remote: cloud, local: null });
+    expect(
+      takenBilateral.exercises[0]?.sets.map((s) => [s.isWarmup ?? false, s.setNumber, s.weightKg]),
+    ).toEqual([
+      [true, 1, 20],
+      [false, 1, 80],
+      [false, 2, null],
+      [false, 3, null],
+    ]);
+
+    const takenUnilateral = takeOver({
+      remote: cloud,
+      local: null,
+      exerciseInfo: () => ({ measurement: 'weight_reps', isUnilateral: true }),
+      now: '2026-11-16T08:50:00.000Z',
+      newId: () => 'new-set',
+    });
+    const warmupsUnilateral = takenUnilateral.exercises[0]?.sets.filter((s) => s.isWarmup) ?? [];
+    expect(warmupsUnilateral).toHaveLength(1);
+    expect(warmupsUnilateral[0]).toMatchObject({ setNumber: 1, side: 'none', weightKg: 20 });
   });
 });

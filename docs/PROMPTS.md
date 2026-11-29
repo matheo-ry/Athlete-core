@@ -2791,3 +2791,609 @@ CRITERIOS DE ACEPTACIÓN:
 2. Como coach.iron, descargo el de Ana desde su ficha.
 3. Sin consentimiento, no hay hoja de peso.
 ```
+
+---
+
+## 8. Fase 4 — Pilotos
+
+El diseño y sus decisiones están en `docs/cambios/fase-4-diseno.md` (D-fase4-1 a D-fase4-20). Son **14 PR que se lanzan hoy**, todos de **Claude**, más 2 bloqueados por tareas del propietario. Nada de esta fase toca producción.
+
+| Lote | PR | Qué hace | Rama | Quién | Base local | Carpetas que toca | Crítico D-148 |
+|---|---|---|---|---|---|---|---|
+| 1. Preparar | 4.1 | Avisos de errores con Sentry | `feat/avisos-de-errores` | Claude | No | `src/core/lib`, `src/core/config`, `src/main.tsx`, `package.json`, `.env.example` | No |
+| | 4.2 | Web en Cloudflare Pages | `feat/web-cloudflare` | Claude | No | `public/`, `docs/referencia/` (guía nueva) | No |
+| 2. Tus datos | 4.3a | BD: dejar a un coach y borrar los datos de un cliente dado de baja | `db/dejar-y-borrar-cliente` | Claude | Sí | `supabase/` | **Sí**, OK en D-fase4-1 |
+| | 4.3b | BD: borrar la cuenta y descargar los propios datos | `db/borrar-cuenta-y-exportar` | Claude | Sí | `supabase/` | **Sí**, OK en D-fase4-1 |
+| | 4.4a | Pantallas: dejar a un coach y borrar datos para siempre | `feat/dejar-y-borrar-cliente` | Claude | Sí (e2e) | `clients`, `src/app`, `src/core/tenancy`, `src/core/i18n/locales`, `e2e/` | **Sí**, OK en D-fase4-1 |
+| | 4.4b | Pantallas: borrar mi cuenta y descargar mis datos | `feat/borrar-cuenta-y-exportar` | Claude | Sí (e2e) | `src/app`, `src/core/auth`, `src/core/i18n/locales`, `e2e/` | **Sí**, OK en D-fase4-1 |
+| 3. Móvil | 4.5a | Proyecto de iOS y su compilación en la nube | `feat/app-ios` | Claude | No | `ios/`, `capacitor.config.ts`, `package.json`, `.github/workflows/ios.yml`, `docs/referencia/` | No |
+| | 4.5b | Subir a TestFlight desde GitHub | `feat/ios-testflight` | Claude | No | `.github/workflows/ios-testflight.yml`, `ios/` (opciones de exportación), `docs/referencia/` | No |
+| | 4.6 | Android para Google Play (AAB firmado) | `feat/android-play` | Claude | No | `android/`, `scripts/`, `package.json`, `.gitignore`, `docs/referencia/` | No |
+| | 4.7 | Enlaces que abren la app | `feat/enlaces-a-la-app` | Claude | No | `src/core/native`, `src/app` (raíz y `/join`), `src/core/i18n/locales`, `android/`, `ios/`, `docs/referencia/` | No |
+| 4. Legal y tiendas | 4.8 | Textos legales v2 y página "Borrar tu cuenta" | `feat/legal-v2` | Claude | No | `src/app/public`, `src/app/router.tsx`, `src/core/i18n/locales`, `src/core/config`, `.env.example`, `docs/referencia/` | No |
+| | 4.9 | Fichas de tienda, formularios de privacidad y guía de pilotos | `docs/tiendas-y-pilotos` | Claude | No | `docs/referencia/` | No |
+| 5. Cierre | 4.10 | Staging: migraciones de la Fase 4 | `docs/staging-fase-4` | Claude | No (staging) | Solo `docs/cambios/` | **Sí**, OK en D-fase4-1 |
+| | 4.11 | Resumen de la Fase 4 | `docs/resumen-fase-4` | Claude | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §8 | No |
+| Bloqueados | 4.12 | Entrar con Google y con Apple (D-047) | `feat/login-social` | Claude | Sí (e2e) | `src/core/auth`, `src/app/public`, `supabase/config.toml` | No · espera P4-6 y P4-8 |
+| | 4.13 | Enlaces `https` a la app y entrar con enlace por email (D-039, D-051) | `feat/enlaces-https` | Claude | No | `public/.well-known`, `android/`, `ios/`, `supabase/templates` | No · espera P4-3, P4-5 y P4-6 |
+
+"Base local": si el PR necesita `db:reset`, `db:test` o los tests e2e. Los nombres sin ruta son módulos de `src/modules/`. "Crítico D-148": el OK del propietario está escrito en D-fase4-1, y el chat de fusión lo lleva en su prompt (D-fase4-20).
+
+### Orden de ejecución (D-fase4-5)
+
+Dos carriles. Dentro de cada carril, **en serie**: el siguiente empieza cuando el anterior está fusionado. Los dos carriles van **a la vez**. Así nunca hay más de dos PR abiertos, ni dos sobre la misma carpeta, los mismos archivos o la base local.
+
+| Carril | Orden | Por qué en este carril |
+|---|---|---|
+| **A** (base local, `src/app`, textos comunes) | 4.3a → 4.3b → 4.4a → 4.4b → 4.8 → 4.7 → 4.10 → 4.11 | Los cuatro primeros usan la base local; 4.4a, 4.4b, 4.8 y 4.7 tocan `src/app` y `src/core/i18n/locales` |
+| **B** (sin base local ni `src/app`) | 4.1 → 4.2 → 4.9 → 4.5a → 4.5b → 4.6 | 4.1, 4.5a y 4.6 cambian `package.json`; 4.5a y 4.5b, `ios/` y `.github/` |
+
+Esperas entre carriles:
+
+- **4.3a** espera a que #110 y #111 (Gemini) estén fusionados o cerrados (D-fase4-6). Si al empezar siguen abiertos, el carril A empieza con el **4.2** (que sale del B) y el B sigue con 4.1 → 4.9 → 4.5a → 4.5b → 4.6.
+- **4.8** espera al 4.1 (los dos tocan `src/core/config` y `.env.example`).
+- **4.7** espera al 4.6 y al 4.5a (`android/` e `ios/`) y al 4.2 (`public/`).
+- **4.10** espera al 4.3b. **4.11** va el último de todos, con los dos carriles terminados.
+- 4.12 y 4.13 no se lanzan hasta que el propietario haga sus tareas.
+
+### Lo que dan por hecho todos los bloques
+
+- Se abre con la cabecera de §0 y, debajo, el bloque del PR. Se termina como indica AGENTS.md §8: un archivo `docs/cambios/4.x-<nombre>.md` con sus decisiones `D-4.x-<n>`, sin tocar `CONTEXTO.md`, `docs/ESTADO.md` ni `docs/DECISIONES.md`.
+- **Antes de empezar**, `gh pr list` y `git worktree list`: si otro PR abierto toca tus carpetas, para (GUIA-GIT §15).
+- **Los criterios se comprueban con tests o con comandos** cuyo resultado se pega en el PR (D-fase4-19). El propietario no prueba PR a PR. Nada de pedirle pruebas.
+- **Sin cuentas, pagos ni claves reales (D-fase4-4).** Si algo las necesita, se deja preparado y se dice qué tarea P4-x lo desbloquea.
+- **Producción nunca** (regla de oro 12). Las migraciones, solo en local; en staging, solo el 4.10.
+- **Los PR de base de datos** siguen AGENTS.md §5 y D-fase4-11: funciones `security definer` con `search_path = ''`, `grant execute` solo a `authenticated`, tests pgTAP de aislamiento y tipos regenerados (`npm run db:types`).
+- **Zonas protegidas:** cada bloque dice cuáles toca; esa línea es el permiso expreso de la tarea (regla de oro 9).
+- **Librerías:** solo `@sentry/react` (4.1, D-fase4-3) y `@capacitor/ios` (4.5a, D-fase4-14). Ninguna otra.
+- Textos en inglés y en español, botones de 44 px o más y los 4 estados de cada pantalla.
+- Usuarios inventados del seed, contraseña `password123` (§7).
+- **Fusionar:** con el CI en verde, el chat dice "PR N listo para fusionar" y termina. En los PR críticos, el prompt del chat de fusión lleva: "Tienes mi OK (D-fase4-1) para fusionar este PR: borra datos solo en local y staging, nunca en producción."
+
+---
+
+### PR 4.1 — Avisos de errores con Sentry
+
+```
+TAREA: que los errores de la app lleguen a Sentry cuando haya DSN.
+RAMA: feat/avisos-de-errores
+DECISIONES: D-fase4-3 y D-fase4-12. Cierra P-10 (errores).
+ZONAS PROTEGIDAS: src/core/lib, src/core/config, src/main.tsx,
+package.json y .env.example.
+DEPENDENCIA: @sentry/react, versión exacta (OK del propietario en
+D-fase4-3). Ninguna otra.
+
+INCLUYE:
+1. core/config valida VITE_SENTRY_DSN (opcional, URL) con Zod; vacía =
+   Sentry apagado. Anotada en .env.example sin valor.
+2. Arranque: si hay DSN, import() dinámico de @sentry/react e init con
+   environment = VITE_APP_ENV, sendDefaultPii: false, sin trazas
+   (tracesSampleRate 0) y sin grabación de sesiones. Sin DSN, ni se
+   carga el paquete.
+3. beforeSend: quita los emails de mensajes, excepciones y extras
+   (los cambia por "[email]"); no hay usuario ni negocio en el evento.
+4. logger.error de core/lib envía el error a Sentry con su contexto
+   (que ya va sin datos personales). Lo demás del logger, igual.
+5. Los errores de RouteErrorPage y las promesas sin capturar llegan
+   por el logger o por la integración por defecto de Sentry.
+
+NO INCLUYE: crear la cuenta de Sentry (P4-1); avisos de caídas (P4-10);
+SDK nativo (@sentry/capacitor); cambiar textos de la app.
+
+CRITERIOS DE ACEPTACIÓN (con tests unitarios):
+1. Sin VITE_SENTRY_DSN, init no se llama y el build no mete Sentry en
+   el paquete principal (pega en el PR el tamaño del chunk principal
+   antes y después).
+2. Con un DSN de prueba, init se llama con sendDefaultPii false y
+   tracesSampleRate 0.
+3. beforeSend convierte "fallo de ana@example.com" en "fallo de
+   [email]".
+4. logger.error("x", { workoutId }) llama a captureException una vez.
+5. npm run check en verde.
+```
+
+### PR 4.2 — Web en Cloudflare Pages
+
+```
+TAREA: dejar la web lista para publicarla en Cloudflare Pages.
+RAMA: feat/web-cloudflare
+DECISIONES: D-fase4-2 y D-fase4-13. Cierra P-03.
+ZONAS PROTEGIDAS: ninguna (public/ y docs/referencia/).
+
+INCLUYE:
+1. public/_redirects: "/* /index.html 200", para que recargar
+   /coach/clients no dé 404.
+2. public/_headers: X-Content-Type-Options nosniff, Referrer-Policy
+   strict-origin-when-cross-origin, X-Frame-Options DENY,
+   Permissions-Policy (cámara, micrófono y ubicación apagados);
+   /assets/* con caché de un año inmutable; index.html sin caché.
+3. docs/referencia/guia-cloudflare-pages.md, para el propietario (no
+   programador), paso a paso: crear la cuenta, conectar el repositorio
+   de GitHub, ajustes de compilación (npm run build, carpeta dist,
+   NODE_VERSION 24), variables de entorno de producción y de vistas
+   previas (VITE_APP_ENV=staging, VITE_SUPABASE_URL y
+   VITE_SUPABASE_PUBLISHABLE_KEY de staging, VITE_PUBLIC_APP_URL y,
+   más adelante, VITE_SENTRY_DSN; nunca VITE_ALLOW_WEB_WORKOUTS),
+   añadir la dirección *.pages.dev a "Site URL" y "Redirect URLs" de
+   Auth en el panel de staging de Supabase, y cómo comprobar que
+   funciona.
+4. Un test unitario que lee public/_redirects y public/_headers y
+   comprueba las reglas de 1 y 2.
+
+NO INCLUYE: crear la cuenta ni publicar (P4-2); dominio (P4-3); CSP
+(deuda, D-fase4-13); wrangler ni ninguna dependencia.
+
+CRITERIOS DE ACEPTACIÓN:
+1. Tras npm run build existen dist/_redirects y dist/_headers (pega la
+   salida de ls dist en el PR).
+2. El test del punto 4 pasa.
+3. La guía no contiene ningún valor real de clave ni contraseña.
+4. npm run check en verde.
+```
+
+### PR 4.3a — Base de datos: dejar a un coach y borrar los datos de un cliente dado de baja
+
+```
+TAREA: funciones de la base de datos para que el cliente deje a un
+coach y para que el coach borre para siempre a un cliente dado de baja.
+RAMA: db/dejar-y-borrar-cliente
+DECISIONES: D-055, D-fase4-1, D-fase4-7, D-fase4-8 y D-fase4-11.
+CRÍTICO D-148 (borrar datos): tienes el OK del propietario en
+D-fase4-1, solo en local y staging. Producción nunca.
+ZONAS PROTEGIDAS: supabase/ (migración nueva y tests) y
+src/core/supabase/database.types.ts (regenerado).
+EMPIEZA: con #110 y #111 fusionados o cerrados (D-fase4-6).
+
+INCLUYE:
+1. leave_coach(p_tenant_id): el que llama, cliente activo de ese
+   negocio, pasa a archived; audit_log 'member.left'. El dueño no
+   puede (error 'owner_cannot_leave'). Si no es miembro activo, error.
+2. purge_client_data(p_tenant_id, p_user_id): solo el dueño de ese
+   negocio y solo si el cliente está archived (si está activo, error
+   'client_is_active'). Borra, solo en ese negocio, todo lo de ese
+   cliente: entrenos (con ejercicios y series), rutinas asignadas a
+   él, días faltados y su regla, peso, medidas, consentimiento de
+   salud, set-ups y su fila de tenant_members. audit_log
+   'member.purged' con meta {"user_id": …} y nada más.
+3. La lógica de "borrar todo lo de un usuario en un negocio" en una
+   función privada (private.purge_member_data) que reutilizará el
+   4.3b. Debe cubrir también las columnas o tablas que trajeron #110
+   y #111.
+4. Tests pgTAP (archivo nuevo en supabase/tests/) con los casos de los
+   criterios.
+
+NO INCLUYE: pantallas (4.4a); borrar la cuenta (4.3b); tocar
+políticas que ya existen.
+
+CRITERIOS DE ACEPTACIÓN (pgTAP, npm run db:test en verde):
+1. Ana deja Iron Lab: queda archived, hay 'member.left' y la plaza se
+   libera.
+2. coach.iron no puede llamar a leave_coach en su propio negocio.
+3. coach.iron no puede purgar a Ana mientras está activa.
+4. coach.norte purga a Fran (dado de baja): no queda ninguna fila de
+   Fran con el tenant de Norte en ninguna tabla de negocio; sus filas
+   de otros negocios (si las hay) siguen.
+5. coach.iron no puede purgar a Fran (otro negocio), ni Ana a nadie.
+6. Tras la purga, Fran puede volver a unirse a Norte con su código.
+7. Ninguna función nueva se puede llamar sin sesión (anon).
+```
+
+### PR 4.3b — Base de datos: borrar la cuenta y descargar los propios datos
+
+```
+TAREA: funciones de la base de datos para borrar la propia cuenta y
+para descargar los propios datos.
+RAMA: db/borrar-cuenta-y-exportar
+DECISIONES: D-fase4-1, D-fase4-9, D-fase4-10 y D-fase4-11.
+CRÍTICO D-148 (borrar datos): tienes el OK del propietario en
+D-fase4-1, solo en local y staging. Producción nunca.
+ZONAS PROTEGIDAS: supabase/ y database.types.ts (regenerado).
+EMPIEZA: con el 4.3a fusionado.
+
+INCLUYE:
+1. delete_my_account(): si el que llama es dueño de un negocio con
+   algún cliente activo, error 'owner_has_active_clients'. Si no:
+   borra su negocio entero (si tiene); en cada negocio donde es
+   cliente, private.purge_member_data y audit_log
+   'member.account_deleted' sin datos personales; borra su perfil y,
+   al final, su fila de auth.users. Comprueba que las claves foráneas
+   no lo bloquean (on delete) y lo ajusta si hace falta, sin cambiar
+   lo que ven los demás.
+2. export_my_data(): devuelve un jsonb con schema_version,
+   generated_at, perfil, espacios (nombre del negocio y rol),
+   consentimientos, entrenos con ejercicios y series, peso, medidas,
+   set-ups, días faltados y rutinas asignadas. Solo filas del que
+   llama.
+3. Tests pgTAP.
+
+NO INCLUYE: pantallas (4.4b); borrar el logo de Storage (lo hace la
+app, D-fase4-9).
+
+CRITERIOS DE ACEPTACIÓN (pgTAP):
+1. coach.iron (con clientes activos) recibe 'owner_has_active_clients'
+   y no se borra nada.
+2. Ana borra su cuenta: no queda ninguna fila con su user_id en
+   ninguna tabla de public ni en auth.users; los datos de Bruno siguen.
+3. Un coach sin clientes activos (el test lo prepara) borra su cuenta:
+   desaparece su negocio con todas sus filas; los otros negocios no
+   cambian.
+4. export_my_data de Ana trae sus entrenos y su peso, y ninguna fila
+   de Bruno ni de otro negocio (el test lo busca por user_id).
+5. Ninguna de las dos se puede llamar sin sesión.
+```
+
+### PR 4.4a — Pantallas: dejar a un coach y borrar datos para siempre
+
+```
+TAREA: que el cliente pueda dejar a un coach y el coach borrar a un
+cliente dado de baja.
+RAMA: feat/dejar-y-borrar-cliente
+DECISIONES: D-055, D-fase4-1, D-fase4-7 y D-fase4-8.
+CRÍTICO D-148 (borrar datos): OK en D-fase4-1, solo local y staging.
+ZONAS PROTEGIDAS: src/core/tenancy (api de leave_coach) y
+src/core/i18n/locales.
+EMPIEZA: con el 4.3b fusionado.
+
+INCLUYE:
+1. "Mis espacios" (cliente): "Dejar a este coach" en cada espacio de
+   cliente, con una confirmación que dice lo que pasa ("Perderás el
+   acceso a [coach]. Para volver, tendrá que reactivarte"). Si hay
+   entrenos sin subir, avisa antes (como cerrar sesión, D-118). Al
+   terminar, se aplica D-056 (otro espacio, o /welcome).
+2. clients, pestaña "Dados de baja": "Borrar datos para siempre", con
+   un diálogo que lista lo que se borra y pide escribir BORRAR (DELETE
+   en inglés). Solo para el dueño.
+3. El mensaje de unirse con el código de un coach del que estás de
+   baja pasa a ser neutro (D-fase4-7).
+4. Un e2e nuevo con los dos flujos.
+
+NO INCLUYE: borrar la cuenta ni descargar datos (4.4b).
+
+CRITERIOS DE ACEPTACIÓN (e2e, npm run test:e2e en verde):
+1. Como Ana: "Dejar a este coach" → confirmo → llego a /welcome; como
+   coach.iron, Ana sale en "Dados de baja".
+2. Como coach.norte: en Fran, "Borrar datos para siempre" sin escribir
+   BORRAR, el botón sigue desactivado; con BORRAR, Fran desaparece de
+   la lista.
+3. Ana intenta volver con IRONLAB1: sale el mensaje neutro.
+4. Tests unitarios del diálogo (botón desactivado hasta la palabra).
+```
+
+### PR 4.4b — Pantallas: borrar mi cuenta y descargar mis datos
+
+```
+TAREA: "Borrar mi cuenta" y "Descargar mis datos" en Cuenta.
+RAMA: feat/borrar-cuenta-y-exportar
+DECISIONES: D-fase4-1, D-fase4-9 y D-fase4-10.
+CRÍTICO D-148 (borrar datos): OK en D-fase4-1, solo local y staging.
+ZONAS PROTEGIDAS: src/core/auth (api y hooks) y
+src/core/i18n/locales.
+EMPIEZA: con el 4.4a fusionado.
+
+INCLUYE:
+1. En la sección Cuenta (cliente y coach): "Descargar mis datos"
+   llama a export_my_data y descarga el JSON (web) o lo comparte
+   (app, core/native como el Excel). Nombre de D-fase4-10.
+2. "Borrar mi cuenta": un diálogo que explica qué se borra, pide la
+   contraseña y vuelve a entrar con ella antes de llamar a
+   delete_my_account. Si es dueño con clientes activos, el mensaje
+   'owner_has_active_clients' traducido, con enlace a Clientes. Si es
+   dueño, antes borra el logo con lo que ya existe (remove_logo y
+   Storage); si falla, logger.error y sigue.
+3. Después: cierra sesión, vacía la cola de subida, la caché de
+   consultas guardada y el último espacio, y lleva a /start con "Tu
+   cuenta se ha borrado".
+4. Un e2e nuevo.
+
+NO INCLUYE: la página pública de borrado (4.8).
+
+CRITERIOS DE ACEPTACIÓN (e2e):
+1. Como Ana: "Descargar mis datos" descarga un JSON que tiene sus
+   entrenos y no tiene "bruno".
+2. Como Ana: contraseña equivocada → "La contraseña no es correcta" y
+   no se borra nada.
+3. Como Ana: contraseña buena → llego a /start; volver a entrar con
+   ana@example.com falla.
+4. Como coach.iron: "Borrar mi cuenta" → mensaje de clientes activos.
+5. Tests unitarios: tras borrar se vacían los tres almacenes del
+   punto 3.
+```
+
+### PR 4.5a — Proyecto de iOS y su compilación en la nube
+
+```
+TAREA: el proyecto nativo de iOS y comprobar en GitHub que compila.
+RAMA: feat/app-ios
+DECISIONES: D-116, D-117 y D-fase4-14.
+ZONAS PROTEGIDAS: capacitor.config.ts, package.json, .github/
+(workflow nuevo) y src/core/native si hace falta.
+DEPENDENCIA: @capacitor/ios, de la misma versión mayor que
+@capacitor/android (D-fase4-14). Ninguna otra.
+EMPIEZA: con el 4.1 fusionado (package.json).
+
+INCLUYE:
+1. ios/ generado con npx cap add ios (gestor de paquetes Swift, el de
+   Capacitor 8) y guardado en Git, con el identificador provisional
+   app.athletecore.mobile, nombre "ATHLETE CORE", solo vertical,
+   ITSAppUsesNonExemptEncryption = false y un PrivacyInfo.xcprivacy
+   (sin rastreo; datos: email, nombre, salud y actividad física,
+   ligados a la cuenta, solo para la función de la app).
+   Si la CLI no deja generarlo en Windows, se genera en el job de
+   macOS del punto 2 con un paso manual, y el PR lo explica.
+2. .github/workflows/ios.yml: macOS, npm ci, npm run build,
+   npx cap sync ios y xcodebuild para el simulador sin firmar
+   (CODE_SIGNING_ALLOWED=NO). Se lanza a mano y en los PR que cambian
+   ios/**, capacitor.config.ts o package.json.
+3. Las zonas seguras, la barra de estado y el teclado se ven bien en
+   iPhone (los estilos de Android ya usan env(safe-area-inset-*);
+   comprobar que bastan).
+4. docs/referencia/guia-ios.md: qué hace cada pieza y que hace falta
+   la tarea P4-6 para instalarla en un iPhone.
+
+NO INCLUYE: firmar ni subir a TestFlight (4.5b); enlaces (4.7);
+icono definitivo (P4-9).
+
+CRITERIOS DE ACEPTACIÓN:
+1. npx cap sync ios sin errores (pega la salida).
+2. El workflow ios.yml del PR, en verde.
+3. Tests unitarios de core/native para la plataforma 'ios'
+   (isNativeApp y canLogWorkouts como en Android).
+4. npm run check en verde.
+```
+
+### PR 4.5b — Subir a TestFlight desde GitHub
+
+```
+TAREA: un botón en GitHub Actions que compila, firma y sube la app de
+iOS a TestFlight, listo para cuando existan las cuentas.
+RAMA: feat/ios-testflight
+DECISIONES: D-fase4-4 y D-fase4-14.
+ZONAS PROTEGIDAS: .github/ (workflow nuevo).
+EMPIEZA: con el 4.5a fusionado.
+
+INCLUYE:
+1. .github/workflows/ios-testflight.yml, solo workflow_dispatch.
+   Primer paso: comprueba que existen los secretos
+   APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID,
+   APP_STORE_CONNECT_PRIVATE_KEY y APPLE_TEAM_ID, y las variables
+   públicas VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY; si
+   falta alguno, para con un mensaje que dice cuál y la tarea P4-6.
+2. Compila la web, cap sync ios, xcodebuild archive con firma
+   automática (-allowProvisioningUpdates y la clave de API), exporta
+   con un ExportOptions.plist (app-store-connect, destino upload) y
+   lo sube. Número de compilación = github.run_number.
+3. La clave privada se escribe en un archivo temporal del runner y se
+   borra al terminar, también si falla.
+4. docs/referencia/guia-ios.md: sección "Subir a TestFlight", con los
+   pasos de P4-6 y cómo lanzar el workflow.
+
+NO INCLUYE: crear cuentas, certificados ni secretos (P4-6).
+
+CRITERIOS DE ACEPTACIÓN:
+1. El CI del PR en verde (el workflow nuevo no se ejecuta en los PR).
+2. En el PR se pega el fragmento que valida los secretos, y la guía
+   lista cada secreto con dónde se consigue.
+3. Ningún secreto ni Team ID real aparece en el diff.
+```
+
+### PR 4.6 — Android para Google Play
+
+```
+TAREA: generar el paquete de Android que se sube a Google Play.
+RAMA: feat/android-play
+DECISIONES: D-fase4-4 y D-fase4-15.
+ZONAS PROTEGIDAS: package.json, .gitignore y android/.
+EMPIEZA: con el 4.5b fusionado (carril B).
+
+INCLUYE:
+1. android/app/build.gradle: firma de publicación leída de
+   ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS
+   y ANDROID_KEY_PASSWORD; versionName de package.json y versionCode
+   con la fórmula de D-fase4-15. targetSdk, el que exige Google Play
+   hoy (compruébalo y anótalo).
+2. npm run android:bundle (script en scripts/): build de la web, cap
+   sync android y gradlew bundleRelease. Sin las 4 variables, para y
+   dice cuáles faltan. La función de versionCode, pura y con test.
+3. .gitignore: *.jks, *.keystore y keystore.properties.
+4. docs/referencia/guia-google-play.md: crear la clave de firma
+   (keytool) y guardarla fuera del repositorio y en el gestor de
+   contraseñas, generar el AAB, subirlo a prueba interna y a prueba
+   cerrada (cuentas personales: 12 probadores durante 14 días antes de
+   producción), la firma de apps de Google Play y la huella SHA-256
+   que pedirá el 4.13.
+
+NO INCLUYE: crear la cuenta de Google Play (P4-5); icono definitivo
+ni cambiar el identificador de la app (P4-9).
+
+CRITERIOS DE ACEPTACIÓN:
+1. Test unitario: 1.2.3 → 10203; 0.1.0 → 100.
+2. npm run android:bundle sin variables para con el mensaje (pega la
+   salida).
+3. Con una clave de prueba creada en la carpeta temporal (nunca en el
+   repositorio), genera app-release.aab firmado (pega la salida de
+   jarsigner -verify). Si el equipo no tiene el SDK de Android, dilo
+   en el PR.
+4. npm run check en verde.
+```
+
+### PR 4.7 — Enlaces que abren la app
+
+```
+TAREA: que athletecore://join?code=XXXX abra la app instalada en la
+pantalla de unirse.
+RAMA: feat/enlaces-a-la-app
+DECISIONES: D-051 y D-fase4-16.
+ZONAS PROTEGIDAS: src/core/native, src/core/i18n/locales, android/ e
+ios/.
+EMPIEZA: con 4.8, 4.6, 4.5a y 4.2 fusionados.
+
+INCLUYE:
+1. android/ (intent-filter) e ios/ (CFBundleURLTypes): esquema
+   athletecore.
+2. core/native: escucha appUrlOpen (@capacitor/app, ya instalado),
+   valida el enlace con Zod contra una lista de rutas permitidas
+   (hoy, solo /join con code) y navega a /join?code=XXXX. También
+   acepta https://<host de VITE_PUBLIC_APP_URL>/join, para cuando
+   llegue el 4.13. Lo demás se ignora con logger.warn, sin la URL
+   entera.
+3. /join en el navegador de un móvil: enlace secundario "¿Tienes la
+   app? Ábrela" con el esquema. No sale en el ordenador ni dentro de
+   la app.
+4. docs/referencia/enlaces-de-la-app/: plantillas de assetlinks.json
+   y apple-app-site-association con los huecos marcados, y qué tarea
+   del propietario rellena cada hueco (para el 4.13). No van en
+   public/.
+
+NO INCLUYE: enlaces https verificados ni enlace por email (4.13).
+
+CRITERIOS DE ACEPTACIÓN (tests unitarios):
+1. "athletecore://join?code=IRONLAB1" → navega a /join?code=IRONLAB1.
+2. "athletecore://coach/clients", "javascript:…" y un code con
+   caracteres raros → se ignoran.
+3. El enlace "Ábrela" sale con un user agent de Android y no con uno
+   de escritorio.
+4. npx cap sync sin errores; npm run check en verde.
+```
+
+### PR 4.8 — Textos legales v2 y página "Borrar tu cuenta"
+
+```
+TAREA: segundo borrador de los textos legales para el abogado y la
+página pública de borrado que pide Google Play.
+RAMA: feat/legal-v2
+DECISIONES: D-060, D-126, D-fase4-9, D-fase4-10 y D-fase4-18.
+ZONAS PROTEGIDAS: src/core/i18n/locales, src/core/config y
+.env.example.
+EMPIEZA: con el 4.4b y el 4.1 fusionados.
+
+INCLUYE:
+1. /legal/privacy, /legal/terms y /legal/coach-terms, versión 2 en
+   en y es, marcados "Borrador pendiente de revisión legal": quién es
+   responsable y quién encargado (D-060), proveedores (Supabase UE,
+   Resend, Cloudflare, Sentry UE, Google y Apple), qué se guarda y
+   cuánto tiempo, datos de salud (D-126), menores (propuesta de D-126,
+   marcada como pendiente), y cómo descargar, dejar a un coach y
+   borrar la cuenta dentro de la app. coach-terms con el anexo de
+   encargado del tratamiento.
+2. Página pública /legal/delete-account: pasos para borrar la cuenta
+   en la app, qué se borra y qué no, y un email de contacto de
+   VITE_SUPPORT_EMAIL (opcional, validada en core/config, anotada en
+   .env.example); sin ella, se omite esa línea. Enlazada desde la
+   política de privacidad.
+3. No cambia la versión de términos que se guarda al aceptar.
+4. docs/referencia/legal-para-el-abogado.md: lista de preguntas
+   (edad de los menores por país, base legal de los datos de salud,
+   transferencias fuera de la UE, conservación, reembolsos en la Fase
+   5) y qué partes del texto son propuesta.
+
+NO INCLUYE: página de reembolsos (Fase 5, D-fase4-18); aviso de
+cookies (no hay seguimiento, D-060).
+
+CRITERIOS DE ACEPTACIÓN:
+1. Test de locales: en y es tienen las mismas claves.
+2. Test: /legal/delete-account se abre sin sesión; sin
+   VITE_SUPPORT_EMAIL no sale la línea del email.
+3. e2e: desde /legal/privacy se llega a /legal/delete-account.
+4. El test de registro sigue guardando la misma versión de términos.
+```
+
+### PR 4.9 — Fichas de tienda, formularios de privacidad y guía de pilotos
+
+```
+TAREA: dejar escrito todo lo que piden las tiendas y la guía para los
+coaches piloto. Solo documentación.
+RAMA: docs/tiendas-y-pilotos
+DECISIONES: D-070, D-126 y D-fase4-4.
+
+INCLUYE:
+1. docs/referencia/fichas-de-tienda.md: nombre, subtítulo, descripción
+   corta y larga en en y es, palabras clave, categoría, clasificación
+   por edades (respuestas del cuestionario), lista de capturas que
+   hay que hacer y notas para la revisión de Apple (cuenta de prueba
+   de staging del seed).
+2. docs/referencia/privacidad-en-las-tiendas.md: respuestas para
+   "Seguridad de los datos" de Google Play y "Privacidad de la app"
+   de Apple, sacadas de lo que guarda la app de verdad (tablas de
+   supabase/migrations y Sentry), con el porqué de cada respuesta.
+3. docs/referencia/guia-pilotos.md: cómo dar de alta a 3–5 coaches,
+   qué probar con ellos la primera semana, las preguntas de D-070 y
+   cómo recoger lo que digan.
+
+NO INCLUYE: código; publicar nada.
+
+CRITERIOS DE ACEPTACIÓN:
+1. Cada respuesta de privacidad cita la tabla o el servicio del que
+   sale.
+2. npm run format:check en verde.
+```
+
+### PR 4.10 — Staging: migraciones de la Fase 4
+
+```
+TAREA: aplicar en staging las migraciones del 4.3a y del 4.3b y pasar
+los tests contra staging, como en #109.
+RAMA: docs/staging-fase-4
+DECISIONES: D-fase4-1 y docs/cambios/staging-migracion-22.md.
+CRÍTICO D-148: OK en D-fase4-1 para staging. Producción nunca:
+comprueba antes con supabase projects list que el ref enlazado es el
+de athlete-core-staging (udlqahiitcjsnldypqal). Si es otro, para.
+EMPIEZA: con el 4.3b fusionado.
+
+INCLUYE:
+1. supabase db push --remote --dry-run: solo deben salir las
+   migraciones de la Fase 4 (y las de #110 y #111 si faltaran; dilo).
+2. supabase db push --remote --yes y supabase test db contra staging.
+3. docs/cambios/staging-fase-4.md con lo aplicado y el resultado.
+
+Si la CLI no tiene sesión o pide la contraseña de la base de datos y
+no la tienes, para: queda como tarea del propietario (P4-4) y el PR
+solo deja escritos los comandos.
+
+CRITERIOS DE ACEPTACIÓN:
+1. Pegados en el archivo de cambios: el dry-run, el push y "Result:
+   PASS" de los tests.
+```
+
+### PR 4.11 — Resumen de la Fase 4
+
+```
+TAREA: resumir docs/cambios de la Fase 4 en CONTEXTO.md y
+docs/ESTADO.md (D-153) y marcar lo hecho en PROMPTS §8.
+RAMA: docs/resumen-fase-4
+EMPIEZA: con los PR 4.1 a 4.10 fusionados.
+
+INCLUYE: la Fase 4 en ESTADO con lo hecho y lo que espera al
+propietario (lista P4-x); CONTEXTO con "Siguiente tarea" = las
+tareas P4-x y la prueba completa (P4-13); P-03 y P-10 cerradas por
+D-fase4-2 y D-fase4-3.
+
+CRITERIOS DE ACEPTACIÓN: CONTEXTO.md por debajo de 80 líneas;
+npm run format:check en verde.
+```
+
+### PR 4.12 y 4.13 — Bloqueados (no se lanzan hoy)
+
+- **4.12 — Entrar con Google y con Apple (D-047, D-fase4-17).** Espera a P4-6 y P4-8. Botones en `/start` y `/login`; en la app del móvil, el inicio de sesión de cada sistema; una cuenta nueva por Google o Apple pasa por la casilla de términos y edad (D-060) y por el nombre (D-040) antes de entrar. Su prompt se escribe cuando existan las cuentas.
+- **4.13 — Enlaces `https` a la app y entrar con enlace por email (D-039, D-051, D-fase4-16).** Espera a P4-3, P4-5 y P4-6. Rellena las plantillas del 4.7 en `public/.well-known/`, añade App Links y Universal Links, y el enlace en el email de entrar.
+
+---
+
+### Tareas del propietario
+
+Pasos manuales que los agentes no pueden hacer (D-fase4-4). Cada una dice qué desbloquea. Las guías citadas las escriben los PR de esta fase.
+
+| Tarea | Pasos exactos | Desbloquea |
+|---|---|---|
+| **P4-1 · Sentry** | 1. Crear una cuenta en sentry.io eligiendo la región de datos **UE**. 2. Crear un proyecto "React" llamado `athlete-core`. 3. Copiar el **DSN** (Settings → Client Keys). 4. Ponerlo como `VITE_SENTRY_DSN` en Cloudflare Pages (producción y vistas previas) y en tu `.env.staging.local`. 5. En Settings → Security & Privacy, activar "Data Scrubber" y "Use Default Scrubbers". | Avisos reales de errores (4.1) |
+| **P4-2 · Cloudflare Pages** | Seguir `docs/referencia/guia-cloudflare-pages.md`: cuenta gratuita, conectar el repositorio, ajustes de compilación, variables de entorno, y añadir la dirección `*.pages.dev` a Auth en el panel de staging de Supabase. Después, poner esa dirección como `VITE_PUBLIC_APP_URL`. | Web publicada y vista previa por PR (4.2, cierra P-03); enlaces de invitación correctos en la app instalada |
+| **P4-3 · Dominio** | Comprar el dominio (en Cloudflare, para tenerlo todo junto); en Pages → Custom domains, añadirlo; cambiar `VITE_PUBLIC_APP_URL`, la Site URL de Supabase y el dominio de envío de Resend. | 4.13 (enlaces https y enlace por email) |
+| **P4-4 · Supabase de staging y de producción** | Si el 4.10 no pudo: `supabase link --project-ref udlqahiitcjsnldypqal`, `supabase db push --remote` y `supabase test db` (guía en `supabase/README.md`). Antes del primer usuario real: crear o revisar el proyecto de producción en la UE, aplicar tú mismo sus migraciones y decidir el plan de pago con copias de seguridad (D-063). | Funciones de la Fase 4 en staging; pilotos con datos reales |
+| **P4-5 · Google Play** | 1. Cuenta de desarrollador (25 USD, verificación de identidad). 2. Crear la app y aceptar "Firma de apps de Google Play". 3. Crear tu clave de firma con `docs/referencia/guia-google-play.md` y guardarla en tu gestor de contraseñas. 4. `npm run android:bundle` y subir el AAB a prueba interna. 5. Si la cuenta es personal: prueba cerrada con 12 probadores durante 14 días antes de pedir producción. 6. Rellenar "Seguridad de los datos" con `privacidad-en-las-tiendas.md` y la ficha con `fichas-de-tienda.md`, y poner como enlace de borrado `<web>/legal/delete-account`. 7. Copiar la huella SHA-256 de la firma de apps. | Google Play; 4.13 (huella) |
+| **P4-6 · Apple** | 1. Apple Developer Program (99 USD al año). 2. En App Store Connect, crear la app con el identificador definitivo (P4-9). 3. Users and Access → Integrations: crear una clave de API con rol App Manager y descargar el `.p8` (solo se puede una vez). 4. En GitHub → Settings → Secrets and variables → Actions, crear los secretos `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_PRIVATE_KEY` (contenido del `.p8`) y `APPLE_TEAM_ID`, y las variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` de staging. 5. Actions → "iOS TestFlight" → Run workflow. 6. En TestFlight, añadir probadores. | TestFlight (4.5b); 4.12 (Apple); 4.13 (Team ID) |
+| **P4-7 · Abogado** | Darle los textos de `/legal/*` (4.8) y `docs/referencia/legal-para-el-abogado.md`. Con sus cambios, un agente los pasa a la app y sube la versión de términos. | Primer usuario real (D-060, D-126) |
+| **P4-8 · Google Cloud y Apple para entrar** | Google Cloud: proyecto, pantalla de consentimiento OAuth y clientes OAuth (web, Android con la huella de P4-5, e iOS). Apple: Services ID y clave de "Sign in with Apple". Los secretos van en el panel de Supabase (Auth → Providers), nunca en el repositorio. | 4.12 |
+| **P4-9 · Nombre, icono e identificador** | Decidir el nombre en las tiendas, el icono definitivo (PNG de 1024 × 1024) y el identificador de la app (`app.athletecore.mobile` u otro). El identificador **no se puede cambiar** después de la primera subida a Google Play. | P4-5 y P4-6; un PR pequeño cambia el icono y el identificador |
+| **P4-10 · Avisos de caídas** | Crear un monitor gratuito (UptimeRobot o Better Stack) que compruebe la web cada 5 minutos y avise por email; suscribirse a status.supabase.com. | Cierra P-10 (caídas) |
+| **P4-11 · Resend** | Revisar si 100 emails al día bastan para los pilotos (D-046); si no, el plan de pago es decisión tuya. | Pilotos |
+| **P4-12 · Pilotos** | Elegir 3–5 coaches y seguir `docs/referencia/guia-pilotos.md`. Solo después de P4-7 si van a entrar datos reales. | Fase 4 terminada |
+| **P4-13 · Prueba completa** | Al cerrar la fase, probar como coach y como cliente en Android y en la web: dejar a un coach, borrar datos, descargar datos, borrar la cuenta y abrir `athletecore://join?code=IRONLAB1`. Lista de cambios para un lote de arreglos. | Cierre de la fase |

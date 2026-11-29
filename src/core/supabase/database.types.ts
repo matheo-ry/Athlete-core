@@ -475,6 +475,7 @@ export type Database = {
           terms_accepted_at: string | null;
           terms_version: string | null;
           user_id: string;
+          warmup_sets_enabled: boolean;
           weight_unit: string;
         };
         ComputedFields: never;
@@ -490,6 +491,7 @@ export type Database = {
           terms_accepted_at?: string | null;
           terms_version?: string | null;
           user_id: string;
+          warmup_sets_enabled?: boolean;
           weight_unit?: string;
         };
         Update: {
@@ -504,6 +506,7 @@ export type Database = {
           terms_accepted_at?: string | null;
           terms_version?: string | null;
           user_id?: string;
+          warmup_sets_enabled?: boolean;
           weight_unit?: string;
         };
         Relationships: [];
@@ -1241,6 +1244,7 @@ export type Database = {
           intensity_value: number | null;
           is_done: boolean;
           is_extra: boolean;
+          is_warmup: boolean;
           recorded_at: string;
           reps: number | null;
           set_number: number;
@@ -1259,6 +1263,7 @@ export type Database = {
           intensity_value?: number | null;
           is_done?: boolean;
           is_extra?: boolean;
+          is_warmup?: boolean;
           recorded_at: string;
           reps?: number | null;
           set_number: number;
@@ -1276,6 +1281,7 @@ export type Database = {
           intensity_value?: number | null;
           is_done?: boolean;
           is_extra?: boolean;
+          is_warmup?: boolean;
           recorded_at?: string;
           reps?: number | null;
           set_number?: number;
@@ -1321,6 +1327,7 @@ export type Database = {
           edited_at: string | null;
           id: string;
           last_changed_at: string;
+          note: string | null;
           open_device_id: string | null;
           performed_on: string;
           program_day_id: string | null;
@@ -1341,6 +1348,7 @@ export type Database = {
           edited_at?: string | null;
           id: string;
           last_changed_at: string;
+          note?: string | null;
           open_device_id?: string | null;
           performed_on: string;
           program_day_id?: string | null;
@@ -1360,6 +1368,7 @@ export type Database = {
           edited_at?: string | null;
           id?: string;
           last_changed_at?: string;
+          note?: string | null;
           open_device_id?: string | null;
           performed_on?: string;
           program_day_id?: string | null;

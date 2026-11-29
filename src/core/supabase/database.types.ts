@@ -1483,6 +1483,7 @@ export type Database = {
       is_program_client: { Args: { p_program: string; p_tenant: string }; Returns: boolean };
       is_workout_client: { Args: { p_tenant: string; p_workout: string }; Returns: boolean };
       join_tenant_with_code: { Args: { p_code: string }; Returns: Json };
+      leave_coach: { Args: { p_tenant_id: string }; Returns: undefined };
       my_spaces: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1495,6 +1496,7 @@ export type Database = {
         }[];
       };
       preview_invite: { Args: { p_code: string }; Returns: Json };
+      purge_client_data: { Args: { p_tenant_id: string; p_user_id: string }; Returns: undefined };
       reactivate_client: { Args: { p_tenant: string; p_user: string }; Returns: undefined };
       record_missed_days: {
         Args: { p_days: Json; p_program: string; p_tenant: string; p_today: string };

@@ -1,9 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { logger } from '@/core/lib';
 import { getUploadQueue } from '@/core/native';
 import { readLastSpace, rememberLastSpace } from '@/core/tenancy';
+import type { Membership } from '@/core/tenancy';
 import { FAKE_PASSWORD, createFakeAuthService } from '@/test/fake-auth-service';
+import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
 import { renderApp } from '@/test/render-app';
 
 const CLIENT = 'client@example.test';
@@ -14,7 +17,35 @@ async function openDialog(user: Awaited<ReturnType<typeof renderApp>>['user']) {
   return screen.findByRole('alertdialog', { name: 'Delete account' });
 }
 
+const SOLO = 'solo-coach@example.test';
+const LOGO = `${TEST_TENANTS.norte.id}/logo.png`;
+
+/** Una coach dueña de un negocio con logo y sin clientes activos: sí puede borrar. */
+function soloCoach() {
+  const auth = createFakeAuthService({
+    accounts: [{ email: SOLO, password: FAKE_PASSWORD }],
+    signedInAs: SOLO,
+  });
+  const space: Membership = {
+    tenantId: TEST_TENANTS.norte.id,
+    role: 'owner',
+    status: 'active',
+    joinedAt: '2026-11-01T10:00:00Z',
+    tenantName: TEST_TENANTS.norte.name,
+    tenant: {
+      ...TEST_TENANTS.norte,
+      branding: { ...TEST_TENANTS.norte.branding, logoPath: LOGO },
+    },
+  };
+  const tenancy = createFakeTenancySource({
+    memberships: { [SOLO]: [space] },
+    currentEmail: () => auth.currentUser?.email ?? null,
+  });
+  return { auth, tenancy };
+}
+
 afterEach(async () => {
+  vi.restoreAllMocks();
   await getUploadQueue().clear(CLIENT_ID);
 });
 
@@ -91,5 +122,64 @@ describe('borrar mi cuenta (D-fase4-9)', () => {
 
     expect(await screen.findByText('Type your password to confirm.')).toBeVisible();
     expect(auth.deletedAccounts).toEqual([]);
+  });
+
+  it('la dueña sin clientes activos: quita el logo antes de borrar', async () => {
+    const { auth, tenancy } = soloCoach();
+    const { user } = await renderApp('/coach/settings', { auth, tenancy });
+
+    await openDialog(user);
+    await user.type(screen.getByLabelText('Your password'), FAKE_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Delete my account for good' }));
+
+    expect(await screen.findByText('Your account has been deleted.')).toBeVisible();
+    expect(tenancy.deletedLogoFiles).toEqual([LOGO]);
+    expect(auth.deletedAccounts).toEqual([SOLO]);
+  });
+
+  it('si no se puede quitar el logo, lo registra y borra igual', async () => {
+    const { auth, tenancy } = soloCoach();
+    vi.spyOn(tenancy, 'removeLogo').mockResolvedValue('error');
+    const logError = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const { user } = await renderApp('/coach/settings', { auth, tenancy });
+
+    await openDialog(user);
+    await user.type(screen.getByLabelText('Your password'), FAKE_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Delete my account for good' }));
+
+    expect(await screen.findByText('Your account has been deleted.')).toBeVisible();
+    expect(logError).toHaveBeenCalledWith('Account: could not remove the logo before deleting', {
+      result: 'error',
+    });
+    expect(tenancy.deletedLogoFiles).toEqual([]);
+    expect(auth.deletedAccounts).toEqual([SOLO]);
+  });
+
+  it('un fallo inesperado se registra y se enseña, sin borrar nada', async () => {
+    const { auth, tenancy } = soloCoach();
+    vi.spyOn(tenancy, 'listMembers').mockRejectedValue(new Error('Could not load members'));
+    const logError = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const { user } = await renderApp('/coach/settings', { auth, tenancy });
+
+    await openDialog(user);
+    await user.type(screen.getByLabelText('Your password'), FAKE_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Delete my account for good' }));
+
+    expect(await screen.findByText('Something went wrong. Please try again.')).toBeVisible();
+    expect(logError).toHaveBeenCalledWith('Account: delete failed', {
+      message: 'Could not load members',
+    });
+    expect(auth.deletedAccounts).toEqual([]);
+  });
+
+  it('al abrir, el foco va a la contraseña; al cancelar, vuelve al botón', async () => {
+    const { user } = await renderApp('/client/profile', {
+      auth: createFakeAuthService({ signedInAs: CLIENT }),
+    });
+
+    await openDialog(user);
+    expect(screen.getByLabelText('Your password')).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Delete my account' })).toHaveFocus();
   });
 });

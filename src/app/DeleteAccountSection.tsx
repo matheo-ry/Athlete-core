@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { failureMessageKey } from '@/core/auth';
 import { useTenancyContext } from '@/core/tenancy';
-import { Button, PasswordInput } from '@/core/ui';
+import { Button, PasswordInput, buttonClassName } from '@/core/ui';
 
 import { useDeleteAccount } from './useDeleteAccount';
 import type { DeleteAccountOutcome } from './useDeleteAccount';
@@ -32,8 +32,23 @@ export function DeleteAccountSection() {
   const [isAsking, setIsAsking] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<DeleteAccountOutcome | 'password_required' | null>(null);
+  const dialog = useRef<HTMLFormElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Tras cancelar, el foco vuelve al botón que abrió el diálogo.
+  const returnFocus = useRef(false);
+
+  // Al abrir, el foco va a la contraseña: lo primero que hay que hacer.
+  useEffect(() => {
+    if (isAsking) {
+      dialog.current?.querySelector('input')?.focus();
+    } else if (returnFocus.current) {
+      returnFocus.current = false;
+      trigger.current?.focus();
+    }
+  }, [isAsking]);
 
   const close = () => {
+    returnFocus.current = true;
     setIsAsking(false);
     setPassword('');
     setError(null);
@@ -65,6 +80,7 @@ export function DeleteAccountSection() {
       <h3 className="font-semibold">{t('app.account.delete.title')}</h3>
       {isAsking ? null : (
         <button
+          ref={trigger}
           type="button"
           onClick={() => setIsAsking(true)}
           className="focus-ring text-muted hover:text-danger min-h-11 rounded-full px-1 text-sm font-semibold transition-colors"
@@ -74,6 +90,7 @@ export function DeleteAccountSection() {
       )}
       {isAsking ? (
         <form
+          ref={dialog}
           role="alertdialog"
           aria-label={t('app.account.delete.title')}
           onSubmit={handleSubmit}
@@ -98,7 +115,7 @@ export function DeleteAccountSection() {
             <div role="alert" className="flex flex-col gap-1">
               <p className="text-danger text-sm font-medium">{errorText}</p>
               {error === 'owner_has_active_clients' ? (
-                <Link to="/coach/clients" className="text-primary-readable text-sm underline">
+                <Link to="/coach/clients" className={buttonClassName('secondary', 'w-fit')}>
                   {t('app.account.delete.goToClients')}
                 </Link>
               ) : null}

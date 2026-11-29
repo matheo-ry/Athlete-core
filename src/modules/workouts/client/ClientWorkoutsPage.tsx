@@ -76,7 +76,7 @@ export function ClientWorkoutsPage() {
               t('workouts.coachTab.day', { number: workout.day_number });
 
             const doneSetsCount = workout.workout_exercises.reduce(
-              (acc, we) => acc + we.workout_sets.filter((s) => s.is_done).length,
+              (acc, we) => acc + we.workout_sets.filter((s) => s.is_done && !s.is_warmup).length,
               0,
             );
 

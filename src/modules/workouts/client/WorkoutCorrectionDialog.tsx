@@ -176,72 +176,82 @@ function CorrectionDialogContent({
                 </span>
 
                 <div className="flex flex-col gap-2">
-                  {we.workout_sets.map((s) => {
-                    const sideLabel =
-                      s.side === 'right'
-                        ? ` · ${t('workouts.set.side.right')}`
-                        : s.side === 'left'
-                          ? ` · ${t('workouts.set.side.left')}`
-                          : '';
+                  {[...we.workout_sets]
+                    .sort(
+                      (a, b) =>
+                        Number(Boolean(b.is_warmup)) - Number(Boolean(a.is_warmup)) ||
+                        a.set_number - b.set_number,
+                    )
+                    .map((s) => {
+                      const sideLabel =
+                        s.side === 'right'
+                          ? ` · ${t('workouts.set.side.right')}`
+                          : s.side === 'left'
+                            ? ` · ${t('workouts.set.side.left')}`
+                            : '';
 
-                    return (
-                      <div
-                        key={s.id}
-                        className="flex items-center gap-2 flex-wrap text-xs bg-surface/40 p-2 rounded-xl"
-                      >
-                        <span className="w-16 font-medium text-muted">
-                          {t('workouts.set.label', { number: s.set_number })}
-                          {sideLabel}
-                        </span>
+                      return (
+                        <div
+                          key={s.id}
+                          className="flex items-center gap-2 flex-wrap text-xs bg-surface/40 p-2 rounded-xl"
+                        >
+                          <span className="w-16 font-medium text-muted">
+                            {s.is_warmup
+                              ? t('workouts.set.warmupLabel', { number: s.set_number })
+                              : t('workouts.set.label', { number: s.set_number })}
+                            {sideLabel}
+                          </span>
 
-                        <div className="flex items-center gap-1">
-                          <label className="text-muted text-[10px]">
-                            {t('workouts.history.weight')}
-                          </label>
-                          <input
-                            type="number"
-                            step="any"
-                            value={s.weight_kg ?? ''}
-                            onChange={(e) =>
-                              handleSetChange(we.id, s.id, 'weight_kg', e.target.value)
-                            }
-                            className="w-16 rounded-lg border border-border bg-surface px-2 py-1 text-xs text-foreground font-mono"
-                            data-testid={`set-weight-input-${we.id}-${s.set_number}`}
-                          />
+                          <div className="flex items-center gap-1">
+                            <label className="text-muted text-[10px]">
+                              {t('workouts.history.weight')}
+                            </label>
+                            <input
+                              type="number"
+                              step="any"
+                              value={s.weight_kg ?? ''}
+                              onChange={(e) =>
+                                handleSetChange(we.id, s.id, 'weight_kg', e.target.value)
+                              }
+                              className="w-16 rounded-lg border border-border bg-surface px-2 py-1 text-xs text-foreground font-mono"
+                              data-testid={`set-weight-input-${we.id}-${s.set_number}`}
+                            />
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <label className="text-muted text-[10px]">
+                              {t('workouts.history.reps')}
+                            </label>
+                            <input
+                              type="number"
+                              step="1"
+                              value={s.reps ?? ''}
+                              onChange={(e) => handleSetChange(we.id, s.id, 'reps', e.target.value)}
+                              className="w-14 rounded-lg border border-border bg-surface px-2 py-1 text-xs text-foreground font-mono"
+                              data-testid={`set-reps-input-${we.id}-${s.set_number}`}
+                            />
+                          </div>
+
+                          {!s.is_warmup ? (
+                            <div className="flex items-center gap-1">
+                              <label className="text-muted text-[10px]">
+                                {t('workouts.history.intensity')}
+                              </label>
+                              <input
+                                type="number"
+                                step="any"
+                                value={s.intensity_value ?? ''}
+                                onChange={(e) =>
+                                  handleSetChange(we.id, s.id, 'intensity_value', e.target.value)
+                                }
+                                placeholder="RIR"
+                                className="w-14 rounded-lg border border-border bg-surface px-2 py-1 text-xs text-foreground font-mono"
+                              />
+                            </div>
+                          ) : null}
                         </div>
-
-                        <div className="flex items-center gap-1">
-                          <label className="text-muted text-[10px]">
-                            {t('workouts.history.reps')}
-                          </label>
-                          <input
-                            type="number"
-                            step="1"
-                            value={s.reps ?? ''}
-                            onChange={(e) => handleSetChange(we.id, s.id, 'reps', e.target.value)}
-                            className="w-14 rounded-lg border border-border bg-surface px-2 py-1 text-xs text-foreground font-mono"
-                            data-testid={`set-reps-input-${we.id}-${s.set_number}`}
-                          />
-                        </div>
-
-                        <div className="flex items-center gap-1">
-                          <label className="text-muted text-[10px]">
-                            {t('workouts.history.intensity')}
-                          </label>
-                          <input
-                            type="number"
-                            step="any"
-                            value={s.intensity_value ?? ''}
-                            onChange={(e) =>
-                              handleSetChange(we.id, s.id, 'intensity_value', e.target.value)
-                            }
-                            placeholder="RIR"
-                            className="w-14 rounded-lg border border-border bg-surface px-2 py-1 text-xs text-foreground font-mono"
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
 
                 <div className="flex flex-col gap-1 pt-1">

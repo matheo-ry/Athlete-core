@@ -82,17 +82,41 @@ function mergeSets(
   local: readonly ActiveSet[],
   newId: () => string,
 ): ActiveSet[] {
+  const remoteWarmups = remote.filter((set) => Boolean(set.isWarmup));
+  const localWarmups = local.filter((set) => Boolean(set.isWarmup));
+  const warmupNumbers = new Set([
+    ...remoteWarmups.map((set) => set.setNumber),
+    ...localWarmups.map((set) => set.setNumber),
+  ]);
+  const mergedWarmups: ActiveSet[] = [...warmupNumbers]
+    .sort((a, b) => a - b)
+    .map((setNumber) => {
+      const there = remoteWarmups.find((set) => set.setNumber === setNumber);
+      const here = localWarmups.find((set) => set.setNumber === setNumber);
+      if (there === undefined) {
+        return here ?? emptySet(newId(), setNumber, false, 'none', true);
+      }
+      const hereAt = here?.recordedAt ?? null;
+      return here !== undefined && hereAt !== null && newest(hereAt, there.recordedAt) === hereAt
+        ? here
+        : there;
+    });
+
+  const remoteEffective = remote.filter((set) => !set.isWarmup);
+  const localEffective = local.filter((set) => !set.isWarmup);
   const numbers = new Set([
     ...Array.from({ length: prescribedCount }, (_, index) => index + 1),
-    ...remote.map((set) => set.setNumber),
-    ...local.map((set) => set.setNumber),
+    ...remoteEffective.map((set) => set.setNumber),
+    ...localEffective.map((set) => set.setNumber),
   ]);
-  return [...numbers]
+  const mergedEffective = [...numbers]
     .sort((a, b) => a - b)
     .flatMap((setNumber) =>
       sidesOf(isUnilateral).map((side) => {
-        const there = remote.find((set) => set.setNumber === setNumber && set.side === side);
-        const here = local.find((set) => set.setNumber === setNumber && set.side === side);
+        const there = remoteEffective.find(
+          (set) => set.setNumber === setNumber && set.side === side,
+        );
+        const here = localEffective.find((set) => set.setNumber === setNumber && set.side === side);
         if (there === undefined) {
           return here ?? emptySet(newId(), setNumber, setNumber > prescribedCount, side);
         }
@@ -102,6 +126,8 @@ function mergeSets(
           : there;
       }),
     );
+
+  return [...mergedWarmups, ...mergedEffective];
 }
 
 export interface TakeOverInput {

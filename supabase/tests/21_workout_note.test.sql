@@ -13,7 +13,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'coach-a@example.test'),
@@ -207,6 +207,26 @@ select throws_ok(
   'P0001',
   'workout_locked',
   'la nota final no se puede cambiar pasados 7 días'
+);
+
+-- 11. Pasados 7 días desde el cierre, tampoco se puede cambiar performed_on (workout_locked).
+select throws_ok(
+  format($$
+    select public.sync_workout(current_setting('t.ta')::uuid, jsonb_build_object(
+      'id', '10000000-0000-4000-8000-000000000002',
+      'program_id', current_setting('t.p'), 'block_id', current_setting('t.blk'),
+      'program_day_id', current_setting('t.day'), 'day_number', 1,
+      'performed_on', ((now() - interval '7 days') at time zone 'utc')::date::text,
+      'started_at', (now() - interval '8 days')::text,
+      'last_changed_at', %L,
+      'closed_at', (now() - interval '8 days')::text,
+      'close_reason', 'completed',
+      'exercises', '[]'::jsonb
+    ))
+  $$, current_setting('t.t3')),
+  'P0001',
+  'workout_locked',
+  'performed_on no se puede cambiar pasados 7 días'
 );
 
 select * from finish();

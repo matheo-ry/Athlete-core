@@ -33,15 +33,38 @@ function publicHost(publicAppUrl: string | null): string | null {
   }
 }
 
-/** La ruta del enlace: `athletecore://join` → `/join`; `https://host/join` → `/join`. */
-function pathOf(url: URL, publicAppUrl: string | null): string | null {
-  if (url.protocol === `${APP_SCHEME}:`) {
-    // En `athletecore://join`, "join" llega como host y la ruta queda vacía.
-    return `/${url.host}${url.pathname}`.replace(/\/+$/, '');
+// `athletecore://join/?code=X`: la ruta y la consulta, leídas del texto. No se
+// usa `new URL` para el esquema propio: los WebView anteriores a Chromium 130
+// lo parten de otra forma (host vacío y ruta `//join`) y el enlace se perdería.
+const SCHEME_LINK = /^athletecore:\/\/([^?#]*)(\?[^#]*)?(#.*)?$/i;
+
+interface ParsedLink {
+  path: string;
+  params: URLSearchParams;
+}
+
+function trimSlashes(path: string): string {
+  return path.replace(/\/+$/, '');
+}
+
+/** La ruta y la consulta del enlace: `athletecore://join` → `/join`; `https://host/join` → `/join`. */
+function parseLink(raw: string, publicAppUrl: string | null): ParsedLink | null {
+  const scheme = SCHEME_LINK.exec(raw);
+  if (scheme !== null) {
+    return {
+      path: `/${trimSlashes(scheme[1] ?? '')}`,
+      params: new URLSearchParams(scheme[2] ?? ''),
+    };
   }
   const host = publicHost(publicAppUrl);
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
   if (url.protocol === 'https:' && host !== null && url.host === host) {
-    return url.pathname.replace(/\/+$/, '');
+    return { path: trimSlashes(url.pathname), params: url.searchParams };
   }
   return null;
 }
@@ -51,17 +74,11 @@ function pathOf(url: URL, publicAppUrl: string | null): string | null {
  * Pura: se prueba sin Capacitor.
  */
 export function appLinkPath(raw: string, publicAppUrl: string | null): string | null {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
+  const link = parseLink(raw, publicAppUrl);
+  if (link === null || !ALLOWED_PATHS.includes(link.path)) {
     return null;
   }
-  const path = pathOf(url, publicAppUrl);
-  if (path === null || !ALLOWED_PATHS.includes(path)) {
-    return null;
-  }
-  const code = codeSchema.safeParse(url.searchParams.get('code'));
+  const code = codeSchema.safeParse(link.params.get('code'));
   if (!code.success) {
     return null;
   }
@@ -87,6 +104,11 @@ function open(raw: string, navigate: (path: string) => void): void {
  * En la app instalada, lleva cada enlace permitido a su pantalla: el que abrió
  * la app (si estaba cerrada) y los que lleguen con ella abierta. En el
  * navegador no hace nada. Devuelve cómo dejar de escuchar.
+ *
+ * Con la app cerrada, Android guarda el `appUrlOpen` del enlace de arranque
+ * hasta que alguien escucha, y lo entrega una sola vez. Por eso no se usa
+ * `App.getLaunchUrl()`: devolvería el mismo enlace otra vez (dos navegaciones)
+ * y lo repetiría tras cada recarga.
  */
 export function listenToAppLinks(navigate: (path: string) => void): () => void {
   if (!isNativeApp()) {
@@ -94,14 +116,6 @@ export function listenToAppLinks(navigate: (path: string) => void): () => void {
   }
   let stopped = false;
   let remove: (() => Promise<void>) | null = null;
-
-  App.getLaunchUrl()
-    .then((launch) => {
-      if (!stopped && launch?.url !== undefined) {
-        open(launch.url, navigate);
-      }
-    })
-    .catch(logNativeError('getLaunchUrl'));
 
   App.addListener('appUrlOpen', ({ url }) => {
     open(url, navigate);
@@ -123,14 +137,16 @@ export function listenToAppLinks(navigate: (path: string) => void): () => void {
 }
 
 /**
- * ¿Es el navegador de un móvil? Para ofrecer "¿Tienes la app? Ábrela" en /join.
- * No sale en el ordenador ni dentro de la app instalada.
+ * ¿Se puede ofrecer "¿Tienes la app? Ábrela" en /join? Solo en el navegador de
+ * un Android: es donde el esquema está registrado (D-4.7-1). En iOS, Safari
+ * enseña un error si ninguna app lo abre; se añade cuando exista `ios/` con su
+ * `CFBundleURLTypes`. No sale en el ordenador ni dentro de la app instalada.
  */
-export function isMobileBrowser(userAgent: string): boolean {
+export function canOfferAppLink(userAgent: string): boolean {
   if (isNativeApp()) {
     return false;
   }
-  return /Android|iPhone|iPad|iPod/i.test(userAgent);
+  return /Android/i.test(userAgent);
 }
 
 /** El enlace con el esquema de la app para un código ya validado. */

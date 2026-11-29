@@ -5,6 +5,7 @@ Proyecto nativo de Android, generado con Capacitor (`npx cap add android`, PR 3.
 - **Qué se toca a mano:** casi nada. El icono (`app/src/main/res/drawable-v24/ic_launcher_foreground.xml` y el color de `values/ic_launcher_background.xml`) y el color de arranque. El identificador `app.athletecore.mobile` es **provisional** (se fija antes de publicar en las tiendas, Fase 4).
 - **Qué no se toca:** lo que regenera Capacitor (`capacitor.settings.gradle`, `app/capacitor.build.gradle`) ni la carpeta `app/src/main/assets/public` (la copia de la web, que no se sube a Git).
 - **Plugins:** los que estén en `package.json` (`@capacitor/*`) se enlazan solos con `npx cap sync android`. Solo los usa `src/core/native`.
+- **Google Play:** `npm run android:bundle` genera el AAB firmado. La firma sale de variables de entorno o de `android/keystore.properties` (ignorado por Git); `versionName` y `versionCode` salen de la versión de `package.json` (D-fase4-15). Guía: `docs/referencia/guia-google-play.md`.
 - **Para agentes:** cada vez que cambie la web, hay que volver a generar el APK (`npm run android:build`) para verlo en el móvil. Sin emulador en el ordenador, la prueba en el móvil la hace el propietario con la guía de abajo.
 
 ---

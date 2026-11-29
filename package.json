@@ -1,7 +1,7 @@
 {
   "name": "athlete-core",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -26,6 +26,7 @@
     "db:test": "supabase test db",
     "db:types": "node scripts/db-types.mjs",
     "android:build": "node scripts/android-build.mjs",
+    "android:bundle": "node scripts/android-bundle.mjs",
     "prepare": "husky"
   },
   "lint-staged": {

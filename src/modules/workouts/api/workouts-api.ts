@@ -10,6 +10,7 @@ const workoutSetRowSchema = z.object({
   reps: z.number().nullable(),
   intensity_type: z.string().nullable(),
   intensity_value: z.number().or(z.string()).nullable(),
+  is_warmup: z.boolean().default(false),
   is_done: z.boolean(),
 });
 
@@ -76,6 +77,7 @@ export async function fetchCoachActivityWorkouts(
           reps,
           intensity_type,
           intensity_value,
+          is_warmup,
           is_done
         )
       )
@@ -110,6 +112,7 @@ export async function fetchCoachActivityWorkouts(
         reps: s.reps,
         intensityType: s.intensity_type,
         intensityValue: s.intensity_value !== null ? Number(s.intensity_value) : null,
+        isWarmup: s.is_warmup,
         isDone: s.is_done,
       })),
     }));

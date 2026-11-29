@@ -475,6 +475,7 @@ export type Database = {
           terms_accepted_at: string | null;
           terms_version: string | null;
           user_id: string;
+          warmup_sets_enabled: boolean;
           weight_unit: string;
         };
         ComputedFields: never;
@@ -490,6 +491,7 @@ export type Database = {
           terms_accepted_at?: string | null;
           terms_version?: string | null;
           user_id: string;
+          warmup_sets_enabled?: boolean;
           weight_unit?: string;
         };
         Update: {
@@ -504,6 +506,7 @@ export type Database = {
           terms_accepted_at?: string | null;
           terms_version?: string | null;
           user_id?: string;
+          warmup_sets_enabled?: boolean;
           weight_unit?: string;
         };
         Relationships: [];
@@ -1241,6 +1244,7 @@ export type Database = {
           intensity_value: number | null;
           is_done: boolean;
           is_extra: boolean;
+          is_warmup: boolean;
           recorded_at: string;
           reps: number | null;
           set_number: number;
@@ -1259,6 +1263,7 @@ export type Database = {
           intensity_value?: number | null;
           is_done?: boolean;
           is_extra?: boolean;
+          is_warmup?: boolean;
           recorded_at: string;
           reps?: number | null;
           set_number: number;
@@ -1276,6 +1281,7 @@ export type Database = {
           intensity_value?: number | null;
           is_done?: boolean;
           is_extra?: boolean;
+          is_warmup?: boolean;
           recorded_at?: string;
           reps?: number | null;
           set_number?: number;
@@ -1321,6 +1327,7 @@ export type Database = {
           edited_at: string | null;
           id: string;
           last_changed_at: string;
+          note: string | null;
           open_device_id: string | null;
           performed_on: string;
           program_day_id: string | null;
@@ -1341,6 +1348,7 @@ export type Database = {
           edited_at?: string | null;
           id: string;
           last_changed_at: string;
+          note?: string | null;
           open_device_id?: string | null;
           performed_on: string;
           program_day_id?: string | null;
@@ -1360,6 +1368,7 @@ export type Database = {
           edited_at?: string | null;
           id?: string;
           last_changed_at?: string;
+          note?: string | null;
           open_device_id?: string | null;
           performed_on?: string;
           program_day_id?: string | null;
@@ -1483,6 +1492,7 @@ export type Database = {
       is_program_client: { Args: { p_program: string; p_tenant: string }; Returns: boolean };
       is_workout_client: { Args: { p_tenant: string; p_workout: string }; Returns: boolean };
       join_tenant_with_code: { Args: { p_code: string }; Returns: Json };
+      leave_coach: { Args: { p_tenant_id: string }; Returns: undefined };
       my_spaces: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1495,6 +1505,7 @@ export type Database = {
         }[];
       };
       preview_invite: { Args: { p_code: string }; Returns: Json };
+      purge_client_data: { Args: { p_tenant_id: string; p_user_id: string }; Returns: undefined };
       reactivate_client: { Args: { p_tenant: string; p_user: string }; Returns: undefined };
       record_missed_days: {
         Args: { p_days: Json; p_program: string; p_tenant: string; p_today: string };

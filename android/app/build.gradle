@@ -1,5 +1,18 @@
 apply plugin: 'com.android.application'
 
+// Versión y firma de publicación (PR 4.6, D-fase4-15). Las pone
+// `npm run android:bundle` (scripts/android-bundle.mjs), que es el único camino
+// para generar el paquete de Google Play:
+// - athleteVersionCode y athleteVersionName llegan como -P: salen de la versión
+//   de package.json, con la fórmula probada en scripts/android-release.test.mjs.
+//   Sin ellos (APK de pruebas, Android Studio) se usa 1 y "0.0.0-dev".
+// - La firma sale de 4 variables de entorno. Ninguna clave entra en Git.
+def athleteVersionCode = (project.findProperty('athleteVersionCode') ?: '1').toString().toInteger()
+def athleteVersionName = (project.findProperty('athleteVersionName') ?: '0.0.0-dev').toString()
+def releaseKeystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+def hasReleaseSigning = ['ANDROID_KEYSTORE_PATH', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD']
+        .every { System.getenv(it)?.trim() }
+
 android {
     namespace = "app.athletecore.mobile"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +20,8 @@ android {
         applicationId "app.athletecore.mobile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode athleteVersionCode
+        versionName athleteVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +29,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseKeystorePath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            // Sin las 4 variables, el paquete sale sin firmar y Google Play lo
+            // rechaza. android:bundle para antes y dice cuáles faltan.
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

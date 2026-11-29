@@ -16,69 +16,55 @@
 
 - **Tecnología:** React + Vite + TypeScript, Tailwind, TanStack Query, Zod, i18next, Supabase (Postgres con RLS), Capacitor para móvil.
 - **Carpetas:** `src/core/` (cimientos, zona protegida), `src/modules/<función>/` (una carpeta por función), `src/app/` (rutas y carcasas de coach y cliente).
-- **Seguridad:** toda tabla de negocio lleva `tenant_id` y RLS. Lo delicado (crear negocio, unirse con código) va por funciones de la base de datos.
+- **Seguridad:** toda tabla de negocio lleva `tenant_id` y RLS. Lo delicado (crear negocio, unirse con código, borrar) va por funciones de la base de datos; ocultar un botón no es seguridad.
 - **Git:** una tarea = una rama = un Pull Request. Commits en Conventional Commits, en español.
 
 ## Dónde estamos
 
-- **Fase actual:** 3 — Entreno y progreso, casi terminada (diseño en D-115 a D-136). Las Fases 1 y 2 están terminadas.
-- **Lote 3 casi cerrado:** fusionados 3.7 (#90), 3.8 (#101), 3.9a (#102), 3.9b (#103) y 3.10 (#105). Queda el 3.10b (nota final del entreno, D-ideas-10).
-- **Lote 4 (el coach):** 3.12 (#91), 3.13 y 3.14 terminados.
-- **Lote 5 (progreso):** 3.15, 3.16, 3.17 (#107) y 3.18 terminados. Falta el 3.19 (calentamiento).
-- **Rediseño UX 1 a 5:** fusionado en #93 a #96 y #108. Sistema visual cálido, tipografía propia y ajustes de la revisión visual del propietario.
-- **Última tarea terminada:** rediseño UX 5 (#108, 2026-11-24). Antes, PR 3.17 (#107), 3.11 (#106) y 3.10 (#105).
-- **Siguiente tarea:** **diseño de la Fase 4 — Pilotos** (todavía sin diseñar). Antes, si el propietario lo pide, el PR 3.10b (migración `workouts.note`). Después, el 3.19 (migración `is_warmup`). Ambos en `docs/PROMPTS.md` §7.
-- **Decisiones pendientes de la Fase 3:** D-ideas-10 (PR 3.10b) y D-ideas-2 (PR 3.19, sustituye en parte a D-119).
+- **Fase actual:** 4 — Pilotos (diseño en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md`, D-fase4-1 a 20). Las Fases 1 a 3 están terminadas.
+- **Fase 3 cerrada:** el lote 3 (3.8 a 3.11, con 3.10b en #110) y el 3.19 (calentamiento, #111) están fusionados.
+- **Fase 4, fusionado:** 4.2 web en Cloudflare Pages (#114), 4.3a y 4.3b funciones para dejar a un coach, borrar datos, borrar la cuenta y exportar (#113, #116), 4.4a pantallas de dejar y borrar (#118), 4.6 AAB para Google Play (#117) y 4.9 fichas de tienda y guía de pilotos (#115).
+- **Fase 4, abierto:** 4.1 Sentry (#120), 4.4b borrar mi cuenta y descargar mis datos (#119), 4.5a proyecto de iOS (#121), 4.7 enlaces `athletecore://` (#__47__), 4.8 textos legales v2 (#122), 4.10 staging (#__410__) y este resumen (#__411__). El 4.5b (TestFlight) va en otra sesión.
+- **Siguiente tarea:** las tareas del propietario P4-1 a P4-12 (PROMPTS §8, "Tareas del propietario"), empezando por **P4-4** (aplicar en staging las 4 migraciones pendientes, `docs/cambios/4.10-staging-fase-4.md`), y la **prueba completa P4-13**. 4.12 (Google y Apple) y 4.13 (enlaces https y email) esperan a P4-3, P4-5, P4-6 y P4-8.
 
-## Cómo será la Fase 3 (diseñada, D-115 a D-136)
+## Cómo es la Fase 4 (D-fase4-1 a 20)
 
-- **Entrenar, solo en la app del móvil** (Android desde el 3.1a; iOS, en la Fase 4). Todo se guarda en el teléfono al instante y se sube solo (D-118).
-- **Apuntar:** un ejercicio por pantalla; peso, repeticiones y RIR o RPE; la vez anterior en gris y "Igual". Unilaterales, superseries, cambiar o saltar (3.8). Notas del día y set-up (3.10).
-- **Cerrar:** cierre solo, "Terminar", "Descartar", resumen final; recordatorio a las 6 horas y cierre a las 12; "Seguir aquí" entre dos móviles (3.6a-c).
-- **Cronómetro** con alarma con la pantalla apagada (3.7). **Datos de salud:** un consentimiento por espacio (D-126); peso y medidas en `/client/body` (3.9a/b).
-- **Historial:** "Mis entrenos" y corregir un entreno cerrado durante 7 días (3.11).
-- **Logros:** minilogros, racha y niveles calculados sin tablas nuevas; el coach puede desactivarlos (3.17, D-3.17-1 a 3).
-- **Día saltado:** tres reglas que elige el coach (3.12). **El coach** ve la actividad, los entrenos y los avisos de cada cliente.
-- **Progreso:** historial, RM estimado, récords, gráficas y Excel.
+- **Tus datos:** el cliente deja a un coach desde "Mis espacios"; el dueño borra para siempre a un cliente dado de baja (escribiendo BORRAR); cualquiera descarga sus datos (JSON) y borra su cuenta con su contraseña. Un dueño con clientes activos no puede borrarla.
+- **Publicar:** web en Cloudflare Pages (P4-2), AAB firmado para Google Play (P4-5), iOS compilado en la nube y TestFlight (P4-6). Errores a Sentry en la UE (P4-1).
+- **Enlaces:** `athletecore://join?code=XXXX` abre la app de Android; en iOS, al llegar `ios/` (D-4.7-1).
+- **Legal:** textos v2 para el abogado (P4-7) y página pública `/legal/delete-account`. La versión de términos aceptada no cambia hasta su revisión.
 
 ## Qué existe ya
 
 - **Cuentas y espacios (Fase 1, hecha):** registro con código de 6 dígitos, contraseña o código, recuperar contraseña, dar de baja y reactivar clientes, varios espacios, marca del coach y unirse con código.
 - **Ejercicios y rutinas (Fase 2, hecha):** 120 ejercicios, editor de rutinas con bloques, superseries, sustituir y copiar; asignar a clientes.
+- **Entreno (Fase 3, hecha):** entrenar solo en la app del móvil, sin conexión; notas, set-up, nota final y calentamiento; historial y corregir 7 días; cronómetro; día saltado; progreso, récords, gráficas, logros y Excel. Todo se guarda en el móvil y se sube solo (D-118).
 - **Entrenos y salud en la base de datos:** `workouts`, `workout_exercises`, `workout_sets`, `sync_workout`, `discard_workout`, `body_weights`, `body_measurements`, `health_consents`, `program_missed_days` y `client_exercise_setups`.
-- **Base de datos local:** migraciones en `supabase/migrations/`; tests pgTAP (`npm run db:test`); 2 coaches y 6 clientes inventados (`supabase/seed.sql`, contraseña `password123`).
-- **Tests:** unitarios (`npm run check`) y e2e contra Supabase local (`npm run test:e2e`, también en el CI), más "Tests de flujos completos".
+- **Base de datos local:** migraciones en `supabase/migrations/`; tests pgTAP (`npm run db:test`); 2 coaches y 6 clientes inventados (`supabase/seed.sql`, contraseña `password123`). Tests: `npm run check` y e2e (`npm run test:e2e`), también en el CI.
 - **Staging:** proyecto `athlete-core-staging` con los mismos datos inventados. Emails por Resend. Se prueba con `npm run dev:staging`.
-- **Guardado en el móvil:** almacén, cola de subida y `workouts` sin conexión (3.4a y 3.4b, D-143).
 
 ## Qué falta (lo próximo)
 
-- Fase 3: PR 3.10b (nota final) y PR 3.19 (calentamiento), `docs/PROMPTS.md` §7.
-- **Fase 4 — Pilotos:** diseño pendiente. Incluye iOS (D-116).
-- Nutrición e IA, después de la Fase 4 (D-ideas-1). Pruebas gratuitas del coach en la Fase 5 (D-ideas-5).
-- Publicar la web (P-03) sigue pendiente. Textos legales definitivos antes del primer usuario real (D-060).
-- Las guardas por sesión y por rol son comodidad, no seguridad: los datos los protege el RLS.
+- Las tareas del propietario de la Fase 4 (cuentas, dominio, abogado, staging) y 3–5 coaches piloto (P4-12).
+- Nutrición e IA, después de la Fase 4 (D-ideas-1). Pagos y pruebas gratuitas en la Fase 5 (D-ideas-5).
 
 ## Últimos cambios
 
-Los 5 más recientes, el más nuevo arriba. El historial completo está en `docs/ESTADO.md` y en `docs/cambios/`.
+El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 
-- 2026-11-24 — Rediseño UX 5 (#108): ajustes de la revisión visual del propietario (D-ux5-1 y D-ux5-2).
-- 2026-11-24 — PR 3.17 (#107): minilogros, racha, niveles y logros (D-3.17-1 a 3). PR 3.11 (#106): historial y corregir (D-3.11-1 a 3). PR 3.10 (#105): notas del día y set-up (D-3.10-1 a 3).
-- 2026-11-24 — PR 3.9b (#103): peso corporal, medidas y lastre con total (D-3.9b-1 a 7). PR 3.9a (#102): consentimiento de datos de salud.
-- 2026-11-23 — PR 3.8 (#101): unilaterales, superseries, cambiar y saltar ejercicio (D-3.8-1 a 5).
+- 2026-11-30 — Fase 4: 4.4b, 4.7, 4.10 y este resumen (4.11), apilados; 4.1, 4.5a y 4.8 abiertos en otras sesiones.
+- 2026-11-29 — Fase 4: 4.2 (#114), 4.3a (#113), 4.3b (#116), 4.4a (#118), 4.6 (#117) y 4.9 (#115) fusionados.
+- 2026-11-25 — PR 3.19 (#111): calentamiento. PR 3.10b (#110): nota final del entreno.
 
 ## A tener en cuenta ahora
 
-- El proyecto vive en `C:\dev\athlete-core`, **fuera de OneDrive** (sincronizar `node_modules` da errores).
-- Se usa **TypeScript 6**, no 7: el lint de TypeScript aún no admite la 7 (DECISIONES D-022).
+- El proyecto vive en `C:\dev\athlete-core`, **fuera de OneDrive**. Se usa **TypeScript 6**, no 7 (D-022).
 - `main` no está protegida en GitHub: hace falta GitHub Pro (GUIA-GIT §12).
-- Los agentes fusionan solos (D-148): Claude sus PR con el CI en verde; Gemini los suyos con el comentario "VISTO BUENO DE CLAUDE". Lo crítico necesita el OK del propietario escrito en el prompt.
-- Supabase en plan gratuito (D-063): sin copias de seguridad recuperables. Resend gratuito: 100 emails al día.
+- Fusiona el chat de fusión con el CI en verde (D-148); los PR críticos de la Fase 4 (4.3a, 4.3b, 4.4a, 4.4b y 4.10) llevan el OK de D-fase4-1 en su prompt (D-fase4-20). Producción, nunca.
+- Supabase en plan gratuito (D-063): sin copias de seguridad recuperables. Resend gratuito: 100 emails al día (P4-11).
 - **Si staging deja de responder**, Supabase lo ha pausado por inactividad. Se reanuda en el panel con **Restore project** (`supabase/README.md`, paso 6).
-- Con varios worktrees, los contenedores de Supabase guardan la carpeta que los creó; si se borra, ver `docs/cambios/3.9a-consentimiento-salud.md`.
-- El identificador de la app móvil (`app.athletecore.mobile`) es provisional: hay que fijarlo antes de publicar en las tiendas.
-- Deuda: claves i18n sin uso `app.clientHome.coachLabel` y `app.coachHome.businessLabel` (UX 5).
+- El identificador de la app (`app.athletecore.mobile`) es provisional: lo fija P4-9 antes de la primera subida a Google Play (después no se puede cambiar).
+- Staging no tiene las migraciones 23 a 26 (P4-4): hasta entonces, dejar, borrar y exportar fallan allí.
 - Las ideas de `docs/referencia/ideas-de-negocio.md` **no son decisiones**: lo decidido está en D-132 a D-134 y en `docs/cambios/ideas-gemini-decisiones.md`.
 
 ## Para saber más

@@ -13,7 +13,12 @@ import { normalizeInviteCode } from '../invite-code';
 import { parseInvitePreview, parseJoinResult } from '../invite';
 import { parseMembers, parsePlanLimit } from '../members';
 import { parseMemberships } from '../membership';
-import type { MemberActionResult, TenancySource } from '../membership';
+import type {
+  LeaveCoachResult,
+  MemberActionResult,
+  PurgeClientResult,
+  TenancySource,
+} from '../membership';
 import { mergeTenantSettings, parseTenantSettings } from '../tenant-settings';
 
 interface RpcError {
@@ -123,6 +128,19 @@ export function createSupabaseTenancySource(): TenancySource {
         p_user: userId,
       });
       return error === null ? 'ok' : memberActionFailure(error, 'archive client');
+    },
+
+    async leaveCoach(tenantId) {
+      const { error } = await getSupabaseClient().rpc('leave_coach', { p_tenant_id: tenantId });
+      return error === null ? 'ok' : leaveCoachFailure(error);
+    },
+
+    async purgeClient(tenantId, userId) {
+      const { error } = await getSupabaseClient().rpc('purge_client_data', {
+        p_tenant_id: tenantId,
+        p_user_id: userId,
+      });
+      return error === null ? 'ok' : purgeClientFailure(error);
     },
 
     async createBusiness(name, coachTermsVersion) {
@@ -303,5 +321,31 @@ function memberActionFailure(error: RpcError, action: string): MemberActionResul
       return 'not_found';
     default:
       return failureStatus(error, action).status;
+  }
+}
+
+/** Los errores de leave_coach (migración 25), con los motivos que entiende la app. */
+function leaveCoachFailure(error: RpcError): LeaveCoachResult {
+  switch (error.message) {
+    case 'owner_cannot_leave':
+      return 'owner_cannot_leave';
+    case 'not_found':
+      return 'not_found';
+    default:
+      return failureStatus(error, 'leave coach').status;
+  }
+}
+
+/** Los errores de purge_client_data (migración 25). */
+function purgeClientFailure(error: RpcError): PurgeClientResult {
+  switch (error.message) {
+    case 'client_is_active':
+      return 'client_is_active';
+    case 'not_allowed':
+      return 'not_allowed';
+    case 'not_found':
+      return 'not_found';
+    default:
+      return failureStatus(error, 'purge client').status;
   }
 }

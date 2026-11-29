@@ -4,13 +4,15 @@ import { Link } from 'react-router';
 import { sortedSpaces, useTenancyContext } from '@/core/tenancy';
 import { Card, buttonClassName } from '@/core/ui';
 
+import { LeaveCoachList } from './LeaveCoachList';
 import { SpaceList } from './SpaceList';
 import { useChooseSpace } from './useChooseSpace';
 
 /**
  * "Mis espacios" (D-056), en el perfil del cliente y en los ajustes del coach:
  * los espacios para cambiar de uno a otro, "Añadir un coach con código" y, si
- * todavía no tiene negocio, "Crear mi negocio".
+ * todavía no tiene negocio, "Crear mi negocio". Debajo, "Dejar a este coach"
+ * en cada espacio en el que es cliente (D-fase4-7).
  */
 export function MySpacesSection() {
   const { t } = useTranslation();
@@ -37,6 +39,7 @@ export function MySpacesSection() {
             </Link>
           )}
         </div>
+        <LeaveCoachList memberships={memberships} />
       </div>
     </Card>
   );

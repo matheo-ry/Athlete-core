@@ -62,5 +62,28 @@
     "planFull": "You have no free spots. Remove another client or change your plan.",
     "comingTabs": "Programs and progress will appear here in the next phases.",
     "tabsLabel": "Client sections"
+  },
+  "purge": {
+    "open": "Delete data forever",
+    "title": "Delete {{name}}'s data forever?",
+    "listIntro": "This will be deleted from your business, with no way to recover it:",
+    "items": {
+      "workouts": "Their workouts, with their exercises and sets",
+      "programs": "The programs you assigned to them",
+      "missedDays": "Their missed days and their skipped-day rule",
+      "bodyData": "Their weight and measurements",
+      "healthConsent": "Their health data consent",
+      "setups": "Their machine set-ups",
+      "membership": "Their client record"
+    },
+    "accountKept": "Their ATHLETE CORE account is not deleted. If they come back with your code, they will join as a new client.",
+    "confirmWord": "DELETE",
+    "typeLabel": "Type {{word}} to confirm",
+    "confirm": "Delete forever",
+    "deleting": "Deleting…",
+    "errors": {
+      "clientIsActive": "This client is active. Remove them first.",
+      "notAllowed": "Only the business owner can delete a client's data."
+    }
   }
 }

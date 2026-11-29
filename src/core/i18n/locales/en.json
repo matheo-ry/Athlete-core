@@ -96,7 +96,7 @@
       "description": "You don't belong to any coach yet. Enter the code your coach gave you.",
       "createBusiness": "Create my business",
       "lostAccessTitle": "You no longer have access to {{name}}",
-      "lostAccessDescription": "Your coach has removed you. If you want to keep training with them, ask them to reactivate you. You can also enter another coach's code or create your own business."
+      "lostAccessDescription": "You're not active with this coach. If you want to train with them again, ask them to reactivate you. You can also enter another coach's code or create your business."
     },
     "join": {
       "title": "Join your coach",
@@ -111,7 +111,7 @@
       "errors": {
         "invalidCode": "This code doesn't exist or is no longer valid. Ask your coach for the current code.",
         "planFull": "Your coach has no free spots right now. Let them know so they can make room for you.",
-        "archived": "Your coach has removed you. Ask them to reactivate you.",
+        "archived": "You're not active with this coach. Ask them to reactivate you.",
         "ownBusiness": "This is your own business's code."
       },
       "back": "Back"
@@ -278,7 +278,20 @@
       "roleClient": "Client",
       "current": "You're here",
       "addCoach": "Add a coach with a code",
-      "createBusiness": "Create my business"
+      "createBusiness": "Create my business",
+      "leave": {
+        "button": "Leave this coach",
+        "listLabel": "Your coaches",
+        "confirm": "You will lose access to {{name}}. To come back, they will have to reactivate you.",
+        "pendingUploads": "You have workouts with this coach that haven't been uploaded. If you leave, they will be lost.",
+        "confirmYes": "Yes, leave {{name}}",
+        "leaving": "Leaving…",
+        "cancel": "Cancel",
+        "errors": {
+          "ownerCannotLeave": "You can't leave your own business.",
+          "notFound": "You're no longer an active client of this coach."
+        }
+      }
     },
     "brand": {
       "title": "Brand",

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 
-import { useClientStatusChange } from '@/core/tenancy';
-import type { MemberActionResult, TenantMember } from '@/core/tenancy';
+import { useClientStatusChange, usePurgeClient } from '@/core/tenancy';
+import type { MemberActionResult, PurgeClientResult, TenantMember } from '@/core/tenancy';
 import { Button } from '@/core/ui';
+
+import { PurgeClientDialog } from './PurgeClientDialog';
 
 interface ClientStatusActionsProps {
   client: TenantMember;
@@ -14,15 +17,27 @@ const FAILURE_KEYS: Partial<Record<MemberActionResult, string>> = {
   offline: 'core.errors.offline',
 };
 
+const PURGE_FAILURE_KEYS: Record<Exclude<PurgeClientResult, 'ok'>, string> = {
+  client_is_active: 'clients.purge.errors.clientIsActive',
+  not_allowed: 'clients.purge.errors.notAllowed',
+  not_found: 'clients.detail.notFound',
+  offline: 'core.errors.offline',
+  error: 'core.errors.unexpected',
+};
+
 /**
  * "Dar de baja" (con confirmación que explica qué pasa) o "Reactivar" (D-055).
- * Solo lo ve el dueño del negocio.
+ * Con un cliente dado de baja, también "Borrar datos para siempre" (D-fase4-8):
+ * al terminar se vuelve a la lista, donde ya no sale. Solo lo ve el dueño.
  */
 export function ClientStatusActions({ client }: ClientStatusActionsProps) {
   const { t } = useTranslation();
   const archive = useClientStatusChange('archive');
   const reactivate = useClientStatusChange('reactivate');
+  const purge = usePurgeClient();
+  const navigate = useNavigate();
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isPurging, setIsPurging] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
   const show = (result: MemberActionResult, successKey: string) => {
@@ -45,6 +60,17 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
     });
   };
 
+  const handlePurge = () => {
+    void purge.mutateAsync(client.userId).then((result) => {
+      if (result === 'ok') {
+        void navigate('/coach/clients', { replace: true });
+        return;
+      }
+      setIsPurging(false);
+      setMessage({ text: t(PURGE_FAILURE_KEYS[result]), isError: true });
+    });
+  };
+
   return (
     <div className="flex flex-col gap-3">
       {message !== null ? (
@@ -57,9 +83,32 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
       ) : null}
 
       {client.status === 'archived' ? (
-        <Button onClick={handleReactivate} disabled={reactivate.isPending}>
+        <Button onClick={handleReactivate} disabled={reactivate.isPending || isPurging}>
           {reactivate.isPending ? t('clients.detail.reactivating') : t('clients.detail.reactivate')}
         </Button>
+      ) : null}
+
+      {client.status === 'archived' && !isPurging ? (
+        // Borrar es irreversible: discreto, como "Dar de baja", y con su diálogo.
+        <button
+          type="button"
+          onClick={() => {
+            setMessage(null);
+            setIsPurging(true);
+          }}
+          className="focus-ring text-muted hover:text-danger min-h-11 self-start rounded-full px-1 text-sm font-semibold transition-colors"
+        >
+          {t('clients.purge.open')}
+        </button>
+      ) : null}
+
+      {client.status === 'archived' && isPurging ? (
+        <PurgeClientDialog
+          clientName={client.displayName}
+          isPending={purge.isPending}
+          onCancel={() => setIsPurging(false)}
+          onConfirm={handlePurge}
+        />
       ) : null}
 
       {client.status === 'active' && !isConfirming ? (

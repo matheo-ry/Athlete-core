@@ -62,5 +62,28 @@
     "planFull": "No tienes plazas libres. Da de baja a otro cliente o cambia de plan.",
     "comingTabs": "Las rutinas y el progreso aparecerán aquí en las próximas fases.",
     "tabsLabel": "Secciones del cliente"
+  },
+  "purge": {
+    "open": "Borrar datos para siempre",
+    "title": "¿Borrar para siempre los datos de {{name}}?",
+    "listIntro": "Se borrará de tu negocio, sin forma de recuperarlo:",
+    "items": {
+      "workouts": "Sus entrenos, con sus ejercicios y sus series",
+      "programs": "Las rutinas que le asignaste",
+      "missedDays": "Los días faltados y su regla del día saltado",
+      "bodyData": "Su peso y sus medidas",
+      "healthConsent": "Su consentimiento de datos de salud",
+      "setups": "Sus set-ups de las máquinas",
+      "membership": "Su ficha de cliente"
+    },
+    "accountKept": "Su cuenta de ATHLETE CORE no se borra. Si vuelve con tu código, entrará como cliente nuevo.",
+    "confirmWord": "BORRAR",
+    "typeLabel": "Escribe {{word}} para confirmar",
+    "confirm": "Borrar para siempre",
+    "deleting": "Borrando…",
+    "errors": {
+      "clientIsActive": "Este cliente está activo. Primero dale de baja.",
+      "notAllowed": "Solo el dueño del negocio puede borrar los datos de un cliente."
+    }
   }
 }

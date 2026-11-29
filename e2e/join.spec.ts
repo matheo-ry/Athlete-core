@@ -120,7 +120,7 @@ test('quien fue dado de baja no vuelve a entrar con el código', async ({ page }
   await page.goto('/join?code=NORTE001');
   await page.getByRole('button', { name: 'Join' }).click();
   await expect(page.getByRole('alert')).toHaveText(
-    'Your coach has removed you. Ask them to reactivate you.',
+    "You're not active with this coach. Ask them to reactivate you.",
   );
 });
 

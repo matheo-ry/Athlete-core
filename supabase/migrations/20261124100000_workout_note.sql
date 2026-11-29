@@ -87,8 +87,9 @@ declare
   v_stored     public.workouts;
   v_new        public.workouts;
   v_program    uuid;
-  v_changes    int := 0;
-  v_rows       int;
+  v_changes      int := 0;
+  v_note_changed boolean := false;
+  v_rows         int;
   v_item       jsonb;
   v_item_id    uuid;
   v_exercise   public.exercises;
@@ -165,13 +166,20 @@ begin
        is distinct from
        (v_stored.started_at, v_stored.performed_on, v_stored.last_changed_at, v_stored.closed_at,
         v_stored.close_reason, v_stored.open_device_id, v_stored.device_since, v_stored.note) then
+      v_note_changed := v_new.note is distinct from v_stored.note;
       update public.workouts
       set started_at = v_new.started_at, performed_on = v_new.performed_on,
           last_changed_at = v_new.last_changed_at, closed_at = v_new.closed_at,
           close_reason = v_new.close_reason, open_device_id = v_new.open_device_id,
           device_since = v_new.device_since, note = v_new.note
       where id = v_id;
-      v_changes := 1;
+      -- Solo marca v_changes si el entreno estaba abierto o cambiaron campos distintos de la nota.
+      if v_stored.closed_at is null
+         or (v_new.started_at, v_new.closed_at, v_new.close_reason, v_new.open_device_id, v_new.device_since)
+            is distinct from
+            (v_stored.started_at, v_stored.closed_at, v_stored.close_reason, v_stored.open_device_id, v_stored.device_since) then
+        v_changes := 1;
+      end if;
     end if;
   end if;
 
@@ -261,12 +269,15 @@ begin
     end loop;
   end loop;
 
-  -- Corregir un entreno ya cerrado (D-124): hasta 7 días, y queda "Editado".
-  if v_stored.closed_at is not null and v_changes > 0 then
+  -- Corregir un entreno ya cerrado (D-124): hasta 7 días; cambiar solo la nota
+  -- respeta el límite de 7 días pero no lo marca como "Editado" (D-ideas-10).
+  if v_stored.closed_at is not null and (v_changes > 0 or v_note_changed) then
     if v_stored.closed_at < now() - interval '7 days' then
       raise exception 'workout_locked';
     end if;
-    update public.workouts set edited_at = now() where id = v_id;
+    if v_changes > 0 then
+      update public.workouts set edited_at = now() where id = v_id;
+    end if;
   end if;
 end;
 $$;

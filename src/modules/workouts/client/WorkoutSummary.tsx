@@ -158,18 +158,13 @@ function SummaryWorkoutNote({ workout }: { workout: ActiveWorkout }) {
           setDraft(e.target.value);
         }}
         onBlur={() => {
-          void (async () => {
-            if (!isGranted) {
-              const ok = await ensure();
-              if (!ok) {
-                setDraft(workout.note ?? '');
-                return;
-              }
-            }
-            if (draft.trim() !== (workout.note ?? '').trim()) {
-              save.mutate(setWorkoutNote(workout, draft, new Date().toISOString()));
-            }
-          })();
+          if (!isGranted) {
+            setDraft(workout.note ?? '');
+            return;
+          }
+          if (draft.trim() !== (workout.note ?? '').trim()) {
+            save.mutate(setWorkoutNote(workout, draft, new Date().toISOString()));
+          }
         }}
       />
       {!isGranted ? (

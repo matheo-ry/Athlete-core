@@ -13,7 +13,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'coach-a@example.test'),
@@ -111,17 +111,17 @@ select throws_like(
   'la nota final no puede pasar de 500 caracteres'
 );
 
--- 4. Con consentimiento, guarda la nota final en un entreno cerrado dentro de 7 días y marca edited_at.
+-- 4. Con consentimiento, guarda la nota final en un entreno cerrado dentro de 7 días sin marcar edited_at.
 select pg_temp.sync_with_note('  Buena sesión hoy  ', current_setting('t.t1'), current_setting('t.t0'));
 select is(
   (select note from public.workouts where id = '10000000-0000-4000-8000-000000000001'),
   'Buena sesión hoy',
   'el cliente lee su nota final recortada'
 );
-select isnt(
+select is(
   (select edited_at from public.workouts where id = '10000000-0000-4000-8000-000000000001'),
   null,
-  'añadir nota tras cerrar marca edited_at'
+  'añadir nota tras cerrar no marca edited_at'
 );
 
 -- 5. Aislamiento RLS: Coach A la ve, otro cliente D no la ve, Coach B (otro tenant) no la ve.
@@ -169,11 +169,44 @@ select throws_ok(
   'tras retirar el consentimiento vuelve a exigir permiso'
 );
 
--- 9. El entreno sigue existiendo con edited_at intacto.
+-- 9. El entreno sigue existiendo.
 select is(
   (select count(*)::int from public.workouts where id = '10000000-0000-4000-8000-000000000001'),
   1,
   'retirar el consentimiento no borra el entreno'
+);
+
+-- 10. Pasados 7 días desde el cierre, no se puede cambiar la nota final (workout_locked).
+select public.grant_health_consent(current_setting('t.ta')::uuid, '2026-11-draft');
+select public.sync_workout(current_setting('t.ta')::uuid, jsonb_build_object(
+  'id', '10000000-0000-4000-8000-000000000002',
+  'program_id', current_setting('t.p'), 'block_id', current_setting('t.blk'),
+  'program_day_id', current_setting('t.day'), 'day_number', 1,
+  'performed_on', ((now() - interval '8 days') at time zone 'utc')::date::text,
+  'started_at', (now() - interval '8 days')::text,
+  'last_changed_at', (now() - interval '8 days')::text,
+  'closed_at', (now() - interval '8 days')::text,
+  'close_reason', 'completed',
+  'exercises', '[]'::jsonb
+));
+select throws_ok(
+  format($$
+    select public.sync_workout(current_setting('t.ta')::uuid, jsonb_build_object(
+      'id', '10000000-0000-4000-8000-000000000002',
+      'program_id', current_setting('t.p'), 'block_id', current_setting('t.blk'),
+      'program_day_id', current_setting('t.day'), 'day_number', 1,
+      'performed_on', ((now() - interval '8 days') at time zone 'utc')::date::text,
+      'started_at', (now() - interval '8 days')::text,
+      'last_changed_at', %L,
+      'closed_at', (now() - interval '8 days')::text,
+      'close_reason', 'completed',
+      'note', 'Nota fuera de plazo',
+      'exercises', '[]'::jsonb
+    ))
+  $$, current_setting('t.t3')),
+  'P0001',
+  'workout_locked',
+  'la nota final no se puede cambiar pasados 7 días'
 );
 
 select * from finish();

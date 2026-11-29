@@ -170,6 +170,7 @@
     "noteSave": "Save note",
     "noteSkip": "Skip",
     "noteSaved": "Note saved",
+    "noteSaveError": "Could not save the note. Please try again.",
     "noteEdit": "Edit",
     "noteNoConsent": "Health data consent is required to save the workout note."
   },

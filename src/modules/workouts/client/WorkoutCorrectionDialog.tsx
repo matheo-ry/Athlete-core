@@ -141,6 +141,7 @@ function CorrectionDialogContent({
               id="correction-workout-note"
               rows={2}
               maxLength={500}
+              disabled={!isGranted}
               value={draft.note ?? ''}
               onFocus={() => {
                 void (async () => {

@@ -43,8 +43,11 @@ export const trialSummarySchema = z.object({
   contact_link: contactLinkSchema.nullable(),
   trial_started_at: z.iso.datetime({ offset: true }),
   trial_ends_at: z.iso.datetime({ offset: true }),
-  /** trial_ends_at + 7 días: cuándo se borran sus datos si no contrata. */
-  purge_at: z.iso.datetime({ offset: true }),
+  /**
+   * Cuándo se borran sus datos si no contrata. null mientras no exista el borrado
+   * automático (5.5): entonces no se promete ninguna fecha (D-5.4-6).
+   */
+  purge_at: z.iso.datetime({ offset: true }).nullable(),
   workouts: z.array(trialWorkoutSchema),
   body_weights: z.array(trialBodyWeightSchema),
 });

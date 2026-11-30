@@ -18,6 +18,11 @@
 --    lo único que puede pedir, con sus propios datos.
 -- 6. tenants.contact_link ("Cómo contactarme").
 -- 7. my_spaces devuelve trial_ends_at, para las pantallas del 5.8.
+-- 8. delete_my_account no cuenta a los clientes con la prueba caducada.
+--
+-- SIN EL 5.5 (borrado automático, espera P5-D9): los datos de una prueba
+-- caducada NO se borran solos. La fila sigue, el coach puede leerla y
+-- get_trial_summary devuelve purge_at null (D-5.4-6).
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -312,9 +317,21 @@ begin
   end if;
 
   if v_is_member then
-    -- Pasa a cliente: la misma fila, con todos sus datos.
+    -- Pasa a cliente: la misma fila, con todos sus datos. Solo si sigue
+    -- activa y en prueba: el dueño pudo darla de baja (o otra llamada
+    -- convertirla) entre la primera lectura y el bloqueo del negocio.
     update public.tenant_members set trial_ends_at = null
-    where tenant_id = v_tenant and user_id = v_user;
+    where tenant_id = v_tenant and user_id = v_user
+      and status = 'active' and trial_ends_at is not null;
+    if not found then
+      select m.status into v_status
+      from public.tenant_members m
+      where m.tenant_id = v_tenant and m.user_id = v_user;
+      if v_status = 'active' then
+        return jsonb_build_object('status', 'already_member', 'tenant_id', v_tenant);
+      end if;
+      return jsonb_build_object('status', 'archived');
+    end if;
     insert into public.audit_log (tenant_id, actor_id, action)
     values (v_tenant, v_user, 'member.trial_converted');
     return jsonb_build_object('status', 'joined', 'tenant_id', v_tenant);
@@ -483,7 +500,9 @@ grant execute on function public.my_spaces() to authenticated;
 -- ---------------------------------------------------------------------
 -- 10. RESUMEN DE LA PRUEBA (D-ideas-9, D-fase5-12, D-5.6-1)
 --     Lo único que puede pedir quien está o estuvo en prueba, también
---     caducada. Solo sus filas. La forma la fija el 5.6
+--     caducada. Solo sus filas. purge_at es null: sin el borrado
+--     automático (5.5) no hay fecha de borrado que prometer; el 5.5 la
+--     rellenará (D-5.4-6). La forma la fija el 5.6
 --     (src/modules/progress/model/trial-summary-schema.ts): las series
 --     van en bruto y las cuentas las hace la app.
 --     El peso corporal, solo con su consentimiento de salud vigente
@@ -514,7 +533,7 @@ begin
       'contact_link',     t.contact_link,
       'trial_started_at', v_started,
       'trial_ends_at',    v_trial_ends,
-      'purge_at',         v_trial_ends + interval '7 days',
+      'purge_at',         null,
       'workouts', coalesce((
         select jsonb_agg(jsonb_build_object(
                  'id',           w.id,
@@ -557,3 +576,78 @@ end;
 $$;
 revoke all on function public.get_trial_summary(uuid) from public, anon;
 grant execute on function public.get_trial_summary(uuid) to authenticated;
+
+
+-- ---------------------------------------------------------------------
+-- 11. BORRAR MI CUENTA: igual que en la migración 27, pero un dueño solo
+--     está bloqueado por clientes activos que no tengan la prueba
+--     caducada. Sin el 5.5, una prueba caducada no acaba nunca y le
+--     impediría borrar su cuenta para siempre (D-5.4-7). Sus datos se
+--     van con el negocio, como los de cualquier cliente dado de baja.
+-- ---------------------------------------------------------------------
+create or replace function public.delete_my_account()
+returns void
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_user   uuid := auth.uid();
+  v_tenant uuid;
+begin
+  if v_user is null then
+    raise exception 'not_authenticated';
+  end if;
+
+  -- Primero, sus negocios: es la misma fila que bloquea
+  -- join_tenant_with_code antes de dar de alta a un cliente.
+  perform 1
+  from public.tenants t
+  where t.id in (select o.tenant_id from public.tenant_members o
+                 where o.user_id = v_user and o.role = 'owner')
+  order by t.id
+  for update;
+
+  -- Después, sus pertenencias y las de los clientes de sus negocios.
+  perform 1
+  from public.tenant_members m
+  where m.user_id = v_user
+     or m.tenant_id in (select o.tenant_id from public.tenant_members o
+                        where o.user_id = v_user and o.role = 'owner')
+  for update;
+
+  if exists (
+    select 1
+    from public.tenant_members o
+    join public.tenant_members c on c.tenant_id = o.tenant_id
+    where o.user_id = v_user and o.role = 'owner'
+      and c.role = 'client' and c.status = 'active'
+      and (c.trial_ends_at is null or c.trial_ends_at > now())
+  ) then
+    raise exception 'owner_has_active_clients';
+  end if;
+
+  delete from public.tenants t
+  where t.id in (select o.tenant_id from public.tenant_members o
+                 where o.user_id = v_user and o.role = 'owner');
+
+  for v_tenant in
+    select m.tenant_id from public.tenant_members m where m.user_id = v_user
+  loop
+    perform private.purge_member_data(v_tenant, v_user);
+    insert into public.audit_log (tenant_id, actor_id, action, meta)
+    values (v_tenant, null, 'member.account_deleted', '{}'::jsonb);
+  end loop;
+
+  update public.audit_log
+  set actor_id = null
+  where actor_id = v_user;
+  update public.audit_log
+  set meta = meta - 'user_id'
+  where meta ->> 'user_id' = v_user::text;
+
+  -- La clave es la de private.invite_attempt_key / join_tenant_with_code.
+  delete from private.rate_limit_hits where key = 'user:' || v_user::text;
+
+  delete from public.profiles where user_id = v_user;
+
+  delete from auth.users where id = v_user;
+end;
+$$;

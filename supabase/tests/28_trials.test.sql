@@ -2,9 +2,10 @@
 -- Códigos de prueba y clientes en prueba (PR 5.4, migración
 -- 20261130140000).
 --
--- Usuarios inventados: I es la coach de "Iron" (plan free, 3 plazas);
--- N, la de "Norte". C1, C2 y C3 llenan Iron. A (Ana) y B (Bruno) entran
--- en Iron con el código de prueba. U es una usuaria nueva.
+-- Usuarios inventados: I es la coach de "Iron" (plan free, 3 plazas) y
+-- S su staff; N, la coach de "Norte". C1, C2 y C3 son clientes normales.
+-- A (Ana) y B (Bruno) entran en Iron con el código de prueba. U es una
+-- usuaria nueva.
 -- =====================================================================
 begin;
 set local role postgres;
@@ -12,11 +13,12 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(46);
+select plan(55);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000a1', 'coach-iron@example.test'),
   ('00000000-0000-4000-8000-0000000000a2', 'coach-norte@example.test'),
+  ('00000000-0000-4000-8000-0000000000b1', 'staff-iron@example.test'),
   ('00000000-0000-4000-8000-0000000000c1', 'client-ana@example.test'),
   ('00000000-0000-4000-8000-0000000000c2', 'client-bruno@example.test'),
   ('00000000-0000-4000-8000-0000000000d1', 'client-1@example.test'),
@@ -26,8 +28,12 @@ insert into auth.users (id, email) values
 
 select set_config('t.i',  '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
 select set_config('t.n',  '{"sub":"00000000-0000-4000-8000-0000000000a2","role":"authenticated"}', true);
+select set_config('t.s',  '{"sub":"00000000-0000-4000-8000-0000000000b1","role":"authenticated"}', true);
 select set_config('t.a',  '{"sub":"00000000-0000-4000-8000-0000000000c1","role":"authenticated"}', true);
 select set_config('t.b',  '{"sub":"00000000-0000-4000-8000-0000000000c2","role":"authenticated"}', true);
+select set_config('t.c1', '{"sub":"00000000-0000-4000-8000-0000000000d1","role":"authenticated"}', true);
+select set_config('t.c2', '{"sub":"00000000-0000-4000-8000-0000000000d2","role":"authenticated"}', true);
+select set_config('t.c3', '{"sub":"00000000-0000-4000-8000-0000000000d3","role":"authenticated"}', true);
 select set_config('t.u',  '{"sub":"00000000-0000-4000-8000-0000000000c9","role":"authenticated"}', true);
 select set_config('t.ana',   '00000000-0000-4000-8000-0000000000c1', true);
 select set_config('t.bruno', '00000000-0000-4000-8000-0000000000c2', true);
@@ -65,7 +71,7 @@ begin
 end;
 $fn$;
 
--- ----- Negocios: Iron (free, 3 plazas) lleno con C1, C2 y C3 -----
+-- ----- Negocios: Iron (free, 3 plazas) con C1 y C2; S es su staff -----
 set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.i'), true);
 select set_config('t.iron', public.create_tenant('Iron', 'test-terms')::text, true);
@@ -76,13 +82,14 @@ set local role postgres;
 select set_config('t.code_iron',
   (select code from public.tenant_invites
    where tenant_id = current_setting('t.iron')::uuid and is_active and trial_days is null), true);
+-- Todavía no hay alta de staff en la app: se crea a mano.
+insert into public.tenant_members (tenant_id, user_id, role)
+values (current_setting('t.iron')::uuid, '00000000-0000-4000-8000-0000000000b1', 'staff');
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000d1","role":"authenticated"}', true);
+select set_config('request.jwt.claims', current_setting('t.c1'), true);
 select public.join_tenant_with_code(current_setting('t.code_iron'));
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000d2","role":"authenticated"}', true);
-select public.join_tenant_with_code(current_setting('t.code_iron'));
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000d3","role":"authenticated"}', true);
+select set_config('request.jwt.claims', current_setting('t.c2'), true);
 select public.join_tenant_with_code(current_setting('t.code_iron'));
 
 -- ----- 6. El código de prueba: de 7 a 10 días y solo el dueño -----
@@ -105,6 +112,10 @@ select is(
   (select count(*)::int from public.tenant_invites
    where tenant_id = current_setting('t.iron')::uuid and is_active),
   2, 'Iron tiene dos códigos activos: el normal y el de prueba');
+select set_config('request.jwt.claims', current_setting('t.s'), true);
+select throws_ok(
+  $$ select public.create_trial_invite(current_setting('t.iron')::uuid, 7) $$,
+  'P0001', 'not_allowed', 'S (staff) no puede crear un código de prueba');
 set local role postgres;
 select throws_ok(
   $$ insert into public.tenant_invites (code, tenant_id, trial_days)
@@ -114,20 +125,18 @@ set local role anon;
 select throws_ok(
   $$ select public.create_trial_invite(current_setting('t.iron')::uuid, 7) $$,
   '42501', null, 'anon no puede crear códigos de prueba');
-set local role authenticated;
+select throws_ok(
+  $$ select public.get_trial_summary(current_setting('t.iron')::uuid) $$,
+  '42501', null, 'anon no puede pedir un resumen de prueba');
 
--- ----- 1. Con Iron lleno, la prueba entra sin gastar plaza -----
+-- ----- 1. La prueba entra sin gastar plaza -----
+set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.u'), true);
-select is(public.join_tenant_with_code(current_setting('t.code_iron')) ->> 'status', 'plan_full',
-  'con Iron lleno, U no entra con el código normal');
 select is(public.preview_invite(current_setting('t.trial_iron')) ->> 'trial_days', '7',
   'la vista previa del código de prueba dice sus días');
 select set_config('request.jwt.claims', current_setting('t.a'), true);
-select throws_ok(
-  $$ select public.create_trial_invite(current_setting('t.iron')::uuid, 7) $$,
-  'P0001', 'not_allowed', 'A (que no es dueña) no puede crear un código de prueba');
 select is(public.join_tenant_with_code(current_setting('t.trial_iron')) ->> 'status', 'joined',
-  'con Iron lleno, A entra con el código de prueba');
+  'A entra con el código de prueba');
 select is(public.join_tenant_with_code(current_setting('t.trial_iron')) ->> 'status', 'already_member',
   'durante la prueba, el código de prueba otra vez dice already_member');
 select ok(
@@ -135,12 +144,37 @@ select ok(
                             and now() + interval '7 days'
    from public.my_spaces() where tenant_id = current_setting('t.iron')::uuid),
   'my_spaces le dice a A cuándo acaba su prueba (ahora + 7 días)');
+select throws_ok(
+  $$ select public.create_trial_invite(current_setting('t.iron')::uuid, 7) $$,
+  'P0001', 'not_allowed', 'A (clienta en prueba de Iron) no puede crear un código de prueba');
+select throws_ok(
+  $$ select public.get_trial_summary(current_setting('t.norte')::uuid) $$,
+  'P0001', 'not_allowed', 'A, en prueba en Iron, no puede pedir el resumen de Norte');
 select set_config('request.jwt.claims', current_setting('t.b'), true);
 select is(public.join_tenant_with_code(current_setting('t.trial_iron')) ->> 'status', 'joined',
   'B también entra en prueba');
+
+-- Iron: C1 y C2 (2 plazas) más A y B en prueba. U entra con el normal:
+-- sin el filtro de trial_ends_at, ya serían 4 y daría plan_full.
+select set_config('request.jwt.claims', current_setting('t.u'), true);
+select is(public.join_tenant_with_code(current_setting('t.code_iron')) ->> 'status', 'joined',
+  'con 2 clientes y 2 en prueba, U entra con el código normal (las pruebas no ocupan plaza)');
+select set_config('request.jwt.claims', current_setting('t.c3'), true);
+select is(public.join_tenant_with_code(current_setting('t.code_iron')) ->> 'status', 'plan_full',
+  'con C1, C2 y U, Iron está lleno: C3 no entra con el código normal');
 select set_config('request.jwt.claims', current_setting('t.i'), true);
 select is(public.get_billing_overview(current_setting('t.iron')::uuid) -> 'seats',
   '{"used": 3, "max": 3}'::jsonb, 'las plazas usadas no cuentan a A ni a B');
+
+-- Reactivar: con C1 de baja quedan C2, U y las dos pruebas. Sin el filtro
+-- serían 4 y reactivar fallaría con plan_limit_reached.
+select public.archive_client(current_setting('t.iron')::uuid, '00000000-0000-4000-8000-0000000000d1');
+select lives_ok(
+  $$ select public.reactivate_client(current_setting('t.iron')::uuid,
+                                     '00000000-0000-4000-8000-0000000000d1') $$,
+  'con 2 clientes y 2 en prueba, la dueña puede reactivar a C1');
+select is(public.get_billing_overview(current_setting('t.iron')::uuid) -> 'seats',
+  '{"used": 3, "max": 3}'::jsonb, 'y vuelve a estar lleno');
 
 set local role postgres;
 select set_config('t.w_ana',   pg_temp.fill(current_setting('t.iron')::uuid, current_setting('t.ana')::uuid)::text, true);
@@ -204,9 +238,8 @@ select is(jsonb_array_length(current_setting('t.summary')::jsonb -> 'workouts' -
 select is(current_setting('t.summary')::jsonb -> 'body_weights',
   jsonb_build_array(jsonb_build_object('measured_on', current_date, 'weight_kg', 70)),
   'y su peso, porque dio su consentimiento');
-select is((current_setting('t.summary')::jsonb ->> 'purge_at')::timestamptz,
-  (current_setting('t.summary')::jsonb ->> 'trial_ends_at')::timestamptz + interval '7 days',
-  'la fecha de borrado es el fin de la prueba + 7 días');
+select is(current_setting('t.summary')::jsonb -> 'purge_at', 'null'::jsonb,
+  'sin el borrado automático (5.5), purge_at es null: no se promete fecha de borrado (D-5.4-6)');
 select is(public.join_tenant_with_code(current_setting('t.trial_iron')),
   '{"status": "trial_already_used"}'::jsonb, 'con la prueba caducada, el código de prueba no la repite');
 select set_config('request.jwt.claims', current_setting('t.u'), true);
@@ -256,8 +289,23 @@ select is(public.join_tenant_with_code(current_setting('t.trial_iron')),
 select is(public.join_tenant_with_code(current_setting('t.trial_norte')) ->> 'status', 'joined',
   'con Norte, B sí puede probar');
 
--- ----- Borrar la cuenta sí borra la marca de "ya probó" -----
+-- ----- Una prueba caducada no impide al dueño borrar su cuenta (D-5.4-7) -----
+select set_config('request.jwt.claims', current_setting('t.n'), true);
+select throws_ok(
+  $$ select public.delete_my_account() $$,
+  'P0001', 'owner_has_active_clients', 'con B en prueba en Norte, N no puede borrar su cuenta');
 set local role postgres;
+update public.tenant_members set trial_ends_at = now() - interval '1 day'
+where tenant_id = current_setting('t.norte')::uuid and user_id = current_setting('t.bruno')::uuid;
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.n'), true);
+select lives_ok($$ select public.delete_my_account() $$,
+  'con la prueba de B caducada, N sí puede borrar su cuenta');
+set local role postgres;
+select is((select count(*)::int from public.tenants where id = current_setting('t.norte')::uuid), 0,
+  'y Norte se borra entero');
+
+-- ----- Borrar la cuenta sí borra la marca de "ya probó" -----
 delete from auth.users where id = current_setting('t.bruno')::uuid;
 select is((select count(*)::int from public.trial_usages where user_id = current_setting('t.bruno')::uuid),
   0, 'al borrar la cuenta de B, se van sus marcas de "ya probó"');

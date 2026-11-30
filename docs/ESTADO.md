@@ -1,24 +1,28 @@
 # ESTADO DEL PROYECTO
 
 **Última actualización:** 2026-11-30
-**Fase actual:** 5 — Planes y pagos, diseñada y sin empezar (`docs/PROMPTS.md` §9, `docs/cambios/fase-5-diseno.md`, D-fase5-1 a 17). La Fase 4 tiene fusionados todos sus PR salvo este resumen (#129) y los bloqueados (4.12 y 4.13); quedan las tareas del propietario. Las Fases 0 a 3 están terminadas; el lote 3 de la Fase 3 (3.8 a 3.11, con el 3.10b) y el 3.19 también.
+**Fase actual:** 5 — Planes y pagos (`docs/PROMPTS.md` §9, `docs/cambios/fase-5-diseno.md`, D-fase5-1 a 17). Fusionado todo lo que no esperaba al propietario (5.1 a 5.4 y 5.6 a 5.11). No hechos: 5.5 (sin el OK de P5-D9 y P5-D10) y 5.12 (sin el OK de P5-D9). Bloqueados: 5.14 a 5.17. Las Fases 0 a 3 están terminadas; de la Fase 4 solo quedan los bloqueados (4.12 y 4.13) y las tareas del propietario.
 
 Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade su archivo en `docs/cambios/`, y un solo PR de Claude lo resume aquí y en `CONTEXTO.md` al cerrar cada lote. Una tarea está hecha si su archivo está en `main`. Lo anterior al 2026-11-18 está completo aquí.
 
 ## En curso
 
-- **4.11** este resumen (#129).
+- **5.13** este resumen (`docs/cambios/5.13-resumen-fase-5.md`).
 
 ## Siguiente
 
-1. **Fase 5** (`docs/PROMPTS.md` §9, D-fase5-2): carril B (5.3 → 5.6 → 5.10 → 5.11) y carril A (5.1 → 5.2 → 5.4 → 5.5 → 5.7 → 5.8 → 5.9 → 5.12 → 5.13), en serie dentro de cada uno. El 5.1, el 5.5 y el 5.12 esperan un OK escrito del propietario (P5-D9 para los críticos). 5.14 a 5.17, bloqueados por P5-x.
-2. **PR pequeño del 4.7 para iOS** (D-4.7-1): el #121 entró antes que el #126, así que falta `CFBundleURLTypes` en `ios/App/App/Info.plist` (bloque en `docs/referencia/enlaces-de-la-app/README.md`), `npx cap sync ios` y dejar `canOfferAppLink` también para iPhone.
-3. **Tareas del propietario de la Fase 4** (PROMPTS §8), por urgencia:
-   - **P4-4 · staging:** aplicar las migraciones 23 a 27 (las cuatro de `docs/cambios/4.10-staging-fase-4.md` y `20261130100000_fix_delete_account.sql` de #132) y pasar los tests (25 archivos). Hasta entonces, dejar, borrar y exportar fallan en staging.
+Ninguna tarea de agentes está lista para lanzar: todo espera al propietario.
+
+1. **Decisiones de la Fase 5** (`docs/cambios/fase-5-diseno.md`):
+   - **P5-D9 y P5-D10** (OK escrito del borrado automático y de `pg_cron`): desbloquean el **5.5**, que es lo primero después; el **5.12** solo necesita P5-D9. Sin el 5.5, una prueba caducada no se borra nunca y `purge_at` es null: **no usar códigos de prueba con pilotos reales hasta que exista**.
+   - P5-D1 a P5-D4 (tramos, precios, plan gratis, monedas e IVA) → 5.14. P5-D5 (proveedor) y P5-3 (cuenta en modo de prueba) → 5.15 y 5.16. P5-D7 → 5.17. P5-D6 y P5-D8 confirman lo propuesto.
+2. **Staging** (P4-4 y P5-5): aplicar las migraciones 23 a 31 (las cuatro de `docs/cambios/4.10-staging-fase-4.md`, la 27 de #132 y las 28 a 31 de la Fase 5) y pasar los tests (28 archivos). Los agentes no pueden hacer `supabase link`. Hasta entonces, en staging fallan dejar, borrar y exportar, y no existe nada de la Fase 5.
+3. **Tareas del propietario de la Fase 5** (PROMPTS §9): P5-1 (precios con los pilotos), P5-2 (asesor fiscal), P5-3 (cuenta de pagos de prueba, con `docs/referencia/guia-pagos.md`), P5-4 (abogado, con `docs/referencia/legal-v3/`), P5-8 (prueba completa al cerrar).
+4. **Tareas del propietario de la Fase 4** (PROMPTS §8), por urgencia:
    - **P4-9 · nombre, icono e identificador** (antes de la primera subida a Google Play), **P4-5 · Google Play** y **P4-6 · Apple** (las cuentas tardan: empezar pronto).
    - **P4-1 · Sentry**, **P4-2 · Cloudflare Pages**, **P4-3 · dominio**, **P4-7 · abogado** (con `docs/referencia/legal-para-el-abogado.md` del 4.8), **P4-8 · Google Cloud y Apple para entrar**, **P4-10 · avisos de caídas**, **P4-11 · Resend**.
    - **P4-13 · prueba completa** y **P4-12 · pilotos** (solo después de P4-7 si entran datos reales).
-4. **4.12** (Google y Apple) y **4.13** (enlaces https y email) cuando estén P4-3, P4-5, P4-6 y P4-8.
+5. **4.12** (Google y Apple) y **4.13** (enlaces https y email) cuando estén P4-3, P4-5, P4-6 y P4-8.
 
 ## Fases
 
@@ -194,11 +198,11 @@ El diseño está en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md` (D-f
 - [x] 4.5a — Proyecto de iOS y compilación en la nube (#121, D-4.5a-1 a 4)
 - [x] 4.5b — Subir a TestFlight (#124, D-4.5b-1 a 5). Funciona cuando esté P4-6.
 - [x] 4.6 — AAB firmado para Google Play (#117, D-4.6-1 a 4). Subirlo es P4-5.
-- [x] 4.7 — Enlaces `athletecore://` que abren la app (#126, D-4.7-1 a 5). Android hecho; **falta iOS** (D-4.7-1: el #121 entró antes).
+- [x] 4.7 — Enlaces `athletecore://` que abren la app (#126, D-4.7-1 a 5). Android hecho; iOS en el remate #134 (D-4.7-1: el #121 entró antes).
 - [x] 4.8 — Textos legales v2 y `/legal/delete-account` (#122, D-4.8-1 a 5). Revisarlos es P4-7.
 - [x] 4.9 — Fichas de tienda, formularios de privacidad y guía de pilotos (#115, D-4.9-1 a 8)
 - [x] 4.10 — Staging: migraciones de la Fase 4 (#128). **Solo documentado, no aplicado:** el agente no pudo enlazar la CLI; queda P4-4.
-- [ ] 4.11 — Este resumen (#129)
+- [x] 4.11 — Resumen de la Fase 4 (#129)
 - [x] Arreglos de la revisión de la fase: seguridad de `delete_my_account`, `has_health_consent` y `export_my_data`, migración 27 (#132, D-fix-borrar-cuenta-1 y 2); UX y accesibilidad de unirse, la ficha y el inicio (#130, D-fix-ux-unirse-y-ficha-1 a 3) y de "Hoy toca" y el entreno (#131, D-fix-ux-inicio-1)
 - [ ] 4.12 — Entrar con Google y Apple (D-047, D-fase4-17): espera P4-6 y P4-8
 - [ ] 4.13 — Enlaces https y entrar con enlace por email (D-039, D-051, D-fase4-16): espera P4-3, P4-5 y P4-6
@@ -208,11 +212,28 @@ El diseño está en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md` (D-f
 
 ### Fase 5 — Planes y pagos
 
-Diseñada en `docs/PROMPTS.md` §9 y `docs/cambios/fase-5-diseno.md` (#127, D-fase5-1 a 17): 13 PR de Claude en dos carriles y 4 bloqueados; todo listo para cobrar, sin cobrar todavía (D-fase5-1). Las tareas del propietario son P5-1 a P5-8 y las decisiones P5-D1 a P5-D9.
+Diseñada en `docs/PROMPTS.md` §9 y `docs/cambios/fase-5-diseno.md` (#127, D-fase5-1 a 17): 13 PR de Claude en dos carriles y 4 bloqueados; todo listo para cobrar, sin cobrar todavía (D-fase5-1). Las tareas del propietario son P5-1 a P5-8 y las decisiones P5-D1 a P5-D11; de ellas, el propietario solo ha aprobado **P5-D11** (`plan_prices` como catálogo de plataforma en ARQUITECTURA §8). Lo hecho en cada PR, en su archivo de `docs/cambios/`.
 
-- [ ] Suscripción del coach y límites por plan
-- [ ] Cobros del coach a sus clientes
-- [ ] Pruebas gratuitas del coach: código de prueba de 7 a 10 días que no gasta plazas, con topes de IA más bajos y borrado de datos a los 7 días para quien no contrata (D-ideas-5 y D-ideas-9; sustituye en parte a D-134)
+- [x] Diseño de la fase (#127, D-fase5-1 a 17). D-fase5-9 cierra "Qué ven los miembros de un negocio suspendido o cancelado" (lo hace el 5.9).
+- [x] 5.1 — BD: precios en céntimos y suscripción del negocio, migración 28 (#137, D-5.1). Cambiar plan o suscripción solo con `private.apply_subscription_change`.
+- [x] 5.2 — BD: el estado del negocio decide quién entra, migración 29 (#139, D-5.2). Con el negocio suspendido o cancelado, `is_member` deja fuera a clientes y staff; el dueño entra siempre.
+- [x] 5.3 — Dinero y plazas en `core/billing` (#138, D-5.3-1 a 3)
+- [x] 5.4 — BD: códigos de prueba y clientes en prueba, migración 30 (#142, D-5.4). Quien está en prueba no gasta plaza; `get_trial_summary` da `purge_at: null` (D-5.4-6).
+- [ ] 5.5 — Borrado automático de las pruebas que no contratan. **No hecho:** espera el OK de P5-D9 y P5-D10. Sin él, una prueba caducada no se borra nunca y no se deben usar códigos de prueba con pilotos reales.
+- [x] 5.6 — Resumen de la prueba y proyecciones prudentes (#140, D-5.6-1 a 3)
+- [x] 5.7 — Pantallas del coach: código de prueba, "En prueba" y "Cómo contactarme" (#144, D-5.7)
+- [x] 5.8 — Pantallas del cliente en prueba y pantalla de cierre (#145, D-5.8)
+- [x] 5.9 — "Plan y facturación" (`/coach/billing`), avisos del estado del negocio y pantalla "cuenta en pausa"; flag `billing_checkout` apagado, migración 31 (#146, D-5.9-1 a 7). Los precios solo en la web (D-fase5-5). En pausa, todo lleva la marca de ATHLETE CORE (D-5.9-7).
+- [x] 5.10 — Borradores legales v3 para el abogado (#141, D-5.10-1 a 3). Revisarlos es P5-4.
+- [x] 5.11 — Guía del proveedor de pagos en modo de prueba (#143, D-5.11-1 a 5). Seguirla es P5-3.
+- [ ] 5.12 — Staging: migraciones de la Fase 5. **No hecho:** espera P5-D9, y los agentes no pueden enlazar la CLI; queda P5-5 (con P4-4).
+- [ ] 5.13 — Este resumen (#147)
+- [ ] 5.14 — Precios reales: espera P5-D1 a P5-D4
+- [ ] 5.15 — Cobro con el proveedor: espera P5-3 y P5-D5
+- [ ] 5.16 — Portal de facturación y facturas: espera el 5.15
+- [ ] 5.17 — Datos de un negocio cancelado (crítico, borra datos): espera P5-D7
+- [ ] Tareas del propietario P5-1 a P5-8 y decisiones P5-D1 a P5-D10
+- [ ] Cobros del coach a sus clientes: a la Fase 6 si el propietario acepta P5-D8
 - [ ] Plan de gimnasio (D-ideas-15) y su saldo a favor para el gimnasio (D-ideas-18): después de la Fase 5, según su propio diseño
 
 ### Fase 6 — Crecimiento
@@ -236,7 +257,9 @@ Ideas aprobadas como ideas, no como diseño: se diseñan cuando llegue la fase (
 - El proyecto de staging está conectado al repositorio de GitHub (comprobación "Supabase Preview", siempre omitida). No se sabe si fue a propósito; no hace nada. Se quita en el panel de Supabase, Settings → Integrations.
 - En local, repetir muchas veces seguidas los tests de extremo a extremo agota los topes de intentos y de emails por hora, y fallan con "Demasiados intentos". Se arregla con `npm run db:reset` (D-065).
 - Los textos legales son borradores (versión 2 en el 4.8): ningún usuario real puede registrarse hasta que los revise el abogado (D-060, P4-7).
-- Staging no tiene las migraciones 23 a 27 (P4-4, `docs/cambios/4.10-staging-fase-4.md` y #132).
+- Staging no tiene las migraciones 23 a 31 (P4-4 y P5-5): las de la Fase 4 (`docs/cambios/4.10-staging-fase-4.md` y #132) y las 28 a 31 de la Fase 5.
+- **Pruebas gratuitas sin borrado** (5.5 sin hacer, P5-D9 y P5-D10 sin OK): una prueba caducada no se borra nunca y `purge_at` es null. No usar códigos de prueba con pilotos reales hasta que exista el 5.5.
+- **P-05 (pagos) sigue abierto:** el propietario no ha decidido el proveedor (P5-D5) ni dónde se contrata (P5-D6) ni los cobros del coach a sus clientes (P5-D8). La guía del 5.11 sigue la recomendación (Stripe) con una sección para otro proveedor.
 - Los agentes no pueden fusionar, instalar dependencias ni enlazar la CLI de Supabase con un proyecto en la nube: lo bloquea el clasificador de permisos. Por eso el carril A de la Fase 4 va apilado.
 - Supabase en plan gratuito (D-063): sin copias de seguridad recuperables. Hay que revisar el plan antes del primer usuario real.
 - Proteger `main` (GUIA-GIT §12) no es posible todavía: en un repositorio privado GitHub lo exige de pago (GitHub Pro, gratis con el Student Developer Pack). Mientras tanto protege el hook local que bloquea subir a `main`. Ya está activo: solo "Squash merge" y borrar la rama al fusionar.
@@ -244,6 +267,19 @@ Ideas aprobadas como ideas, no como diseño: se diseñan cuando llegue la fase (
 ## Ideas y deuda
 
 Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convertirlas antes en tarea.
+
+- **De la Fase 5** (detalle en cada `docs/cambios/5.*`):
+  - Carrera de dos códigos activos en la base de datos (D-5.7-5): `create_trial_invite` y `regenerate_invite_code` desactivan e insertan sin bloquear el negocio; la app toma el más nuevo. Cerrarla es una migración (índice único parcial o `for update`) con su test.
+  - Caché de flags sin conexión: la clave de los flags y del consentimiento lleva el acceso al negocio (`useTenantAccess`: 'member', 'trial-ended' o 'paused'; D-5.8-6 y D-5.9-6), y el 5.9 migra la clave vieja de los flags al recuperar la caché del móvil (D-5.9-1). Si la clave vuelve a cambiar, hace falta otra migración igual; un `buster` tiraría también los entrenos guardados.
+  - Con la prueba caducada o el negocio en pausa, el cliente no lee su `health_consents` (el RLS pasa por `is_member`): el perfil dice "sin permiso" y no puede retirarlo desde la app (sí con `withdraw_health_consent`). Arreglarlo es una migración (5.8 y 5.9).
+  - La pantalla de pausa no distingue suspendido de cancelado (D-fase5-9).
+  - `private.billing_events.payload` se guarda entero: el 5.15 debe guardar solo lo necesario y decidir cuánto tiempo (5.1).
+  - `export_my_data` no incluye la suscripción del negocio (5.1) ni `trial_usages` (5.4): valorarlo con el abogado.
+  - ARQUITECTURA §8 aún dice que el plan lo cambia el propietario a mano; ahora es con `private.apply_subscription_change` (5.1, zona protegida).
+  - `plans` no lo lee `anon`: una página de precios pública sin sesión necesitaría ese permiso o sacar el nombre de i18n (5.1).
+  - `supabase-tenancy-source.ts` pasa de 250 líneas (D-5.7-4).
+  - Avisar por email o notificación antes de que acabe la prueba (5.8).
+  - Unificar las preguntas de reembolsos de la v2 y la v3 cuando vuelva el abogado (5.10).
 
 - Recordatorio de las 6 horas (D-151): si se cierra sesión con un entreno abierto, la notificación ya programada sigue y puede llegar igual. Cancelarla tendría que hacerse al cerrar sesión, y eso lo lleva `core/auth`, que no conoce `workouts`.
 - Medidas en pulgadas: la pestaña "Entrenos" del coach (`workouts/coach/ClientWorkoutsTab.tsx`) aún convierte con `/ 2.54` a mano. Debería usar `formatLength` de `core/lib` (D-147).
@@ -271,7 +307,6 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 - Que los clientes vean la marca nueva al momento con la app abierta, sin tener que volver a ella (necesitaría una conexión en tiempo real).
 - Borrar solas las cuentas que llevan días sin confirmar el email.
 - Captcha en las pantallas sin sesión, si el tope de intentos por dirección IP no basta (D-052).
-- Qué ven los miembros de un negocio suspendido o cancelado (llega con los pagos, Fase 5).
 - Que el coach pueda apagar desde sus ajustes las funciones que no use (ARQUITECTURA §9).
 - Alta de un segundo coach (`staff`) en el mismo negocio.
 - Pasar a TypeScript 7 cuando el lint de TypeScript lo admita (DECISIONES D-022).
@@ -308,6 +343,7 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
 
+- 2026-11-30 — Resumen de la Fase 5 (5.13, `docs/cambios/5.13-resumen-fase-5.md`): fusionados 5.1 (#137), 5.2 (#139), 5.3 (#138), 5.4 (#142), 5.6 (#140), 5.7 (#144), 5.8 (#145), 5.9 (#146), 5.10 (#141) y 5.11 (#143), con las migraciones 28 a 31; 5.5 sin hacer (P5-D9 y P5-D10) y 5.12 (P5-D9); 5.14 a 5.17, bloqueados. Remate de iOS del 4.7 (#134) y arreglo del test de fechas (#135).
 - 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.1 a 4.10 y los arreglos de la revisión (#130, #131 y #132, este con la migración 27); 4.12 y 4.13, bloqueados; staging sin aplicar (P4-4). Diseño de la Fase 5 (#127) y CI más barato: los cambios solo de documentación se saltan la base de datos y los e2e (#123, `docs/cambios/ci-ahorrar-minutos.md`).
 - 2026-11-29 — Diseño de la Fase 4 (#112). PR 3.10b (#110) y 3.19 (#111) fusionados: la Fase 3 queda cerrada.
 

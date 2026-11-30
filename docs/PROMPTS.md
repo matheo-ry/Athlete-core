@@ -2813,7 +2813,7 @@ El diseño y sus decisiones están en `docs/cambios/fase-4-diseno.md` (D-fase4-1
 | 4. Legal y tiendas | 4.8 | Textos legales v2 y página "Borrar tu cuenta" | `feat/legal-v2` | Claude | No | `src/app/public`, `src/app/router.tsx`, `src/core/i18n/locales`, `src/core/config`, `.env.example`, `docs/referencia/` · hecho (#122) | No |
 | | 4.9 | Fichas de tienda, formularios de privacidad y guía de pilotos | `docs/tiendas-y-pilotos` | Claude | No | `docs/referencia/` · hecho (#115) | No |
 | 5. Cierre | 4.10 | Staging: migraciones de la Fase 4 | `docs/staging-fase-4` | Claude | No (staging) | Solo `docs/cambios/` · hecho (#128) | **Sí**, OK en D-fase4-1 |
-| | 4.11 | Resumen de la Fase 4 | `docs/resumen-fase-4` | Claude | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §8 | No |
+| | 4.11 | Resumen de la Fase 4 | `docs/resumen-fase-4` | Claude | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §8 · hecho (#129) | No |
 | Bloqueados | 4.12 | Entrar con Google y con Apple (D-047) | `feat/login-social` | Claude | Sí (e2e) | `src/core/auth`, `src/app/public`, `supabase/config.toml` | No · espera P4-6 y P4-8 |
 | | 4.13 | Enlaces `https` a la app y entrar con enlace por email (D-039, D-051) | `feat/enlaces-https` | Claude | No | `public/.well-known`, `android/`, `ios/`, `supabase/templates` | No · espera P4-3, P4-5 y P4-6 |
 
@@ -3406,17 +3406,17 @@ El diseño y sus decisiones están en `docs/cambios/fase-5-diseno.md` (D-fase5-1
 
 | Lote | PR | Qué hace | Rama | Quién | Base local | Carpetas que toca | Crítico D-148 |
 |---|---|---|---|---|---|---|---|
-| 1. Planes | 5.1 | BD: precios en céntimos y suscripción del negocio | `db/planes-y-suscripcion` | Claude | Sí | `supabase/` | No |
-| | 5.2 | BD: estado del negocio (pago pendiente, suspendido, cancelado) | `db/estado-del-negocio` | Claude | Sí | `supabase/` | No · revisión de seguridad (toca `is_member`) |
-| | 5.3 | Dinero y plazas en `core/billing` (solo lógica) | `feat/billing-modelo` | Claude | No | `src/core/billing` | No |
-| 2. Pruebas | 5.4 | BD: códigos de prueba y clientes en prueba | `db/pruebas-gratuitas` | Claude | Sí | `supabase/` | No |
+| 1. Planes | 5.1 | BD: precios en céntimos y suscripción del negocio | `db/planes-y-suscripcion` | Claude | Sí | `supabase/` · hecho (#137) | No |
+| | 5.2 | BD: estado del negocio (pago pendiente, suspendido, cancelado) | `db/estado-del-negocio` | Claude | Sí | `supabase/` · hecho (#139) | No · revisión de seguridad (toca `is_member`) |
+| | 5.3 | Dinero y plazas en `core/billing` (solo lógica) | `feat/billing-modelo` | Claude | No | `src/core/billing` · hecho (#138) | No |
+| 2. Pruebas | 5.4 | BD: códigos de prueba y clientes en prueba | `db/pruebas-gratuitas` | Claude | Sí | `supabase/` · hecho (#142) | No |
 | | 5.5 | BD: borrado automático de las pruebas que no contratan | `db/borrado-de-pruebas` | Claude | Sí | `supabase/` | **Sí** · espera el OK de P5-D9 |
-| | 5.6 | Resumen de la prueba y proyecciones (solo lógica) | `feat/resumen-de-prueba` | Claude | No | `progress` (`model/`) | No |
-| | 5.7 | Pantallas del coach: códigos de prueba, "En prueba" y "Cómo contactarme" | `feat/pruebas-coach` | Claude | Sí (e2e) | `clients`, `src/app/coach`, `src/core/tenancy`, `src/core/i18n/locales`, `e2e/` | No |
-| | 5.8 | Pantallas del cliente en prueba y pantalla de cierre | `feat/pruebas-cliente` | Claude | Sí (e2e) | `src/app/client`, `progress` (pantalla), `src/core/i18n/locales`, `e2e/` | No |
-| 3. Facturación | 5.9 | Pantalla "Plan y facturación" y avisos del estado del negocio | `feat/plan-y-facturacion` | Claude | Sí (e2e) | `src/core/billing`, `src/app`, `src/core/i18n/locales`, `e2e/` | No |
-| | 5.10 | Borradores legales v3: suscripción, reembolsos, pruebas e IA | `docs/legal-v3` | Claude | No | `docs/referencia/` | No |
-| | 5.11 | Guía del proveedor de pagos | `docs/guia-pagos` | Claude | No | `docs/referencia/` | No |
+| | 5.6 | Resumen de la prueba y proyecciones (solo lógica) | `feat/resumen-de-prueba` | Claude | No | `progress` (`model/`) · hecho (#140) | No |
+| | 5.7 | Pantallas del coach: códigos de prueba, "En prueba" y "Cómo contactarme" | `feat/pruebas-coach` | Claude | Sí (e2e) | `clients`, `src/app/coach`, `src/core/tenancy`, `src/core/i18n/locales`, `e2e/` · hecho (#144) | No |
+| | 5.8 | Pantallas del cliente en prueba y pantalla de cierre | `feat/pruebas-cliente` | Claude | Sí (e2e) | `src/app/client`, `progress` (pantalla), `src/core/i18n/locales`, `e2e/` · hecho (#145) | No |
+| 3. Facturación | 5.9 | Pantalla "Plan y facturación" y avisos del estado del negocio | `feat/plan-y-facturacion` | Claude | Sí (e2e) | `src/core/billing`, `src/app`, `src/core/i18n/locales`, `e2e/` · hecho (#146) | No |
+| | 5.10 | Borradores legales v3: suscripción, reembolsos, pruebas e IA | `docs/legal-v3` | Claude | No | `docs/referencia/` · hecho (#141) | No |
+| | 5.11 | Guía del proveedor de pagos | `docs/guia-pagos` | Claude | No | `docs/referencia/` · hecho (#143) | No |
 | 4. Cierre | 5.12 | Staging: migraciones de la Fase 5 | `docs/staging-fase-5` | Claude | No (staging) | Solo `docs/cambios/` | **Sí** · espera el OK de P5-D9 |
 | | 5.13 | Resumen de la Fase 5 | `docs/resumen-fase-5` | Claude | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §9 | No |
 | Bloqueados | 5.14 | Precios reales | `db/precios-reales` | Claude | Sí | `supabase/` | No · espera P5-D1 a P5-D4 |

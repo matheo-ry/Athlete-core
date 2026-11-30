@@ -1,10 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const state = vi.hoisted(() => ({ native: false, allowWebWorkouts: false }));
+type Platform = 'web' | 'android' | 'ios';
+
+const state = vi.hoisted(
+  (): { native: boolean; platform: Platform; allowWebWorkouts: boolean } => ({
+    native: false,
+    platform: 'web',
+    allowWebWorkouts: false,
+  }),
+);
 
 vi.mock('@capacitor/core', () => ({
-  Capacitor: { isNativePlatform: () => state.native },
+  Capacitor: {
+    isNativePlatform: () => state.native,
+    getPlatform: () => state.platform,
+  },
 }));
+
+/** Simula estar en una plataforma: Capacitor dice "nativa" en Android e iOS. */
+function runOn(platform: Platform): void {
+  state.platform = platform;
+  state.native = platform !== 'web';
+}
 vi.mock('../config', () => ({
   env: {
     get allowWebWorkouts() {
@@ -22,11 +39,21 @@ describe('isNativeApp', () => {
     state.native = false;
     expect(isNativeApp()).toBe(false);
   });
+
+  it.each(['android', 'ios'] as const)('en la app de %s es la app instalada', (platform) => {
+    runOn(platform);
+    expect(isNativeApp()).toBe(true);
+  });
+
+  it('en el navegador no es la app instalada', () => {
+    runOn('web');
+    expect(isNativeApp()).toBe(false);
+  });
 });
 
 describe('canLogWorkouts', () => {
   beforeEach(() => {
-    state.native = false;
+    runOn('web');
     state.allowWebWorkouts = false;
   });
 
@@ -34,6 +61,14 @@ describe('canLogWorkouts', () => {
     state.native = true;
     expect(canLogWorkouts()).toBe(true);
   });
+
+  it.each(['android', 'ios'] as const)(
+    'en la app de %s se puede registrar un entreno',
+    (platform) => {
+      runOn(platform);
+      expect(canLogWorkouts()).toBe(true);
+    },
+  );
 
   it('en el navegador no se puede (la web publicada)', () => {
     expect(canLogWorkouts()).toBe(false);

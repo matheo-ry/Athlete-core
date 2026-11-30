@@ -13,8 +13,31 @@ describe('parseEnv', () => {
       appEnv: 'local',
       supabase: { url: 'http://127.0.0.1:54321', publishableKey: 'example-public-key' },
       publicAppUrl: null,
+      supportEmail: null,
       allowWebWorkouts: false,
+      sentryDsn: null,
     });
+  });
+
+  it('el email de soporte es opcional y, si se pone, tiene que ser un email', () => {
+    expect(parseEnv({ ...SUPABASE, VITE_SUPPORT_EMAIL: 'help@example.com' }).supportEmail).toBe(
+      'help@example.com',
+    );
+    expect(parseEnv({ ...SUPABASE, VITE_SUPPORT_EMAIL: '' }).supportEmail).toBeNull();
+    expect(() => parseEnv({ ...SUPABASE, VITE_SUPPORT_EMAIL: 'not an email' })).toThrow(
+      'VITE_SUPPORT_EMAIL',
+    );
+  });
+
+  it('el DSN de Sentry es opcional: vacío significa avisos de errores apagados', () => {
+    expect(parseEnv({ ...SUPABASE, VITE_SENTRY_DSN: '' }).sentryDsn).toBeNull();
+    expect(
+      parseEnv({ ...SUPABASE, VITE_SENTRY_DSN: 'https://public@o0.ingest.de.sentry.io/0' })
+        .sentryDsn,
+    ).toBe('https://public@o0.ingest.de.sentry.io/0');
+    expect(() => parseEnv({ ...SUPABASE, VITE_SENTRY_DSN: 'not a url' })).toThrow(
+      'VITE_SENTRY_DSN',
+    );
   });
 
   it('registrar entrenos en el navegador solo se activa con la variable y fuera de un build', () => {

@@ -21,6 +21,26 @@ export function ShellNavLink({ item, layout }: ShellNavLinkProps) {
   const label = t(item.labelKey);
   const isBottom = layout === 'bottom';
 
+  if (item.disabled === true) {
+    // En gris y sin enlace: no se puede abrir (prueba terminada, PR 5.8).
+    return (
+      <div className={cn(isBottom ? 'flex-none' : 'w-full')}>
+        <span
+          role="link"
+          aria-disabled="true"
+          aria-label={label}
+          className={cn(
+            'text-muted flex cursor-not-allowed items-center rounded-full font-medium opacity-40',
+            isBottom ? 'h-11 px-3 text-sm' : 'min-h-11 gap-3 rounded-xl px-3 text-sm',
+          )}
+        >
+          <Icon name={item.icon} className="size-5 shrink-0" />
+          {isBottom ? null : <span className="whitespace-nowrap">{label}</span>}
+        </span>
+      </div>
+    );
+  }
+
   return (
     // `layout` hace que, al abrirse la etiqueta de la pestaña activa, las demás
     // se aparten deslizándose en vez de saltar.

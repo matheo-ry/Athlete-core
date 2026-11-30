@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { formatDayLabel } from '@/core/lib';
 import { HomeCardContent, collectHomeCards } from '@/core/modules';
+import { useActiveTrial, useTenancy } from '@/core/tenancy';
 import { EmptyState, PageHeader } from '@/core/ui';
 
 import { useActiveModules } from '../useActiveModules';
@@ -19,6 +20,8 @@ function riseDelay(index: number): CSSProperties {
 export function ClientHomePage() {
   const { t, i18n } = useTranslation();
   const cards = collectHomeCards(useActiveModules(), 'client');
+  const trial = useActiveTrial();
+  const { tenant } = useTenancy();
 
   return (
     <section className="flex flex-col gap-5">
@@ -27,6 +30,17 @@ export function ClientHomePage() {
         title={t('app.clientHome.title')}
         description={t('app.clientHome.description')}
       />
+      {trial.kind === 'trial' ? (
+        // Discreto: una línea, sin alarma (D-ideas-9, PR 5.8).
+        <p role="status" className="bg-accent-soft rounded-xl px-3 py-2.5 text-sm">
+          {trial.daysLeft === 0
+            ? t('app.clientHome.trialLastDay', { coach: tenant?.name ?? '' })
+            : t('app.clientHome.trialDaysLeft', {
+                coach: tenant?.name ?? '',
+                count: trial.daysLeft,
+              })}
+        </p>
+      ) : null}
       {cards.length === 0 ? (
         // Sin módulos con tarjeta (o todos apagados por flag), la pantalla no queda en blanco.
         <EmptyState

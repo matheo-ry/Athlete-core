@@ -31,6 +31,9 @@ describe('parseJoinResult', () => {
     expect(parseJoinResult({ status: 'plan_full' })).toEqual({ status: 'plan_full' });
     expect(parseJoinResult({ status: 'archived' })).toEqual({ status: 'archived' });
     expect(parseJoinResult({ status: 'tenant_inactive' })).toEqual({ status: 'tenant_inactive' });
+    expect(parseJoinResult({ status: 'trial_already_used' })).toEqual({
+      status: 'trial_already_used',
+    });
     expect(parseJoinResult({ status: 'joined' })).toEqual({ status: 'error' });
   });
 });

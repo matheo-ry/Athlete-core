@@ -40,6 +40,9 @@ export type {
   SaveContactLinkResult,
   TrialInvite,
 } from './trial-and-contact';
+export { trialStatus } from './trial-status';
+export type { TrialStatus } from './trial-status';
+export { useActiveTrial } from './useActiveTrial';
 export {
   useContactLink,
   useCreateTrialInvite,

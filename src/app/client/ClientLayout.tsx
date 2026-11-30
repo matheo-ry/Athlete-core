@@ -1,23 +1,32 @@
 import { Outlet, useLocation } from 'react-router';
 
 import { cn } from '@/core/lib';
-import { HealthConsentPromptProvider } from '@/core/tenancy';
+import { HealthConsentPromptProvider, useActiveTrial } from '@/core/tenancy';
+import { TrialClosingScreen } from '@/modules';
 
 import { BottomNav } from '../BottomNav';
 import { BrandMark } from '../BrandMark';
-import { useShellNav } from '../useShellNav';
+import { useShellNav, useTrialEndedNav } from '../useShellNav';
 import { HealthConsentDialog } from './HealthConsentDialog';
 
 /**
  * Carcasa del perfil CLIENTE: pensada para móvil y para usarse en mitad de un
  * entreno. Barra inferior flotante siempre, contenido en una columna
  * (ARQUITECTURA §7).
+ *
+ * Con la prueba gratuita terminada (PR 5.8), la base de datos ya no le deja
+ * leer nada del negocio: en vez de cualquier pantalla sale la de cierre, y la
+ * barra se ve en gris salvo el inicio y el perfil (cuenta, datos y salir).
  */
 export function ClientLayout() {
   const items = useShellNav('client');
+  const trialEndedItems = useTrialEndedNav();
+  const trial = useActiveTrial();
   const { pathname } = useLocation();
+  const trialEnded = trial.kind === 'ended';
+  const showClosing = trialEnded && !pathname.startsWith('/client/profile');
   // Entrenando, la pantalla es solo para las series y el descanso: sin barra.
-  const isTraining = pathname.startsWith('/client/workout');
+  const isTraining = !trialEnded && pathname.startsWith('/client/workout');
 
   return (
     <HealthConsentPromptProvider>
@@ -36,11 +45,11 @@ export function ClientLayout() {
         >
           {/* Cada pantalla entra con un pequeño ascenso; al cambiar de ruta, de nuevo. */}
           <div key={pathname} className="animate-rise">
-            <Outlet />
+            {showClosing ? <TrialClosingScreen /> : <Outlet />}
           </div>
         </main>
-        {isTraining ? null : <BottomNav items={items} />}
-        <HealthConsentDialog />
+        {isTraining ? null : <BottomNav items={trialEnded ? trialEndedItems : items} />}
+        {trialEnded ? null : <HealthConsentDialog />}
       </div>
     </HealthConsentPromptProvider>
   );

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLanguage } from '@/core/i18n';
-import { useTenantMembers } from '@/core/tenancy';
+import { useTenancy, useTenantMembers } from '@/core/tenancy';
 import {
   Card,
   EmptyState,
@@ -32,6 +32,7 @@ const TABS: readonly ClientTab[] = ['active', 'archived'];
 export function ClientListPage() {
   const { t } = useTranslation();
   const language = useLanguage();
+  const { tenant } = useTenancy();
   const members = useTenantMembers();
   const [tab, setTab] = useState<ClientTab>('active');
   const [query, setQuery] = useState('');
@@ -50,7 +51,8 @@ export function ClientListPage() {
         <InviteCodeCard />
       </div>
 
-      <TrialCodeCard />
+      {/* `key`: al cambiar de negocio, la tarjeta no arrastra la elección del anterior. */}
+      {tenant !== null ? <TrialCodeCard key={tenant.id} /> : null}
 
       <div role="group" aria-label={t('clients.list.tabsLabel')} className={SEGMENTED_GROUP_CLASS}>
         {TABS.map((option) => (

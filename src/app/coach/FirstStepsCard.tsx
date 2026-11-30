@@ -2,7 +2,8 @@ import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { countActiveClients, useTenancy, useTenantMembers } from '@/core/tenancy';
+import { useTenancy, useTenantMembers } from '@/core/tenancy';
+import type { TenantMember } from '@/core/tenancy';
 import { Card } from '@/core/ui';
 
 const STEPS = [
@@ -10,16 +11,22 @@ const STEPS = [
   { to: '/coach/settings', title: 'brand', hint: 'brandHint' },
 ] as const;
 
+/** ¿Ya tiene algún cliente activo, también en prueba? (D-5.7-6) */
+function hasAnyActiveClient(members: readonly TenantMember[]): boolean {
+  return members.some((member) => member.role === 'client' && member.status === 'active');
+}
+
 /**
  * "Primeros pasos" en el inicio del coach (D-049): compartir el código y
- * personalizar la marca. Desaparece cuando tiene su primer cliente activo.
+ * personalizar la marca. Desaparece con su primer cliente activo, también si
+ * está en prueba: ya ha compartido un código (D-5.7-6).
  */
 export function FirstStepsCard() {
   const { t } = useTranslation();
   const { role } = useTenancy();
   const members = useTenantMembers();
 
-  if (role !== 'owner' || members.data === undefined || countActiveClients(members.data) > 0) {
+  if (role !== 'owner' || members.data === undefined || hasAnyActiveClient(members.data)) {
     return null;
   }
 

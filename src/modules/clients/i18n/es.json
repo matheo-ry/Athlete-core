@@ -102,6 +102,7 @@
     "current": "Prueba de {{count}} días",
     "change": "Nuevo código de prueba",
     "changeHint": "El código de prueba actual dejará de valer. Quien ya está en prueba la conserva.",
-    "shareTitle": "Prueba {{name}} en ATHLETE CORE"
+    "shareTitle": "Prueba {{name}} en ATHLETE CORE",
+    "noneYet": "Aún no hay código de prueba. Lo crea el dueño del negocio."
   }
 }

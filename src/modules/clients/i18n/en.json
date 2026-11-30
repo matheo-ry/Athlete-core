@@ -102,6 +102,7 @@
     "current": "{{count}}-day trial",
     "change": "New trial code",
     "changeHint": "The current trial code will stop working. People already on a trial keep it.",
-    "shareTitle": "Try {{name}} on ATHLETE CORE"
+    "shareTitle": "Try {{name}} on ATHLETE CORE",
+    "noneYet": "No trial code yet. The business owner creates it."
   }
 }

@@ -55,6 +55,48 @@ describe('código de prueba y clientes en prueba (PR 5.7)', () => {
     expect(screen.queryByText(/deleted|delete/i)).toBeNull();
   });
 
+  it('el staff, sin código de prueba, lee que lo crea el dueño y no puede crearlo', async () => {
+    const auth = createFakeAuthService({ signedInAs: 'coach@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+      memberships: {
+        'coach@example.test': [
+          {
+            tenantId: TEST_TENANTS.norte.id,
+            role: 'staff',
+            status: 'active',
+            joinedAt: '2026-11-01T10:00:00Z',
+            tenantName: TEST_TENANTS.norte.name,
+            tenant: TEST_TENANTS.norte,
+          },
+        ],
+      },
+    });
+    await renderApp('/coach/clients', { auth, tenancy });
+
+    expect(
+      await screen.findByText('No trial code yet. The business owner creates it.'),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Create trial code' })).toBeNull();
+  });
+
+  it('con todos sus clientes en prueba, "Primeros pasos" también desaparece (D-5.7-6)', async () => {
+    const soon = new Date(Date.now() + 7 * DAY_MS).toISOString();
+    const auth = createFakeAuthService({ signedInAs: 'norte-coach@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+      trialEnds: {
+        [`${TEST_TENANTS.norte.id}/norte-client@example.test`]: soon,
+        [`${TEST_TENANTS.norte.id}/dual@example.test`]: soon,
+      },
+    });
+    await renderApp('/coach', { auth, tenancy });
+
+    expect(await screen.findByRole('heading', { name: 'Coach dashboard' })).toBeVisible();
+    await screen.findAllByText('Norte Strength');
+    expect(screen.queryByRole('heading', { name: 'First steps' })).toBeNull();
+  });
+
   it('una clienta no ve la pantalla de clientes del coach', async () => {
     await renderAppAs('client@example.test', '/coach/clients');
 

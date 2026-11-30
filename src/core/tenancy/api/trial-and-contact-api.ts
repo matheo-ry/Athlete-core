@@ -19,7 +19,11 @@ interface RpcError {
   message?: string;
 }
 
-/** El código de prueba activo del negocio, o null. Lo ve su coach (owner o staff). */
+/**
+ * El código de prueba activo del negocio, o null. Lo ve su coach (owner o staff).
+ * Si por una carrera hubiera dos activos, vale el más nuevo: con `maybeSingle()`
+ * a secas, dos filas dejarían la tarjeta en error para siempre (D-5.7-5).
+ */
 export async function fetchTrialInvite(tenantId: string): Promise<TrialInvite | null> {
   const { data, error } = await getSupabaseClient()
     .from('tenant_invites')
@@ -27,6 +31,8 @@ export async function fetchTrialInvite(tenantId: string): Promise<TrialInvite | 
     .eq('tenant_id', tenantId)
     .eq('is_active', true)
     .not('trial_days', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(1)
     .maybeSingle();
   if (error !== null) {
     throw new Error(`Could not load trial invite: ${error.code}`);

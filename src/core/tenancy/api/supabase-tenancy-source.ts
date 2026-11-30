@@ -93,7 +93,8 @@ export function createSupabaseTenancySource(): TenancySource {
       return parseMembers(members.data, profiles.data);
     },
 
-    // Solo el normal: el de prueba (trial_days) va aparte (PR 5.4).
+    // Solo el normal: el de prueba (trial_days) va aparte (PR 5.4). Si por una
+    // carrera hubiera dos activos, vale el más nuevo (D-5.7-5).
     async getInviteCode(tenantId) {
       const { data, error } = await getSupabaseClient()
         .from('tenant_invites')
@@ -101,6 +102,8 @@ export function createSupabaseTenancySource(): TenancySource {
         .eq('tenant_id', tenantId)
         .eq('is_active', true)
         .is('trial_days', null)
+        .order('created_at', { ascending: false })
+        .limit(1)
         .maybeSingle();
       if (error !== null) {
         throw new Error(`Could not load invite code: ${error.code}`);

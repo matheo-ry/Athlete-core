@@ -95,6 +95,10 @@ export function TrialCodeCard() {
           />
         ) : null}
 
+        {invite === null && !isOwner ? (
+          <p className="text-muted text-sm">{t('clients.trialCode.noneYet')}</p>
+        ) : null}
+
         {notice !== null ? (
           <p role="status" className="text-muted text-sm">
             {t(`clients.code.${notice}`)}

@@ -48,6 +48,8 @@ Al terminar tendrás:
 5. **Product tax code:** "Software as a service (SaaS) - business use".
 6. En **Settings** → **Billing** → **Customer information**: activa pedir el **número de IVA** (Tax ID) al pagar. Así un coach con NIF intracomunitario no paga IVA de otro país (inversión del sujeto pasivo). Confírmalo con el asesor (P5-2).
 
+> **Lo que hace el panel y lo que hace el código.** Estos ajustes dejan Stripe Tax listo, pero en un pago creado por código (una sesión de **Checkout**, como la que abre la función `billing-checkout` del 5.15) el IVA automático y pedir el número de IVA **se activan en cada sesión**, con `automatic_tax[enabled]` y `tax_id_collection[enabled]`. Eso lo hace el agente del 5.15; tú solo tienes que activar Stripe Tax, la dirección de origen y los registros (pasos 1, 2 y 4). Si al comprobar (paso 10) el pago no suma IVA o no pide el número de IVA, díselo al agente.
+
 ## 5. Un producto por plan, un precio por intervalo y moneda
 
 La app guarda los precios en la tabla `plan_prices` (PR 5.1): **una fila por plan, intervalo (mensual o anual) y moneda**, en céntimos. En Stripe tienes que crear **lo mismo**: un producto por plan de pago y, dentro, un precio por cada fila.
@@ -138,7 +140,11 @@ Usa siempre las **tarjetas de prueba** que publica Stripe en su documentación (
 4. En Stripe → **Developers** → **Webhooks** → tu webhook: los eventos salen con **200** (correcto). Si sale otro número, pásale al agente el **nombre del evento** y el número, no su contenido.
 5. Repite con la tarjeta de prueba de **pago rechazado**: el plan no cambia.
 6. **Cancelación:** desde "Gestionar mi suscripción" cancela. El plan sigue hasta el final del periodo y la app lo dice.
-7. **Pago pendiente y suspensión:** en Stripe, abre el cliente → la suscripción → cambia la tarjeta por la de prueba que **falla en los cobros siguientes** y usa el **reloj de pruebas** (Test clocks) para adelantar el tiempo. El negocio pasa a "Pago pendiente" y, al acabar los reintentos, a "Suspendido": sus clientes no entran y el coach sí.
+7. **Pago pendiente y suspensión.** Hace falta adelantar el tiempo, y Stripe **no deja meter en un reloj de pruebas** (Test clock) a un cliente que ya existe, como el del pago del paso 3. Hay que empezar por el reloj. Elige una de estas dos formas:
+   - **Desde el panel (tú):** **Billing** → **Subscriptions** → **Test clocks** (o "Simulations") → **Create a test clock**. **Dentro del reloj**, crea un cliente con la tarjeta de prueba que **falla en los cobros siguientes** y una suscripción a un precio de prueba, con los **metadatos** que use la función del 5.15 para saber de qué negocio es (propuesta: `tenant_id` = el identificador de un negocio de prueba de staging; el agente del 5.15 te dirá la clave y el valor exactos). Después **avanza el reloj** hasta la siguiente renovación y sigue avanzando por los reintentos.
+   - **Con la terminal (el agente del 5.15):** Stripe CLI dispara los eventos de impago (`stripe trigger invoice.payment_failed` y los cambios de la suscripción) contra el webhook de staging. Lo hace el agente en su PR, con los mismos metadatos.
+
+   El negocio de prueba pasa a "Pago pendiente" y, al acabar los reintentos, a "Suspendido": sus clientes no entran y el coach sí. Al pagar con una tarjeta buena, vuelve a "Al día" sin perder nada.
 8. **En la app del móvil:** como coach, "Plan y facturación" enseña el plan y las plazas, sin precios, botones ni enlaces de pago (D-fase5-5).
 9. **Repetir un aviso:** en el webhook, **Resend** sobre un evento ya recibido. El plan no cambia dos veces (D-fase5-7).
 

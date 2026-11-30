@@ -24,7 +24,7 @@ Cómo abre la app instalada un enlace de invitación (D-051 y D-fase4-16). Lo es
 
   `CFBundleURLName` es el identificador de la app (P4-9). Después, `npx cap sync ios`.
 - **La app** (`src/core/native/app-links.ts`) solo acepta las rutas de una lista (hoy, `/join` con un código de 6 a 10 letras o números). Lo demás se ignora y queda un aviso en el registro, sin la URL.
-- **En la web de un móvil,** `/join?code=XXXX` enseña "¿Tienes la app? Ábrela" con el enlace `athletecore://`. En el ordenador y dentro de la app no sale.
+- **En la web de un Android,** `/join?code=XXXX` enseña "¿Tienes la app? Ábrela" con el enlace `athletecore://`. En el ordenador, en iPhone y dentro de la app no sale. Cuando se añada el bloque de iOS, hay que dejar que salga también en iPhone (`canOfferAppLink` en `src/core/native/app-links.ts`).
 
 Probarlo en un Android con la app instalada (con `adb`):
 

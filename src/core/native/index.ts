@@ -3,7 +3,7 @@ export {
   APP_SCHEME,
   appJoinLink,
   appLinkPath,
-  isMobileBrowser,
+  canOfferAppLink,
   listenToAppLinks,
 } from './app-links';
 export { getDeviceId } from './device-id';

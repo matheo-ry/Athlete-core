@@ -6,9 +6,11 @@ import type {
   HealthConsentState,
   InvitePreview,
   JoinResult,
+  LeaveCoachResult,
   MemberActionResult,
   Membership,
   PlanLimit,
+  PurgeClientResult,
   SaveLogoResult,
   TenancySource,
   Tenant,
@@ -298,6 +300,52 @@ export function createFakeTenancySource({
 
     archiveClient: (tenantId, userId) => changeStatus(tenantId, userId, 'archived'),
     reactivateClient: (tenantId, userId) => changeStatus(tenantId, userId, 'active'),
+
+    // Como leave_coach: solo un cliente activo; el dueño no puede (D-fase4-7).
+    leaveCoach(tenantId): Promise<LeaveCoachResult> {
+      const email = currentEmail() ?? '';
+      const list = store.get(email) ?? [];
+      const own = list.find((membership) => membership.tenantId === tenantId);
+      if (own?.role === 'owner') {
+        return Promise.resolve('owner_cannot_leave');
+      }
+      if (own === undefined || own.role !== 'client' || own.status !== 'active') {
+        return Promise.resolve('not_found');
+      }
+      store.set(
+        email,
+        list.map((membership) =>
+          membership === own ? { ...membership, status: 'archived', tenant: null } : membership,
+        ),
+      );
+      return Promise.resolve('ok');
+    },
+
+    // Como purge_client_data: solo el dueño y solo con clientes dados de baja (D-fase4-8).
+    purgeClient(tenantId, userId): Promise<PurgeClientResult> {
+      const isOwner = (store.get(currentEmail() ?? '') ?? []).some(
+        (membership) => membership.tenantId === tenantId && membership.role === 'owner',
+      );
+      if (!isOwner) {
+        return Promise.resolve('not_allowed');
+      }
+      const email = userId.replace(/^user-/, '');
+      const list = store.get(email) ?? [];
+      const target = list.find(
+        (membership) => membership.tenantId === tenantId && membership.role === 'client',
+      );
+      if (target === undefined) {
+        return Promise.resolve('not_found');
+      }
+      if (target.status === 'active') {
+        return Promise.resolve('client_is_active');
+      }
+      store.set(
+        email,
+        list.filter((membership) => membership !== target),
+      );
+      return Promise.resolve('ok');
+    },
 
     // Como create_tenant: un negocio por dueño, nombre de 2 a 40, condiciones
     // aceptadas; plan free (3 plazas) y la marca con el nombre (D-049).

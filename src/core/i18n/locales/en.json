@@ -96,7 +96,7 @@
       "description": "You don't belong to any coach yet. Enter the code your coach gave you.",
       "createBusiness": "Create my business",
       "lostAccessTitle": "You no longer have access to {{name}}",
-      "lostAccessDescription": "Your coach has removed you. If you want to keep training with them, ask them to reactivate you. You can also enter another coach's code or create your own business."
+      "lostAccessDescription": "You're not active with this coach. If you want to train with them again, ask them to reactivate you. You can also enter another coach's code or create your business."
     },
     "join": {
       "title": "Join your coach",
@@ -111,10 +111,11 @@
       "errors": {
         "invalidCode": "This code doesn't exist or is no longer valid. Ask your coach for the current code.",
         "planFull": "Your coach has no free spots right now. Let them know so they can make room for you.",
-        "archived": "Your coach has removed you. Ask them to reactivate you.",
+        "archived": "You're not active with this coach. Ask them to reactivate you.",
         "ownBusiness": "This is your own business's code."
       },
-      "back": "Back"
+      "back": "Back",
+      "openInApp": "Have the app? Open it"
     },
     "notFound": {
       "title": "Page not found",
@@ -202,7 +203,8 @@
       "title": "Train with your coach",
       "description": "Enter the code your coach gave you to get started.",
       "haveAccount": "Already have an account? Sign in",
-      "isCoach": "Are you a coach? Create your business"
+      "isCoach": "Are you a coach? Create your business",
+      "accountDeleted": "Your account has been deleted."
     },
     "inviteForm": {
       "label": "Your coach's code",
@@ -257,7 +259,34 @@
       "legalTitle": "Legal",
       "terms": "Terms of use",
       "privacy": "Privacy policy",
-      "poweredBy": "Powered by ATHLETE CORE"
+      "poweredBy": "Powered by ATHLETE CORE",
+      "export": {
+        "title": "Download my data",
+        "description": "A file (JSON) with everything of yours in the app: profile, spaces, consents, workouts, weight, measurements and programs. Nothing from other people.",
+        "button": "Download my data",
+        "preparing": "Preparing…",
+        "done": "Your data is ready.",
+        "fileName": "athlete-core-my-data"
+      },
+      "delete": {
+        "title": "Delete account",
+        "button": "Delete my account",
+        "explanation": "This deletes your account and your data for good:",
+        "whatClient": "Your workouts, weight, measurements, notes and setups with every coach.",
+        "whatOwner": "Your business, with its programs, exercises, brand and the data of your removed clients.",
+        "whatAccount": "Your profile and your access to the app.",
+        "noUndo": "It cannot be undone. If you want a copy, download your data first.",
+        "passwordLabel": "Your password",
+        "passwordRequired": "Type your password to confirm.",
+        "confirm": "Delete my account for good",
+        "deleting": "Deleting…",
+        "cancel": "Cancel",
+        "goToClients": "Go to Clients",
+        "errors": {
+          "wrongPassword": "The password is not correct.",
+          "activeClients": "First remove your clients: you still have active clients in your business."
+        }
+      }
     },
     "changePassword": {
       "title": "Change password",
@@ -278,7 +307,20 @@
       "roleClient": "Client",
       "current": "You're here",
       "addCoach": "Add a coach with a code",
-      "createBusiness": "Create my business"
+      "createBusiness": "Create my business",
+      "leave": {
+        "button": "Leave this coach",
+        "listLabel": "Your coaches",
+        "confirm": "You will lose access to {{name}}. To come back, they will have to reactivate you.",
+        "pendingUploads": "You have workouts with this coach that haven't been uploaded. If you leave, they will be lost.",
+        "confirmYes": "Yes, leave {{name}}",
+        "leaving": "Leaving…",
+        "cancel": "Cancel",
+        "errors": {
+          "ownerCannotLeave": "You can't leave your own business.",
+          "notFound": "You're no longer an active client of this coach."
+        }
+      }
     },
     "brand": {
       "title": "Brand",

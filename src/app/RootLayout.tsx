@@ -3,11 +3,13 @@ import { Outlet } from 'react-router';
 
 import { OfflineBanner } from '@/core/ui';
 
+import { AppLinkListener } from './AppLinkListener';
 import { ModuleServices } from './ModuleServices';
 
 /**
  * Marco común a todas las rutas. `MotionConfig` hace que todas las animaciones
- * de la app respeten "reducir movimiento" del sistema.
+ * de la app respeten "reducir movimiento" del sistema. `AppLinkListener` lleva
+ * los enlaces `athletecore://` a su pantalla en la app instalada (D-fase4-16).
  */
 export function RootLayout() {
   return (
@@ -21,6 +23,7 @@ export function RootLayout() {
         </div>
         <Outlet />
         <ModuleServices />
+        <AppLinkListener />
       </div>
     </MotionConfig>
   );

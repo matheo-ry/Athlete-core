@@ -6,14 +6,17 @@ import { LanguageSwitcher } from '@/core/i18n';
 import { Card, ErrorState, Spinner } from '@/core/ui';
 
 import { ChangePasswordForm } from './ChangePasswordForm';
+import { DeleteAccountSection } from './DeleteAccountSection';
+import { DownloadMyDataButton } from './DownloadMyDataButton';
 import { ProfileNameForm } from './ProfileNameForm';
 import { SignOutButton } from './SignOutButton';
 import { WeightUnitChoice } from './WeightUnitChoice';
 
 /**
  * "Mi cuenta" (D-058): nombre, idioma, unidad de peso, el email (solo se ve),
- * cambiar la contraseña, los textos legales y cerrar sesión. La usan el perfil
- * del cliente y los ajustes del coach.
+ * cambiar la contraseña, descargar mis datos y borrar la cuenta (D-fase4-9 y
+ * D-fase4-10), los textos legales y cerrar sesión. La usan el perfil del
+ * cliente y los ajustes del coach.
  */
 export function AccountSection() {
   const { t } = useTranslation();
@@ -47,6 +50,8 @@ export function AccountSection() {
 
         <ChangePasswordForm />
 
+        <DownloadMyDataButton />
+
         <nav aria-label={t('app.account.legalTitle')} className="flex flex-wrap gap-4 text-sm">
           <Link to="/legal/terms" className="text-primary-readable underline">
             {t('app.account.terms')}
@@ -57,6 +62,8 @@ export function AccountSection() {
         </nav>
 
         <SignOutButton />
+
+        <DeleteAccountSection />
       </div>
     </Card>
   );

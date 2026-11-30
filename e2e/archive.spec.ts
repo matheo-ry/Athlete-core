@@ -50,7 +50,7 @@ test('la coach da de baja a un cliente, que pierde el acceso, y lo reactiva', as
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Join' }).click();
   await expect(page.getByRole('alert')).toHaveText(
-    'Your coach has removed you. Ask them to reactivate you.',
+    "You're not active with this coach. Ask them to reactivate you.",
   );
   await signOut(page);
 

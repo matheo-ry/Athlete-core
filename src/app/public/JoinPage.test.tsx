@@ -108,7 +108,7 @@ describe('primera pantalla y unirse con código (PR 1.9)', () => {
     await user.click(await screen.findByRole('button', { name: 'Join' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Your coach has removed you. Ask them to reactivate you.',
+      "You're not active with this coach. Ask them to reactivate you.",
     );
   });
 

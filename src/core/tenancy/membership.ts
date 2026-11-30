@@ -28,6 +28,13 @@ export interface Membership {
 export type MemberActionResult =
   'ok' | 'plan_full' | 'not_allowed' | 'not_found' | 'offline' | 'error';
 
+/** Dejar a un coach (D-fase4-7). El dueño no puede dejar su propio negocio. */
+export type LeaveCoachResult = 'ok' | 'owner_cannot_leave' | 'not_found' | 'offline' | 'error';
+
+/** Borrar para siempre a un cliente dado de baja (D-fase4-8). */
+export type PurgeClientResult =
+  'ok' | 'client_is_active' | 'not_allowed' | 'not_found' | 'offline' | 'error';
+
 /** De dónde salen los espacios. En la app, de Supabase; en los tests, de una lista falsa. */
 import type { TenantSettings } from './tenant-settings';
 
@@ -50,6 +57,10 @@ export interface TenancySource {
   archiveClient(tenantId: string, userId: string): Promise<MemberActionResult>;
   /** Reactivar a un cliente, si hay plaza en el plan (D-055). Solo el dueño. */
   reactivateClient(tenantId: string, userId: string): Promise<MemberActionResult>;
+  /** El que llama deja a ese coach: queda dado de baja (D-fase4-7). Solo un cliente activo. */
+  leaveCoach(tenantId: string): Promise<LeaveCoachResult>;
+  /** Borra para siempre los datos de un cliente dado de baja en ese negocio (D-fase4-8). Solo el dueño. */
+  purgeClient(tenantId: string, userId: string): Promise<PurgeClientResult>;
   /** Crear el negocio del usuario, que pasa a ser su dueño (D-049 y D-060). */
   createBusiness(name: string, coachTermsVersion: string): Promise<CreateBusinessResult>;
   /** Los ajustes del negocio (D-076). Los lee cualquier miembro. */

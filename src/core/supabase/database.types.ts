@@ -440,6 +440,51 @@ export type Database = {
           },
         ];
       };
+      plan_prices: {
+        Row: {
+          amount_cents: number;
+          billing_interval: string;
+          created_at: string;
+          currency: string;
+          id: string;
+          is_active: boolean;
+          plan: string;
+          provider_price_id: string | null;
+          tax_behavior: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          billing_interval: string;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          is_active?: boolean;
+          plan: string;
+          provider_price_id?: string | null;
+          tax_behavior?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          billing_interval?: string;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          is_active?: boolean;
+          plan?: string;
+          provider_price_id?: string | null;
+          tax_behavior?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'plan_prices_plan_fkey';
+            columns: ['plan'];
+            isOneToOne: false;
+            referencedRelation: 'plans';
+            referencedColumns: ['key'];
+          },
+        ];
+      };
       plans: {
         Row: {
           key: string;
@@ -1098,6 +1143,74 @@ export type Database = {
           },
         ];
       };
+      tenant_subscriptions: {
+        Row: {
+          billing_interval: string | null;
+          cancel_at_period_end: boolean;
+          currency: string | null;
+          current_period_end: string | null;
+          id: string;
+          plan: string;
+          provider: string | null;
+          provider_customer_id: string | null;
+          provider_subscription_id: string | null;
+          status: string;
+          tenant_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          billing_interval?: string | null;
+          cancel_at_period_end?: boolean;
+          currency?: string | null;
+          current_period_end?: string | null;
+          id?: string;
+          plan?: string;
+          provider?: string | null;
+          provider_customer_id?: string | null;
+          provider_subscription_id?: string | null;
+          status?: string;
+          tenant_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          billing_interval?: string | null;
+          cancel_at_period_end?: boolean;
+          currency?: string | null;
+          current_period_end?: string | null;
+          id?: string;
+          plan?: string;
+          provider?: string | null;
+          provider_customer_id?: string | null;
+          provider_subscription_id?: string | null;
+          status?: string;
+          tenant_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tenant_subscriptions_plan_fkey';
+            columns: ['plan'];
+            isOneToOne: false;
+            referencedRelation: 'plans';
+            referencedColumns: ['key'];
+          },
+          {
+            foreignKeyName: 'tenant_subscriptions_tenant_id_fkey';
+            columns: ['tenant_id'];
+            isOneToOne: true;
+            referencedRelation: 'tenant_effective_features';
+            referencedColumns: ['tenant_id'];
+          },
+          {
+            foreignKeyName: 'tenant_subscriptions_tenant_id_fkey';
+            columns: ['tenant_id'];
+            isOneToOne: true;
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       tenants: {
         Row: {
           branding: NonNullable<Json>;
@@ -1481,6 +1594,7 @@ export type Database = {
       };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       generate_invite_code: { Args: Record<PropertyKey, never>; Returns: string };
+      get_billing_overview: { Args: { p_tenant_id: string }; Returns: Json };
       grant_health_consent: {
         Args: { p_tenant: string; p_text_version: string };
         Returns: undefined;

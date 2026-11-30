@@ -1,20 +1,24 @@
 # ESTADO DEL PROYECTO
 
-**Última actualización:** 2026-11-24
-**Fase actual:** 3 — Entreno y progreso, en construcción (diseño en D-115 a D-137). La Fase 2 terminó y se fusionó entera en `main`. Lote 3 casi cerrado: queda el 3.10b (3.10, 3.11 y 3.17 fusionados el 2026-11-24).
+**Última actualización:** 2026-11-30
+**Fase actual:** 5 — Planes y pagos, diseñada y sin empezar (`docs/PROMPTS.md` §9, `docs/cambios/fase-5-diseno.md`, D-fase5-1 a 17). La Fase 4 tiene fusionados todos sus PR salvo este resumen (#129) y los bloqueados (4.12 y 4.13); quedan las tareas del propietario. Las Fases 0 a 3 están terminadas; el lote 3 de la Fase 3 (3.8 a 3.11, con el 3.10b) y el 3.19 también.
 
 Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade su archivo en `docs/cambios/`, y un solo PR de Claude lo resume aquí y en `CONTEXTO.md` al cerrar cada lote. Una tarea está hecha si su archivo está en `main`. Lo anterior al 2026-11-18 está completo aquí.
 
 ## En curso
 
-- Nada en curso.
+- **4.11** este resumen (#129).
 
 ## Siguiente
 
-1. **Diseño de la Fase 4 — Pilotos** (sección "Fase 4" más abajo). Antes, se cierra el lote 3 con **PR 3.10b — Nota final del entreno** (D-ideas-10, Gemini, con migración).
-2. Después del lote 3: **PR 3.19 — Series de calentamiento** (D-ideas-2, Gemini, con migración; sustituye en parte a D-119).
-3. El propietario dio por buenas, por ahora, la lista de `docs/referencia/biblioteca-ejercicios.md` y las rutinas de ejemplo. Se pueden retocar más adelante.
-4. Deuda abierta del rediseño: claves i18n sin uso `app.clientHome.coachLabel` y `app.coachHome.businessLabel` (`docs/cambios/ux-5-ajustes.md`). Pasar la batería e2e completa tras UX 5 (no se hizo entera).
+1. **Fase 5** (`docs/PROMPTS.md` §9, D-fase5-2): carril B (5.3 → 5.6 → 5.10 → 5.11) y carril A (5.1 → 5.2 → 5.4 → 5.5 → 5.7 → 5.8 → 5.9 → 5.12 → 5.13), en serie dentro de cada uno. El 5.1, el 5.5 y el 5.12 esperan un OK escrito del propietario (P5-D9 para los críticos). 5.14 a 5.17, bloqueados por P5-x.
+2. **PR pequeño del 4.7 para iOS** (D-4.7-1): el #121 entró antes que el #126, así que falta `CFBundleURLTypes` en `ios/App/App/Info.plist` (bloque en `docs/referencia/enlaces-de-la-app/README.md`), `npx cap sync ios` y dejar `canOfferAppLink` también para iPhone.
+3. **Tareas del propietario de la Fase 4** (PROMPTS §8), por urgencia:
+   - **P4-4 · staging:** aplicar las migraciones 23 a 27 (las cuatro de `docs/cambios/4.10-staging-fase-4.md` y `20261130100000_fix_delete_account.sql` de #132) y pasar los tests (25 archivos). Hasta entonces, dejar, borrar y exportar fallan en staging.
+   - **P4-9 · nombre, icono e identificador** (antes de la primera subida a Google Play), **P4-5 · Google Play** y **P4-6 · Apple** (las cuentas tardan: empezar pronto).
+   - **P4-1 · Sentry**, **P4-2 · Cloudflare Pages**, **P4-3 · dominio**, **P4-7 · abogado** (con `docs/referencia/legal-para-el-abogado.md` del 4.8), **P4-8 · Google Cloud y Apple para entrar**, **P4-10 · avisos de caídas**, **P4-11 · Resend**.
+   - **P4-13 · prueba completa** y **P4-12 · pilotos** (solo después de P4-7 si entran datos reales).
+4. **4.12** (Google y Apple) y **4.13** (enlaces https y email) cuando estén P4-3, P4-5, P4-6 y P4-8.
 
 ## Fases
 
@@ -119,7 +123,7 @@ El diseño está en DECISIONES D-069 a D-088, y el detalle de cada PR, en `docs/
 - [x] PR 2.17 — Superseries
 - [x] PR 2.18 — Inicio: avisos del coach y "Hoy toca" del cliente
 
-### Fase 3 — Entreno y progreso (cliente)
+### Fase 3 — Entreno y progreso (cliente) — ✅ terminada el 2026-11-25
 
 El diseño está en DECISIONES D-115 a D-136, y el detalle de cada PR, en `docs/PROMPTS.md` §7. Son 18 PR en 5 lotes: un lote empieza cuando el anterior está fusionado; los agentes fusionan solos salvo lo crítico (D-115, D-148). La referencia es la app de apuntes del propietario (D-087). **Entrenar es solo en la app del móvil** (D-116).
 
@@ -158,7 +162,7 @@ El diseño está en DECISIONES D-115 a D-136, y el detalle de cada PR, en `docs/
   - [x] 3.9a — consentimiento de datos de salud (#102)
   - [x] 3.9b — peso corporal, medidas y lastre con total (#103)
 - [x] PR 3.10 — Notas del día, set-up y "¿Seguro?" (#105, D-3.10-1 a 3)
-  - [ ] 3.10b — nota final del entreno (D-ideas-10, Gemini)
+  - [x] 3.10b — nota final del entreno (#110, D-ideas-10, D-3.10b-1 y 2)
 - [x] PR 3.11 — Historial del cliente y corregir (#106, D-3.11-1 a 3)
 
 **Lote 4 — El coach**
@@ -172,27 +176,39 @@ El diseño está en DECISIONES D-115 a D-136, y el detalle de cada PR, en `docs/
 - [x] PR 3.15 — Módulo `progress`: historial, RM y récords (D-129)
 - [x] PR 3.16 — Gráficas (Gemini), con los arreglos de su revisión (D-147)
 - [x] PR 3.17 — Minilogros, racha, niveles y logros (#107, D-3.17-1 a 3)
-- [ ] PR 3.19 — Series de calentamiento (D-ideas-2, después del lote 3; toca la misma pantalla que 3.8 y 3.10)
+- [x] PR 3.19 — Series de calentamiento (#111, D-ideas-2, D-3.19-1 y 2)
 
 - [x] PR 3.18 — Descargar en Excel (Gemini, D-131, D-135, D-150)
 
 ### Fase 4 — Pilotos
 
-- [ ] Proyecto nativo de iOS (el de Android llega en la Fase 3, D-117) y publicar en Google Play
-- [ ] Compilación de iOS en la nube y TestFlight
-- [ ] Textos legales con el consentimiento de datos de salud y la edad de los menores por país, revisados por un abogado (D-126)
-- [ ] Publicación de la web
-- [ ] Avisos de errores y de caídas
-- [ ] Borrar la cuenta desde dentro de la app (lo piden las tiendas) y que un cliente pueda darse de baja de un coach
-- [ ] Borrar para siempre los datos de un cliente dado de baja, y descargar los propios datos (D-055 y D-060)
-- [ ] Entrar con Google y con Apple (D-047)
-- [ ] Que el enlace de invitación abra la app instalada, y entrar con un enlace por email (D-039 y D-051)
-- [ ] Textos legales definitivos: privacidad, términos, condiciones para coaches y reembolsos. Hacen falta antes del primer usuario real (D-060)
-- [ ] Cuentas de desarrollador de Apple y de Google (comprobar los requisitos de prueba previa de Google Play y empezar pronto)
-- [ ] 3–5 coaches piloto usando la app
+El diseño está en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md` (D-fase4-1 a 20): 14 PR de Claude más 2 bloqueados, en dos carriles, y las tareas del propietario P4-1 a P4-13. Nada de esta fase toca producción. Lo hecho en cada PR, en su archivo de `docs/cambios/`.
+
+- [x] Diseño de la fase (#112, D-fase4-1 a 20). Cierra P-03 (web en Cloudflare Pages, D-fase4-2) y P-10 en la parte de errores (Sentry, D-fase4-3); las caídas, con P4-10.
+- [x] 4.1 — Avisos de errores con Sentry (#120, D-4.1-1 a 6). Sin DSN, apagado. El DSN es P4-1.
+- [x] 4.2 — Web en Cloudflare Pages (#114, D-4.2-1 a 3). Publicar es P4-2.
+- [x] 4.3a — BD: `leave_coach` y `purge_client_data` (#113)
+- [x] 4.3b — BD: `delete_my_account` y `export_my_data` (#116, D-4.3b-1 a 4)
+- [x] 4.4a — Pantallas: dejar a un coach y borrar datos para siempre (#118, D-4.4a-1 a 6)
+- [x] 4.4b — Pantallas: borrar mi cuenta y descargar mis datos (#119, D-4.4b-1 a 6)
+- [x] 4.5a — Proyecto de iOS y compilación en la nube (#121, D-4.5a-1 a 4)
+- [x] 4.5b — Subir a TestFlight (#124, D-4.5b-1 a 5). Funciona cuando esté P4-6.
+- [x] 4.6 — AAB firmado para Google Play (#117, D-4.6-1 a 4). Subirlo es P4-5.
+- [x] 4.7 — Enlaces `athletecore://` que abren la app (#126, D-4.7-1 a 5). Android hecho; **falta iOS** (D-4.7-1: el #121 entró antes).
+- [x] 4.8 — Textos legales v2 y `/legal/delete-account` (#122, D-4.8-1 a 5). Revisarlos es P4-7.
+- [x] 4.9 — Fichas de tienda, formularios de privacidad y guía de pilotos (#115, D-4.9-1 a 8)
+- [x] 4.10 — Staging: migraciones de la Fase 4 (#128). **Solo documentado, no aplicado:** el agente no pudo enlazar la CLI; queda P4-4.
+- [ ] 4.11 — Este resumen (#129)
+- [x] Arreglos de la revisión de la fase: seguridad de `delete_my_account`, `has_health_consent` y `export_my_data`, migración 27 (#132, D-fix-borrar-cuenta-1 y 2); UX y accesibilidad de unirse, la ficha y el inicio (#130, D-fix-ux-unirse-y-ficha-1 a 3) y de "Hoy toca" y el entreno (#131, D-fix-ux-inicio-1)
+- [ ] 4.12 — Entrar con Google y Apple (D-047, D-fase4-17): espera P4-6 y P4-8
+- [ ] 4.13 — Enlaces https y entrar con enlace por email (D-039, D-051, D-fase4-16): espera P4-3, P4-5 y P4-6
+- [ ] Tareas del propietario P4-1 a P4-12 y prueba completa P4-13
+- [ ] 3–5 coaches piloto usando la app (P4-12)
 - [ ] Nutrición e IA, después de los pilotos (D-ideas-1: Gemini Flash Lite por API de pago, con la clave solo en una función de Supabase; D-ideas-6 y D-ideas-8)
 
 ### Fase 5 — Planes y pagos
+
+Diseñada en `docs/PROMPTS.md` §9 y `docs/cambios/fase-5-diseno.md` (#127, D-fase5-1 a 17): 13 PR de Claude en dos carriles y 4 bloqueados; todo listo para cobrar, sin cobrar todavía (D-fase5-1). Las tareas del propietario son P5-1 a P5-8 y las decisiones P5-D1 a P5-D9.
 
 - [ ] Suscripción del coach y límites por plan
 - [ ] Cobros del coach a sus clientes
@@ -219,7 +235,9 @@ Ideas aprobadas como ideas, no como diseño: se diseñan cuando llegue la fase (
 - Staging se pausa tras una semana sin uso (D-063). Si deja de responder, es eso: se reanuda desde el panel de Supabase con **Restore project** (guía de staging, paso 6).
 - El proyecto de staging está conectado al repositorio de GitHub (comprobación "Supabase Preview", siempre omitida). No se sabe si fue a propósito; no hace nada. Se quita en el panel de Supabase, Settings → Integrations.
 - En local, repetir muchas veces seguidas los tests de extremo a extremo agota los topes de intentos y de emails por hora, y fallan con "Demasiados intentos". Se arregla con `npm run db:reset` (D-065).
-- Los textos legales de la Fase 1 son borradores: ningún usuario real puede registrarse hasta tener los definitivos (D-060).
+- Los textos legales son borradores (versión 2 en el 4.8): ningún usuario real puede registrarse hasta que los revise el abogado (D-060, P4-7).
+- Staging no tiene las migraciones 23 a 27 (P4-4, `docs/cambios/4.10-staging-fase-4.md` y #132).
+- Los agentes no pueden fusionar, instalar dependencias ni enlazar la CLI de Supabase con un proyecto en la nube: lo bloquea el clasificador de permisos. Por eso el carril A de la Fase 4 va apilado.
 - Supabase en plan gratuito (D-063): sin copias de seguridad recuperables. Hay que revisar el plan antes del primer usuario real.
 - Proteger `main` (GUIA-GIT §12) no es posible todavía: en un repositorio privado GitHub lo exige de pago (GitHub Pro, gratis con el Student Developer Pack). Mientras tanto protege el hook local que bloquea subir a `main`. Ya está activo: solo "Squash merge" y borrar la rama al fusionar.
 
@@ -284,11 +302,14 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 - App de Android (PR 3.1a): en móviles con Android 7.0 y 7.1 sale todavía el icono de Capacitor (los PNG de `android/app/src/main/res/mipmap-*`); desde Android 8 sale el propio. Se cambia con el icono definitivo (Fase 4).
 - Los tests de flujos completos dejan en la consola de Vite el aviso de React "Encountered two children with the same key" (visto en el PR 3.1a; ya pasaba antes, no lo causa ese PR). Buscar qué lista repite claves.
 - En la primera ejecución del CI con los tests de flujos completos (PR 3.1b), dos pasaron solo al segundo intento: `archive.spec.ts` (dar de baja y reactivar) y `program-blocks.spec.ts` (añadir y ordenar bloques). En local pasan siempre. Si vuelven a fallar, mirar sus esperas.
-- En la app instalada, los enlaces de invitación usarían `https://localhost` si no se pone `VITE_PUBLIC_APP_URL` al generarla. Ponerla cuando haya web publicada (P-03).
+- En la app instalada, los enlaces de invitación usarían `https://localhost` si no se pone `VITE_PUBLIC_APP_URL` al generarla. Ponerla cuando haya web publicada (P4-2).
 
 ## Registro de cambios
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
+
+- 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.1 a 4.10 y los arreglos de la revisión (#130, #131 y #132, este con la migración 27); 4.12 y 4.13, bloqueados; staging sin aplicar (P4-4). Diseño de la Fase 5 (#127) y CI más barato: los cambios solo de documentación se saltan la base de datos y los e2e (#123, `docs/cambios/ci-ahorrar-minutos.md`).
+- 2026-11-29 — Diseño de la Fase 4 (#112). PR 3.10b (#110) y 3.19 (#111) fusionados: la Fase 3 queda cerrada.
 
 - 2026-11-24 — Rediseño UX 5 (#108, `docs/cambios/ux-5-ajustes.md`): 13 mejoras de la revisión visual del propietario (D-ux5-1 y D-ux5-2). Logo de la plataforma provisional.
 - 2026-11-24 — PR 3.17 (#107): minilogros, racha, niveles y logros, calculados sin tablas nuevas (D-3.17-1 a 3). PR 3.11 (#106): historial del cliente y corregir un entreno cerrado (7 días) (D-3.11-1 a 3). PR 3.10 (#105): notas del día, set-up persistente y "¿Seguro?" (D-3.10-1 a 3).

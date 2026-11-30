@@ -8,6 +8,7 @@ type Failure =
 // El mensaje de cada caso de D-054. Cada uno dice qué hacer después.
 const MESSAGE_KEYS: Record<Failure, string> = {
   invalid_code: 'app.join.errors.invalidCode',
+  tenant_inactive: 'app.join.errors.tenantInactive',
   plan_full: 'app.join.errors.planFull',
   archived: 'app.join.errors.archived',
   own_business: 'app.join.errors.ownBusiness',

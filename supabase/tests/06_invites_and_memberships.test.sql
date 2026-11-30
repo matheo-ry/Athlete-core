@@ -88,23 +88,25 @@ select is(
 select is(public.preview_invite('ABCDEFG2') ->> 'status', 'invalid_code', 'D-054: un código que no existe no vale');
 set local role postgres;
 
--- Un negocio suspendido: su código deja de valer, con el mismo mensaje (D-054).
+-- Un negocio suspendido: su código dice que la cuenta está en pausa, sin
+-- nombre ni marca, y no cuenta como intento fallido (D-fase5-9, PR 5.2).
 update public.tenants set status = 'suspended' where id = current_setting('t.ta')::uuid;
 set local role anon;
 select is(
-  public.preview_invite(current_setting('t.code')) ->> 'status',
-  'invalid_code', 'D-054: el código de un negocio suspendido no vale'
+  public.preview_invite(current_setting('t.code')),
+  '{"status": "tenant_inactive"}'::jsonb, 'D-fase5-9: el código de un negocio suspendido dice tenant_inactive, sin nombre'
 );
 set local role postgres;
 update public.tenants set status = 'active' where id = current_setting('t.ta')::uuid;
 
 -- ----- Tope de intentos sin sesión (D-052 y D-065): 30 equivocados por conexión -----
--- Desde esta conexión ya van 2 fallos. Con 28 más se llega a 30…
+-- Desde esta conexión ya va 1 fallo (el del negocio suspendido no cuenta).
+-- Con 29 más se llega a 30…
 set local role anon;
 select is(
-  (select count(*)::int from generate_series(1, 28) g
+  (select count(*)::int from generate_series(1, 29) g
    where public.preview_invite('WRONG' || g) ->> 'status' = 'invalid_code'),
-  28, 'D-065: sin sesión, hasta 30 códigos equivocados por conexión (el wifi de un gimnasio)'
+  29, 'D-065: sin sesión, hasta 30 códigos equivocados por conexión (el wifi de un gimnasio)'
 );
 -- …y ya no se puede probar ni siquiera el bueno.
 select is(

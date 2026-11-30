@@ -15,6 +15,9 @@ describe('parseInvitePreview', () => {
   it('lee los fallos, y una respuesta rara cuenta como error', () => {
     expect(parseInvitePreview({ status: 'invalid_code' })).toEqual({ status: 'invalid_code' });
     expect(parseInvitePreview({ status: 'rate_limited' })).toEqual({ status: 'rate_limited' });
+    expect(parseInvitePreview({ status: 'tenant_inactive' })).toEqual({
+      status: 'tenant_inactive',
+    });
     expect(parseInvitePreview(null)).toEqual({ status: 'error' });
   });
 });
@@ -27,6 +30,7 @@ describe('parseJoinResult', () => {
     });
     expect(parseJoinResult({ status: 'plan_full' })).toEqual({ status: 'plan_full' });
     expect(parseJoinResult({ status: 'archived' })).toEqual({ status: 'archived' });
+    expect(parseJoinResult({ status: 'tenant_inactive' })).toEqual({ status: 'tenant_inactive' });
     expect(parseJoinResult({ status: 'joined' })).toEqual({ status: 'error' });
   });
 });

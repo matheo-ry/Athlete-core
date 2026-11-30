@@ -71,6 +71,17 @@ describe('primera pantalla y unirse con código (PR 1.9)', () => {
     expect(screen.getByLabelText("Your coach's code")).toBeVisible();
   });
 
+  it('el código de un coach con la cuenta en pausa lo dice, sin decir por qué (D-fase5-9)', async () => {
+    const tenancy = createFakeTenancySource();
+    tenancy.previewInvite = () => Promise.resolve({ status: 'tenant_inactive' });
+    await renderApp('/join?code=NORTE001', { auth: signedOut(), tenancy });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "This coach's account is paused, so you can't join right now.",
+    );
+    expect(screen.getByLabelText("Your coach's code")).toBeVisible();
+  });
+
   it('algo que no tiene forma de código se avisa sin preguntar a nadie', async () => {
     const tenancy = createFakeTenancySource();
     const { user } = await renderApp('/start', { auth: signedOut(), tenancy });

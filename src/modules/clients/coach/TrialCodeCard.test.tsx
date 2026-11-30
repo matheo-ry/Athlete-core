@@ -1,0 +1,63 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { createFakeAuthService } from '@/test/fake-auth-service';
+import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
+import { renderApp, renderAppAs } from '@/test/render-app';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function renderNorteCoach(trialEnds: Record<string, string> = {}) {
+  const auth = createFakeAuthService({ signedInAs: 'norte-coach@example.test' });
+  const tenancy = createFakeTenancySource({
+    currentEmail: () => auth.currentUser?.email ?? null,
+    trialEnds,
+  });
+  return renderApp('/coach/clients', { auth, tenancy });
+}
+
+describe('código de prueba y clientes en prueba (PR 5.7)', () => {
+  it('la dueña elige los días, crea el código de prueba y lo ve para compartirlo', async () => {
+    const { user } = await renderNorteCoach();
+
+    expect(await screen.findByText(/Trials don.t use up spots on your plan/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: '8 days' }));
+    await user.click(screen.getByRole('button', { name: 'Create trial code' }));
+
+    expect(await screen.findByTestId('trial-code')).toBeVisible();
+    expect(screen.getByText('8-day trial')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'New trial code' })).toBeVisible();
+  });
+
+  it('quien está en prueba sale en "Activos" con los días que le quedan y no ocupa plaza', async () => {
+    await renderNorteCoach({
+      [`${TEST_TENANTS.norte.id}/norte-client@example.test`]: new Date(
+        Date.now() + 7 * DAY_MS,
+      ).toISOString(),
+    });
+
+    const list = await screen.findByRole('list');
+    const diego = within(list).getByText('Diego Norte').closest('li');
+    expect(diego).not.toBeNull();
+    expect(within(diego as HTMLElement).getByText('On trial · 7 days left')).toBeVisible();
+    // Dana Dual ocupa plaza; Diego, en prueba, no.
+    expect(await screen.findByText('1 of 10 spots')).toBeVisible();
+  });
+
+  it('con la prueba terminada dice "Prueba terminada", sin fecha de borrado (D-5.4-6)', async () => {
+    await renderNorteCoach({
+      [`${TEST_TENANTS.norte.id}/norte-client@example.test`]: new Date(
+        Date.now() - DAY_MS,
+      ).toISOString(),
+    });
+
+    expect(await screen.findByText('Trial ended')).toBeVisible();
+    expect(screen.queryByText(/deleted|delete/i)).toBeNull();
+  });
+
+  it('una clienta no ve la pantalla de clientes del coach', async () => {
+    await renderAppAs('client@example.test', '/coach/clients');
+
+    expect(screen.queryByText('Trial code')).toBeNull();
+  });
+});

@@ -19,12 +19,15 @@ import type { ClientTab } from '../model/client-list';
 import { ClientRow } from './ClientRow';
 import { InviteCodeCard } from './InviteCodeCard';
 import { SeatsSummary } from './SeatsSummary';
+import { TrialCodeCard } from './TrialCodeCard';
 
 const TABS: readonly ClientTab[] = ['active', 'archived'];
 
 /**
  * Los clientes del coach (D-059): pestañas "Activos" y "Dados de baja",
- * buscador, plazas del plan y la tarjeta del código de invitación.
+ * buscador, plazas del plan, la tarjeta del código de invitación y la del
+ * código de prueba (PR 5.7). Los que están en prueba van en "Activos", con
+ * cuántos días les quedan.
  */
 export function ClientListPage() {
   const { t } = useTranslation();
@@ -46,6 +49,8 @@ export function ClientListPage() {
         {members.data !== undefined ? <SeatsSummary members={members.data} /> : null}
         <InviteCodeCard />
       </div>
+
+      <TrialCodeCard />
 
       <div role="group" aria-label={t('clients.list.tabsLabel')} className={SEGMENTED_GROUP_CLASS}>
         {TABS.map((option) => (

@@ -9,6 +9,12 @@ import {
   grantHealthConsent,
   withdrawHealthConsent,
 } from './health-consent-api';
+import {
+  createTrialInvite,
+  fetchContactLink,
+  fetchTrialInvite,
+  saveContactLink,
+} from './trial-and-contact-api';
 import { normalizeInviteCode } from '../invite-code';
 import { parseInvitePreview, parseJoinResult } from '../invite';
 import { parseMembers, parsePlanLimit } from '../members';
@@ -69,7 +75,7 @@ export function createSupabaseTenancySource(): TenancySource {
       const client = getSupabaseClient();
       const members = await client
         .from('tenant_members')
-        .select('user_id, role, status, created_at')
+        .select('user_id, role, status, created_at, trial_ends_at')
         .eq('tenant_id', tenantId);
       if (members.error !== null) {
         throw new Error(`Could not load members: ${members.error.code}`);
@@ -87,12 +93,14 @@ export function createSupabaseTenancySource(): TenancySource {
       return parseMembers(members.data, profiles.data);
     },
 
+    // Solo el normal: el de prueba (trial_days) va aparte (PR 5.4).
     async getInviteCode(tenantId) {
       const { data, error } = await getSupabaseClient()
         .from('tenant_invites')
         .select('code')
         .eq('tenant_id', tenantId)
         .eq('is_active', true)
+        .is('trial_days', null)
         .maybeSingle();
       if (error !== null) {
         throw new Error(`Could not load invite code: ${error.code}`);
@@ -275,6 +283,11 @@ export function createSupabaseTenancySource(): TenancySource {
         logger.warn('Tenancy: could not delete an old logo file', { status: error.status });
       }
     },
+
+    getTrialInvite: fetchTrialInvite,
+    createTrialInvite,
+    getContactLink: fetchContactLink,
+    saveContactLink,
 
     getHealthConsent: fetchHealthConsent,
     grantHealthConsent,

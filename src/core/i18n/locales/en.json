@@ -397,6 +397,16 @@
         "intensityHint": "The scale you are offered when you write a program. Changing it does not convert what is already written.",
         "achievementsLabel": "Achievements and motivation",
         "achievementsHint": "Weekly streaks, levels, mini-wins, and achievements for your clients. If turned off, they will not see any of this."
+      },
+      "contact": {
+        "title": "How to contact me",
+        "description": "Shown to people when their free trial ends, so they can ask you about joining.",
+        "label": "Link, phone or email",
+        "hint": "Starts with https:// (for example, a WhatsApp link), tel: or mailto:. Leave it empty to remove it.",
+        "invalid": "Write a link that starts with https://, tel: or mailto:.",
+        "save": "Save contact",
+        "saving": "Saving…",
+        "saved": "Contact saved."
       }
     },
     "clientProfile": {

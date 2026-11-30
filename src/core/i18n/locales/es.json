@@ -397,6 +397,16 @@
         "intensityHint": "La escala que se te ofrece al escribir una rutina. Cambiarla no convierte lo que ya está escrito.",
         "achievementsLabel": "Logros y motivación",
         "achievementsHint": "Racha de semanas, niveles, minilogros y logros para tus clientes. Si lo apagas, no verán nada de esto."
+      },
+      "contact": {
+        "title": "Cómo contactarme",
+        "description": "Lo ve quien termina su prueba gratuita, para que pueda escribirte si quiere seguir.",
+        "label": "Enlace, teléfono o email",
+        "hint": "Empieza por https:// (por ejemplo, un enlace de WhatsApp), tel: o mailto:. Déjalo vacío para quitarlo.",
+        "invalid": "Escribe un enlace que empiece por https://, tel: o mailto:.",
+        "save": "Guardar contacto",
+        "saving": "Guardando…",
+        "saved": "Contacto guardado."
       }
     },
     "clientProfile": {

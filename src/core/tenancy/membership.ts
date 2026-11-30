@@ -37,6 +37,11 @@ export type PurgeClientResult =
 
 /** De dónde salen los espacios. En la app, de Supabase; en los tests, de una lista falsa. */
 import type { TenantSettings } from './tenant-settings';
+import type {
+  CreateTrialInviteResult,
+  SaveContactLinkResult,
+  TrialInvite,
+} from './trial-and-contact';
 
 export type SaveSettingsResult = 'ok' | 'not_allowed' | 'offline' | 'error';
 
@@ -48,8 +53,16 @@ export interface TenancySource {
   joinWithCode(code: string): Promise<JoinResult>;
   /** Los miembros de un negocio, con su nombre (solo lo ve su coach, D-059). */
   listMembers(tenantId: string): Promise<TenantMember[]>;
-  /** El código de invitación activo del negocio (solo lo ve su coach). */
+  /** El código de invitación normal activo del negocio (solo lo ve su coach). */
   getInviteCode(tenantId: string): Promise<string | null>;
+  /** El código de prueba activo del negocio, o null (D-fase5-11). Solo lo ve su coach. */
+  getTrialInvite(tenantId: string): Promise<TrialInvite | null>;
+  /** Crea el código de prueba de 7 a 10 días; el anterior deja de valer. Solo el dueño. */
+  createTrialInvite(tenantId: string, days: number): Promise<CreateTrialInviteResult>;
+  /** "Cómo contactarme" del negocio (D-fase5-13). Lo leen sus miembros. */
+  getContactLink(tenantId: string): Promise<string | null>;
+  /** Guardar (o quitar, con null) el contacto. Solo el dueño. */
+  saveContactLink(tenantId: string, link: string | null): Promise<SaveContactLinkResult>;
   /** Crea un código nuevo; el anterior deja de valer al instante (D-050). Solo el dueño. */
   regenerateInviteCode(tenantId: string): Promise<string>;
   getPlanLimit(tenantId: string): Promise<PlanLimit>;

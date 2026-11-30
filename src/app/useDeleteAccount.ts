@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '@/core/auth';
 import type { AuthFailureReason } from '@/core/auth';
 import { logger } from '@/core/lib';
-import { activeMemberships, countActiveClients, useTenancyContext } from '@/core/tenancy';
+import { activeMemberships, countClientsBlockingDeletion, useTenancyContext } from '@/core/tenancy';
 import type { Membership, TenancySource } from '@/core/tenancy';
 
 import { forgetDeletedAccount } from './account-device';
@@ -11,10 +11,14 @@ import { forgetDeletedAccount } from './account-device';
 export type DeleteAccountOutcome =
   'ok' | 'owner_has_active_clients' | Exclude<AuthFailureReason, 'unknown'> | 'error';
 
-/** ¿Algún negocio suyo tiene clientes activos? Así no se toca el logo si no se va a borrar. */
+/**
+ * ¿Algún negocio suyo tiene clientes activos (también en prueba, salvo con la prueba
+ * terminada, D-5.4-7)? Así no se toca el logo si no se va a borrar.
+ */
 async function hasActiveClients(source: TenancySource, owned: readonly Membership[]) {
   const members = await Promise.all(owned.map((space) => source.listMembers(space.tenantId)));
-  return members.some((list) => countActiveClients(list) > 0);
+  const now = Date.now();
+  return members.some((list) => countClientsBlockingDeletion(list, now) > 0);
 }
 
 /** Quita el logo de cada negocio suyo antes de borrarlo (D-fase4-9). Si falla, se registra y sigue. */

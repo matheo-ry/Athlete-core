@@ -85,5 +85,23 @@
       "clientIsActive": "This client is active. Remove them first.",
       "notAllowed": "Only the business owner can delete a client's data."
     }
+  },
+  "trial": {
+    "daysLeft_one": "On trial · 1 day left",
+    "daysLeft_other": "On trial · {{count}} days left",
+    "lastDay": "On trial · last day",
+    "ended": "Trial ended"
+  },
+  "trialCode": {
+    "title": "Trial code",
+    "description": "For people who want to try before deciding. Trials don’t use up spots on your plan.",
+    "daysLabel": "Trial length",
+    "days_other": "{{count}} days",
+    "create": "Create trial code",
+    "creating": "Creating…",
+    "current": "{{count}}-day trial",
+    "change": "New trial code",
+    "changeHint": "The current trial code will stop working. People already on a trial keep it.",
+    "shareTitle": "Try {{name}} on ATHLETE CORE"
   }
 }

@@ -14,12 +14,11 @@ Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade 
 1. **Fase 5** (`docs/PROMPTS.md` §9, D-fase5-2): carril B (5.3 → 5.6 → 5.10 → 5.11) y carril A (5.1 → 5.2 → 5.4 → 5.5 → 5.7 → 5.8 → 5.9 → 5.12 → 5.13), en serie dentro de cada uno. El 5.1, el 5.5 y el 5.12 esperan un OK escrito del propietario (P5-D9 para los críticos). 5.14 a 5.17, bloqueados por P5-x.
 2. **PR pequeño del 4.7 para iOS** (D-4.7-1): el #121 entró antes que el #126, así que falta `CFBundleURLTypes` en `ios/App/App/Info.plist` (bloque en `docs/referencia/enlaces-de-la-app/README.md`), `npx cap sync ios` y dejar `canOfferAppLink` también para iPhone.
 3. **Tareas del propietario de la Fase 4** (PROMPTS §8), por urgencia:
-   - **P4-4 · staging:** aplicar las migraciones 23 a 26 y pasar los tests (`docs/cambios/4.10-staging-fase-4.md`). Hasta entonces, dejar, borrar y exportar fallan en staging.
+   - **P4-4 · staging:** aplicar las migraciones 23 a 27 (las cuatro de `docs/cambios/4.10-staging-fase-4.md` y `20261130100000_fix_delete_account.sql` de #132) y pasar los tests (25 archivos). Hasta entonces, dejar, borrar y exportar fallan en staging.
    - **P4-9 · nombre, icono e identificador** (antes de la primera subida a Google Play), **P4-5 · Google Play** y **P4-6 · Apple** (las cuentas tardan: empezar pronto).
    - **P4-1 · Sentry**, **P4-2 · Cloudflare Pages**, **P4-3 · dominio**, **P4-7 · abogado** (con `docs/referencia/legal-para-el-abogado.md` del 4.8), **P4-8 · Google Cloud y Apple para entrar**, **P4-10 · avisos de caídas**, **P4-11 · Resend**.
    - **P4-13 · prueba completa** y **P4-12 · pilotos** (solo después de P4-7 si entran datos reales).
 4. **4.12** (Google y Apple) y **4.13** (enlaces https y email) cuando estén P4-3, P4-5, P4-6 y P4-8.
-5. Deuda del rediseño: claves i18n sin uso `app.clientHome.coachLabel` y `app.coachHome.businessLabel` (`docs/cambios/ux-5-ajustes.md`).
 
 ## Fases
 
@@ -200,6 +199,7 @@ El diseño está en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md` (D-f
 - [x] 4.9 — Fichas de tienda, formularios de privacidad y guía de pilotos (#115, D-4.9-1 a 8)
 - [x] 4.10 — Staging: migraciones de la Fase 4 (#128). **Solo documentado, no aplicado:** el agente no pudo enlazar la CLI; queda P4-4.
 - [ ] 4.11 — Este resumen (#129)
+- [x] Arreglos de la revisión de la fase: seguridad de `delete_my_account`, `has_health_consent` y `export_my_data`, migración 27 (#132, D-fix-borrar-cuenta-1 y 2); UX y accesibilidad de unirse, la ficha y el inicio (#130, D-fix-ux-unirse-y-ficha-1 a 3) y de "Hoy toca" y el entreno (#131, D-fix-ux-inicio-1)
 - [ ] 4.12 — Entrar con Google y Apple (D-047, D-fase4-17): espera P4-6 y P4-8
 - [ ] 4.13 — Enlaces https y entrar con enlace por email (D-039, D-051, D-fase4-16): espera P4-3, P4-5 y P4-6
 - [ ] Tareas del propietario P4-1 a P4-12 y prueba completa P4-13
@@ -236,7 +236,7 @@ Ideas aprobadas como ideas, no como diseño: se diseñan cuando llegue la fase (
 - El proyecto de staging está conectado al repositorio de GitHub (comprobación "Supabase Preview", siempre omitida). No se sabe si fue a propósito; no hace nada. Se quita en el panel de Supabase, Settings → Integrations.
 - En local, repetir muchas veces seguidas los tests de extremo a extremo agota los topes de intentos y de emails por hora, y fallan con "Demasiados intentos". Se arregla con `npm run db:reset` (D-065).
 - Los textos legales son borradores (versión 2 en el 4.8): ningún usuario real puede registrarse hasta que los revise el abogado (D-060, P4-7).
-- Staging no tiene las migraciones 23 a 26 (P4-4, `docs/cambios/4.10-staging-fase-4.md`).
+- Staging no tiene las migraciones 23 a 27 (P4-4, `docs/cambios/4.10-staging-fase-4.md` y #132).
 - Los agentes no pueden fusionar, instalar dependencias ni enlazar la CLI de Supabase con un proyecto en la nube: lo bloquea el clasificador de permisos. Por eso el carril A de la Fase 4 va apilado.
 - Supabase en plan gratuito (D-063): sin copias de seguridad recuperables. Hay que revisar el plan antes del primer usuario real.
 - Proteger `main` (GUIA-GIT §12) no es posible todavía: en un repositorio privado GitHub lo exige de pago (GitHub Pro, gratis con el Student Developer Pack). Mientras tanto protege el hook local que bloquea subir a `main`. Ya está activo: solo "Squash merge" y borrar la rama al fusionar.
@@ -308,7 +308,7 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
 
-- 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.1 a 4.10; 4.12 y 4.13, bloqueados; staging sin aplicar (P4-4). Diseño de la Fase 5 (#127) y CI más barato: los cambios solo de documentación se saltan la base de datos y los e2e (#123, `docs/cambios/ci-ahorrar-minutos.md`).
+- 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.1 a 4.10 y los arreglos de la revisión (#130, #131 y #132, este con la migración 27); 4.12 y 4.13, bloqueados; staging sin aplicar (P4-4). Diseño de la Fase 5 (#127) y CI más barato: los cambios solo de documentación se saltan la base de datos y los e2e (#123, `docs/cambios/ci-ahorrar-minutos.md`).
 - 2026-11-29 — Diseño de la Fase 4 (#112). PR 3.10b (#110) y 3.19 (#111) fusionados: la Fase 3 queda cerrada.
 
 - 2026-11-24 — Rediseño UX 5 (#108, `docs/cambios/ux-5-ajustes.md`): 13 mejoras de la revisión visual del propietario (D-ux5-1 y D-ux5-2). Logo de la plataforma provisional.

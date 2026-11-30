@@ -292,4 +292,13 @@ describe('ClientWorkoutsTab (PR 3.13, D-124, D-126, D-127, D-128)', () => {
 
     expect(await screen.findByRole('button', { name: /Reintentar|Try again/i })).toBeVisible();
   });
+
+  it('si fallan los datos de salud, los entrenos se siguen viendo', async () => {
+    vi.mocked(coachApi.fetchClientHealthData).mockRejectedValue(new Error('Network error'));
+
+    renderTab('c1', 'Ana');
+
+    expect(await screen.findByText('Lunes - Pecho')).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Reintentar|Try again/i })).toBeVisible();
+  });
 });

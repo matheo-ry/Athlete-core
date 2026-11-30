@@ -14,6 +14,7 @@ import {
   type ClientWorkoutRecord,
 } from '../model/workout-correction';
 import { formatDurationBetween, formatExerciseSetsExcel } from '../model/workout-format';
+import { useSetFormat } from '../shared/useSetFormat';
 import { WorkoutCorrectionDialog } from './WorkoutCorrectionDialog';
 
 /**
@@ -33,6 +34,7 @@ export function ClientWorkoutsPage() {
   const history = useClientHistory();
   const exerciseOptions = useExerciseOptions();
   const correctMutation = useCorrectWorkout();
+  const setFormat = useSetFormat();
 
   const [expandedWorkouts, setExpandedWorkouts] = useState<Set<string>>(() => new Set());
   const [correctingWorkout, setCorrectingWorkout] = useState<ClientWorkoutRecord | null>(null);
@@ -119,7 +121,7 @@ export function ClientWorkoutsPage() {
 
                       {isPendingUpload ? (
                         <span
-                          className="rounded bg-accent/10 text-accent px-2 py-0.5 text-xs font-semibold"
+                          className="rounded bg-primary-soft text-primary-readable px-2 py-0.5 text-xs font-semibold"
                           data-testid="pending-upload-badge"
                         >
                           {t('workouts.history.pendingUpload')}
@@ -183,7 +185,7 @@ export function ClientWorkoutsPage() {
                       const replacedOpt = we.replaces_exercise_id
                         ? exerciseOptions.byId.get(we.replaces_exercise_id)
                         : null;
-                      const setsNotation = formatExerciseSetsExcel(we.workout_sets);
+                      const setsNotation = formatExerciseSetsExcel(we.workout_sets, setFormat);
 
                       return (
                         <div
@@ -252,7 +254,9 @@ export function ClientWorkoutsPage() {
           workout={correctingWorkout}
           isOpen={true}
           onClose={() => setCorrectingWorkout(null)}
-          onSave={(updated) => correctMutation.mutate(updated)}
+          onSave={async (updated) => {
+            await correctMutation.mutateAsync(updated);
+          }}
         />
       ) : null}
     </section>

@@ -28,7 +28,6 @@
     "empty": "No workouts yet",
     "unknownExercise": "Exercise",
     "setsDone": "{{count}} sets",
-    "setsDoneProgress": "{{done}} of {{total}} sets",
     "duration": "Duration: {{duration}}",
     "day": "Day {{number}}",
     "missed": "Missed",
@@ -140,7 +139,9 @@
     "unmark": "Unmark set {{number}}",
     "side": {
       "right": "Right",
-      "left": "Left"
+      "left": "Left",
+      "rightShort": "R",
+      "leftShort": "L"
     },
     "surePrompt": "Are you sure? Last time was {{previous}}",
     "sureYes": "Yes",
@@ -268,6 +269,9 @@
     "workoutNote": "Workout note",
     "weight": "Weight",
     "reps": "Reps",
-    "intensity": "RIR / Intensity"
+    "intensity": "RIR / Intensity",
+    "close": "Close",
+    "saveError": "Couldn't save your changes. Try again.",
+    "invalidNumber": "Enter a valid number"
   }
 }

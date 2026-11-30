@@ -116,6 +116,48 @@ describe('carcasa del cliente en prueba (PR 5.8)', () => {
     expect(screen.queryByTestId('trial-closing')).toBeNull();
   });
 
+  it('con el consentimiento dado durante la prueba, al pasar a cliente no vuelve a pedirlo (D-5.8-6)', async () => {
+    const auth = createFakeAuthService({ signedInAs: 'client@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+      memberships: {
+        'client@example.test': [
+          {
+            tenantId: TEST_TENANTS.iron.id,
+            role: 'client',
+            status: 'active',
+            joinedAt: '2026-11-20T10:00:00Z',
+            tenantName: TEST_TENANTS.iron.name,
+            tenant: TEST_TENANTS.iron,
+            trialEndsAt: new Date(Date.now() - DAY_MS).toISOString(),
+          },
+        ],
+      },
+    });
+    // Como la base de datos: con la prueba caducada, el consentimiento (dado) no se
+    // puede leer y llega como 'none' (RLS con is_member).
+    const readConsent = tenancy.getHealthConsent.bind(tenancy);
+    tenancy.getHealthConsent = async (tenantId, userId) => {
+      const [space] = await tenancy.listMemberships(userId);
+      const ended = space?.trialEndsAt != null && Date.parse(space.trialEndsAt) <= Date.now();
+      return ended ? { status: 'none' } : readConsent(tenantId, userId);
+    };
+    // Como en la app: lo cargado vale 30 s (con 0 se volvería a pedir solo y el
+    // test no vería la caché vieja).
+    const { user } = await renderApp('/client/profile', { auth, tenancy, staleTime: 30_000 });
+    expect(await screen.findByText(/You haven.t given permission yet/)).toBeVisible();
+
+    await user.click(screen.getByRole('link', { name: 'Today' }));
+    await user.click(await screen.findByRole('link', { name: 'I have my coach’s code' }));
+    await user.type(await screen.findByLabelText("Your coach's code"), 'IRONLAB1');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('button', { name: 'Join' }));
+
+    expect(await screen.findByRole('link', { name: 'Training' })).toBeVisible();
+    // Con 'none' en caché, la carcasa le volvía a preguntar al entrar.
+    expect(screen.queryByRole('heading', { name: 'Your health data' })).toBeNull();
+  });
+
   it('con la prueba caducada, el perfil sí se abre (cuenta, datos y salir)', async () => {
     await renderClientWithTrial(new Date(Date.now() - DAY_MS).toISOString(), '/client/profile');
 

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import { formatDate } from '@/core/lib';
 import {
+  isTenantInactive,
+  useActiveTenantStatus,
   useActiveTrial,
   useHealthConsent,
   useHealthConsentPrompt,
@@ -22,7 +24,9 @@ export function HealthDataSection() {
   const consent = useHealthConsent();
   // Con la prueba terminada no puede apuntar nada en ese negocio: dar permiso no
   // serviría de nada (PR 5.8).
-  const canGive = useActiveTrial().kind !== 'ended';
+  // Lo mismo con el negocio en pausa (PR 5.9).
+  const paused = isTenantInactive(useActiveTenantStatus());
+  const canGive = useActiveTrial().kind !== 'ended' && !paused;
 
   return (
     <Card>

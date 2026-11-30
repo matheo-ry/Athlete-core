@@ -22,6 +22,11 @@ interface RenderAppOptions {
   tenancy?: TenancySource;
   /** Los flags falsos. Por defecto, ninguno activo. */
   flags?: FlagsSource;
+  /**
+   * Cuánto vale lo ya cargado antes de volver a pedirlo. Por defecto 0; la app usa
+   * 30 s (`app/query-client.ts`), y algún test necesita lo mismo para ver una caché vieja.
+   */
+  staleTime?: number;
 }
 
 /**
@@ -41,7 +46,9 @@ export async function renderApp(initialPath = '/', options: RenderAppOptions = {
     initialEntries: [initialPath],
   });
   // Sin reintentos: un fallo en un test debe verse a la primera.
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: options.staleTime ?? 0 } },
+  });
 
   const view = render(
     <AppProviders
@@ -54,7 +61,7 @@ export async function renderApp(initialPath = '/', options: RenderAppOptions = {
     </AppProviders>,
   );
 
-  return { ...view, router, auth, user: userEvent.setup() };
+  return { ...view, router, auth, queryClient, user: userEvent.setup() };
 }
 
 /** Atajo: la app con la sesión abierta de una cuenta de `fake-auth-service.ts`. */

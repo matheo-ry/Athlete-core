@@ -26,7 +26,9 @@
   "seats": {
     "used": "{{used}} of {{max}} spots",
     "unlimited": "{{used}} clients · no limit",
-    "full": "You've reached your plan's limit. Whoever uses your code won't be able to join."
+    "full": "You've reached your plan's limit. Whoever uses your code won't be able to join.",
+    "overLimit_one": "You have 1 client more than your plan allows. Nobody is removed, but you can’t add or reactivate clients until a spot is free.",
+    "overLimit_other": "You have {{count}} clients more than your plan allows. Nobody is removed, but you can’t add or reactivate clients until a spot is free."
   },
   "code": {
     "title": "Your invite code",
@@ -61,7 +63,8 @@
     "reactivated": "{{name}} has access again.",
     "planFull": "You have no free spots. Remove another client or change your plan.",
     "comingTabs": "Programs and progress will appear here in the next phases.",
-    "tabsLabel": "Client sections"
+    "tabsLabel": "Client sections",
+    "reactivateBlocked": "Your plan is full: free up a spot (or change your plan) to reactivate this client."
   },
   "purge": {
     "open": "Delete data forever",

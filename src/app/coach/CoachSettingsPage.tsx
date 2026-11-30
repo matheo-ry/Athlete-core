@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { useTenancy } from '@/core/tenancy';
+import { Card, Icon } from '@/core/ui';
 
 import { AccountSection } from '../AccountSection';
 import { MySpacesSection } from '../MySpacesSection';
@@ -26,6 +28,21 @@ export function CoachSettingsPage() {
         </h1>
       </header>
       {/* `key`: al cambiar de negocio, el formulario empieza con su marca. */}
+      {role === 'owner' ? (
+        // "Plan y facturación" (PR 5.9): pantalla propia, también para llegar desde los avisos.
+        <Card className="p-2 md:p-2">
+          <Link
+            to="/coach/billing"
+            className="focus-ring hover:bg-foreground/5 flex min-h-14 items-center gap-3 rounded-xl px-3"
+          >
+            <span className="flex flex-1 flex-col">
+              <span className="font-semibold">{t('app.billing.title')}</span>
+              <span className="text-muted text-sm">{t('app.billing.description')}</span>
+            </span>
+            <Icon name="chevronRight" className="text-muted size-5" />
+          </Link>
+        </Card>
+      ) : null}
       {tenant !== null && role === 'owner' ? (
         <BrandSection key={tenant.id} tenant={tenant} />
       ) : null}

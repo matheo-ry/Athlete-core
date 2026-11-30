@@ -1,6 +1,6 @@
 # core/billing
 
-Planes, plazas y dinero de cada tenant (Fase 5, `docs/cambios/fase-5-diseno.md`). Solo lógica pura: aquí no se llama a Supabase ni hay pantallas.
+Planes, plazas y dinero de cada tenant (Fase 5, `docs/cambios/fase-5-diseno.md`). Lógica pura, más la consulta de `get_billing_overview` en `api/` y su hook. Las pantallas viven en `src/app/coach` (PR 5.9).
 
 ## Qué hay
 
@@ -8,7 +8,8 @@ Planes, plazas y dinero de cada tenant (Fase 5, `docs/cambios/fase-5-diseno.md`)
 - `seats.ts`: `seatUsage` (usadas, libres, lleno, por encima del límite y cuántos sobran), `canAddClient` y `canReactivateClient`. Por encima del límite no se da de baja a nadie: solo se bloquea añadir y reactivar (D-fase5-10). La base de datos lo impone igualmente (`plan_full`).
 - `billing-overview-schema.ts`: el esquema Zod de la respuesta de `get_billing_overview` (PR 5.1) y sus tipos (D-5.3-2).
 
+- `api/billing-api.ts` y `useBillingOverview.ts`: `get_billing_overview` validado con el esquema; solo lo pide el dueño (PR 5.9).
+
 ## Qué falta
 
-- La consulta a `get_billing_overview` y la pantalla "Plan y facturación" (5.9).
 - El cobro con el proveedor de pagos y el portal de facturación (5.15 y 5.16, bloqueados).

@@ -26,7 +26,9 @@
   "seats": {
     "used": "{{used}} de {{max}} plazas",
     "unlimited": "{{used}} clientes · sin límite",
-    "full": "Has llegado al límite de tu plan. Quien use tu código no podrá entrar."
+    "full": "Has llegado al límite de tu plan. Quien use tu código no podrá entrar.",
+    "overLimit_one": "Tienes 1 cliente más de los que permite tu plan. No se da de baja a nadie, pero no puedes añadir ni reactivar clientes hasta que quede una plaza libre.",
+    "overLimit_other": "Tienes {{count}} clientes más de los que permite tu plan. No se da de baja a nadie, pero no puedes añadir ni reactivar clientes hasta que quede una plaza libre."
   },
   "code": {
     "title": "Tu código de invitación",
@@ -61,7 +63,8 @@
     "reactivated": "{{name}} vuelve a tener acceso.",
     "planFull": "No tienes plazas libres. Da de baja a otro cliente o cambia de plan.",
     "comingTabs": "Las rutinas y el progreso aparecerán aquí en las próximas fases.",
-    "tabsLabel": "Secciones del cliente"
+    "tabsLabel": "Secciones del cliente",
+    "reactivateBlocked": "Tu plan está lleno: libera una plaza (o cambia de plan) para reactivar a este cliente."
   },
   "purge": {
     "open": "Borrar datos para siempre",

@@ -1,0 +1,129 @@
+name: iOS TestFlight
+
+# Compila, firma y sube la app de iOS a TestFlight (PR 4.5b, D-fase4-14).
+# Solo se lanza a mano: Actions → "iOS TestFlight" → Run workflow.
+# Necesita la tarea P4-6 del propietario (cuenta de Apple, app creada en
+# App Store Connect, clave de API y estos secretos y variables). Guía:
+# docs/referencia/guia-ios.md, sección "Subir a TestFlight".
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    name: Compilar, firmar y subir a TestFlight
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # La web de la app apunta a staging (D-fase4-4: sin producción).
+      VITE_APP_ENV: staging
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_PUBLIC_APP_URL: ${{ vars.VITE_PUBLIC_APP_URL }}
+      VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+    steps:
+      # Primero, antes de gastar minutos de macOS: si falta algo, se para y se
+      # dice qué falta. Nunca se imprime el valor, solo el nombre.
+      - name: Comprobar secretos y variables (tarea P4-6)
+        run: |
+          missing=0
+          for name in APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID \
+                      APP_STORE_CONNECT_PRIVATE_KEY APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta el secreto $name. Créalo en Settings → Secrets and variables → Actions → Secrets (tarea P4-6, docs/referencia/guia-ios.md)."
+              missing=1
+            fi
+          done
+          for name in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta la variable $name. Créala en Settings → Secrets and variables → Actions → Variables (tarea P4-6, docs/referencia/guia-ios.md)."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::No se puede subir a TestFlight hasta completar la tarea P4-6."
+            exit 1
+          fi
+          echo "Secretos y variables presentes."
+
+      # Rutas de trabajo en la carpeta temporal del runner (se borra al acabar).
+      - name: Preparar rutas temporales
+        run: |
+          {
+            echo "ARCHIVE_PATH=$RUNNER_TEMP/App.xcarchive"
+            echo "EXPORT_PATH=$RUNNER_TEMP/export"
+            echo "KEY_PATH=$RUNNER_TEMP/asc-key/AuthKey.p8"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar la web (staging)
+        run: npm run build
+
+      - name: Copiar la web y los plugins al proyecto de iOS
+        run: npx cap sync ios
+
+      - name: Versión de Xcode
+        run: xcodebuild -version
+
+      # La clave solo vive en un archivo temporal del runner, con permisos de
+      # lectura para el propio usuario; el último paso lo borra siempre.
+      - name: Escribir la clave de API en un archivo temporal
+        run: |
+          mkdir -p "$(dirname "$KEY_PATH")"
+          umask 077
+          printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$KEY_PATH"
+
+      - name: Archivar con firma automática
+        run: >-
+          xcodebuild archive
+          -project ios/App/App.xcodeproj
+          -scheme App
+          -configuration Release
+          -destination 'generic/platform=iOS'
+          -archivePath "$ARCHIVE_PATH"
+          -allowProvisioningUpdates
+          -authenticationKeyPath "$KEY_PATH"
+          -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID"
+          -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+          DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
+          CODE_SIGN_STYLE=Automatic
+          CURRENT_PROJECT_VERSION=${{ github.run_number }}
+
+      # Con destination = upload, exportar ya sube la app a App Store Connect.
+      - name: Exportar y subir a TestFlight
+        run: |
+          cp ios/App/ExportOptions.plist "$RUNNER_TEMP/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$EXPORT_PATH" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+          echo "Subida la compilación ${{ github.run_number }}. Aparece en TestFlight cuando Apple termine de procesarla."
+
+      - name: Borrar la clave de API
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc-key" "$RUNNER_TEMP/ExportOptions.plist"

@@ -2,9 +2,8 @@ import { z } from 'zod';
 
 import { amountCentsSchema, currencyCodeSchema } from './money';
 
-// Lo que devuelve `get_billing_overview(p_tenant_id)` (PR 5.1) como jsonb. La función
-// todavía no existe: esta forma es el contrato que debe seguir el 5.1 (D-5.3-2). Llega
-// de Supabase, así que se valida siempre antes de usarla.
+// Lo que devuelve `get_billing_overview(p_tenant_id)` (PR 5.1, D-5.1-4) como jsonb.
+// Llega de Supabase, así que se valida siempre antes de usarla (D-5.3-2).
 
 export const BILLING_INTERVALS = ['month', 'year'] as const;
 
@@ -14,8 +13,12 @@ export const TAX_BEHAVIORS = ['exclusive', 'inclusive'] as const;
 
 export const billingIntervalSchema = z.enum(BILLING_INTERVALS);
 
+const maxClientsSchema = z.number().int().nonnegative().nullable();
+
 export const planPriceSchema = z.object({
   plan: z.string().min(1),
+  /** Plazas del plan; null = sin límite. */
+  max_clients: maxClientsSchema,
   billing_interval: billingIntervalSchema,
   currency: currencyCodeSchema,
   amount_cents: amountCentsSchema.positive(),
@@ -26,10 +29,14 @@ export const billingOverviewSchema = z.object({
   plan: z.string().min(1),
   status: z.enum(SUBSCRIPTION_STATUSES),
   billing_interval: billingIntervalSchema.nullable(),
+  currency: currencyCodeSchema.nullable(),
   current_period_end: z.iso.datetime({ offset: true }).nullable(),
   cancel_at_period_end: z.boolean(),
-  seats_used: z.number().int().nonnegative(),
-  seats_max: z.number().int().nonnegative().nullable(),
+  seats: z.object({
+    used: z.number().int().nonnegative(),
+    /** null = sin límite. */
+    max: maxClientsSchema,
+  }),
   prices: z.array(planPriceSchema),
 });
 

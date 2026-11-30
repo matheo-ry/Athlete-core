@@ -7,13 +7,14 @@ const validOverview = {
   plan: 'pro',
   status: 'active',
   billing_interval: 'month',
+  currency: 'EUR',
   current_period_end: '2026-12-31T10:00:00.123456+00:00',
   cancel_at_period_end: false,
-  seats_used: 4,
-  seats_max: 30,
+  seats: { used: 4, max: 30 },
   prices: [
     {
       plan: 'pro',
+      max_clients: 30,
       billing_interval: 'month',
       currency: 'EUR',
       amount_cents: 2900,
@@ -33,8 +34,9 @@ describe('billingOverviewSchema', () => {
       plan: 'studio',
       status: 'none',
       billing_interval: null,
+      currency: null,
       current_period_end: null,
-      seats_max: null,
+      seats: { used: 12, max: null },
       prices: [],
     };
     expect(billingOverviewSchema.safeParse(free).success).toBe(true);

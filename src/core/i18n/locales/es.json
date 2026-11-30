@@ -175,28 +175,185 @@
     },
     "legal": {
       "draft": "Borrador",
-      "draftNotice": "Este texto es un borrador. Se sustituirá por el definitivo, revisado por un profesional, antes de que se registre el primer usuario real.",
+      "draftNotice": "Borrador pendiente de revisión legal. Es la versión 2: se sustituirá por el texto definitivo, revisado por un abogado, antes de que se registre el primer usuario real.",
+      "version": "Versión 2 · noviembre de 2026",
       "back": "Volver",
-      "terms": {
-        "title": "Términos de uso",
-        "p1": "ATHLETE CORE es una app que une a coaches de fuerza con sus clientes. Para usarla necesitas una cuenta y, como cliente, el código que te da tu coach.",
-        "p2": "Eres responsable de guardar bien tu contraseña. No compartas tu cuenta con nadie.",
-        "p3": "Tu coach decide el entrenamiento que te da. ATHLETE CORE no es responsable de ese entrenamiento y no sustituye el consejo médico.",
-        "p4": "Tu coach puede dejar de darte acceso en cualquier momento. Tu cuenta sigue siendo tuya."
-      },
+      "deleteAccountLink": "Cómo borrar tu cuenta",
       "privacy": {
         "title": "Política de privacidad",
-        "p1": "Guardamos tu nombre, tu email, tus preferencias de idioma y de unidades, y los datos de entrenamiento que registras.",
-        "p2": "Tu coach ve tu nombre y los datos del espacio que compartís. Tu coach no ve tu email.",
-        "p3": "No usamos cookies de seguimiento ni te enviamos emails comerciales.",
-        "p4": "Puedes pedirnos que borremos tu cuenta escribiendo a la dirección de soporte. Borrarla desde dentro de la app llegará más adelante."
+        "intro": {
+          "title": "Sobre esta política",
+          "p1": "Esta política explica qué datos guarda ATHLETE CORE, para qué, con quién los comparte, cuánto tiempo los guarda y cómo puedes descargarlos, apartarlos de un coach o borrarlos. Vale para la app en Android, en iOS y en la web."
+        },
+        "controller": {
+          "title": "Quién es responsable",
+          "p1": "ATHLETE CORE lo gestiona [nombre del titular o de la empresa, NIF y dirección: pendiente de revisión legal]. Puedes escribirnos al email de soporte que aparece en la página \"Borrar tu cuenta\".",
+          "p2": "Los datos de tu cuenta (email, nombre, preferencias y qué textos aceptaste) son responsabilidad nuestra: somos su responsable del tratamiento.",
+          "p3": "Los datos que registras en el espacio de un coach (entrenos, peso corporal, medidas y notas) se tratan por encargo de ese coach. Tu coach es su responsable y ATHLETE CORE es su encargado del tratamiento, según el acuerdo de encargado que hay en las condiciones para coaches."
+        },
+        "data": {
+          "title": "Qué guardamos",
+          "p1": "Cuenta: tu email, tu contraseña (cifrada, nunca la vemos), tu nombre, tu idioma, tu unidad de peso y la versión y fecha de los textos que aceptaste.",
+          "p2": "Entrenamiento: las rutinas que te asigna tu coach, tus entrenos (ejercicios, series, pesos, repeticiones, RIR o RPE y fechas), los días saltados y el set-up que apuntas de cada máquina.",
+          "p3": "Datos de salud, solo si das tu consentimiento: tu peso corporal, tus medidas corporales y las notas del día (que pueden hablar de molestias o lesiones).",
+          "p4": "Si eres coach: el nombre de tu negocio, tu marca y tu logo, tu catálogo de ejercicios y tus rutinas.",
+          "p5": "Datos técnicos: un identificador aleatorio de tu móvil (para saber dónde está abierto un entreno), tu dirección IP durante un día (para frenar abusos con los códigos) y, si está activado, avisos de errores sin tu nombre, tu email ni tu negocio.",
+          "p6": "No guardamos tu ubicación, tus contactos, tus fotos ni tus mensajes, y no usamos publicidad, analítica ni cookies de seguimiento."
+        },
+        "purposes": {
+          "title": "Para qué los usamos",
+          "p1": "Para darte el servicio que pediste: tu cuenta, los espacios de tus coaches y tu entrenamiento. La base legal es el contrato (estos términos).",
+          "p2": "Los datos de salud se tratan solo con tu consentimiento expreso, que das una vez en el espacio de cada coach. Puedes retirarlo cuando quieras en Perfil: así se borran tu peso, tus medidas y el texto de tus notas en ese espacio.",
+          "p3": "Para mantener segura la app (topes de intentos, un registro de acciones sin datos personales) y para arreglar errores, por nuestro interés legítimo.",
+          "p4": "No vendemos tus datos, no los usamos para publicidad y solo te enviamos emails del servicio (códigos para entrar y para recuperar la contraseña)."
+        },
+        "coach": {
+          "title": "Qué ve tu coach",
+          "p1": "Tu coach ve tu nombre y los datos del espacio que compartís: tus entrenos y, si diste tu consentimiento, tus datos de salud. Tu coach no ve tu email ni lo que haces con otros coaches.",
+          "p2": "Los datos de cada coach están aislados en la base de datos: un coach nunca puede ver los espacios de otro."
+        },
+        "providers": {
+          "title": "Proveedores",
+          "p1": "Supabase guarda la base de datos y las cuentas, en la Unión Europea.",
+          "p2": "Resend envía los emails con los códigos; recibe tu dirección de email.",
+          "p3": "Cloudflare sirve la web; ve la dirección IP de cada visita.",
+          "p4": "Sentry recibe los avisos de errores, en la Unión Europea, sin tu nombre, tu email ni tu negocio.",
+          "p5": "Google y Apple distribuyen la app en Google Play y en el App Store y, cuando esté disponible, te dejarán entrar con tu cuenta de Google o de Apple si lo eliges.",
+          "p6": "Todos tratan los datos por encargo nuestro y solo para dar su servicio. Algunos pueden tratarlos fuera de la Unión Europea; en ese caso la transferencia está protegida por las cláusulas contractuales tipo de la Comisión Europea o por el Marco de Privacidad de Datos UE-EE. UU."
+        },
+        "retention": {
+          "title": "Cuánto tiempo los guardamos",
+          "p1": "Los datos de tu cuenta, mientras tu cuenta exista.",
+          "p2": "Tus datos en el espacio de un coach se guardan mientras estás activo. Si dejas al coach o te da de baja, se guardan para que pueda reactivarte, hasta que tu coach los borre para siempre, tu coach borre su negocio o tú borres tu cuenta.",
+          "p3": "Tu dirección IP, un día. Los avisos de errores, hasta 90 días.",
+          "p4": "El registro de seguridad guarda qué pasó y cuándo, pero no tu nombre ni tu email; al borrar tu cuenta también se quita de él tu identificador.",
+          "p5": "Las copias de seguridad, si las hay, se sobrescriben en 30 días como mucho."
+        },
+        "rights": {
+          "title": "Tus derechos y cómo ejercerlos",
+          "p1": "Descargar tus datos: Perfil (o Ajustes, si eres coach) → Mi cuenta → Descargar mis datos. Recibes un archivo con todo lo tuyo, en un formato que otras apps pueden leer.",
+          "p2": "Dejar a un coach: Perfil → Mis espacios → Dejar a este coach. Pierdes el acceso al momento; tu coach puede reactivarte.",
+          "p3": "Corregir tus datos: puedes cambiar tu nombre, tu idioma y tus unidades en Perfil o en Ajustes.",
+          "p4": "Borrar tu cuenta: Perfil (o Ajustes) → Mi cuenta → Borrar mi cuenta. Lo confirmas con tu contraseña.",
+          "p5": "Para cualquier otro derecho (oponerte, limitar el tratamiento) o si algo no funciona, escríbenos al email de soporte. También puedes reclamar ante tu autoridad de protección de datos (en España, la AEPD)."
+        },
+        "minors": {
+          "title": "Menores",
+          "p1": "Hoy hace falta tener 16 años o más para crear una cuenta.",
+          "p2": "Propuesta pendiente de revisión legal: admitir desde los 14 años en España, desde los 13 en el Reino Unido y en Estados Unidos, desde los 16 en el resto de Europa, y nunca por debajo de 13."
+        },
+        "security": {
+          "title": "Seguridad",
+          "p1": "Todas las conexiones van cifradas, las contraseñas nunca se guardan en claro y los datos de cada coach están aislados en la base de datos con reglas que la app no puede saltarse."
+        },
+        "storage": {
+          "title": "Cookies y almacenamiento en tu dispositivo",
+          "p1": "No usamos cookies de seguimiento. La app solo guarda en tu dispositivo lo que necesita para funcionar: tu sesión, tu idioma, tu último espacio y los entrenos que aún no se han subido. Al borrar tu cuenta se vacía."
+        },
+        "changes": {
+          "title": "Cambios en esta política",
+          "p1": "Si cambiamos algo importante, te lo diremos en la app y te pediremos que aceptes la nueva versión antes de seguir."
+        }
+      },
+      "terms": {
+        "title": "Términos de uso",
+        "service": {
+          "title": "El servicio",
+          "p1": "ATHLETE CORE es una app que une a coaches de fuerza con sus clientes: el coach crea rutinas y sigue a sus clientes, y el cliente registra sus entrenos. La ofrece [nombre del titular o de la empresa: pendiente de revisión legal].",
+          "p2": "Estos términos valen para todos los que usan la app. Los coaches aceptan además las condiciones para coaches."
+        },
+        "account": {
+          "title": "Tu cuenta",
+          "p1": "Para usar la app necesitas una cuenta y, como cliente, el código que te da tu coach. Hoy hace falta tener 16 años o más (mira Menores en la política de privacidad).",
+          "p2": "Tu cuenta es personal. Guarda bien tu contraseña y no la compartas. Si crees que otra persona la usa, cámbiala."
+        },
+        "training": {
+          "title": "Entrenamiento y salud",
+          "p1": "Tu coach decide el entrenamiento que te da. ATHLETE CORE es una herramienta: no diseña tu entrenamiento ni es responsable de él.",
+          "p2": "ATHLETE CORE no da consejo médico ni lo sustituye. Si tienes dolor, una lesión o un problema de salud, consulta a un profesional antes de entrenar."
+        },
+        "use": {
+          "title": "Uso aceptable",
+          "p1": "No intentes acceder a datos de otras personas, no sobrecargues ni ataques el servicio y no lo uses para nada ilegal. Podemos suspender una cuenta que lo haga."
+        },
+        "content": {
+          "title": "Tus datos",
+          "p1": "Lo que registras es tuyo. Nos dejas guardarlo y mostrarlo solo para darte el servicio. Puedes descargarlo o borrarlo cuando quieras (mira la política de privacidad)."
+        },
+        "price": {
+          "title": "Precio",
+          "p1": "Durante el piloto la app es gratis y no hay pagos. Si llegan los planes de pago, explicaremos el precio y los reembolsos antes de cobrar nada."
+        },
+        "availability": {
+          "title": "Disponibilidad",
+          "p1": "La app está en fase piloto: puede cambiar, tener errores o pararse un tiempo. Hacemos lo posible por proteger tus datos, pero no podemos garantizar que esté siempre disponible."
+        },
+        "ending": {
+          "title": "Final",
+          "p1": "Tu coach puede dejar de darte acceso en cualquier momento; tu cuenta sigue siendo tuya. Puedes dejar a un coach o borrar tu cuenta cuando quieras desde la app."
+        },
+        "liability": {
+          "title": "Responsabilidad",
+          "p1": "Nuestra responsabilidad se limita a lo que permite la ley. Nada de estos términos limita los derechos que tienes como consumidor."
+        },
+        "changes": {
+          "title": "Cambios y ley aplicable",
+          "p1": "Si cambiamos estos términos, te pediremos que aceptes la nueva versión antes de seguir.",
+          "p2": "Propuesta pendiente de revisión legal: se aplica la ley española y, si eres consumidor, puedes acudir a los tribunales de donde vives."
+        }
       },
       "coachTerms": {
         "title": "Condiciones para coaches",
-        "p1": "Como coach, usas ATHLETE CORE para llevar tu negocio y el entrenamiento de tus clientes.",
-        "p2": "ATHLETE CORE trata los datos de tus clientes por encargo tuyo y solo para darte el servicio (acuerdo de encargado del tratamiento).",
-        "p3": "Tú decides qué clientes tienen acceso y puedes darlos de baja cuando quieras. Tu plan marca cuántos clientes activos puedes tener.",
-        "p4": "Hasta que lleguen los pagos, tu plan lo pone ATHLETE CORE. No se puede cambiar desde la app."
+        "scope": {
+          "title": "Para quién son",
+          "p1": "Estas condiciones se aplican cuando creas un negocio en ATHLETE CORE, además de los términos de uso."
+        },
+        "business": {
+          "title": "Tu negocio",
+          "p1": "Usas ATHLETE CORE para llevar tu negocio y el entrenamiento de tus clientes. Tus clientes ven tu marca.",
+          "p2": "Eres responsable del entrenamiento que das y de tener la titulación que pida tu país.",
+          "p3": "Tu plan marca cuántos clientes activos puedes tener. Hasta que lleguen los pagos, tu plan lo pone ATHLETE CORE y no se puede cambiar desde la app."
+        },
+        "clients": {
+          "title": "Tus clientes",
+          "p1": "Tú decides qué clientes tienen acceso: puedes darlos de baja, reactivarlos y, ya dados de baja, borrar para siempre sus datos en tu negocio. Tus clientes pueden dejarte cuando quieran."
+        },
+        "ending": {
+          "title": "Borrar tu negocio",
+          "p1": "Para borrar tu cuenta primero tienes que dar de baja a tus clientes activos. Al borrarla se borra tu negocio entero: tu marca, tu catálogo, tus rutinas y los datos de tus clientes dados de baja."
+        },
+        "dpa": {
+          "title": "Anexo: acuerdo de encargado del tratamiento",
+          "p1": "Papeles: tú eres el responsable de los datos de tus clientes en tu negocio; ATHLETE CORE es el encargado y los trata solo por encargo tuyo.",
+          "p2": "Objeto y duración: dar el servicio de la app mientras exista tu negocio.",
+          "p3": "Datos y personas: el nombre de tus clientes, su entrenamiento y, con su consentimiento, sus datos de salud (peso corporal, medidas y notas del día).",
+          "p4": "Instrucciones: solo tratamos los datos para dar el servicio, como lo describen estas condiciones y el uso que haces de la app. No los usamos para nada más.",
+          "p5": "Confidencialidad y seguridad: solo acceden a los datos las personas que mantienen el servicio, con deber de confidencialidad. Todas las conexiones van cifradas y los datos de cada negocio están aislados en la base de datos.",
+          "p6": "Subencargados: Supabase (base de datos y cuentas, UE), Resend (emails), Cloudflare (web), Sentry (errores, UE), Google y Apple (tiendas de apps y, más adelante, entrar con sus cuentas). Los autorizas de forma general; te avisaremos antes de cualquier cambio para que puedas oponerte.",
+          "p7": "Ayuda con los derechos: la app deja a tus clientes descargar sus datos, dejarte y borrar su cuenta por sí mismos. Si te piden otra cosa, te ayudaremos.",
+          "p8": "Brechas de seguridad: te avisaremos sin dilación indebida, y en 48 horas como mucho, con lo que sepamos.",
+          "p9": "Final: al borrar tu negocio se borran sus datos; las copias de seguridad, si las hay, se sobrescriben en 30 días como mucho. Te daremos la información que necesites para comprobar que cumplimos."
+        }
+      },
+      "deleteAccount": {
+        "title": "Borrar tu cuenta",
+        "intro": "Puedes borrar tu cuenta de ATHLETE CORE desde la app cuando quieras. Nadie tiene que aprobarlo.",
+        "stepsTitle": "Cómo hacerlo",
+        "step1": "Abre ATHLETE CORE y entra con tu cuenta.",
+        "step2": "Ve a Perfil (o a Ajustes, si eres coach) → Mi cuenta.",
+        "step3": "Toca \"Borrar mi cuenta\" y confírmalo con tu contraseña.",
+        "coachNote": "Si eres coach y tienes clientes activos, primero tienes que darlos de baja en Clientes.",
+        "deletedTitle": "Qué se borra",
+        "deleted1": "Tu cuenta: email, contraseña, nombre y preferencias.",
+        "deleted2": "Tus entrenos, rutinas, días saltados, set-ups y datos de salud en el espacio de cada coach.",
+        "deleted3": "Si eres coach: tu negocio entero, con tu marca, tu logo, tu catálogo, tus rutinas y los datos de tus clientes dados de baja.",
+        "deleted4": "Lo que la app guardaba en tu dispositivo (entrenos sin subir, caché y último espacio).",
+        "keptTitle": "Qué no se borra",
+        "kept1": "Los apuntes del registro de seguridad de cada negocio (qué pasó y cuándo), sin tu nombre, tu email ni tu identificador.",
+        "kept2": "Las copias de seguridad, si las hay, que se sobrescriben en 30 días como mucho.",
+        "downloadNote": "Antes de borrarla, puedes descargar tus datos en Mi cuenta → Descargar mis datos.",
+        "contact": "Si no puedes entrar en la app, escríbenos a {{email}} desde el email de tu cuenta.",
+        "privacyLink": "Leer la política de privacidad"
       }
     },
     "start": {

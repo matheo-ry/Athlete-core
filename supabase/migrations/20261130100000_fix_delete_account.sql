@@ -14,6 +14,8 @@
 --    mismo o, si eres owner/staff de ese negocio, por sus miembros.
 --    Sin sesión (auth.uid() nulo: migraciones, seed, servidor) responde
 --    como antes; anon no tiene permiso de ejecución.
+-- 3. export_my_data: las series de calentamiento van antes que las
+--    efectivas con el mismo número (antes el orden era al azar).
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -99,4 +101,134 @@ language sql stable security definer set search_path = '' as $$
        select 1 from public.health_consents c
        where c.tenant_id = p_tenant and c.user_id = p_user and c.withdrawn_at is null
      );
+$$;
+
+
+-- ---------------------------------------------------------------------
+-- 3. DESCARGAR MIS DATOS: igual que antes, pero las series salen en un
+--    orden fijo. Calentamiento y efectivas comparten set_number (1..5):
+--    primero el calentamiento, luego por número y por lado.
+-- ---------------------------------------------------------------------
+create or replace function public.export_my_data()
+returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_user uuid := auth.uid();
+begin
+  if v_user is null then
+    raise exception 'not_authenticated';
+  end if;
+
+  return jsonb_build_object(
+    'schema_version', 1,
+    'generated_at', now(),
+
+    'profile', (
+      select to_jsonb(p) || jsonb_build_object(
+        'email', (select u.email from auth.users u where u.id = v_user))
+      from public.profiles p where p.user_id = v_user
+    ),
+
+    'spaces', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'tenant_id', m.tenant_id, 'tenant_name', t.name,
+               'role', m.role, 'status', m.status, 'joined_at', m.created_at)
+             order by m.created_at)
+      from public.tenant_members m
+      join public.tenants t on t.id = m.tenant_id
+      where m.user_id = v_user
+    ), '[]'::jsonb),
+
+    'consents', jsonb_build_object(
+      'terms', (select jsonb_build_object('version', p.terms_version,
+                                          'accepted_at', p.terms_accepted_at)
+                from public.profiles p where p.user_id = v_user),
+      'health', coalesce((
+        select jsonb_agg(to_jsonb(h) order by h.tenant_id)
+        from public.health_consents h where h.user_id = v_user
+      ), '[]'::jsonb)
+    ),
+
+    'workouts', coalesce((
+      select jsonb_agg(to_jsonb(w) || jsonb_build_object('exercises', coalesce((
+               select jsonb_agg(to_jsonb(we) || jsonb_build_object(
+                        'exercise_name', e.name,
+                        'exercise_library_key', e.library_key,
+                        'sets', coalesce((
+                          select jsonb_agg(to_jsonb(s) order by s.is_warmup desc, s.set_number, s.side)
+                          from public.workout_sets s
+                          where s.tenant_id = we.tenant_id and s.workout_exercise_id = we.id
+                        ), '[]'::jsonb))
+                      order by we.position)
+               from public.workout_exercises we
+               join public.exercises e on e.tenant_id = we.tenant_id and e.id = we.exercise_id
+               where we.tenant_id = w.tenant_id and we.workout_id = w.id
+             ), '[]'::jsonb))
+             order by w.performed_on, w.started_at)
+      from public.workouts w where w.client_id = v_user
+    ), '[]'::jsonb),
+
+    'body_weights', coalesce((
+      select jsonb_agg(to_jsonb(b) order by b.measured_on)
+      from public.body_weights b where b.user_id = v_user
+    ), '[]'::jsonb),
+
+    'body_measurements', coalesce((
+      select jsonb_agg(to_jsonb(b) order by b.measured_on, b.kind)
+      from public.body_measurements b where b.user_id = v_user
+    ), '[]'::jsonb),
+
+    'exercise_setups', coalesce((
+      select jsonb_agg(to_jsonb(s) || jsonb_build_object(
+               'exercise_name', e.name, 'exercise_library_key', e.library_key)
+             order by s.tenant_id, e.name)
+      from public.client_exercise_setups s
+      join public.exercises e on e.tenant_id = s.tenant_id and e.id = s.exercise_id
+      where s.client_id = v_user
+    ), '[]'::jsonb),
+
+    'missed_days', coalesce((
+      select jsonb_agg(to_jsonb(d) order by d.missed_on)
+      from public.program_missed_days d
+      join public.programs p on p.tenant_id = d.tenant_id and p.id = d.program_id
+      where p.client_id = v_user
+    ), '[]'::jsonb),
+
+    'missed_day_rules', coalesce((
+      select jsonb_agg((to_jsonb(r) - 'created_by') order by r.starts_on)
+      from public.program_missed_day_rules r
+      join public.programs p on p.tenant_id = r.tenant_id and p.id = r.program_id
+      where p.client_id = v_user
+    ), '[]'::jsonb),
+
+    'programs', coalesce((
+      select jsonb_agg((to_jsonb(p) - 'created_by') || jsonb_build_object('blocks', coalesce((
+               select jsonb_agg(to_jsonb(b) || jsonb_build_object('days', coalesce((
+                        select jsonb_agg(to_jsonb(d) || jsonb_build_object('exercises', coalesce((
+                                 select jsonb_agg(to_jsonb(de) || jsonb_build_object(
+                                          'exercise_name', e.name,
+                                          'exercise_library_key', e.library_key,
+                                          'sets', coalesce((
+                                            select jsonb_agg(to_jsonb(ps) order by ps.position)
+                                            from public.program_sets ps
+                                            where ps.tenant_id = de.tenant_id and ps.day_exercise_id = de.id
+                                          ), '[]'::jsonb))
+                                        order by de.position)
+                                 from public.program_day_exercises de
+                                 join public.exercises e on e.tenant_id = de.tenant_id and e.id = de.exercise_id
+                                 where de.tenant_id = d.tenant_id and de.day_id = d.id
+                               ), '[]'::jsonb))
+                               order by d.day_number)
+                        from public.program_days d
+                        where d.tenant_id = b.tenant_id and d.block_id = b.id
+                      ), '[]'::jsonb))
+                      order by b.position)
+               from public.program_blocks b
+               where b.tenant_id = p.tenant_id and b.program_id = p.id
+             ), '[]'::jsonb))
+             order by p.created_at)
+      from public.programs p where p.client_id = v_user
+    ), '[]'::jsonb)
+  );
+end;
 $$;

@@ -167,4 +167,15 @@ describe('módulo workouts: tarjeta de actividad del coach (PR 3.14)', () => {
     const opened = getOpenedWorkoutIds(localStorage);
     expect(opened.has('w-current')).toBe(true);
   });
+
+  it('si la actividad falla, lo dice y al reintentar la carga', async () => {
+    api.fetchCoachActivityWorkouts.mockRejectedValueOnce(new Error('network down'));
+    api.fetchCoachActivityWorkouts.mockResolvedValue([]);
+
+    const { user } = await renderAppAs('coach@example.test', '/coach');
+
+    expect(await screen.findByText('Could not load the activity.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('No workouts from your clients yet')).toBeVisible();
+  });
 });

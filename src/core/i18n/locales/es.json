@@ -110,6 +110,7 @@
       "goToBusiness": "Ir a mi negocio",
       "errors": {
         "invalidCode": "Este código no existe o ya no es válido. Pide a tu coach el código actual.",
+        "tenantInactive": "Este coach tiene la cuenta en pausa y ahora no puedes unirte. Prueba con otro código o crea tu propio negocio.",
         "planFull": "Tu coach no tiene plazas libres ahora mismo. Avísale para que te haga hueco.",
         "archived": "No estás activo con este coach. Pídele que te reactive.",
         "ownBusiness": "Este es el código de tu propio negocio."

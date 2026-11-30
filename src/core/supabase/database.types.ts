@@ -1150,6 +1150,7 @@ export type Database = {
           currency: string | null;
           current_period_end: string | null;
           id: string;
+          last_event_at: string | null;
           plan: string;
           provider: string | null;
           provider_customer_id: string | null;
@@ -1165,6 +1166,7 @@ export type Database = {
           currency?: string | null;
           current_period_end?: string | null;
           id?: string;
+          last_event_at?: string | null;
           plan?: string;
           provider?: string | null;
           provider_customer_id?: string | null;
@@ -1179,6 +1181,7 @@ export type Database = {
           currency?: string | null;
           current_period_end?: string | null;
           id?: string;
+          last_event_at?: string | null;
           plan?: string;
           provider?: string | null;
           provider_customer_id?: string | null;

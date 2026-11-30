@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 import { useLanguage } from '@/core/i18n';
 import { canLogWorkouts } from '@/core/native';
-import { Button, Card, ErrorState, Icon, buttonClassName } from '@/core/ui';
+import { Button, Card, Icon, buttonClassName } from '@/core/ui';
 import { shortDate, useClientToday, useDaySummary, useDayTitle } from '@/modules/programs';
 import type { ProgramBlock, ProgramDay } from '@/modules/programs';
 
@@ -31,9 +31,17 @@ export function ClientTodayCard() {
     return null;
   }
   if (today.status === 'error') {
+    // Aviso tranquilo, sin `role="alert"`: es una tarjeta del inicio, no algo
+    // que el usuario acabe de hacer; el lector de pantalla no lo interrumpe.
     return (
-      <Card>
-        <ErrorState title={t('workouts.today.loadError')} onRetry={today.retry} className="py-4" />
+      <Card className="flex items-center gap-4">
+        <IconBubble name="calendar" />
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          <p className="font-semibold">{t('workouts.today.loadError')}</p>
+          <Button variant="ghost" className="-ml-3" onClick={today.retry}>
+            {t('core.ui.retry')}
+          </Button>
+        </div>
       </Card>
     );
   }

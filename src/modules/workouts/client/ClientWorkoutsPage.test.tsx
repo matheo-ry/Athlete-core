@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as nativeModule from '@/core/native';
 import { i18n } from '@/core/i18n';
@@ -187,6 +187,11 @@ describe('ClientWorkoutsPage', () => {
   const mockEnqueue = vi.fn().mockResolvedValue('ok');
 
   beforeEach(async () => {
+    // "Ayer" es el 23-nov-2026: se fija el reloj al día siguiente para que la ventana
+    // de 7 días para corregir no dependa de cuándo se pasa el test. Solo se finge
+    // Date: los temporizadores siguen siendo reales para findBy y userEvent.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-24T12:00:00.000Z'));
     await loadAllTranslations();
     vi.clearAllMocks();
     mockWeightUnit = 'kg';
@@ -214,6 +219,10 @@ describe('ClientWorkoutsPage', () => {
       retryAll: vi.fn(),
       dismissRejection: vi.fn(),
     } as unknown as ReturnType<typeof nativeModule.getUploadQueue>);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   const renderComponent = () =>

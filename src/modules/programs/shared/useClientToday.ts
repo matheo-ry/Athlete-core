@@ -12,6 +12,8 @@ import { useSyncMissedDays } from '../api/useSyncMissedDays';
 
 export type ClientToday =
   | { status: 'loading' }
+  /** No se pudo leer la rutina (y no hay copia guardada): la pantalla ofrece reintentar. */
+  | { status: 'error'; retry: () => void }
   | { status: 'none'; next: ClientProgram | null }
   | {
       status: 'ready';
@@ -24,6 +26,8 @@ export type ClientToday =
       /** Si hoy toca recuperación de un día faltado (D-125). */
       isRecovery?: boolean;
     };
+
+const LOADING: ClientToday = { status: 'loading' };
 
 /**
  * El cálculo de "Hoy toca" (D-084, D-119), para la tarjeta del inicio, que es
@@ -39,14 +43,17 @@ export function useClientToday(): ClientToday {
 
   useSyncMissedDays(current, document.data, date);
 
-  if (!programs.isSuccess) {
-    return { status: 'loading' };
+  // Se mira si hay datos, no `isSuccess`: si falla una recarga pero hay copia
+  // (la guardada para usar sin conexión), se sigue enseñando la copia. Sin
+  // datos, un error ya no se queda "cargando" para siempre.
+  if (programs.data === undefined) {
+    return programs.isError ? { status: 'error', retry: () => void programs.refetch() } : LOADING;
   }
   if (current === null) {
     return { status: 'none', next: routines?.next ?? null };
   }
-  if (!document.isSuccess) {
-    return { status: 'loading' };
+  if (document.data === undefined) {
+    return document.isError ? { status: 'error', retry: () => void document.refetch() } : LOADING;
   }
   const placed = clientBlock(current, document.data, date);
   if (placed === null) {

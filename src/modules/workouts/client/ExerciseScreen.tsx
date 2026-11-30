@@ -272,9 +272,8 @@ export function ExerciseScreen({
             id={`setup-${exercise.id}`}
             type="text"
             maxLength={500}
-            aria-label={t('workouts.exercise.setup')}
             placeholder={t('workouts.exercise.setupPlaceholder')}
-            className="focus-ring border-border bg-background/80 text-foreground h-10 w-full rounded-xl border px-3 text-sm outline-none"
+            className="focus-ring border-border bg-background/80 text-foreground min-h-11 w-full rounded-xl border px-3 text-base outline-none"
             value={setupDraft}
             onChange={(e) => setSetupDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -406,9 +405,8 @@ export function ExerciseScreen({
           id={`day-note-${exercise.id}`}
           rows={2}
           maxLength={500}
-          aria-label={t('workouts.exercise.dayNote')}
           placeholder={t('workouts.exercise.dayNotePlaceholder')}
-          className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-sm outline-none"
+          className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
           value={noteDraft}
           onFocus={() => {
             void (async () => {

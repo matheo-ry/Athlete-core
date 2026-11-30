@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 
-import { cn } from '@/core/lib';
+import { cn, logger } from '@/core/lib';
 import { useHealthConsent, useHealthConsentPrompt, useTenantSettings } from '@/core/tenancy';
 import { Button, Icon } from '@/core/ui';
 import { useExerciseOptions } from '@/modules/exercises';
@@ -140,9 +140,8 @@ function SummaryWorkoutNote({ workout }: { workout: ActiveWorkout }) {
         id={`summary-note-${workout.id}`}
         rows={2}
         maxLength={500}
-        aria-label={t('workouts.workout.workoutNote')}
         placeholder={t('workouts.workout.workoutNotePlaceholder')}
-        className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-sm outline-none"
+        className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
         value={draft}
         onFocus={() => {
           void (async () => {
@@ -210,6 +209,7 @@ function DiscardWorkout({ workout }: { workout: ActiveWorkout }) {
   const navigate = useNavigate();
   const discard = useDiscardActiveWorkout();
   const [isConfirming, setIsConfirming] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   if (!isConfirming) {
     return (
@@ -228,12 +228,24 @@ function DiscardWorkout({ workout }: { workout: ActiveWorkout }) {
       className="border-danger/40 bg-danger-soft animate-rise flex flex-col gap-3 rounded-3xl border p-4"
     >
       <p className="text-sm leading-6">{t('workouts.discard.confirm')}</p>
+      {failed ? (
+        <p className="text-danger text-sm font-medium">{t('workouts.discard.error')}</p>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <Button
           variant="danger"
           disabled={discard.isPending}
           onClick={() => {
-            void discard.mutateAsync(workout).then(() => navigate('/client', { replace: true }));
+            setFailed(false);
+            discard
+              .mutateAsync(workout)
+              .then(() => navigate('/client', { replace: true }))
+              .catch((error: unknown) => {
+                logger.error('Could not discard the workout', {
+                  message: error instanceof Error ? error.message : String(error),
+                });
+                setFailed(true);
+              });
           }}
         >
           {t('workouts.discard.yes')}

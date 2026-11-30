@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, dehydrate } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createDeviceStore } from '@/core/native';
@@ -73,5 +73,18 @@ describe('query cache persistence', () => {
     await restoreQueryCache(after, store, 1_000 + PERSISTED_MAX_AGE_MS + 1);
 
     expect(after.getQueryData(['programs', 'client-programs', 'tenant-1'])).toBeUndefined();
+  });
+
+  it('los flags guardados con la clave de antes del PR 5.8 se leen con la nueva (D-5.9-1)', async () => {
+    const store = memoryStore();
+    const old = new QueryClient();
+    old.setQueryData(['flags', 'tenant-1'], ['programs', 'workouts']);
+    await store.write('query-cache', { savedAt: 1_000, state: dehydrate(old) });
+
+    const after = new QueryClient();
+    await restoreQueryCache(after, store, 2_000);
+
+    expect(after.getQueryData(['flags', 'tenant-1', 'member'])).toEqual(['programs', 'workouts']);
+    expect(after.getQueryData(['flags', 'tenant-1'])).toBeUndefined();
   });
 });

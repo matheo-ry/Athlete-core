@@ -17,6 +17,7 @@ import { CoachSettingsPage } from './coach/CoachSettingsPage';
 import { ModuleGate } from './ModuleGate';
 import { CodeSignInPage } from './public/CodeSignInPage';
 import { CreateBusinessPage } from './public/CreateBusinessPage';
+import { DeleteAccountPage } from './public/DeleteAccountPage';
 import { JoinPage } from './public/JoinPage';
 import { LegalPage } from './public/LegalPage';
 import { LoginPage } from './public/LoginPage';
@@ -139,6 +140,8 @@ export function buildRoutes(modules: readonly ModuleManifest[]): RouteObject[] {
             { path: 'legal/terms', element: <LegalPage document="terms" /> },
             { path: 'legal/privacy', element: <LegalPage document="privacy" /> },
             { path: 'legal/coach-terms', element: <LegalPage document="coachTerms" /> },
+            // Google Play pide un enlace web para borrar la cuenta (D-fase4-18).
+            { path: 'legal/delete-account', element: <DeleteAccountPage /> },
             {
               element: <RequireAuth />,
               children: [

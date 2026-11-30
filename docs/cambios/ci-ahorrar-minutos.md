@@ -11,16 +11,18 @@
 
 GitHub factura cada job redondeando **hacia arriba al minuto**. Medido en la ejecución 46324230910 (push a `main`, 2026-11-29):
 
-| Job | Antes (real → facturado) | Después (estimado) |
-|---|---|---|
-| Qué ha cambiado | — | ~10 s → 1 |
-| npm run check | 3 min 34 s → 4 | ~2 min 50 s → 3 (sin `npm ci`) |
-| Base de datos | 2 min 9 s → 3 | dentro del siguiente |
-| Tests de flujos completos | 7 min 34 s → 8 | ~7 min 10 s → 8 (+ ~10 s de RLS y tipos, − `npm ci`, − un arranque de Postgres) |
-| **Total por ejecución que toca código** | **15** | **~12** |
-| **Total por ejecución solo de docs** | **15** | **~4** |
+Medido después en el propio PR #123 (ejecución 46326074262, con la caché de `node_modules` caliente) y en el PR de prueba #125 (solo un `.md`, ejecución 46326426811, con la caché fría):
 
-El tiempo de espera hasta tener el resultado no cambia (~8 min): `check` y `database-e2e` siguen en paralelo. Con la caché fría (primera ejecución tras cambiar `package-lock.json`) se vuelve a pagar el `npm ci` (~1 min por job).
+| Job | Antes (real → facturado) | Después (real → facturado) |
+|---|---|---|
+| Qué ha cambiado | — | 4 s → 1 |
+| npm run check | 3 min 34 s → 4 | 2 min 19 s → 3 (sin `npm ci`) |
+| Base de datos | 2 min 9 s → 3 | dentro del siguiente |
+| Tests de flujos completos | 7 min 34 s → 8 | 6 min 30 s → 7 (incluye RLS y tipos) |
+| **Total por ejecución que toca código** | **15** | **11** (12-13 con la caché fría) |
+| **Total por ejecución solo de docs** | **15** | **4** (5 con la caché fría: el #125 tardó 4 min en `check`) |
+
+El tiempo de espera hasta tener el resultado baja de ~8 a ~6,5 min: `check` y `database-e2e` siguen en paralelo. Con la caché fría (primera ejecución de cada PR antes de que `main` tenga caché, o tras cambiar `package-lock.json`) se vuelve a pagar el `npm ci` (~1 min por job). Los PR leen la caché de `main`, así que tras fusionar este PR lo normal es caché caliente.
 
 ## Decisiones
 

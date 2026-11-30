@@ -75,7 +75,9 @@ end;
 $fn$;
 
 -- Las tablas de negocio que guardan filas de un usuario: las que tienen
--- `tenant_id` y `user_id` o `client_id`.
+-- `tenant_id` y `user_id` o `client_id`. Excepción: `trial_usages`
+-- ("esta cuenta ya probó con este coach"), que la purga NO debe borrar
+-- (D-fase5-12, PR 5.4; lo prueba el test 28).
 create function pg_temp.user_tables() returns setof text language sql as $fn$
   select c.table_name::text
   from information_schema.columns c
@@ -83,6 +85,7 @@ create function pg_temp.user_tables() returns setof text language sql as $fn$
     on t.table_schema = c.table_schema and t.table_name = c.table_name
   where c.table_schema = 'public' and t.table_type = 'BASE TABLE'
     and c.column_name in ('user_id', 'client_id')
+    and c.table_name <> 'trial_usages'
     and exists (select 1 from information_schema.columns k
                 where k.table_schema = 'public' and k.table_name = c.table_name
                   and k.column_name = 'tenant_id')

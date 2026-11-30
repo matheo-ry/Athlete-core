@@ -32,6 +32,10 @@ describe('trialSummarySchema', () => {
     expect(trialSummarySchema.safeParse({ ...valid, contact_link: null }).success).toBe(true);
   });
 
+  it('acepta purge_at null: sin el borrado automático (5.5) no hay fecha de borrado (D-5.4-6)', () => {
+    expect(parseTrialSummary({ ...valid, purge_at: null }).purge_at).toBeNull();
+  });
+
   it('rechaza un contacto que no es https, tel o mailto (D-fase5-13)', () => {
     for (const link of ['http://example.com', 'javascript:alert(1)', 'example.com']) {
       expect(trialSummarySchema.safeParse({ ...valid, contact_link: link }).success).toBe(false);

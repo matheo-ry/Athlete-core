@@ -7,3 +7,5 @@ Desde la Fase 1, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` son oblig
 `VITE_PUBLIC_APP_URL` es opcional: la dirección pública de la web, para los enlaces de invitación (`/join?code=…`). Sin ella se usa la dirección desde la que se ve la app. Hay que ponerla cuando la web esté publicada (P-03), y en la app de móvil.
 
 `VITE_ALLOW_WEB_WORKOUTS` es opcional (`true` o `false`, por defecto `false`): deja registrar entrenos en el navegador **solo en desarrollo y en los tests** (DECISIONES D-116). En cualquier `vite build` (`PROD`) se ignora, así que nunca llega a la web publicada. Quien pregunta si se puede registrar un entreno es `canLogWorkouts()` de `core/native`.
+
+`VITE_SENTRY_DSN` es opcional: el DSN de Sentry para los avisos de errores (D-fase4-3). Vacía, Sentry queda apagado y su paquete ni se descarga. El DSN no es secreto (va en la web publicada), pero tampoco se sube a Git: va en `.env.local` y en las variables del entorno de publicación.

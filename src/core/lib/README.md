@@ -3,3 +3,5 @@
 Utilidades puras que usa toda la app: unidades de peso (kg/lb), fechas, logger y `cn`. Sin React y sin Supabase.
 
 `device-drafts.ts`: el prefijo de los borradores que los módulos guardan en el dispositivo (lo que un usuario deja a medias, como una rutina) y `clearDeviceDrafts()`, que los borra todos al cerrar sesión (D-099).
+
+`error-reporting.ts` y `sentry.ts`: avisos de errores (D-fase4-3, D-fase4-12). `initErrorReporting()` se llama al arrancar (`main.tsx`); si hay DSN, carga Sentry con `import()` dinámico y conecta `logger.error`, que desde entonces envía cada error a Sentry además de escribirlo en la consola. Solo errores, sin trazas ni grabación de sesiones, y `beforeSend` quita emails y tokens y borra el usuario antes de enviar. Sin DSN, nada de esto se carga.

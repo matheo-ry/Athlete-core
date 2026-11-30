@@ -1,11 +1,14 @@
 name: CI
 
 # Comprueba cada Pull Request y cada cambio que llega a main (ARQUITECTURA §13).
-#   * check:    formato, lint, tipos, tests y build (desde la Fase 0).
-#   * database: base de datos local, migraciones, tests de RLS, comprobación
-#               de tablas sin RLS y tipos al día (desde la Fase 1).
-#   * e2e:      tests de flujos completos (Playwright) contra Supabase local
-#               (desde la Fase 3, PR 3.1b).
+#   * changes:  decide si el cambio es solo documentación (unos segundos).
+#   * check:    formato, lint, tipos, tests y build. Se ejecuta SIEMPRE
+#               (Prettier también revisa los .md).
+#   * database-e2e: base de datos local, migraciones, tests de RLS, tablas sin
+#               RLS, tipos al día y, si todo eso pasa, los tests de flujos
+#               completos (Playwright). Se salta solo si el cambio es solo
+#               documentación.
+# Por qué está organizado así (minutos de Actions): docs/cambios/ci-ahorrar-minutos.md.
 
 on:
   pull_request:
@@ -20,6 +23,50 @@ permissions:
   contents: read
 
 jobs:
+  # Sin acciones de terceros: la lista de archivos sale de la API de GitHub.
+  # Ante cualquier duda (error de la API, demasiados archivos) se ejecuta todo.
+  changes:
+    name: Qué ha cambiado
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      heavy: ${{ steps.filter.outputs.heavy }}
+    steps:
+      - name: ¿Solo documentación?
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          heavy=true
+          if [ "$EVENT" = "pull_request" ]; then
+            # La API devuelve como mucho 3000 archivos por PR.
+            files="$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')" || files=""
+            limit=3000
+          else
+            # Push a main: archivos entre el commit anterior y el nuevo (máx. 300).
+            files="$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files[].filename')" || files=""
+            limit=300
+          fi
+          count="$(printf '%s\n' "$files" | grep -c . || true)"
+          if [ "$count" -gt 0 ] && [ "$count" -lt "$limit" ]; then
+            # Documentación = cualquier .md o cualquier cosa dentro de docs/.
+            code="$(printf '%s\n' "$files" | grep -vE '^docs/|\.md$' || true)"
+            if [ -z "$code" ]; then
+              heavy=false
+            fi
+          fi
+          echo "Archivos cambiados: $count. Jobs pesados: $heavy"
+          echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
+
   check:
     name: npm run check
     runs-on: ubuntu-latest
@@ -28,67 +75,72 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
+        id: node
         with:
           # La versión de Node se fija en un solo sitio: .nvmrc.
           node-version-file: .nvmrc
-          cache: npm
+
+      # node_modules entero, por sistema, versión de Node y package-lock.json.
+      # Si el lockfile no cambia, ahorra el "npm ci" (~1 minuto).
+      - name: Caché de node_modules
+        id: modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
 
       - name: Instalar dependencias
+        if: steps.modules.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Formato, lint, tipos, tests y build
         run: npm run check
 
-  database:
-    name: Base de datos
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Instalar dependencias
-        run: npm ci
-
-      # Solo Postgres: es lo que necesitan las migraciones y los tests.
-      # Al arrancar aplica supabase/migrations/ y supabase/seed.sql; si alguna
-      # falla, este paso falla.
-      - name: Arrancar la base de datos y aplicar migraciones
-        run: npx supabase db start
-
-      # Incluye 04_rls_enabled: falla si alguna tabla pública no tiene RLS.
-      - name: Tests de RLS y aislamiento
-        run: npm run db:test
-
-      - name: Tipos de la base de datos al día
-        run: npm run db:types -- --check
-
-  e2e:
-    name: Tests de flujos completos
+  # Base de datos y e2e en un solo job: los dos necesitan Supabase local con
+  # las migraciones aplicadas, así se arranca una vez y se instala una vez.
+  # Los pasos van en orden: si fallan las migraciones, RLS o los tipos, los
+  # e2e no llegan a ejecutarse.
+  database-e2e:
+    name: Base de datos y flujos completos
+    needs: changes
+    if: needs.changes.outputs.heavy != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
+        id: node
         with:
           node-version-file: .nvmrc
-          cache: npm
+
+      - name: Caché de node_modules
+        id: modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
 
       - name: Instalar dependencias
+        if: steps.modules.outputs.cache-hit != 'true'
         run: npm ci
+
+      # Supabase local entero, menos lo que los tests no usan (el panel, los
+      # registros, Realtime y las funciones). Al arrancar aplica
+      # supabase/migrations/ y supabase/seed.sql; si alguna falla, este paso falla.
+      - name: Arrancar Supabase local y aplicar migraciones
+        run: npx supabase start -x studio,postgres-meta,logflare,vector,realtime,imgproxy,edge-runtime,supavisor
+
+      # Incluye 04_rls_enabled: falla si alguna tabla pública no tiene RLS.
+      # Cada test termina en rollback, así que no ensucia los datos de los e2e.
+      - name: Tests de RLS y aislamiento
+        run: npm run db:test
+
+      - name: Tipos de la base de datos al día
+        run: npm run db:types -- --check
 
       - name: Instalar el navegador de los tests
         run: npx playwright install --with-deps chromium
-
-      # Supabase local entero, menos lo que los tests no usan (el panel, los
-      # registros, Realtime y las funciones). Aplica migraciones y seed.
-      - name: Arrancar Supabase local
-        run: npx supabase start -x studio,postgres-meta,logflare,vector,realtime,imgproxy,edge-runtime,supavisor
 
       # La app y los tests leen .env.local (e2e/supabase-helpers.ts), como en
       # local. Son la dirección y la clave PÚBLICA de este Supabase de usar y

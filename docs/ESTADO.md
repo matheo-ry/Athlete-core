@@ -223,7 +223,7 @@ Diseñada en `docs/PROMPTS.md` §9 y `docs/cambios/fase-5-diseno.md` (#127, D-fa
 - [x] 5.6 — Resumen de la prueba y proyecciones prudentes (#140, D-5.6-1 a 3)
 - [x] 5.7 — Pantallas del coach: código de prueba, "En prueba" y "Cómo contactarme" (#144, D-5.7)
 - [x] 5.8 — Pantallas del cliente en prueba y pantalla de cierre (#145, D-5.8)
-- [x] 5.9 — "Plan y facturación" (`/coach/billing`), avisos del estado del negocio y pantalla "cuenta en pausa"; flag `billing_checkout` apagado, migración 31 (#146, D-5.9-1 a 5). Los precios solo en la web (D-fase5-5).
+- [x] 5.9 — "Plan y facturación" (`/coach/billing`), avisos del estado del negocio y pantalla "cuenta en pausa"; flag `billing_checkout` apagado, migración 31 (#146, D-5.9-1 a 7). Los precios solo en la web (D-fase5-5). En pausa, todo lleva la marca de ATHLETE CORE (D-5.9-7).
 - [x] 5.10 — Borradores legales v3 para el abogado (#141, D-5.10-1 a 3). Revisarlos es P5-4.
 - [x] 5.11 — Guía del proveedor de pagos en modo de prueba (#143, D-5.11-1 a 5). Seguirla es P5-3.
 - [ ] 5.12 — Staging: migraciones de la Fase 5. **No hecho:** espera P5-D9, y los agentes no pueden enlazar la CLI; queda P5-5 (con P4-4).
@@ -270,7 +270,7 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 - **De la Fase 5** (detalle en cada `docs/cambios/5.*`):
   - Carrera de dos códigos activos en la base de datos (D-5.7-5): `create_trial_invite` y `regenerate_invite_code` desactivan e insertan sin bloquear el negocio; la app toma el más nuevo. Cerrarla es una migración (índice único parcial o `for update`) con su test.
-  - Caché de flags sin conexión: la clave cambió en el 5.8 (D-5.8-6) y el 5.9 migra la vieja al recuperarla (D-5.9-1). Si la clave vuelve a cambiar, hace falta otra migración igual.
+  - Caché de flags sin conexión: la clave de los flags y del consentimiento lleva el acceso al negocio (`useTenantAccess`: 'member', 'trial-ended' o 'paused'; D-5.8-6 y D-5.9-6), y el 5.9 migra la clave vieja de los flags al recuperar la caché del móvil (D-5.9-1). Si la clave vuelve a cambiar, hace falta otra migración igual; un `buster` tiraría también los entrenos guardados.
   - Con la prueba caducada o el negocio en pausa, el cliente no lee su `health_consents` (el RLS pasa por `is_member`): el perfil dice "sin permiso" y no puede retirarlo desde la app (sí con `withdraw_health_consent`). Arreglarlo es una migración (5.8 y 5.9).
   - La pantalla de pausa no distingue suspendido de cancelado (D-fase5-9).
   - `private.billing_events.payload` se guarda entero: el 5.15 debe guardar solo lo necesario y decidir cuánto tiempo (5.1).

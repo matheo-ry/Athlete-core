@@ -137,16 +137,16 @@ export function listenToAppLinks(navigate: (path: string) => void): () => void {
 }
 
 /**
- * ¿Se puede ofrecer "¿Tienes la app? Ábrela" en /join? Solo en el navegador de
- * un Android: es donde el esquema está registrado (D-4.7-1). En iOS, Safari
- * enseña un error si ninguna app lo abre; se añade cuando exista `ios/` con su
- * `CFBundleURLTypes`. No sale en el ordenador ni dentro de la app instalada.
+ * ¿Se puede ofrecer "¿Tienes la app? Ábrela" en /join? En el navegador de un
+ * Android o de un iPhone: los dos registran el esquema (D-4.7-1, D-4.7-ios-1).
+ * No sale en el ordenador ni dentro de la app instalada. El iPad con Safari se
+ * presenta como un Mac y no se distingue: ahí no sale, y no pasa nada.
  */
 export function canOfferAppLink(userAgent: string): boolean {
   if (isNativeApp()) {
     return false;
   }
-  return /Android/i.test(userAgent);
+  return /Android|iPhone|iPod/i.test(userAgent);
 }
 
 /** El enlace con el esquema de la app para un código ya validado. */

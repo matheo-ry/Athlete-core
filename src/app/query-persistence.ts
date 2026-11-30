@@ -1,4 +1,4 @@
-import { dehydrate, hydrate } from '@tanstack/react-query';
+import { dehydrate, hashKey, hydrate } from '@tanstack/react-query';
 import type { DehydratedState, QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
@@ -37,6 +37,26 @@ export async function clearPersistedQueryCache(
   await store.remove(KEY);
 }
 
+/**
+ * La clave de los flags pasó de `['flags', tenantId]` a `['flags', tenantId, acceso]`
+ * (PR 5.8, D-5.8-6). Lo guardado por una versión anterior se pasa a la clave nueva
+ * como `'member'`: si no, la primera vez que se abre sin conexión tras actualizar
+ * no saldría ningún módulo (D-5.9-1).
+ */
+export function migratePersistedState(state: DehydratedState): DehydratedState {
+  return {
+    ...state,
+    queries: state.queries.map((query) => {
+      const key = query.queryKey;
+      if (key.length !== 2 || key[0] !== 'flags') {
+        return query;
+      }
+      const queryKey = [...key, 'member'];
+      return { ...query, queryKey, queryHash: hashKey(queryKey) };
+    }),
+  };
+}
+
 /** Recupera lo guardado. Se llama una vez, antes de pintar. */
 export async function restoreQueryCache(
   client: QueryClient,
@@ -51,7 +71,7 @@ export async function restoreQueryCache(
     await store.remove(KEY);
     return;
   }
-  hydrate(client, saved.state);
+  hydrate(client, migratePersistedState(saved.state));
 }
 
 /** Guarda la caché cada vez que cambia, como mucho una vez por segundo. Devuelve cómo parar. */

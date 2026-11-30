@@ -574,6 +574,54 @@
       "confirmBody": "Se borrarán tu peso, tus medidas y tus notas del día de {{coach}}. No se puede deshacer.",
       "confirmWithdraw": "Retirar y borrar",
       "cancel": "Cancelar"
+    },
+    "billing": {
+      "title": "Plan y facturación",
+      "description": "Tu plan, tus plazas y lo que pagas.",
+      "ownerOnly": "Solo el dueño del negocio ve el plan y la facturación.",
+      "currentPlan": "Tu plan",
+      "status": {
+        "none": "Sin suscripción",
+        "active": "Al día",
+        "past_due": "Pago pendiente",
+        "canceled": "Cancelada"
+      },
+      "renewsOn": "se renueva el {{date}}",
+      "endsOn": "termina el {{date}}",
+      "seats": "{{used}} de {{max}} plazas usadas",
+      "seatsUnlimited": "{{used}} clientes · sin límite",
+      "overLimit_one": "Tienes 1 cliente más de los que permite tu plan. No se da de baja a nadie, pero no puedes añadir ni reactivar clientes.",
+      "overLimit_other": "Tienes {{count}} clientes más de los que permite tu plan. No se da de baja a nadie, pero no puedes añadir ni reactivar clientes.",
+      "managedOnWeb": "Tu plan se gestiona desde la web.",
+      "plansTitle": "Planes",
+      "yourPlan": "Tu plan",
+      "planClients_one": "Hasta 1 cliente",
+      "planClients_other": "Hasta {{count}} clientes",
+      "planUnlimited": "Clientes sin límite",
+      "perMonth": "{{price}} / mes",
+      "perYear": "{{price}} / año",
+      "annualSaving": "ahorras {{amount}}",
+      "taxExclusive": "Precios sin impuestos: se suman al pagar.",
+      "changePlan": "Cambiar de plan",
+      "comingSoon": "Muy pronto",
+      "checkoutPending": "Muy pronto: los pagos todavía no están conectados.",
+      "pastDueBanner": "Hay un pago pendiente. Todo sigue funcionando; revísalo en <link>Plan y facturación</link>.",
+      "notice": {
+        "past_due": "Hay un pago pendiente. Todo sigue funcionando mientras se resuelve.",
+        "suspended": "Tu cuenta está en pausa: tus clientes y tu staff no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes.",
+        "canceled": "Tu suscripción está cancelada: tus clientes y tu staff no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes."
+      },
+      "plans": {
+        "free": "Gratis",
+        "starter": "Starter",
+        "pro": "Pro",
+        "studio": "Studio"
+      }
+    },
+    "paused": {
+      "title": "{{coach}} tiene la cuenta en pausa",
+      "description": "Ahora no puedes entrar. Puedes unirte a otro coach con su código, crear tu propio negocio o cerrar sesión.",
+      "account": "Mi cuenta y mis datos"
     }
   }
 }

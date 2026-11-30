@@ -50,8 +50,10 @@ export function useJoinWithCode() {
       if ('tenantId' in result) {
         // Al pasar a cliente desde una prueba caducada, lo leído entonces (el
         // consentimiento de salud salía 'none') ya no vale (D-5.8-6).
+        // 'all': también si ahora no hay ninguna pantalla mirándolo (se está en /join).
         await queryClient.invalidateQueries({
           queryKey: ['tenancy', 'health-consent', result.tenantId],
+          refetchType: 'all',
         });
         selectTenant(result.tenantId);
         await refresh();

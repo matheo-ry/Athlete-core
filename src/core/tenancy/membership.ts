@@ -28,6 +28,21 @@ export interface Membership {
    * nada del negocio (is_member): la app le lleva a la pantalla de cierre (PR 5.8).
    */
   trialEndsAt?: string | null;
+  /**
+   * Estado del negocio (PR 5.2): 'active', 'past_due', 'suspended' o 'canceled'.
+   * Ausente o `null` en un espacio dado de baja. Suspendido o cancelado, la base de
+   * datos deja fuera a clientes y staff; el dueño sigue entrando (D-fase5-8).
+   */
+  tenantStatus?: TenantStatus | null;
+}
+
+export const TENANT_STATUSES = ['active', 'past_due', 'suspended', 'canceled'] as const;
+
+export type TenantStatus = (typeof TENANT_STATUSES)[number];
+
+/** Suspendido o cancelado: clientes y staff ya no entran (D-fase5-8). */
+export function isTenantInactive(status: TenantStatus | null | undefined): boolean {
+  return status === 'suspended' || status === 'canceled';
 }
 
 /** Cómo le va al usuario con un coach: 'ok', 'plan_full' al reactivar sin plazas… */
@@ -142,6 +157,8 @@ const spaceRowSchema = z.object({
   branding: z.unknown(),
   // PR 5.4. Puede ser null (y en una base sin la migración 30, no llegar).
   trial_ends_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  // PR 5.2. Solo de los espacios activos.
+  tenant_status: z.enum(TENANT_STATUSES).nullable().optional(),
 });
 
 export function parseMemberships(rows: unknown): Membership[] {
@@ -159,6 +176,7 @@ export function parseMemberships(rows: unknown): Membership[] {
           ? { id: row.tenant_id, name: row.tenant_name, branding: parseBrand(row.branding) }
           : null,
       trialEndsAt: row.trial_ends_at ?? null,
+      tenantStatus: row.tenant_status ?? null,
     }));
 }
 

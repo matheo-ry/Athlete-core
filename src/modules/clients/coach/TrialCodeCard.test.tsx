@@ -97,6 +97,64 @@ describe('código de prueba y clientes en prueba (PR 5.7)', () => {
     expect(screen.queryByRole('heading', { name: 'First steps' })).toBeNull();
   });
 
+  it('con el plan lleno, "Reactivar" está desactivado y explica por qué (D-fase5-10, PR 5.9)', async () => {
+    const iron = TEST_TENANTS.iron;
+    const base = { joinedAt: '2026-11-01T10:00:00Z', tenantName: iron.name } as const;
+    const auth = createFakeAuthService({ signedInAs: 'coach@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+      memberships: {
+        'coach@example.test': [
+          { ...base, tenantId: iron.id, role: 'owner', status: 'active', tenant: iron },
+        ],
+        // Iron Lab tiene 1 plaza (fake-tenancy-source) y ya está ocupada.
+        'client@example.test': [
+          { ...base, tenantId: iron.id, role: 'client', status: 'active', tenant: iron },
+        ],
+        'archived@example.test': [
+          { ...base, tenantId: iron.id, role: 'client', status: 'archived', tenant: null },
+        ],
+      },
+    });
+    await renderApp('/coach/clients/user-archived@example.test', { auth, tenancy });
+
+    // Las plazas se cargan aparte: primero se espera la explicación.
+    expect(
+      await screen.findByText(
+        'Your plan is full: free up a spot (or change your plan) to reactivate this client.',
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Reactivate' })).toBeDisabled();
+  });
+
+  it('por encima del límite, dice cuántos sobran sin dar de baja a nadie (D-fase5-10, PR 5.9)', async () => {
+    const iron = TEST_TENANTS.iron;
+    const base = { joinedAt: '2026-11-01T10:00:00Z', tenantName: iron.name } as const;
+    const client = {
+      ...base,
+      tenantId: iron.id,
+      role: 'client',
+      status: 'active',
+      tenant: iron,
+    } as const;
+    const auth = createFakeAuthService({ signedInAs: 'coach@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+      memberships: {
+        'coach@example.test': [
+          { ...base, tenantId: iron.id, role: 'owner', status: 'active', tenant: iron },
+        ],
+        // Iron Lab tiene 1 plaza (fake-tenancy-source) y hay 2 clientes activos.
+        'client@example.test': [client],
+        'norte-client@example.test': [client],
+      },
+    });
+    await renderApp('/coach/clients', { auth, tenancy });
+
+    expect(await screen.findByText(/You have 1 client more than your plan allows/)).toBeVisible();
+    expect(screen.getByText('2 of 1 spots')).toBeVisible();
+  });
+
   it('una clienta no ve la pantalla de clientes del coach', async () => {
     await renderAppAs('client@example.test', '/coach/clients');
 

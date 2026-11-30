@@ -120,9 +120,13 @@ export function TrialClosingView({
       <Card tone="accent" className="flex flex-col gap-4">
         <p>
           {t('progress.trialEnd.keepGoing')}
-          {daysToPurge !== null
-            ? ` ${t('progress.trialEnd.purgeNotice', { count: daysToPurge })}`
-            : null}
+          {daysToPurge === null
+            ? null
+            : ` ${
+                daysToPurge === 0
+                  ? t('progress.trialEnd.purgeToday')
+                  : t('progress.trialEnd.purgeNotice', { count: daysToPurge })
+              }`}
         </p>
         <div className="flex flex-wrap gap-2">
           {data.contact_link !== null ? (

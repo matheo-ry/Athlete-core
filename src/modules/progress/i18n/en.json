@@ -218,7 +218,7 @@
   "trialEnd": {
     "title": "Your trial with {{coach}} has ended",
     "intro": "Here's what you achieved these days.",
-    "volume": "Kilos lifted",
+    "volume": "Total weight lifted",
     "daysTrained": "Days trained",
     "noWorkouts": "You didn't log any workouts during the trial.",
     "mostImproved": "Most improved",
@@ -231,6 +231,7 @@
     "purgeNotice_one": "You have 1 day; after that it will be deleted and, if you sign up later, you'll start from scratch.",
     "purgeNotice_other": "You have {{count}} days; after that it will be deleted and, if you sign up later, you'll start from scratch.",
     "contact": "Contact {{coach}}",
-    "haveCode": "I have my coach’s code"
+    "haveCode": "I have my coach’s code",
+    "purgeToday": "Today is the last day; after that it will be deleted and, if you sign up later, you'll start from scratch."
   }
 }

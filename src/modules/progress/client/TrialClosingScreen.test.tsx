@@ -1,8 +1,10 @@
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { FlagsSource } from '@/core/flags';
 import type { Membership } from '@/core/tenancy';
 import { createFakeAuthService } from '@/test/fake-auth-service';
+import { PRODUCT_FEATURES } from '@/test/fake-flags-source';
 import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
 import { renderApp } from '@/test/render-app';
 
@@ -75,10 +77,51 @@ describe('carcasa del cliente en prueba (PR 5.8)', () => {
     ).toBeVisible();
   });
 
+  it('al pasar a cliente con el código desde el cierre, vuelven los módulos (D-5.8-6)', async () => {
+    const auth = createFakeAuthService({ signedInAs: 'client@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+      memberships: {
+        'client@example.test': [
+          {
+            tenantId: TEST_TENANTS.iron.id,
+            role: 'client',
+            status: 'active',
+            joinedAt: '2026-11-20T10:00:00Z',
+            tenantName: TEST_TENANTS.iron.name,
+            tenant: TEST_TENANTS.iron,
+            trialEndsAt: new Date(Date.now() - DAY_MS).toISOString(),
+          },
+        ],
+      },
+    });
+    // Como la base de datos: con la prueba caducada, ningún flag (is_member).
+    const flags: FlagsSource = {
+      async listEnabledFeatures() {
+        const [space] = await tenancy.listMemberships('user-client@example.test');
+        const ended = space?.trialEndsAt != null && Date.parse(space.trialEndsAt) <= Date.now();
+        return ended ? [] : [...PRODUCT_FEATURES].sort();
+      },
+    };
+    const { user } = await renderApp('/client', { auth, tenancy, flags });
+
+    await user.click(await screen.findByRole('link', { name: 'I have my coach’s code' }));
+    await user.type(await screen.findByLabelText("Your coach's code"), 'IRONLAB1');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('button', { name: 'Join' }));
+
+    // Sin volver a pedir los flags, la barra se quedaba sin "Training".
+    const training = await screen.findByRole('link', { name: 'Training' });
+    expect(training).toHaveAttribute('href', '/client/program');
+    expect(screen.queryByTestId('trial-closing')).toBeNull();
+  });
+
   it('con la prueba caducada, el perfil sí se abre (cuenta, datos y salir)', async () => {
     await renderClientWithTrial(new Date(Date.now() - DAY_MS).toISOString(), '/client/profile');
 
     expect(await screen.findByRole('button', { name: 'Sign out' })).toBeVisible();
     expect(screen.queryByTestId('trial-closing')).toBeNull();
+    // Dar permiso de salud no serviría de nada: no puede apuntar nada.
+    expect(screen.queryByRole('button', { name: /Give permission/ })).toBeNull();
   });
 });

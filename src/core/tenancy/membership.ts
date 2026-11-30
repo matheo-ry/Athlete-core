@@ -141,7 +141,7 @@ const spaceRowSchema = z.object({
   // Solo llega en los espacios activos: de uno dado de baja solo se sabe el nombre.
   branding: z.unknown(),
   // PR 5.4. Puede ser null (y en una base sin la migración 30, no llegar).
-  trial_ends_at: z.string().nullable().optional(),
+  trial_ends_at: z.iso.datetime({ offset: true }).nullable().optional(),
 });
 
 export function parseMemberships(rows: unknown): Membership[] {

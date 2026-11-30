@@ -41,7 +41,7 @@ test('en prueba ve los días que le quedan; caducada, el cierre; con el código 
   await expect(
     page.getByRole('heading', { name: 'Your trial with E2E Cierre has ended' }),
   ).toBeVisible();
-  await expect(page.getByTestId('trial-days')).toHaveText(/1/);
+  await expect(page.getByTestId('trial-days')).toHaveText(/^Days trained\s*1$/);
   const training = page.getByRole('link', { name: 'Training' });
   await expect(training).toHaveAttribute('aria-disabled', 'true');
   await training.click({ force: true });
@@ -58,6 +58,8 @@ test('en prueba ve los días que le quedan; caducada, el cierre; con el código 
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await expect(page.getByTestId('trial-closing')).toHaveCount(0);
   await expect(page.getByText(/Trial with/)).toHaveCount(0);
-  await page.goto('/client/history');
+  // Por la barra, no con page.goto: los módulos tienen que volver sin recargar.
+  await page.getByRole('link', { name: 'My workouts' }).click();
+  await expect(page).toHaveURL(/\/client\/history$/);
   await expect(page.getByTestId(`workout-card-${workoutId}`)).toBeVisible();
 });

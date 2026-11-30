@@ -207,7 +207,7 @@ export function createFakeTenancySource({
           status: membership.status,
           joinedAt: membership.joinedAt,
           displayName: FAKE_NAMES[email] ?? email.split('@')[0] ?? email,
-          trialEndsAt: trialEnds.get(`${tenantId}/${email}`) ?? null,
+          trialEndsAt: trialEnds.get(`${tenantId}/${email}`) ?? membership.trialEndsAt ?? null,
         })),
     );
 
@@ -262,6 +262,20 @@ export function createFakeTenancySource({
       if (existing !== undefined) {
         if (existing.role !== 'client') {
           return Promise.resolve({ status: 'own_business', tenantId: tenant.id });
+        }
+        const inTrial =
+          (existing.trialEndsAt ?? null) !== null || trialEnds.has(`${tenant.id}/${email}`);
+        if (existing.status === 'active' && inTrial && trial === undefined) {
+          // Pasa a cliente con el código normal: la misma pertenencia, sin prueba (PR 5.4).
+          if (isFull(tenant.id)) {
+            return Promise.resolve({ status: 'plan_full' });
+          }
+          trialEnds.delete(`${tenant.id}/${email}`);
+          store.set(
+            email,
+            own.map((item) => (item === existing ? { ...item, trialEndsAt: null } : item)),
+          );
+          return Promise.resolve({ status: 'joined', tenantId: tenant.id });
         }
         return Promise.resolve(
           existing.status === 'active'

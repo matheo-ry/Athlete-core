@@ -24,16 +24,22 @@ export function useActiveTrial(): TrialStatus {
           ?.trialEndsAt ?? null);
 
   useEffect(() => {
+    // Al cambiar de espacio (u otra fecha de fin), la hora se vuelve a mirar: si
+    // no, valdría la del primer montaje.
+    const refresh = setTimeout(() => setNow(Date.now()), 0);
     if (trialEndsAt === null) {
-      return undefined;
+      return () => clearTimeout(refresh);
     }
     const wait = Date.parse(trialEndsAt) - Date.now();
     if (!Number.isFinite(wait) || wait <= 0) {
-      return undefined;
+      return () => clearTimeout(refresh);
     }
-    const timer = setTimeout(() => setNow(Date.now()), Math.min(wait + 1000, MAX_TIMEOUT_MS));
-    return () => clearTimeout(timer);
-  }, [trialEndsAt]);
+    const expiry = setTimeout(() => setNow(Date.now()), Math.min(wait + 1000, MAX_TIMEOUT_MS));
+    return () => {
+      clearTimeout(refresh);
+      clearTimeout(expiry);
+    };
+  }, [tenantId, trialEndsAt]);
 
   return trialStatus(trialEndsAt, now);
 }

@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { collectNavItems } from '@/core/modules';
 import type { ModuleNavItem } from '@/core/modules';
 import type { Profile } from '@/core/tenancy';
-import { registeredModules } from '@/modules';
+import { developmentModuleKeys, registeredModules } from '@/modules';
 
 import { useActiveModules } from './useActiveModules';
 
@@ -47,7 +47,10 @@ export function useTrialEndedNav(): ShellNavItem[] {
   return useMemo(
     () => [
       HOME_ITEMS.client,
-      ...collectNavItems(registeredModules, 'client').map((item) => ({ ...item, disabled: true })),
+      ...collectNavItems(
+        registeredModules.filter((module) => !developmentModuleKeys.has(module.key)),
+        'client',
+      ).map((item) => ({ ...item, disabled: true })),
       ...END_ITEMS.client,
     ],
     [],

@@ -1,11 +1,17 @@
 import { Outlet, useLocation } from 'react-router';
 
 import { cn } from '@/core/lib';
-import { HealthConsentPromptProvider, useActiveTrial } from '@/core/tenancy';
+import {
+  HealthConsentPromptProvider,
+  isTenantInactive,
+  useActiveTenantStatus,
+  useActiveTrial,
+} from '@/core/tenancy';
 import { TrialClosingScreen } from '@/modules';
 
 import { BottomNav } from '../BottomNav';
 import { BrandMark } from '../BrandMark';
+import { TenantPausedScreen } from '../TenantPausedScreen';
 import { useShellNav, useTrialEndedNav } from '../useShellNav';
 import { HealthConsentDialog } from './HealthConsentDialog';
 
@@ -23,10 +29,32 @@ export function ClientLayout() {
   const trialEndedItems = useTrialEndedNav();
   const trial = useActiveTrial();
   const { pathname } = useLocation();
+  // Negocio suspendido o cancelado (D-fase5-9): "[Coach] tiene la cuenta en pausa",
+  // sin barra ni nada del negocio. El pago pendiente no se le dice (D-fase5-8).
+  const paused = isTenantInactive(useActiveTenantStatus());
   const trialEnded = trial.kind === 'ended';
   const showClosing = trialEnded && !pathname.startsWith('/client/profile');
   // Entrenando, la pantalla es solo para las series y el descanso: sin barra.
   const isTraining = !trialEnded && pathname.startsWith('/client/workout');
+
+  if (paused) {
+    return (
+      <HealthConsentPromptProvider>
+        <div className="flex flex-1 flex-col">
+          <header className="flex items-center gap-2 px-5 pt-4">
+            <BrandMark />
+          </header>
+          <main className="mx-auto w-full max-w-xl flex-1 px-5 pt-5 pb-[calc(2rem+var(--safe-bottom))]">
+            {pathname.startsWith('/client/profile') ? (
+              <Outlet />
+            ) : (
+              <TenantPausedScreen accountPath="/client/profile" />
+            )}
+          </main>
+        </div>
+      </HealthConsentPromptProvider>
+    );
+  }
 
   return (
     <HealthConsentPromptProvider>

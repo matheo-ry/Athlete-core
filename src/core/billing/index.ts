@@ -22,4 +22,6 @@ export {
 } from './money';
 export type { CurrencyCode, Money } from './money';
 export { canAddClient, canReactivateClient, seatUsage } from './seats';
+export { fetchBillingOverview } from './api/billing-api';
+export { billingOverviewQueryKey, useBillingOverview } from './useBillingOverview';
 export type { SeatCount, SeatUsage } from './seats';

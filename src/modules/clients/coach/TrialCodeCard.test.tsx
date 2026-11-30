@@ -97,6 +97,36 @@ describe('código de prueba y clientes en prueba (PR 5.7)', () => {
     expect(screen.queryByRole('heading', { name: 'First steps' })).toBeNull();
   });
 
+  it('con el plan lleno, "Reactivar" está desactivado y explica por qué (D-fase5-10, PR 5.9)', async () => {
+    const iron = TEST_TENANTS.iron;
+    const base = { joinedAt: '2026-11-01T10:00:00Z', tenantName: iron.name } as const;
+    const auth = createFakeAuthService({ signedInAs: 'coach@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+      memberships: {
+        'coach@example.test': [
+          { ...base, tenantId: iron.id, role: 'owner', status: 'active', tenant: iron },
+        ],
+        // Iron Lab tiene 1 plaza (fake-tenancy-source) y ya está ocupada.
+        'client@example.test': [
+          { ...base, tenantId: iron.id, role: 'client', status: 'active', tenant: iron },
+        ],
+        'archived@example.test': [
+          { ...base, tenantId: iron.id, role: 'client', status: 'archived', tenant: null },
+        ],
+      },
+    });
+    await renderApp('/coach/clients/user-archived@example.test', { auth, tenancy });
+
+    // Las plazas se cargan aparte: primero se espera la explicación.
+    expect(
+      await screen.findByText(
+        'Your plan is full: free up a spot (or change your plan) to reactivate this client.',
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Reactivate' })).toBeDisabled();
+  });
+
   it('una clienta no ve la pantalla de clientes del coach', async () => {
     await renderAppAs('client@example.test', '/coach/clients');
 

@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation } from 'react-router';
+import { Link, Navigate, Outlet, useLocation } from 'react-router';
 
 import { LanguageSwitcher } from '@/core/i18n';
 import { ClientProfileTabsProvider, collectClientProfileTabs } from '@/core/modules';
+import { isTenantInactive, useActiveTenantStatus, useTenancy } from '@/core/tenancy';
 
 import { BottomNav } from '../BottomNav';
 import { BrandMark } from '../BrandMark';
 import { ShellNavLink } from '../ShellNavLink';
+import { TenantPausedScreen } from '../TenantPausedScreen';
 import { useActiveModules } from '../useActiveModules';
 import { useShellNav } from '../useShellNav';
 
@@ -22,6 +24,16 @@ export function CoachLayout() {
   const modules = useActiveModules();
   const tabs = useMemo(() => collectClientProfileTabs(modules), [modules]);
   const { pathname } = useLocation();
+  const { role } = useTenancy();
+  const status = useActiveTenantStatus();
+  const inactive = isTenantInactive(status);
+  const isOwner = role === 'owner';
+
+  // Suspendido o cancelado (D-fase5-8): el dueño va a "Plan y facturación" (puede
+  // pagar, descargar sus datos o borrar su cuenta desde Ajustes); el staff ya no entra.
+  if (inactive && isOwner && pathname !== '/coach/billing' && pathname !== '/coach/settings') {
+    return <Navigate to="/coach/billing" replace />;
+  }
 
   return (
     <div className="flex flex-1 flex-col md:flex-row">
@@ -43,9 +55,26 @@ export function CoachLayout() {
         </header>
         {/* En el móvil, deja sitio a la barra inferior flotante y a la de gestos. */}
         <main className="flex-1 px-5 pt-5 pb-[calc(6.5rem+var(--safe-bottom))] md:p-10">
+          {status === 'past_due' && isOwner && pathname !== '/coach/billing' ? (
+            // Pago pendiente: solo el dueño lo ve, nunca sus clientes (D-fase5-8).
+            <p
+              role="status"
+              className="bg-accent-soft mb-5 rounded-xl px-3 py-2.5 text-sm"
+              data-testid="past-due-banner"
+            >
+              {t('app.billing.pastDueBanner')}{' '}
+              <Link to="/coach/billing" className="font-semibold underline">
+                {t('app.billing.title')}
+              </Link>
+            </p>
+          ) : null}
           <ClientProfileTabsProvider tabs={tabs}>
             <div key={pathname} className="animate-rise">
-              <Outlet />
+              {inactive && !isOwner && pathname !== '/coach/settings' ? (
+                <TenantPausedScreen accountPath="/coach/settings" />
+              ) : (
+                <Outlet />
+              )}
             </div>
           </ClientProfileTabsProvider>
         </main>

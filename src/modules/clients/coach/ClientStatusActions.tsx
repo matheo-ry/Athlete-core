@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import { useClientStatusChange, usePurgeClient } from '@/core/tenancy';
+import { canReactivateClient, seatUsage } from '@/core/billing';
+import {
+  countActiveClients,
+  useClientStatusChange,
+  usePlanLimit,
+  usePurgeClient,
+  useTenantMembers,
+} from '@/core/tenancy';
 import type { MemberActionResult, PurgeClientResult, TenantMember } from '@/core/tenancy';
 import { Button } from '@/core/ui';
 
@@ -39,6 +46,15 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isPurging, setIsPurging] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  // Con el plan lleno (o por encima, D-fase5-10) no se puede reactivar: se dice antes.
+  const members = useTenantMembers();
+  const limit = usePlanLimit();
+  const canReactivate =
+    members.data === undefined || limit.data === undefined
+      ? true
+      : canReactivateClient(
+          seatUsage({ active: countActiveClients(members.data), max: limit.data.maxClients }),
+        );
 
   const show = (result: MemberActionResult, successKey: string) => {
     if (result === 'ok') {
@@ -83,9 +99,18 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
       ) : null}
 
       {client.status === 'archived' ? (
-        <Button onClick={handleReactivate} disabled={reactivate.isPending || isPurging}>
+        <Button
+          onClick={handleReactivate}
+          disabled={reactivate.isPending || isPurging || !canReactivate}
+          aria-describedby={canReactivate ? undefined : 'reactivate-blocked'}
+        >
           {reactivate.isPending ? t('clients.detail.reactivating') : t('clients.detail.reactivate')}
         </Button>
+      ) : null}
+      {client.status === 'archived' && !canReactivate ? (
+        <p id="reactivate-blocked" className="text-muted text-sm">
+          {t('clients.detail.reactivateBlocked')}
+        </p>
       ) : null}
 
       {client.status === 'archived' && !isPurging ? (

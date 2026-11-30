@@ -574,6 +574,54 @@
       "confirmBody": "Your weight, measurements and daily notes with {{coach}} will be deleted. This can't be undone.",
       "confirmWithdraw": "Withdraw and delete",
       "cancel": "Cancel"
+    },
+    "billing": {
+      "title": "Plan and billing",
+      "description": "Your plan, your spots and what you pay.",
+      "ownerOnly": "Only the business owner can see the plan and billing.",
+      "currentPlan": "Your plan",
+      "status": {
+        "none": "No subscription",
+        "active": "Up to date",
+        "past_due": "Payment pending",
+        "canceled": "Canceled"
+      },
+      "renewsOn": "renews on {{date}}",
+      "endsOn": "ends on {{date}}",
+      "seats": "{{used}} of {{max}} spots used",
+      "seatsUnlimited": "{{used}} clients · no limit",
+      "overLimit_one": "You have 1 client more than your plan allows. Nobody is removed, but you can’t add or reactivate clients.",
+      "overLimit_other": "You have {{count}} clients more than your plan allows. Nobody is removed, but you can’t add or reactivate clients.",
+      "managedOnWeb": "Your plan is managed from the website.",
+      "plansTitle": "Plans",
+      "yourPlan": "Your plan",
+      "planClients_one": "Up to 1 client",
+      "planClients_other": "Up to {{count}} clients",
+      "planUnlimited": "Unlimited clients",
+      "perMonth": "{{price}} / month",
+      "perYear": "{{price}} / year",
+      "annualSaving": "you save {{amount}}",
+      "taxExclusive": "Prices exclude taxes, which are added at checkout.",
+      "changePlan": "Change plan",
+      "comingSoon": "Coming soon",
+      "checkoutPending": "Coming soon: payments aren’t connected yet.",
+      "pastDueBanner": "A payment is pending. Everything keeps working; check it in",
+      "notice": {
+        "past_due": "A payment is pending. Everything keeps working while it’s resolved.",
+        "suspended": "Your account is paused: your clients and staff can’t get in. You can still download your data or delete your account in Settings.",
+        "canceled": "Your subscription has been canceled: your clients and staff can’t get in. You can still download your data or delete your account in Settings."
+      },
+      "plans": {
+        "free": "Free",
+        "starter": "Starter",
+        "pro": "Pro",
+        "studio": "Studio"
+      }
+    },
+    "paused": {
+      "title": "{{coach}} has their account paused",
+      "description": "You can’t get in right now. You can join another coach with their code, create your own business or sign out.",
+      "account": "My account and my data"
     }
   }
 }

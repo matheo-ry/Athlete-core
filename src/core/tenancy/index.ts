@@ -43,6 +43,9 @@ export type {
 export { trialStatus } from './trial-status';
 export type { TrialStatus } from './trial-status';
 export { useActiveTrial } from './useActiveTrial';
+export { useActiveTenantStatus } from './useActiveTenantStatus';
+export { TENANT_STATUSES, isTenantInactive } from './membership';
+export type { TenantStatus } from './membership';
 export {
   useContactLink,
   useCreateTrialInvite,

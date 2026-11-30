@@ -76,3 +76,11 @@ export function insertWorkout(tenantId: string, userId: string): string {
      returning workout_id`,
   ).trim();
 }
+
+/** Cambia el estado de un negocio (PR 5.2), como lo dejaría un aviso del proveedor. */
+export function setTenantStatus(
+  tenantId: string,
+  status: 'active' | 'past_due' | 'suspended' | 'canceled',
+): void {
+  runLocalSql(`update public.tenants set status = '${status}' where id = '${checkUuid(tenantId)}'`);
+}

@@ -36,7 +36,9 @@ export function SeatsSummary({ members }: SeatsSummaryProps) {
       </div>
       {isFull ? (
         <p role="status" className="bg-danger-soft text-danger rounded-xl px-3 py-2.5 text-sm">
-          {t('clients.seats.full')}
+          {used > limit.maxClients
+            ? t('clients.seats.overLimit', { count: used - limit.maxClients })
+            : t('clients.seats.full')}
         </p>
       ) : null}
     </div>

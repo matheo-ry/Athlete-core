@@ -1,34 +1,55 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { Button, Pill } from '@/core/ui';
 
+import { DELETE_ACCOUNT_SECTION, LEGAL_DOCUMENTS, paragraphKeys } from './legal-documents';
+import type { LegalDocument } from './legal-documents';
+
 interface LegalPageProps {
-  document: 'terms' | 'privacy' | 'coachTerms';
+  document: LegalDocument;
 }
 
-const PARAGRAPHS = ['p1', 'p2', 'p3', 'p4'] as const;
-
 /**
- * Términos, política de privacidad y condiciones para coaches (D-060). Hoy son BORRADORES: ningún usuario
- * real puede registrarse hasta tener los textos definitivos (Fase 4).
+ * Términos, política de privacidad y condiciones para coaches (D-060). Versión 2,
+ * todavía BORRADOR pendiente del abogado (D-fase4-18): ningún usuario real puede
+ * registrarse hasta tener los textos definitivos, y la versión que se guarda al
+ * aceptar no cambia hasta entonces.
  */
 export function LegalPage({ document }: LegalPageProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const sections = LEGAL_DOCUMENTS[document];
 
   return (
-    <article className="flex flex-col gap-4">
+    <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <Pill className="w-fit">{t('app.legal.draft')}</Pill>
         <h1 className="text-3xl leading-[1.08] font-semibold md:text-4xl">
           {t(`app.legal.${document}.title`)}
         </h1>
+        <p className="text-muted text-sm">{t('app.legal.version')}</p>
         <p className="text-muted text-sm">{t('app.legal.draftNotice')}</p>
       </header>
-      {PARAGRAPHS.map((paragraph) => (
-        <p key={paragraph}>{t(`app.legal.${document}.${paragraph}`)}</p>
-      ))}
+      {sections.map((section) => {
+        const prefix = `app.legal.${document}.${section.key}`;
+        return (
+          <section key={section.key} className="flex flex-col gap-2">
+            <h2 className="text-xl font-semibold">{t(`${prefix}.title`)}</h2>
+            {paragraphKeys(section).map((paragraph) => (
+              <p key={paragraph}>{t(`${prefix}.${paragraph}`)}</p>
+            ))}
+            {document === 'privacy' && section.key === DELETE_ACCOUNT_SECTION && (
+              <Link
+                to="/legal/delete-account"
+                className="text-primary-readable inline-flex min-h-11 items-center underline"
+              >
+                {t('app.legal.deleteAccountLink')}
+              </Link>
+            )}
+          </section>
+        );
+      })}
       <Button variant="ghost" onClick={() => void navigate(-1)}>
         {t('app.legal.back')}
       </Button>

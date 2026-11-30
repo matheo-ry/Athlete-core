@@ -85,5 +85,24 @@
       "clientIsActive": "Este cliente está activo. Primero dale de baja.",
       "notAllowed": "Solo el dueño del negocio puede borrar los datos de un cliente."
     }
+  },
+  "trial": {
+    "daysLeft_one": "En prueba · queda 1 día",
+    "daysLeft_other": "En prueba · quedan {{count}} días",
+    "lastDay": "En prueba · último día",
+    "ended": "Prueba terminada"
+  },
+  "trialCode": {
+    "title": "Código de prueba",
+    "description": "Para quien quiere probar antes de decidirse. Las pruebas no gastan plazas de tu plan.",
+    "daysLabel": "Duración de la prueba",
+    "days_other": "{{count}} días",
+    "create": "Crear código de prueba",
+    "creating": "Creando…",
+    "current": "Prueba de {{count}} días",
+    "change": "Nuevo código de prueba",
+    "changeHint": "El código de prueba actual dejará de valer. Quien ya está en prueba la conserva.",
+    "shareTitle": "Prueba {{name}} en ATHLETE CORE",
+    "noneYet": "Aún no hay código de prueba. Lo crea el dueño del negocio."
   }
 }

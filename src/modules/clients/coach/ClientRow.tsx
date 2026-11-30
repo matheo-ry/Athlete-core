@@ -8,16 +8,40 @@ import type { TenantMember } from '@/core/tenancy';
 import { Icon, Pill } from '@/core/ui';
 
 import { isNewClient } from '../model/client-list';
+import { trialStatus } from '../model/trial-status';
+import type { TrialStatus } from '../model/trial-status';
 
 interface ClientRowProps {
   client: TenantMember;
   now: number;
 }
 
-/** Una fila de la lista: iniciales, nombre, fecha de alta y "Nuevo" (D-059). Abre su ficha. */
+/** "En prueba · quedan N días" o "Prueba terminada" (PR 5.7). Sin fecha de borrado (D-5.4-6). */
+function TrialPill({ status }: { status: TrialStatus }) {
+  const { t } = useTranslation();
+  if (status.kind === 'none') {
+    return null;
+  }
+  if (status.kind === 'ended') {
+    return <Pill tone="neutral">{t('clients.trial.ended')}</Pill>;
+  }
+  return (
+    <Pill tone="accent">
+      {status.daysLeft === 0
+        ? t('clients.trial.lastDay')
+        : t('clients.trial.daysLeft', { count: status.daysLeft })}
+    </Pill>
+  );
+}
+
+/**
+ * Una fila de la lista: iniciales, nombre, fecha de alta, "Nuevo" (D-059) y,
+ * si está en prueba, cuántos días le quedan. Abre su ficha.
+ */
 export function ClientRow({ client, now }: ClientRowProps) {
   const { t } = useTranslation();
   const language = useLanguage();
+  const trial = trialStatus(client.trialEndsAt, now);
 
   return (
     <li>
@@ -37,7 +61,8 @@ export function ClientRow({ client, now }: ClientRowProps) {
             {t('clients.list.joinedOn', { date: formatDate(client.joinedAt, language) })}
           </span>
         </span>
-        {isNewClient(client.joinedAt, now) ? (
+        <TrialPill status={trial} />
+        {trial.kind === 'none' && isNewClient(client.joinedAt, now) ? (
           <Pill tone="primary">{t('clients.list.new')}</Pill>
         ) : null}
         <Icon

@@ -1,5 +1,5 @@
 import { DEFAULT_BRAND, checkLogoFile, logoPathFor } from '@/core/branding';
-import { normalizeInviteCode, parseTenantSettings } from '@/core/tenancy';
+import { normalizeInviteCode, parseContactLinkInput, parseTenantSettings } from '@/core/tenancy';
 import type {
   CreateBusinessResult,
   HealthConsentChange,
@@ -121,6 +121,8 @@ interface FakeTenancyOptions {
   initialHealthConsent?: HealthConsentState;
   /** Ajustes iniciales de los negocios (D-076). */
   initialSettings?: Record<string, Partial<TenantSettings>>;
+  /** Fin de la prueba de algunos miembros (D-fase5-11), por `<tenantId>/<email>`. */
+  trialEnds?: Record<string, string>;
 }
 
 export interface FakeTenancySource extends TenancySource {
@@ -147,7 +149,13 @@ export function createFakeTenancySource({
     textVersion: '2026-11-draft',
   },
   initialSettings,
+  trialEnds: initialTrialEnds,
 }: FakeTenancyOptions = {}): FakeTenancySource {
+  // Pruebas gratuitas: fin de la prueba por `<tenantId>/<email>`, códigos de
+  // prueba y contactos de cada negocio (PR 5.4).
+  const trialEnds = new Map(Object.entries(initialTrialEnds ?? {}));
+  const trialCodes = new Map<string, { tenant: Tenant; days: number }>();
+  const contactLinks = new Map<string, string | null>();
   // Por usuario y negocio, como la tabla health_consents.
   const consents = new Map<string, HealthConsentState>();
   const consentCalls = { granted: 0, withdrawn: 0 };
@@ -199,13 +207,14 @@ export function createFakeTenancySource({
           status: membership.status,
           joinedAt: membership.joinedAt,
           displayName: FAKE_NAMES[email] ?? email.split('@')[0] ?? email,
+          trialEndsAt: trialEnds.get(`${tenantId}/${email}`) ?? null,
         })),
     );
 
   const isFull = (tenantId: string) => {
     const limit = plans.get(tenantId)?.maxClients ?? null;
     const active = membersOf(tenantId).filter(
-      (item) => item.role === 'client' && item.status === 'active',
+      (item) => item.role === 'client' && item.status === 'active' && item.trialEndsAt === null,
     ).length;
     return limit !== null && active >= limit;
   };
@@ -227,7 +236,7 @@ export function createFakeTenancySource({
       if (isLockedOut()) {
         return Promise.resolve({ status: 'rate_limited' });
       }
-      const tenant = findTenant(code);
+      const tenant = trialCodes.get(normalizeInviteCode(code))?.tenant ?? findTenant(code);
       return Promise.resolve(
         tenant === undefined
           ? { status: 'invalid_code' }
@@ -243,7 +252,8 @@ export function createFakeTenancySource({
       if (isLockedOut()) {
         return Promise.resolve({ status: 'rate_limited' });
       }
-      const tenant = findTenant(code);
+      const trial = trialCodes.get(normalizeInviteCode(code));
+      const tenant = trial?.tenant ?? findTenant(code);
       if (tenant === undefined) {
         return Promise.resolve({ status: 'invalid_code' });
       }
@@ -259,7 +269,13 @@ export function createFakeTenancySource({
             : { status: 'archived' },
         );
       }
-      if (isFull(tenant.id)) {
+      if (trial !== undefined) {
+        // La prueba no gasta plaza.
+        trialEnds.set(
+          `${tenant.id}/${email}`,
+          new Date(Date.now() + trial.days * 24 * 60 * 60 * 1000).toISOString(),
+        );
+      } else if (isFull(tenant.id)) {
         return Promise.resolve({ status: 'plan_full' });
       }
       store.set(email, [...own, member(tenant, 'client', { joinedAt: new Date().toISOString() })]);
@@ -292,6 +308,42 @@ export function createFakeTenancySource({
         }
       }
       return Promise.reject(new Error('not_found'));
+    },
+
+    getTrialInvite(tenantId) {
+      const found = [...trialCodes.entries()].find(([, item]) => item.tenant.id === tenantId);
+      return Promise.resolve(found === undefined ? null : { code: found[0], days: found[1].days });
+    },
+
+    createTrialInvite(tenantId, days) {
+      const email = currentEmail();
+      const isOwner = (store.get(email ?? '') ?? []).some(
+        (membership) => membership.tenantId === tenantId && membership.role === 'owner',
+      );
+      const tenant = tenants.get(tenantId);
+      if (!isOwner || tenant === undefined) {
+        return Promise.resolve({ status: 'not_allowed' as const });
+      }
+      for (const [code, item] of trialCodes) {
+        if (item.tenant.id === tenantId) {
+          trialCodes.delete(code);
+        }
+      }
+      const code = randomCode();
+      trialCodes.set(code, { tenant, days });
+      return Promise.resolve({ status: 'ok' as const, invite: { code, days } });
+    },
+
+    getContactLink(tenantId) {
+      return Promise.resolve(contactLinks.get(tenantId) ?? null);
+    },
+
+    saveContactLink(tenantId, link) {
+      if (link !== null && parseContactLinkInput(link).status === 'invalid') {
+        return Promise.resolve('invalid' as const);
+      }
+      contactLinks.set(tenantId, link);
+      return Promise.resolve('ok' as const);
     },
 
     getPlanLimit(tenantId) {

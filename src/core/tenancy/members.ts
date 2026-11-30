@@ -13,6 +13,11 @@ export interface TenantMember {
   status: 'active' | 'archived';
   joinedAt: string;
   displayName: string;
+  /**
+   * Fin de su prueba gratuita (UTC), o null si no está en prueba (D-fase5-11).
+   * En prueba no ocupa plaza; con la prueba terminada no entra en nada.
+   */
+  trialEndsAt: string | null;
 }
 
 /** El plan del negocio y su límite de clientes (`null` = sin límite, D-017). */
@@ -26,6 +31,7 @@ const memberRowSchema = z.object({
   role: z.enum(ROLES),
   status: z.enum(['active', 'archived']),
   created_at: z.string(),
+  trial_ends_at: z.string().nullable(),
 });
 
 const profileRowSchema = z.object({ user_id: z.string(), display_name: z.string() });
@@ -47,6 +53,7 @@ export function parseMembers(memberRows: unknown, profileRows: unknown): TenantM
       status: row.status,
       joinedAt: row.created_at,
       displayName: names.get(row.user_id) ?? '',
+      trialEndsAt: row.trial_ends_at,
     }));
 }
 
@@ -60,7 +67,26 @@ export function parsePlanLimit(row: unknown): PlanLimit {
   return { plan: parsed.plan, maxClients: parsed.plans?.max_clients ?? null };
 }
 
-/** Clientes activos: los que ocupan plaza en el plan. */
+/** Clientes activos que ocupan plaza en el plan: los que están en prueba no cuentan (D-fase5-11). */
 export function countActiveClients(members: readonly TenantMember[]): number {
-  return members.filter((member) => member.role === 'client' && member.status === 'active').length;
+  return members.filter(
+    (member) =>
+      member.role === 'client' && member.status === 'active' && member.trialEndsAt === null,
+  ).length;
+}
+
+/**
+ * Clientes que impiden al dueño borrar su cuenta: los activos, también en prueba, salvo los
+ * que tienen la prueba terminada (D-5.4-7; igual que `delete_my_account`).
+ */
+export function countClientsBlockingDeletion(
+  members: readonly TenantMember[],
+  now: number,
+): number {
+  return members.filter(
+    (member) =>
+      member.role === 'client' &&
+      member.status === 'active' &&
+      (member.trialEndsAt === null || Date.parse(member.trialEndsAt) > now),
+  ).length;
 }

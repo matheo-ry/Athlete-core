@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLanguage } from '@/core/i18n';
-import { useTenantMembers } from '@/core/tenancy';
+import { useTenancy, useTenantMembers } from '@/core/tenancy';
 import {
   Card,
   EmptyState,
@@ -19,16 +19,20 @@ import type { ClientTab } from '../model/client-list';
 import { ClientRow } from './ClientRow';
 import { InviteCodeCard } from './InviteCodeCard';
 import { SeatsSummary } from './SeatsSummary';
+import { TrialCodeCard } from './TrialCodeCard';
 
 const TABS: readonly ClientTab[] = ['active', 'archived'];
 
 /**
  * Los clientes del coach (D-059): pestañas "Activos" y "Dados de baja",
- * buscador, plazas del plan y la tarjeta del código de invitación.
+ * buscador, plazas del plan, la tarjeta del código de invitación y la del
+ * código de prueba (PR 5.7). Los que están en prueba van en "Activos", con
+ * cuántos días les quedan.
  */
 export function ClientListPage() {
   const { t } = useTranslation();
   const language = useLanguage();
+  const { tenant } = useTenancy();
   const members = useTenantMembers();
   const [tab, setTab] = useState<ClientTab>('active');
   const [query, setQuery] = useState('');
@@ -46,6 +50,9 @@ export function ClientListPage() {
         {members.data !== undefined ? <SeatsSummary members={members.data} /> : null}
         <InviteCodeCard />
       </div>
+
+      {/* `key`: al cambiar de negocio, la tarjeta no arrastra la elección del anterior. */}
+      {tenant !== null ? <TrialCodeCard key={tenant.id} /> : null}
 
       <div role="group" aria-label={t('clients.list.tabsLabel')} className={SEGMENTED_GROUP_CLASS}>
         {TABS.map((option) => (

@@ -26,6 +26,7 @@ const CLIENT: TenantMember = {
   status: 'active',
   joinedAt: '2026-11-01T10:00:00Z',
   displayName: 'Cliente Inventado',
+  trialEndsAt: null,
 };
 
 function renderTabs(initialPath: string) {

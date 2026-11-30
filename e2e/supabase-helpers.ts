@@ -121,7 +121,11 @@ export async function createTestBusiness(name: string): Promise<TestBusiness> {
     p_name: name,
     p_coach_terms_version: 'draft-2026-11',
   })) as string;
-  const [invite] = (await select(coach, 'tenant_invites?select=code&is_active=eq.true')) as {
+  // Solo el código normal: el de prueba lleva trial_days (PR 5.4).
+  const [invite] = (await select(
+    coach,
+    'tenant_invites?select=code&is_active=eq.true&trial_days=is.null',
+  )) as {
     code: string;
   }[];
   return { coachEmail, coach, tenantId, code: invite?.code ?? '' };

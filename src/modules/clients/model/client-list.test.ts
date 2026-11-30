@@ -14,6 +14,7 @@ function client(displayName: string, overrides: Partial<TenantMember> = {}): Ten
     status: 'active',
     joinedAt: '2026-11-01T10:00:00Z',
     displayName,
+    trialEndsAt: null,
     ...overrides,
   };
 }

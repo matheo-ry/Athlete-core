@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as nativeModule from '@/core/native';
 import { i18n } from '@/core/i18n';
@@ -80,6 +80,14 @@ vi.mock('@/core/tenancy', () => ({
   useTenantSettings: () => ({ intensityScale: 'rir' }),
 }));
 
+// El entreno "de ayer" se fecha respecto a hoy: con una fecha fija, el test
+// dejaba de pasar al cumplirse los 7 días de corrección.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const yesterdayStart = new Date(Date.now() - DAY_MS);
+const yesterdayAt = (minutes: number): string =>
+  new Date(yesterdayStart.getTime() + minutes * 60 * 1000).toISOString();
+const yesterdayDate = yesterdayAt(0).slice(0, 10);
+
 const mockYesterdayWorkout: ClientWorkoutRecord = {
   id: 'workout-yesterday',
   tenant_id: 'tenant-1',
@@ -88,12 +96,12 @@ const mockYesterdayWorkout: ClientWorkoutRecord = {
   block_id: null,
   program_day_id: 'day-1',
   day_number: 1,
-  performed_on: '2026-11-23',
-  started_at: '2026-11-23T10:00:00.000Z',
-  closed_at: '2026-11-23T11:00:00.000Z',
+  performed_on: yesterdayDate,
+  started_at: yesterdayAt(0),
+  closed_at: yesterdayAt(60),
   edited_at: null,
   close_reason: 'completed',
-  last_changed_at: '2026-11-23T11:00:00.000Z',
+  last_changed_at: yesterdayAt(60),
   note: null,
   programs: { id: 'prog-current', name: 'Fuerza Base' },
   program_days: { id: 'day-1', name: 'Día 1 - Torso' },
@@ -109,7 +117,7 @@ const mockYesterdayWorkout: ClientWorkoutRecord = {
       coach_note: null,
       day_note: 'Buenas sensaciones',
       is_skipped: false,
-      changed_at: '2026-11-23T10:30:00.000Z',
+      changed_at: yesterdayAt(30),
       workout_sets: [
         {
           id: 'set-1',
@@ -124,7 +132,7 @@ const mockYesterdayWorkout: ClientWorkoutRecord = {
           intensity_value: 1,
           is_done: true,
           is_extra: false,
-          recorded_at: '2026-11-23T10:15:00.000Z',
+          recorded_at: yesterdayAt(15),
         },
       ],
     },
@@ -187,11 +195,6 @@ describe('ClientWorkoutsPage', () => {
   const mockEnqueue = vi.fn().mockResolvedValue('ok');
 
   beforeEach(async () => {
-    // "Ayer" es el 23-nov-2026: se fija el reloj al día siguiente para que la ventana
-    // de 7 días para corregir no dependa de cuándo se pasa el test. Solo se finge
-    // Date: los temporizadores siguen siendo reales para findBy y userEvent.
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-11-24T12:00:00.000Z'));
     await loadAllTranslations();
     vi.clearAllMocks();
     mockWeightUnit = 'kg';
@@ -219,10 +222,6 @@ describe('ClientWorkoutsPage', () => {
       retryAll: vi.fn(),
       dismissRejection: vi.fn(),
     } as unknown as ReturnType<typeof nativeModule.getUploadQueue>);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   const renderComponent = () =>

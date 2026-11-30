@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { brandInitials } from '@/core/branding';
 import { useLanguage } from '@/core/i18n';
 import { useTenantMembers } from '@/core/tenancy';
-import { Card } from '@/core/ui';
+import { Button, Card } from '@/core/ui';
 
 import { useClientPrograms } from '../api/useAssignments';
 import { useWorkoutAlerts } from '../api/useWorkoutAlerts';
@@ -29,8 +29,27 @@ export function CoachAlertsCard() {
   const programs = useClientPrograms();
   const workoutAlerts = useWorkoutAlerts(today);
 
+  const failed = [members, programs, workoutAlerts].filter((query) => query.isError);
+  if (failed.length > 0) {
+    // Con un error, se dice y se puede reintentar: callar escondería los avisos.
+    return (
+      <Card role="alert" className="flex flex-col items-start gap-2">
+        <p className="text-muted">{t('programs.home.alertsLoadError')}</p>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            for (const query of failed) {
+              void query.refetch();
+            }
+          }}
+        >
+          {t('core.ui.retry')}
+        </Button>
+      </Card>
+    );
+  }
   if (!members.isSuccess || !programs.isSuccess || !workoutAlerts.isSuccess) {
-    // Cargando o con error: el inicio no se llena de avisos a medias.
+    // Cargando: el inicio no se llena de avisos a medias.
     return null;
   }
   const clients = members.data.filter(

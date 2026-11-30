@@ -34,7 +34,10 @@ export function JoinPage() {
         <JoinCodeView key={code} code={code} onOtherCode={changeCode} />
       )}
       {status === 'signed-in' ? (
-        <Link to="/" className="text-primary-readable text-center text-sm underline">
+        <Link
+          to="/"
+          className="text-primary-readable inline-flex min-h-11 items-center justify-center self-center text-sm underline"
+        >
           {t('app.join.back')}
         </Link>
       ) : null}

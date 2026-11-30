@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { useAuth } from '@/core/auth';
 import { useBrandPreview } from '@/core/branding';
+import { logger } from '@/core/lib';
 import {
   clearPendingInvite,
   rememberPendingInvite,
@@ -36,7 +37,7 @@ export function JoinCodeView({ code, onOtherCode }: JoinCodeViewProps) {
   const { status: authStatus } = useAuth();
   const pending = usePendingInvite();
   const { selectTenant } = useTenancyContext();
-  const { mutate: requestPreview, data: preview } = useInvitePreview();
+  const { mutate: requestPreview, data: preview, isError: previewFailed } = useInvitePreview();
   const { mutateAsync: joinWithCode, isPending: isJoining } = useJoinWithCode();
   const [joinFailure, setJoinFailure] = useState<JoinFailure | null>(null);
   const [ownTenant, setOwnTenant] = useState<string | null>(null);
@@ -50,24 +51,38 @@ export function JoinCodeView({ code, onOtherCode }: JoinCodeViewProps) {
       return;
     }
     requested.current = code;
-    requestPreview(code);
+    requestPreview(code, {
+      onError: (error) =>
+        logger.error('Could not preview invite code', {
+          message: error.message,
+        }),
+    });
   }, [code, requestPreview]);
 
   useBrandPreview(preview?.status === 'ok' ? preview.branding : null);
 
   const handleJoin = useCallback(() => {
     setJoinFailure(null);
-    void joinWithCode(code).then((result) => {
-      // Pase lo que pase, el código ya no queda pendiente: o ha entrado, o el
-      // mensaje dice qué hacer.
-      clearPendingInvite();
-      if (result.status === 'joined' || result.status === 'already_member') {
-        void navigate('/client', { replace: true });
-      } else {
-        setJoinFailure(result.status);
-        setOwnTenant(result.status === 'own_business' ? result.tenantId : null);
-      }
-    });
+    void joinWithCode(code)
+      .then((result) => {
+        // Pase lo que pase, el código ya no queda pendiente: o ha entrado, o el
+        // mensaje dice qué hacer.
+        clearPendingInvite();
+        if (result.status === 'joined' || result.status === 'already_member') {
+          void navigate('/client', { replace: true });
+        } else {
+          setJoinFailure(result.status);
+          setOwnTenant(result.status === 'own_business' ? result.tenantId : null);
+        }
+      })
+      .catch((error: unknown) => {
+        // Un fallo inesperado (no una respuesta de D-054): sin esto, el botón
+        // volvía a "Unirme" sin decir nada.
+        logger.error('Could not join with code', {
+          message: error instanceof Error ? error.message : 'unknown',
+        });
+        setJoinFailure('unknown');
+      });
   }, [code, joinWithCode, navigate]);
 
   // D-037: quien vuelve aquí tras crear la cuenta o entrar, con este código
@@ -80,6 +95,18 @@ export function JoinCodeView({ code, onOtherCode }: JoinCodeViewProps) {
       handleJoin();
     }
   }, [shouldAutoJoin, handleJoin]);
+
+  // Si la vista previa falla, sin esto el spinner no terminaba nunca.
+  if (previewFailed) {
+    return (
+      <>
+        <p role="alert" className="text-danger font-medium">
+          {t(joinMessageKey('unknown'))}
+        </p>
+        <InviteCodeForm onSubmit={onOtherCode} />
+      </>
+    );
+  }
 
   if (preview === undefined || (shouldAutoJoin && isJoining)) {
     return <Spinner label={t(isJoining ? 'app.join.joining' : 'app.join.checking')} />;

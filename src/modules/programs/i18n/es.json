@@ -295,8 +295,7 @@
     "openMobileApp": "Para entrenar, abre la app en tu móvil",
     "recoverSuffix": "(recuperar)",
     "missed": "Faltado",
-    "doneOnWeekday": "{{name}}, hecho el {{weekday}}",
-    "doneOnWeekdayShort": "Hecho el {{weekday}}"
+    "doneOnWeekday": "{{name}}, hecho el {{weekday}}"
   },
   "blocks": {
     "label": "Bloques de la rutina",
@@ -344,7 +343,8 @@
     "notTrained": "Sin entrenar desde hace {{days}} días",
     "exerciseChanged": "Cambió {{exerciseName}} {{times}} veces en 4 semanas",
     "endsOn": "Termina la rutina el {{date}}",
-    "repeating": "Terminada: se repite hasta que la cambies"
+    "repeating": "Terminada: se repite hasta que la cambies",
+    "alertsLoadError": "No se pudieron cargar los avisos."
   },
   "missedDayRule": {
     "title": "Si falta a un entreno",

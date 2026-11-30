@@ -1070,6 +1070,7 @@ export type Database = {
           created_by: string | null;
           is_active: boolean;
           tenant_id: string;
+          trial_days: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -1078,6 +1079,7 @@ export type Database = {
           created_by?: string | null;
           is_active?: boolean;
           tenant_id: string;
+          trial_days?: number | null;
         };
         Update: {
           code?: string;
@@ -1085,6 +1087,7 @@ export type Database = {
           created_by?: string | null;
           is_active?: boolean;
           tenant_id?: string;
+          trial_days?: number | null;
         };
         Relationships: [
           {
@@ -1109,6 +1112,7 @@ export type Database = {
           role: string;
           status: string;
           tenant_id: string;
+          trial_ends_at: string | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -1117,6 +1121,7 @@ export type Database = {
           role: string;
           status?: string;
           tenant_id: string;
+          trial_ends_at?: string | null;
           user_id: string;
         };
         Update: {
@@ -1124,6 +1129,7 @@ export type Database = {
           role?: string;
           status?: string;
           tenant_id?: string;
+          trial_ends_at?: string | null;
           user_id?: string;
         };
         Relationships: [
@@ -1218,6 +1224,7 @@ export type Database = {
         Row: {
           branding: NonNullable<Json>;
           config_version: number;
+          contact_link: string | null;
           created_at: string;
           id: string;
           name: string;
@@ -1229,6 +1236,7 @@ export type Database = {
         Insert: {
           branding?: NonNullable<Json>;
           config_version?: number;
+          contact_link?: string | null;
           created_at?: string;
           id?: string;
           name: string;
@@ -1239,6 +1247,7 @@ export type Database = {
         Update: {
           branding?: NonNullable<Json>;
           config_version?: number;
+          contact_link?: string | null;
           created_at?: string;
           id?: string;
           name?: string;
@@ -1253,6 +1262,43 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'plans';
             referencedColumns: ['key'];
+          },
+        ];
+      };
+      trial_usages: {
+        Row: {
+          id: string;
+          tenant_id: string;
+          used_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          tenant_id: string;
+          used_at?: string;
+          user_id: string;
+        };
+        Update: {
+          id?: string;
+          tenant_id?: string;
+          used_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'trial_usages_tenant_id_fkey';
+            columns: ['tenant_id'];
+            isOneToOne: false;
+            referencedRelation: 'tenant_effective_features';
+            referencedColumns: ['tenant_id'];
+          },
+          {
+            foreignKeyName: 'trial_usages_tenant_id_fkey';
+            columns: ['tenant_id'];
+            isOneToOne: false;
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -1588,6 +1634,7 @@ export type Database = {
         Returns: string;
       };
       create_tenant: { Args: { p_coach_terms_version: string; p_name: string }; Returns: string };
+      create_trial_invite: { Args: { p_days: number; p_tenant_id: string }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       discard_workout: { Args: { p_tenant: string; p_workout: string }; Returns: undefined };
       email_status: { Args: { p_email: string }; Returns: string };
@@ -1598,6 +1645,7 @@ export type Database = {
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       generate_invite_code: { Args: Record<PropertyKey, never>; Returns: string };
       get_billing_overview: { Args: { p_tenant_id: string }; Returns: Json };
+      get_trial_summary: { Args: { p_tenant_id: string }; Returns: Json };
       grant_health_consent: {
         Args: { p_tenant: string; p_text_version: string };
         Returns: undefined;
@@ -1622,6 +1670,7 @@ export type Database = {
           tenant_id: string;
           tenant_name: string;
           tenant_status: string;
+          trial_ends_at: string;
         }[];
       };
       preview_invite: { Args: { p_code: string }; Returns: Json };

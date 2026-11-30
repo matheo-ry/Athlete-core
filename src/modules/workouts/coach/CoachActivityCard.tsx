@@ -7,7 +7,7 @@ import { formatDate } from '@/core/lib';
 import { useLanguage } from '@/core/i18n';
 import type { Language } from '@/core/i18n';
 import { useTenantMembers } from '@/core/tenancy';
-import { Card, Pill } from '@/core/ui';
+import { Button, Card, Pill } from '@/core/ui';
 
 import { useCoachActivity } from '../api/useCoachActivity';
 import {
@@ -61,6 +61,25 @@ export function CoachActivityCard() {
     return map;
   }, [members.data]);
 
+  const failed = [members, activityQuery].filter((query) => query.isError);
+  if (failed.length > 0) {
+    // Con un error, se dice y se puede reintentar: callar escondería la actividad.
+    return (
+      <Card role="alert" className="flex flex-col items-start gap-2">
+        <p className="text-muted">{t('workouts.home.activityLoadError')}</p>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            for (const query of failed) {
+              void query.refetch();
+            }
+          }}
+        >
+          {t('core.ui.retry')}
+        </Button>
+      </Card>
+    );
+  }
   if (!members.isSuccess || !activityQuery.isSuccess) {
     return null;
   }

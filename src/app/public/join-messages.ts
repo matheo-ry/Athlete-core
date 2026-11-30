@@ -1,9 +1,9 @@
 import type { InvitePreview, JoinResult } from '@/core/tenancy';
 
-type Failure = Exclude<
-  InvitePreview['status'] | JoinResult['status'],
-  'ok' | 'joined' | 'already_member'
->;
+// `unknown`: la petición falló sin respuesta (una excepción, no un caso de D-054).
+type Failure =
+  | Exclude<InvitePreview['status'] | JoinResult['status'], 'ok' | 'joined' | 'already_member'>
+  | 'unknown';
 
 // El mensaje de cada caso de D-054. Cada uno dice qué hacer después.
 const MESSAGE_KEYS: Record<Failure, string> = {
@@ -14,6 +14,7 @@ const MESSAGE_KEYS: Record<Failure, string> = {
   rate_limited: 'core.errors.rateLimited',
   offline: 'core.errors.offline',
   error: 'core.errors.unexpected',
+  unknown: 'core.errors.unexpected',
 };
 
 export function joinMessageKey(status: Failure): string {

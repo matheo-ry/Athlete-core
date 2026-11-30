@@ -58,7 +58,8 @@
     "notes_one": "{{count}} nota",
     "notes_other": "{{count}} notas",
     "newBadge": "Nuevo",
-    "showAll": "Ver todo ({{count}})"
+    "showAll": "Ver todo ({{count}})",
+    "activityLoadError": "No se pudo cargar la actividad."
   },
   "sync": {
     "noAccess": "No se pudo guardar: ya no tienes acceso a {{name}}.",

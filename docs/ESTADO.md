@@ -1,27 +1,28 @@
 # ESTADO DEL PROYECTO
 
 **Última actualización:** 2026-11-30
-**Fase actual:** 4 — Pilotos (diseño en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md`, D-fase4-1 a 20). Las Fases 0 a 3 están terminadas y fusionadas en `main`; el lote 3 de la Fase 3 (3.8 a 3.11, con el 3.10b) y el 3.19 también.
+**Fase actual:** 5 — Planes y pagos, diseñada y sin empezar (`docs/PROMPTS.md` §9, `docs/cambios/fase-5-diseno.md`, D-fase5-1 a 17). La Fase 4 tiene fusionados casi todos sus PR; quedan #122 y #124, los bloqueados (4.12 y 4.13) y las tareas del propietario. Las Fases 0 a 3 están terminadas; el lote 3 de la Fase 3 (3.8 a 3.11, con el 3.10b) y el 3.19 también.
 
 Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade su archivo en `docs/cambios/`, y un solo PR de Claude lo resume aquí y en `CONTEXTO.md` al cerrar cada lote. Una tarea está hecha si su archivo está en `main`. Lo anterior al 2026-11-18 está completo aquí.
 
 ## En curso
 
-PR de la Fase 4 abiertos, sin fusionar (el detalle, en la sección "Fase 4"):
+PR abiertos, sin fusionar:
 
-- **4.1** Sentry (#120), **4.5a** proyecto de iOS (#121), **4.5b** TestFlight (#124) y **4.8** textos legales v2 (#122), cada uno en su sesión.
-- **Carril A, apilados:** **4.7** enlaces a la app (#126, base `main`) → **4.10** staging (#128) → **4.11** este resumen (#129). Cada uno se fusiona después del anterior.
+- **4.8** textos legales v2 y `/legal/delete-account` (#122) y **4.5b** subir a TestFlight (#124), cada uno en su sesión.
+- **4.11** este resumen (#129).
 
 ## Siguiente
 
-1. **Tareas del propietario** (PROMPTS §8, "Tareas del propietario"), por este orden de urgencia:
-   - **P4-4 · staging:** aplicar las migraciones 23 a 26 y pasar los tests (comandos en `docs/cambios/4.10-staging-fase-4.md`). Hasta entonces, dejar, borrar y exportar fallan en staging.
+1. **Fase 5** (`docs/PROMPTS.md` §9, D-fase5-2): carril B (5.3 → 5.6 → 5.10 → 5.11) y carril A (5.1 → 5.2 → 5.4 → 5.5 → 5.7 → 5.8 → 5.9 → 5.12 → 5.13), en serie dentro de cada uno. El 5.1, el 5.5 y el 5.12 esperan un OK escrito del propietario (P5-D9 para los críticos). 5.14 a 5.17, bloqueados por P5-x.
+2. **PR pequeño del 4.7 para iOS** (D-4.7-1): el #121 entró antes que el #126, así que falta `CFBundleURLTypes` en `ios/App/App/Info.plist` (bloque en `docs/referencia/enlaces-de-la-app/README.md`), `npx cap sync ios` y dejar `canOfferAppLink` también para iPhone.
+3. **Tareas del propietario de la Fase 4** (PROMPTS §8), por urgencia:
+   - **P4-4 · staging:** aplicar las migraciones 23 a 26 y pasar los tests (`docs/cambios/4.10-staging-fase-4.md`). Hasta entonces, dejar, borrar y exportar fallan en staging.
    - **P4-9 · nombre, icono e identificador** (antes de la primera subida a Google Play), **P4-5 · Google Play** y **P4-6 · Apple** (las cuentas tardan: empezar pronto).
    - **P4-1 · Sentry**, **P4-2 · Cloudflare Pages**, **P4-3 · dominio**, **P4-7 · abogado** (con `docs/referencia/legal-para-el-abogado.md` del 4.8), **P4-8 · Google Cloud y Apple para entrar**, **P4-10 · avisos de caídas**, **P4-11 · Resend**.
-2. **P4-13 · prueba completa** al cerrar la fase, como coach y como cliente, en Android y en la web. Con su lista, un lote de arreglos.
-3. **4.12** (entrar con Google y Apple) y **4.13** (enlaces https y entrar con enlace por email) cuando estén P4-3, P4-5, P4-6 y P4-8.
-4. **P4-12 · pilotos:** 3–5 coaches, solo después de P4-7 si entran datos reales.
-5. Deuda abierta del rediseño: claves i18n sin uso `app.clientHome.coachLabel` y `app.coachHome.businessLabel` (`docs/cambios/ux-5-ajustes.md`).
+   - **P4-13 · prueba completa** y **P4-12 · pilotos** (solo después de P4-7 si entran datos reales).
+4. **4.12** (Google y Apple) y **4.13** (enlaces https y email) cuando estén P4-3, P4-5, P4-6 y P4-8.
+5. Deuda del rediseño: claves i18n sin uso `app.clientHome.coachLabel` y `app.coachHome.businessLabel` (`docs/cambios/ux-5-ajustes.md`).
 
 ## Fases
 
@@ -188,20 +189,20 @@ El diseño está en DECISIONES D-115 a D-136, y el detalle de cada PR, en `docs/
 El diseño está en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md` (D-fase4-1 a 20): 14 PR de Claude más 2 bloqueados, en dos carriles, y las tareas del propietario P4-1 a P4-13. Nada de esta fase toca producción. Lo hecho en cada PR, en su archivo de `docs/cambios/`.
 
 - [x] Diseño de la fase (#112, D-fase4-1 a 20). Cierra P-03 (web en Cloudflare Pages, D-fase4-2) y P-10 en la parte de errores (Sentry, D-fase4-3); las caídas, con P4-10.
-- [ ] 4.1 — Avisos de errores con Sentry (#120, abierto; D-4.1-1 a 6). Sin DSN, apagado. Espera P4-1.
+- [x] 4.1 — Avisos de errores con Sentry (#120, D-4.1-1 a 6). Sin DSN, apagado. El DSN es P4-1.
 - [x] 4.2 — Web en Cloudflare Pages (#114, D-4.2-1 a 3). Publicar es P4-2.
 - [x] 4.3a — BD: `leave_coach` y `purge_client_data` (#113)
 - [x] 4.3b — BD: `delete_my_account` y `export_my_data` (#116, D-4.3b-1 a 4)
 - [x] 4.4a — Pantallas: dejar a un coach y borrar datos para siempre (#118, D-4.4a-1 a 6)
 - [x] 4.4b — Pantallas: borrar mi cuenta y descargar mis datos (#119, D-4.4b-1 a 6)
-- [ ] 4.5a — Proyecto de iOS y compilación en la nube (#121, abierto; D-4.5a-1 a 4)
+- [x] 4.5a — Proyecto de iOS y compilación en la nube (#121, D-4.5a-1 a 4)
 - [ ] 4.5b — Subir a TestFlight (#124, abierto). Espera P4-6 para funcionar.
 - [x] 4.6 — AAB firmado para Google Play (#117, D-4.6-1 a 4). Subirlo es P4-5.
-- [ ] 4.7 — Enlaces `athletecore://` que abren la app (#126, abierto; D-4.7-1 a 4). Android hecho; iOS, al fusionarse el 4.5a.
+- [x] 4.7 — Enlaces `athletecore://` que abren la app (#126, D-4.7-1 a 5). Android hecho; **falta iOS** (D-4.7-1: el #121 entró antes).
 - [ ] 4.8 — Textos legales v2 y `/legal/delete-account` (#122, abierto; D-4.8-1 a 5). Revisarlos es P4-7.
 - [x] 4.9 — Fichas de tienda, formularios de privacidad y guía de pilotos (#115, D-4.9-1 a 8)
-- [ ] 4.10 — Staging: migraciones de la Fase 4 (#128, abierto). **No aplicadas:** el agente no pudo enlazar la CLI; queda P4-4.
-- [ ] 4.11 — Este resumen (#129, abierto)
+- [x] 4.10 — Staging: migraciones de la Fase 4 (#128). **Solo documentado, no aplicado:** el agente no pudo enlazar la CLI; queda P4-4.
+- [ ] 4.11 — Este resumen (#129)
 - [ ] 4.12 — Entrar con Google y Apple (D-047, D-fase4-17): espera P4-6 y P4-8
 - [ ] 4.13 — Enlaces https y entrar con enlace por email (D-039, D-051, D-fase4-16): espera P4-3, P4-5 y P4-6
 - [ ] Tareas del propietario P4-1 a P4-12 y prueba completa P4-13
@@ -209,6 +210,8 @@ El diseño está en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md` (D-f
 - [ ] Nutrición e IA, después de los pilotos (D-ideas-1: Gemini Flash Lite por API de pago, con la clave solo en una función de Supabase; D-ideas-6 y D-ideas-8)
 
 ### Fase 5 — Planes y pagos
+
+Diseñada en `docs/PROMPTS.md` §9 y `docs/cambios/fase-5-diseno.md` (#127, D-fase5-1 a 17): 13 PR de Claude en dos carriles y 4 bloqueados; todo listo para cobrar, sin cobrar todavía (D-fase5-1). Las tareas del propietario son P5-1 a P5-8 y las decisiones P5-D1 a P5-D9.
 
 - [ ] Suscripción del coach y límites por plan
 - [ ] Cobros del coach a sus clientes
@@ -308,7 +311,7 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
 
-- 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.2, 4.3a, 4.3b, 4.4a, 4.4b, 4.6 y 4.9; abiertos 4.1, 4.5a, 4.5b, 4.7, 4.8 y 4.10; staging pendiente (P4-4).
+- 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.1 a 4.7 (salvo 4.5b), 4.9 y 4.10; pendientes 4.8 (#122) y 4.5b (#124); staging sin aplicar (P4-4). Diseño de la Fase 5 (#127) y CI más barato: los cambios solo de documentación se saltan la base de datos y los e2e (#123, `docs/cambios/ci-ahorrar-minutos.md`).
 - 2026-11-29 — Diseño de la Fase 4 (#112). PR 3.10b (#110) y 3.19 (#111) fusionados: la Fase 3 queda cerrada.
 
 - 2026-11-24 — Rediseño UX 5 (#108, `docs/cambios/ux-5-ajustes.md`): 13 mejoras de la revisión visual del propietario (D-ux5-1 y D-ux5-2). Logo de la plataforma provisional.

@@ -21,17 +21,16 @@
 
 ## Dónde estamos
 
-- **Fase actual:** 4 — Pilotos (diseño en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md`, D-fase4-1 a 20). Las Fases 1 a 3 están terminadas.
-- **Fase 3 cerrada:** el lote 3 (3.8 a 3.11, con 3.10b en #110) y el 3.19 (calentamiento, #111) están fusionados.
-- **Fase 4, fusionado:** 4.2 web en Cloudflare Pages (#114), 4.3a y 4.3b funciones para dejar a un coach, borrar datos, borrar la cuenta y exportar (#113, #116), 4.4a y 4.4b pantallas de dejar, borrar, borrar la cuenta y descargar los datos (#118, #119), 4.6 AAB para Google Play (#117) y 4.9 fichas de tienda y guía de pilotos (#115).
-- **Fase 4, abierto:** 4.1 Sentry (#120), 4.5a proyecto de iOS (#121), 4.5b TestFlight (#124), 4.7 enlaces `athletecore://` (#126), 4.8 textos legales v2 (#122), 4.10 staging (#128) y este resumen (#129).
-- **Siguiente tarea:** las tareas del propietario P4-1 a P4-12 (PROMPTS §8, "Tareas del propietario"), empezando por **P4-4** (aplicar en staging las 4 migraciones pendientes, `docs/cambios/4.10-staging-fase-4.md`), y la **prueba completa P4-13**. 4.12 (Google y Apple) y 4.13 (enlaces https y email) esperan a P4-3, P4-5, P4-6 y P4-8.
+- **Fase actual:** 5 — Planes y pagos, **diseñada** (`docs/PROMPTS.md` §9 y `docs/cambios/fase-5-diseno.md`, D-fase5-1 a 17), sin empezar. Las Fases 1 a 3 están terminadas.
+- **Fase 4 — Pilotos:** fusionados 4.1 Sentry (#120), 4.2 web (#114), 4.3a y 4.3b funciones de dejar, borrar y exportar (#113, #116), 4.4a y 4.4b sus pantallas (#118, #119), 4.5a iOS (#121), 4.6 Google Play (#117), 4.7 enlaces `athletecore://` (#126), 4.9 tiendas y pilotos (#115) y 4.10 staging (#128, solo documentado). **Pendientes de fusionar:** 4.8 textos legales v2 (#122) y 4.5b TestFlight (#124). Bloqueados: 4.12 y 4.13. Falta lo del propietario (P4-1 a P4-13).
+- **Siguiente tarea:** Fase 5. **Carril B** (5.3 → 5.6 → 5.10 → 5.11) y **carril A** (5.1 → 5.2 → 5.4 → …; el 4.10 ya está fusionado), en serie dentro de cada uno (§9, D-fase5-2). 5.1, 5.5 y 5.12 esperan un OK escrito del propietario. Además, un PR pequeño para el bloque de iOS del 4.7 (D-4.7-1: el #121 entró antes que el #126).
+- **Del propietario, lo primero:** **P4-4** (aplicar en staging las migraciones 23 a 26, `docs/cambios/4.10-staging-fase-4.md`), P4-9 (identificador) y las cuentas de Google Play y Apple (P4-5, P4-6).
 
 ## Cómo es la Fase 4 (D-fase4-1 a 20)
 
 - **Tus datos:** el cliente deja a un coach desde "Mis espacios"; el dueño borra para siempre a un cliente dado de baja (escribiendo BORRAR); cualquiera descarga sus datos (JSON) y borra su cuenta con su contraseña. Un dueño con clientes activos no puede borrarla.
 - **Publicar:** web en Cloudflare Pages (P4-2), AAB firmado para Google Play (P4-5), iOS compilado en la nube y TestFlight (P4-6). Errores a Sentry en la UE (P4-1).
-- **Enlaces:** `athletecore://join?code=XXXX` abre la app de Android; en iOS, al llegar `ios/` (D-4.7-1).
+- **Enlaces:** `athletecore://join?code=XXXX` abre la app de Android; falta registrarlo en iOS (D-4.7-1).
 - **Legal:** textos v2 para el abogado (P4-7) y página pública `/legal/delete-account`. La versión de términos aceptada no cambia hasta su revisión.
 
 ## Qué existe ya
@@ -45,14 +44,14 @@
 
 ## Qué falta (lo próximo)
 
-- Las tareas del propietario de la Fase 4 (cuentas, dominio, abogado, staging) y 3–5 coaches piloto (P4-12).
-- Nutrición e IA, después de la Fase 4 (D-ideas-1). Pagos y pruebas gratuitas en la Fase 5 (D-ideas-5).
+- Fase 5: precios, suscripción, estado del negocio, "Plan y facturación" y pruebas gratuitas, sin cobrar todavía (D-fase5-1). Cobrar espera a P5-3.
+- Las tareas del propietario de la Fase 4 y 3–5 coaches piloto (P4-12). Nutrición e IA, después (D-ideas-1).
 
 ## Últimos cambios
 
 El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 
-- 2026-11-30 — Fase 4: 4.4b (#119) fusionado; 4.7, 4.10 y este resumen, apilados; 4.1, 4.5a, 4.5b y 4.8 abiertos en otras sesiones.
+- 2026-11-30 — Diseño de la Fase 5 (#127). Fase 4: 4.1 (#120), 4.4b (#119), 4.5a (#121), 4.7 (#126) y 4.10 (#128) fusionados; CI más barato (#123).
 - 2026-11-29 — Fase 4: 4.2 (#114), 4.3a (#113), 4.3b (#116), 4.4a (#118), 4.6 (#117) y 4.9 (#115) fusionados.
 - 2026-11-25 — PR 3.19 (#111): calentamiento. PR 3.10b (#110): nota final del entreno.
 

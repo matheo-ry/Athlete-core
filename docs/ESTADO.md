@@ -9,9 +9,8 @@ Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade 
 
 PR de la Fase 4 abiertos, sin fusionar (el detalle, en la sección "Fase 4"):
 
-- **4.1** Sentry (#120), **4.5a** proyecto de iOS (#121) y **4.8** textos legales v2 (#122), cada uno en su sesión.
-- **Carril A, apilados:** **4.4b** borrar mi cuenta y descargar mis datos (#119, base `main`) → **4.7** enlaces a la app (#__47__) → **4.10** staging (#__410__) → **4.11** este resumen (#__411__). Cada uno se fusiona después del anterior.
-- **4.5b** (TestFlight): pendiente, en otra sesión.
+- **4.1** Sentry (#120), **4.5a** proyecto de iOS (#121), **4.5b** TestFlight (#124) y **4.8** textos legales v2 (#122), cada uno en su sesión.
+- **Carril A, apilados:** **4.7** enlaces a la app (#126, base `main`) → **4.10** staging (#__410__) → **4.11** este resumen (#__411__). Cada uno se fusiona después del anterior.
 
 ## Siguiente
 
@@ -194,11 +193,11 @@ El diseño está en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md` (D-f
 - [x] 4.3a — BD: `leave_coach` y `purge_client_data` (#113)
 - [x] 4.3b — BD: `delete_my_account` y `export_my_data` (#116, D-4.3b-1 a 4)
 - [x] 4.4a — Pantallas: dejar a un coach y borrar datos para siempre (#118, D-4.4a-1 a 6)
-- [ ] 4.4b — Pantallas: borrar mi cuenta y descargar mis datos (#119, abierto; D-4.4b-1 a 6)
+- [x] 4.4b — Pantallas: borrar mi cuenta y descargar mis datos (#119, D-4.4b-1 a 6)
 - [ ] 4.5a — Proyecto de iOS y compilación en la nube (#121, abierto; D-4.5a-1 a 4)
-- [ ] 4.5b — Subir a TestFlight (en otra sesión). Espera P4-6 para funcionar.
+- [ ] 4.5b — Subir a TestFlight (#124, abierto). Espera P4-6 para funcionar.
 - [x] 4.6 — AAB firmado para Google Play (#117, D-4.6-1 a 4). Subirlo es P4-5.
-- [ ] 4.7 — Enlaces `athletecore://` que abren la app (#__47__, abierto; D-4.7-1 a 4). Android hecho; iOS, al fusionarse el 4.5a.
+- [ ] 4.7 — Enlaces `athletecore://` que abren la app (#126, abierto; D-4.7-1 a 4). Android hecho; iOS, al fusionarse el 4.5a.
 - [ ] 4.8 — Textos legales v2 y `/legal/delete-account` (#122, abierto; D-4.8-1 a 5). Revisarlos es P4-7.
 - [x] 4.9 — Fichas de tienda, formularios de privacidad y guía de pilotos (#115, D-4.9-1 a 8)
 - [ ] 4.10 — Staging: migraciones de la Fase 4 (#__410__, abierto). **No aplicadas:** el agente no pudo enlazar la CLI; queda P4-4.
@@ -309,7 +308,7 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
 
-- 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.2, 4.3a, 4.3b, 4.4a, 4.6 y 4.9; abiertos 4.1, 4.4b, 4.5a, 4.7, 4.8 y 4.10; staging pendiente (P4-4).
+- 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.2, 4.3a, 4.3b, 4.4a, 4.4b, 4.6 y 4.9; abiertos 4.1, 4.5a, 4.5b, 4.7, 4.8 y 4.10; staging pendiente (P4-4).
 - 2026-11-29 — Diseño de la Fase 4 (#112). PR 3.10b (#110) y 3.19 (#111) fusionados: la Fase 3 queda cerrada.
 
 - 2026-11-24 — Rediseño UX 5 (#108, `docs/cambios/ux-5-ajustes.md`): 13 mejoras de la revisión visual del propietario (D-ux5-1 y D-ux5-2). Logo de la plataforma provisional.

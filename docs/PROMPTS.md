@@ -2805,7 +2805,7 @@ El diseño y sus decisiones están en `docs/cambios/fase-4-diseno.md` (D-fase4-1
 | 2. Tus datos | 4.3a | BD: dejar a un coach y borrar los datos de un cliente dado de baja | `db/dejar-y-borrar-cliente` | Claude | Sí | `supabase/` · hecho (#113) | **Sí**, OK en D-fase4-1 |
 | | 4.3b | BD: borrar la cuenta y descargar los propios datos | `db/borrar-cuenta-y-exportar` | Claude | Sí | `supabase/` · hecho (#116) | **Sí**, OK en D-fase4-1 |
 | | 4.4a | Pantallas: dejar a un coach y borrar datos para siempre | `feat/dejar-y-borrar-cliente` | Claude | Sí (e2e) | `clients`, `src/app`, `src/core/tenancy`, `src/core/i18n/locales`, `e2e/` · hecho (#118) | **Sí**, OK en D-fase4-1 |
-| | 4.4b | Pantallas: borrar mi cuenta y descargar mis datos | `feat/borrar-cuenta-y-exportar` | Claude | Sí (e2e) | `src/app`, `src/core/auth`, `src/core/i18n/locales`, `e2e/` | **Sí**, OK en D-fase4-1 |
+| | 4.4b | Pantallas: borrar mi cuenta y descargar mis datos | `feat/borrar-cuenta-y-exportar` | Claude | Sí (e2e) | `src/app`, `src/core/auth`, `src/core/i18n/locales`, `e2e/` · hecho (#119) | **Sí**, OK en D-fase4-1 |
 | 3. Móvil | 4.5a | Proyecto de iOS y su compilación en la nube | `feat/app-ios` | Claude | No | `ios/`, `capacitor.config.ts`, `package.json`, `.github/workflows/ios.yml`, `docs/referencia/` | No |
 | | 4.5b | Subir a TestFlight desde GitHub | `feat/ios-testflight` | Claude | No | `.github/workflows/ios-testflight.yml`, `ios/` (opciones de exportación), `docs/referencia/` | No |
 | | 4.6 | Android para Google Play (AAB firmado) | `feat/android-play` | Claude | No | `android/`, `scripts/`, `package.json`, `.gitignore`, `docs/referencia/` · hecho (#117) | No |

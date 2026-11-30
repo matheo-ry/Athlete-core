@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { formatDayLabel } from '@/core/lib';
 import { HomeCardContent, collectHomeCards } from '@/core/modules';
-import { PageHeader } from '@/core/ui';
+import { EmptyState, PageHeader } from '@/core/ui';
 
 import { useActiveModules } from '../useActiveModules';
 
@@ -27,11 +27,19 @@ export function ClientHomePage() {
         title={t('app.clientHome.title')}
         description={t('app.clientHome.description')}
       />
-      {cards.map((card, index) => (
-        <div key={card.key} className="animate-rise" style={riseDelay(index)}>
-          <HomeCardContent card={card} />
-        </div>
-      ))}
+      {cards.length === 0 ? (
+        // Sin módulos con tarjeta (o todos apagados por flag), la pantalla no queda en blanco.
+        <EmptyState
+          title={t('app.clientHome.emptyTitle')}
+          description={t('app.clientHome.emptyDescription')}
+        />
+      ) : (
+        cards.map((card, index) => (
+          <div key={card.key} className="animate-rise" style={riseDelay(index)}>
+            <HomeCardContent card={card} />
+          </div>
+        ))
+      )}
     </section>
   );
 }

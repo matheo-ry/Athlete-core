@@ -45,7 +45,6 @@
   "chart": {
     "title": "Chart",
     "empty": "Not enough data for the chart",
-    "selectedSession": "Selected workout",
     "tapHint": "Tap or drag on the chart to inspect each workout"
   },
   "history": {

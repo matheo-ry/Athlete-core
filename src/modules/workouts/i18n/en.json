@@ -59,7 +59,8 @@
     "notes_one": "{{count}} note",
     "notes_other": "{{count}} notes",
     "newBadge": "New",
-    "showAll": "Show all ({{count}})"
+    "showAll": "Show all ({{count}})",
+    "activityLoadError": "Could not load the activity."
   },
   "sync": {
     "noAccess": "Couldn't save: you no longer have access to {{name}}.",

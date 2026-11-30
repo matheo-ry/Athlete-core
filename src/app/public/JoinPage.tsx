@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
 import { useAuth } from '@/core/auth';
+import { appJoinLink, canOfferAppLink } from '@/core/native';
 import { parseInviteCodeParam } from '@/core/tenancy';
 
 import { InviteCodeForm } from './InviteCodeForm';
@@ -33,6 +34,16 @@ export function JoinPage() {
         // `key`: cada código empieza de cero (su vista previa y su alta).
         <JoinCodeView key={code} code={code} onOtherCode={changeCode} />
       )}
+      {code !== '' && canOfferAppLink(navigator.userAgent) ? (
+        // En la web del móvil, por si ya tiene la app instalada (D-fase4-16).
+        // Un enlace normal: si la app no está, el navegador no hace nada.
+        <a
+          href={appJoinLink(code)}
+          className="text-primary-readable min-h-11 py-3 text-center text-sm underline"
+        >
+          {t('app.join.openInApp')}
+        </a>
+      ) : null}
       {status === 'signed-in' ? (
         <Link to="/" className="text-primary-readable text-center text-sm underline">
           {t('app.join.back')}

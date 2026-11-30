@@ -26,6 +26,16 @@ export type AuthFailureReason =
 
 export type AuthResult = { ok: true } | { ok: false; reason: AuthFailureReason };
 
+/** Lo que devuelve "Descargar mis datos" (D-fase4-10): el JSON de `export_my_data`. */
+export type ExportDataResult =
+  { ok: true; data: Record<string, unknown> } | { ok: false; reason: AuthFailureReason };
+
+/**
+ * Borrar la propia cuenta (D-fase4-9). 'owner_has_active_clients': es dueño de
+ * un negocio con algún cliente activo y no se ha borrado nada.
+ */
+export type DeleteAccountResult = 'ok' | 'owner_has_active_clients' | 'offline' | 'error';
+
 /** Qué ha cambiado en la sesión. Lo que manda Supabase, reducido a lo que usa la app. */
 export type AuthChangeEvent = 'initial' | 'signed-in' | 'signed-out' | 'updated';
 
@@ -79,6 +89,13 @@ export interface AuthService {
    * por email: ya demostró que el email es suyo (D-042).
    */
   needsCurrentPassword(): Promise<boolean>;
+  /** Todos los datos del usuario que ha entrado, y solo los suyos (D-fase4-10). */
+  exportMyData(): Promise<ExportDataResult>;
+  /**
+   * Borra la cuenta del usuario que ha entrado y todos sus datos (D-fase4-9).
+   * No pide la contraseña: la pantalla vuelve a entrar con ella antes.
+   */
+  deleteMyAccount(): Promise<DeleteAccountResult>;
   /** Cierra la sesión en este dispositivo. Funciona también sin conexión. */
   signOut(): Promise<void>;
 }
@@ -87,7 +104,7 @@ export interface AuthService {
 export type AuthStatus = 'loading' | 'signed-in' | 'signed-out';
 
 /**
- * Por qué no hay sesión: la cerró el usuario, caducó (o pasaron 30 días sin
- * abrir la app, D-045) o no la hubo nunca.
+ * Por qué no hay sesión: la cerró el usuario, borró su cuenta (D-fase4-9),
+ * caducó (o pasaron 30 días sin abrir la app, D-045) o no la hubo nunca.
  */
-export type SignedOutReason = 'explicit' | 'expired' | null;
+export type SignedOutReason = 'explicit' | 'deleted' | 'expired' | null;

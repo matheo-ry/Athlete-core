@@ -1,4 +1,11 @@
 export { onAppResume } from './app-resume';
+export {
+  APP_SCHEME,
+  appJoinLink,
+  appLinkPath,
+  canOfferAppLink,
+  listenToAppLinks,
+} from './app-links';
 export { getDeviceId } from './device-id';
 export { createDeviceStore, getDeviceStore, userKey } from './device-store';
 export type { DeviceStore, KeyValueBackend } from './device-store';

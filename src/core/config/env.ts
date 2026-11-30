@@ -28,6 +28,9 @@ const rawEnvSchema = z.object({
     emptyToUndefined,
     z.enum(['true', 'false']).default('false'),
   ),
+  // Opcional: el DSN del proyecto de Sentry (D-fase4-3). Vacío = avisos de
+  // errores apagados y el paquete de Sentry ni se descarga.
+  VITE_SENTRY_DSN: z.preprocess(emptyToUndefined, z.url().optional()),
   // Lo pone Vite: `true` en cualquier `vite build` (la web publicada o la app).
   PROD: z.boolean().default(false),
 });
@@ -49,6 +52,8 @@ export interface AppEnv {
    * aunque la variable esté puesta. Quién decide de verdad es `core/native`.
    */
   allowWebWorkouts: boolean;
+  /** DSN de Sentry. `null` = avisos de errores apagados (D-fase4-3). */
+  sentryDsn: string | null;
 }
 
 export function parseEnv(raw: unknown): AppEnv {
@@ -67,6 +72,7 @@ export function parseEnv(raw: unknown): AppEnv {
     supportEmail: data.VITE_SUPPORT_EMAIL ?? null,
     // Un `.env.local` con la variable puesta no debe colarse en lo que se publica.
     allowWebWorkouts: data.VITE_ALLOW_WEB_WORKOUTS === 'true' && !data.PROD,
+    sentryDsn: data.VITE_SENTRY_DSN ?? null,
   };
 }
 

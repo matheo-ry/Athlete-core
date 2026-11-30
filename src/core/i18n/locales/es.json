@@ -96,7 +96,7 @@
       "description": "Todavía no perteneces a ningún coach. Escribe el código que te ha dado tu coach.",
       "createBusiness": "Crear mi negocio",
       "lostAccessTitle": "Ya no tienes acceso a {{name}}",
-      "lostAccessDescription": "Tu coach te ha dado de baja. Si quieres seguir entrenando con tu coach, pídele que te reactive. También puedes escribir el código de otro coach o crear tu negocio."
+      "lostAccessDescription": "No estás activo con este coach. Si quieres volver, pídele que te reactive. También puedes escribir el código de otro coach o crear tu negocio."
     },
     "join": {
       "title": "Únete a tu coach",
@@ -111,10 +111,11 @@
       "errors": {
         "invalidCode": "Este código no existe o ya no es válido. Pide a tu coach el código actual.",
         "planFull": "Tu coach no tiene plazas libres ahora mismo. Avísale para que te haga hueco.",
-        "archived": "Tu coach te ha dado de baja. Pídele que te reactive.",
+        "archived": "No estás activo con este coach. Pídele que te reactive.",
         "ownBusiness": "Este es el código de tu propio negocio."
       },
-      "back": "Volver"
+      "back": "Volver",
+      "openInApp": "¿Tienes la app? Ábrela"
     },
     "notFound": {
       "title": "Página no encontrada",
@@ -359,7 +360,8 @@
       "title": "Entrena con tu coach",
       "description": "Escribe el código que te ha dado tu coach para empezar.",
       "haveAccount": "¿Ya tienes cuenta? Entrar",
-      "isCoach": "¿Eres coach? Crea tu negocio"
+      "isCoach": "¿Eres coach? Crea tu negocio",
+      "accountDeleted": "Tu cuenta se ha borrado."
     },
     "inviteForm": {
       "label": "Código de tu coach",
@@ -414,7 +416,34 @@
       "legalTitle": "Textos legales",
       "terms": "Términos de uso",
       "privacy": "Política de privacidad",
-      "poweredBy": "Con tecnología de ATHLETE CORE"
+      "poweredBy": "Con tecnología de ATHLETE CORE",
+      "export": {
+        "title": "Descargar mis datos",
+        "description": "Un archivo (JSON) con todo lo tuyo en la app: perfil, espacios, consentimientos, entrenos, peso, medidas y rutinas. Nada de otras personas.",
+        "button": "Descargar mis datos",
+        "preparing": "Preparando…",
+        "done": "Tus datos están listos.",
+        "fileName": "athlete-core-mis-datos"
+      },
+      "delete": {
+        "title": "Borrar la cuenta",
+        "button": "Borrar mi cuenta",
+        "explanation": "Esto borra tu cuenta y tus datos para siempre:",
+        "whatClient": "Tus entrenos, peso, medidas, notas y set-ups con todos tus coaches.",
+        "whatOwner": "Tu negocio, con sus rutinas, ejercicios, marca y los datos de tus clientes dados de baja.",
+        "whatAccount": "Tu perfil y tu acceso a la app.",
+        "noUndo": "No se puede deshacer. Si quieres una copia, descarga antes tus datos.",
+        "passwordLabel": "Tu contraseña",
+        "passwordRequired": "Escribe tu contraseña para confirmar.",
+        "confirm": "Borrar mi cuenta para siempre",
+        "deleting": "Borrando…",
+        "cancel": "Cancelar",
+        "goToClients": "Ir a Clientes",
+        "errors": {
+          "wrongPassword": "La contraseña no es correcta.",
+          "activeClients": "Primero da de baja a tus clientes: todavía tienes clientes activos en tu negocio."
+        }
+      }
     },
     "changePassword": {
       "title": "Cambiar contraseña",
@@ -435,7 +464,20 @@
       "roleClient": "Cliente",
       "current": "Estás aquí",
       "addCoach": "Añadir un coach con código",
-      "createBusiness": "Crear mi negocio"
+      "createBusiness": "Crear mi negocio",
+      "leave": {
+        "button": "Dejar a este coach",
+        "listLabel": "Tus coaches",
+        "confirm": "Perderás el acceso a {{name}}. Para volver, tendrá que reactivarte.",
+        "pendingUploads": "Tienes entrenos sin subir con este coach. Si lo dejas, se perderán.",
+        "confirmYes": "Sí, dejar a {{name}}",
+        "leaving": "Saliendo…",
+        "cancel": "Cancelar",
+        "errors": {
+          "ownerCannotLeave": "No puedes dejar tu propio negocio.",
+          "notFound": "Ya no eres cliente activo de este coach."
+        }
+      }
     },
     "brand": {
       "title": "Marca",

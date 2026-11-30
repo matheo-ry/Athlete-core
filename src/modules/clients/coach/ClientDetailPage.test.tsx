@@ -136,3 +136,26 @@ describe('el cliente dado de baja (D-055)', () => {
     ).toBeVisible();
   });
 });
+
+describe('borrar datos para siempre (D-fase4-8)', () => {
+  it('con un cliente dado de baja: al escribir DELETE se borra y desaparece de la lista', async () => {
+    const { user, router } = await renderAsNorteCoach(
+      '/coach/clients/user-archived%40example.test',
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Delete data forever' }));
+    await user.type(screen.getByLabelText('Type DELETE to confirm'), 'DELETE');
+    await user.click(screen.getByRole('button', { name: 'Delete forever' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Removed' }));
+    expect(router.state.location.pathname).toBe('/coach/clients');
+    expect(screen.queryByText('Fran Baja')).toBeNull();
+  });
+
+  it('un cliente activo no tiene "Borrar datos para siempre"', async () => {
+    await renderAsNorteCoach('/coach/clients/user-norte-client%40example.test');
+
+    expect(await screen.findByRole('button', { name: 'Remove client' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Delete data forever' })).toBeNull();
+  });
+});

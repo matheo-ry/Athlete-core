@@ -28,6 +28,7 @@ export type { PlanLimit, TenantMember } from './members';
 export {
   tenantMembersQueryKey,
   useClientStatusChange,
+  usePurgeClient,
   useInviteCode,
   usePlanLimit,
   useRegenerateInviteCode,
@@ -64,8 +65,10 @@ export type {
   SaveLogoResult,
   SaveSettingsResult,
   UpdateBrandResult,
+  LeaveCoachResult,
   MemberActionResult,
   Membership,
+  PurgeClientResult,
   MembershipStatus,
   TenancySource,
 } from './membership';
@@ -75,5 +78,6 @@ export { MEMBERSHIPS_QUERY_KEY, TenancyProvider } from './TenancyProvider';
 export type { TenancyContextValue, TenancyStatus } from './tenancy-context';
 export { NO_TENANCY, ROLES, profileForRole } from './tenancy-types';
 export type { Profile, Role, Tenancy, Tenant } from './tenancy-types';
+export { useLeaveCoach } from './useLeaveCoach';
 export { useTenancy, useTenancyContext } from './useTenancy';
 export { WhenTenancyReady } from './WhenTenancyReady';

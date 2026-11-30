@@ -1,0 +1,59 @@
+name: iOS
+
+# Comprueba que la app de iOS compila (PR 4.5a, D-fase4-14). No hay Mac en el
+# equipo: compila GitHub en una máquina macOS, para el simulador y sin firmar
+# (firmar y subir a TestFlight es el workflow ios-testflight.yml).
+# Solo se lanza a mano o en los PR que tocan iOS: el repositorio es privado y
+# los minutos de macOS cuentan 10 veces.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - '.github/workflows/ios.yml'
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compilar iOS (simulador, sin firmar)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar la web
+        run: npm run build
+
+      - name: Copiar la web y los plugins al proyecto de iOS
+        run: npx cap sync ios
+
+      - name: Versión de Xcode
+        run: xcodebuild -version
+
+      - name: Compilar para el simulador
+        run: >-
+          xcodebuild build
+          -project ios/App/App.xcodeproj
+          -scheme App
+          -configuration Debug
+          -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath ios/App/build
+          CODE_SIGNING_ALLOWED=NO

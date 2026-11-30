@@ -4,6 +4,7 @@ import type {
   BrandInput,
   LogoChange,
   MemberActionResult,
+  PurgeClientResult,
   SaveLogoResult,
   SaveSettingsResult,
   UpdateBrandResult,
@@ -75,6 +76,30 @@ export function useClientStatusChange(action: 'archive' | 'reactivate') {
       return action === 'archive'
         ? source.archiveClient(tenantId ?? '', userId)
         : source.reactivateClient(tenantId ?? '', userId);
+    },
+    onSuccess: async (result) => {
+      if (result === 'ok') {
+        await queryClient.invalidateQueries({ queryKey: tenantMembersQueryKey(tenantId) });
+      }
+    },
+  });
+}
+
+/**
+ * Borrar para siempre los datos de un cliente dado de baja (D-fase4-8). Solo
+ * el dueño; la base de datos lo comprueba. Si sale bien, se vuelve a pedir la
+ * lista de miembros: ya no sale. Sin conexión no se intenta.
+ */
+export function usePurgeClient() {
+  const { source } = useTenancyContext();
+  const tenantId = useActiveTenantId();
+  const queryClient = useQueryClient();
+  return useMutation<PurgeClientResult, Error, string>({
+    mutationFn: async (userId) => {
+      if (!navigator.onLine) {
+        return 'offline';
+      }
+      return source.purgeClient(tenantId ?? '', userId);
     },
     onSuccess: async (result) => {
       if (result === 'ok') {

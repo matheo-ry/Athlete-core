@@ -10,7 +10,7 @@ Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade 
 PR de la Fase 4 abiertos, sin fusionar (el detalle, en la sección "Fase 4"):
 
 - **4.1** Sentry (#120), **4.5a** proyecto de iOS (#121), **4.5b** TestFlight (#124) y **4.8** textos legales v2 (#122), cada uno en su sesión.
-- **Carril A, apilados:** **4.7** enlaces a la app (#126, base `main`) → **4.10** staging (#128) → **4.11** este resumen (#__411__). Cada uno se fusiona después del anterior.
+- **Carril A, apilados:** **4.7** enlaces a la app (#126, base `main`) → **4.10** staging (#128) → **4.11** este resumen (#129). Cada uno se fusiona después del anterior.
 
 ## Siguiente
 
@@ -201,7 +201,7 @@ El diseño está en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md` (D-f
 - [ ] 4.8 — Textos legales v2 y `/legal/delete-account` (#122, abierto; D-4.8-1 a 5). Revisarlos es P4-7.
 - [x] 4.9 — Fichas de tienda, formularios de privacidad y guía de pilotos (#115, D-4.9-1 a 8)
 - [ ] 4.10 — Staging: migraciones de la Fase 4 (#128, abierto). **No aplicadas:** el agente no pudo enlazar la CLI; queda P4-4.
-- [ ] 4.11 — Este resumen (#__411__, abierto)
+- [ ] 4.11 — Este resumen (#129, abierto)
 - [ ] 4.12 — Entrar con Google y Apple (D-047, D-fase4-17): espera P4-6 y P4-8
 - [ ] 4.13 — Enlaces https y entrar con enlace por email (D-039, D-051, D-fase4-16): espera P4-3, P4-5 y P4-6
 - [ ] Tareas del propietario P4-1 a P4-12 y prueba completa P4-13

@@ -24,7 +24,7 @@
 - **Fase actual:** 4 — Pilotos (diseño en `docs/PROMPTS.md` §8 y `docs/cambios/fase-4-diseno.md`, D-fase4-1 a 20). Las Fases 1 a 3 están terminadas.
 - **Fase 3 cerrada:** el lote 3 (3.8 a 3.11, con 3.10b en #110) y el 3.19 (calentamiento, #111) están fusionados.
 - **Fase 4, fusionado:** 4.2 web en Cloudflare Pages (#114), 4.3a y 4.3b funciones para dejar a un coach, borrar datos, borrar la cuenta y exportar (#113, #116), 4.4a y 4.4b pantallas de dejar, borrar, borrar la cuenta y descargar los datos (#118, #119), 4.6 AAB para Google Play (#117) y 4.9 fichas de tienda y guía de pilotos (#115).
-- **Fase 4, abierto:** 4.1 Sentry (#120), 4.5a proyecto de iOS (#121), 4.5b TestFlight (#124), 4.7 enlaces `athletecore://` (#126), 4.8 textos legales v2 (#122), 4.10 staging (#128) y este resumen (#__411__).
+- **Fase 4, abierto:** 4.1 Sentry (#120), 4.5a proyecto de iOS (#121), 4.5b TestFlight (#124), 4.7 enlaces `athletecore://` (#126), 4.8 textos legales v2 (#122), 4.10 staging (#128) y este resumen (#129).
 - **Siguiente tarea:** las tareas del propietario P4-1 a P4-12 (PROMPTS §8, "Tareas del propietario"), empezando por **P4-4** (aplicar en staging las 4 migraciones pendientes, `docs/cambios/4.10-staging-fase-4.md`), y la **prueba completa P4-13**. 4.12 (Google y Apple) y 4.13 (enlaces https y email) esperan a P4-3, P4-5, P4-6 y P4-8.
 
 ## Cómo es la Fase 4 (D-fase4-1 a 20)

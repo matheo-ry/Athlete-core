@@ -79,7 +79,9 @@
     "start": "Start workout",
     "continue": "Continue workout",
     "recoverSuffix": "(recover)",
-    "openMobileApp": "To train, open the app on your phone"
+    "openMobileApp": "To train, open the app on your phone",
+    "loadError": "Couldn't load your program",
+    "startError": "Couldn't start the workout. Try again."
   },
   "workout": {
     "title": "Today's workout",
@@ -179,7 +181,8 @@
     "button": "Discard workout",
     "confirm": "This workout and everything you logged will be deleted. This cannot be undone.",
     "yes": "Yes, discard",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "error": "Couldn't discard the workout. Try again."
   },
   "timeout": {
     "saved": "We saved your {{day}} workout"

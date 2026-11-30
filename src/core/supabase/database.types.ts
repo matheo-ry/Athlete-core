@@ -1618,6 +1618,7 @@ export type Database = {
           status: string;
           tenant_id: string;
           tenant_name: string;
+          tenant_status: string;
         }[];
       };
       preview_invite: { Args: { p_code: string }; Returns: Json };

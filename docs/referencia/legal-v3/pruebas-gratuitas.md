@@ -36,7 +36,7 @@ Decisiones en las que se basa: D-ideas-5, D-ideas-9, D-fase5-11, D-fase5-12, D-f
 
 4.1. Para que la misma cuenta no repita prueba con el mismo coach, guardamos **solo** dos identificadores internos: el del negocio del coach y el de tu cuenta, con la fecha. No guardamos tu nombre, tu email ni ningún dato de tus entrenos.
 
-4.2. Este registro **no se borra** al borrarse los datos de la prueba ni cuando el coach te borra. **Sí se borra** si borras tu cuenta.
+4.2. Este registro **no se borra** cuando el coach borra tus datos ni, si se aprueba el borrado de §3, cuando se borran los datos de la prueba. **Sí se borra** si borras tu cuenta.
 
 4.3. Base legal propuesta: **interés legítimo** de ATHLETE CORE y del coach en evitar que la prueba gratuita se use sin fin. **[Confirmar con el abogado: pregunta 6]**
 

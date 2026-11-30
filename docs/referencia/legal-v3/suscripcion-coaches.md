@@ -56,10 +56,10 @@ Decisiones en las que se basa: D-017 y D-ideas-13 (los planes solo cambian por n
 
 6.2. **Suspensión:** si al final de los reintentos el pago sigue sin hacerse, tu negocio queda **suspendido**:
 - **Tus clientes y tu equipo** no pueden entrar en tu espacio. Verán que tu cuenta está "en pausa", sin decirles el motivo, y podrán unirse a otro coach o crear su propio negocio.
-- **Tú sí puedes entrar**, para pagar, descargar tus datos o borrar tu cuenta.
+- **Tú sí puedes entrar**, para pagar, descargar tus datos o borrar tu cuenta. Para borrar tu cuenta, antes tienes que dar de baja a tus clientes activos: la suspensión no da de baja a nadie.
 - **No se borra nada.** En cuanto se haga el pago, todo vuelve a funcionar igual que antes.
 
-6.3. **Cancelado:** después de cancelar, o **[tras cuánto tiempo suspendido, P5-D7]**, tu negocio queda cancelado. Tus clientes y tu equipo no pueden entrar, igual que en la suspensión. Tú puedes entrar para volver a contratar, descargar tus datos o borrar tu cuenta.
+6.3. **Cancelado:** después de cancelar, o **[tras cuánto tiempo suspendido, P5-D7]**, tu negocio queda cancelado. Tus clientes y tu equipo no pueden entrar, igual que en la suspensión. Tú puedes entrar para volver a contratar, descargar tus datos o borrar tu cuenta (antes, dando de baja a tus clientes activos, como en 6.2).
 
 ## 7. Qué pasa con los datos al cancelar
 
@@ -67,7 +67,7 @@ Decisiones en las que se basa: D-017 y D-ideas-13 (los planes solo cambian por n
 
 _Propuesta (P5-D7, sin decidir):_ guardamos los datos de tu negocio (rutinas, clientes y sus entrenos) durante **90 días** desde el final del periodo pagado, por si vuelves. A los **60 días** te avisaremos por email. Pasados los 90 días, **se borra el negocio entero** de forma definitiva. Las cuentas de tus clientes no se borran: solo pierden el espacio de tu negocio.
 
-7.2. Antes de ese plazo puedes **descargar tus datos** (Perfil → Mi cuenta → Descargar mis datos) o **borrar tu cuenta** tú mismo.
+7.2. Antes de ese plazo puedes **descargar tus datos** (Ajustes → Mi cuenta → Descargar mis datos) o **borrar tu cuenta** tú mismo (Ajustes → Mi cuenta → Borrar mi cuenta). Para borrarla, antes tienes que dar de baja a tus clientes activos: la app no deja borrar la cuenta de un coach que los tiene.
 
 7.3. Los datos de tus clientes son tuyos como responsable; ATHLETE CORE los trata por tu encargo (anexo de encargado del tratamiento). Al terminar el contrato, los borraremos en el plazo de 7.1 salvo que una ley nos obligue a guardar algo.
 

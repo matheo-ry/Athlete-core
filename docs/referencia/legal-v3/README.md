@@ -10,7 +10,7 @@ Lo que añade la Fase 5 (planes y pagos) y lo que conviene adelantar de la IA (D
 |---|---|---|
 | `suscripcion-coaches.md` | Condiciones de suscripción para coaches: planes, renovación, cambio de plan, cancelación, pago pendiente y suspensión, datos al cancelar | Nueva sección de las condiciones para coaches (`/legal/coach-terms`) |
 | `reembolsos.md` | Política de reembolsos (aplazada del 4.8) | Página nueva o sección de las condiciones para coaches |
-| `pruebas-gratuitas.md` | Lo que acepta quien entra con un código de prueba, el borrado a los 7 días y "esta cuenta ya probó" | Términos de uso (`/legal/terms`) y política de privacidad (`/legal/privacy`) |
+| `pruebas-gratuitas.md` | Lo que acepta quien entra con un código de prueba, la propuesta de borrado a los 7 días (pendiente de P5-D9) y "esta cuenta ya probó" | Términos de uso (`/legal/terms`) y política de privacidad (`/legal/privacy`) |
 | `ia.md` | Google como subencargado, consentimiento ampliado para la IA y "tu coach puede leer esta conversación" | Política de privacidad, consentimiento de salud y anexo de encargado |
 | `preguntas-para-el-abogado.md` | Las preguntas concretas, numeradas | — |
 
@@ -33,9 +33,9 @@ Para que el abogado sepa qué es real y qué es propuesta:
 |---|---|
 | Precios en céntimos por plan, intervalo (mensual o anual) y moneda | En la base de datos (PR 5.1), con precios **inventados** en local |
 | Suscripción de cada negocio (plan, estado, fin del periodo) | En la base de datos (PR 5.1); solo la lee el dueño |
-| Estado del negocio (al día, pago pendiente, suspendido, cancelado) y quién entra en cada uno | En curso (PR 5.2) |
-| Códigos de prueba y clientes en prueba | Diseñado (PR 5.4), sin construir |
-| Borrado automático de las pruebas | **Pendiente de P5-D9 y P5-D10** (PR 5.5) |
+| Estado del negocio (al día, pago pendiente, suspendido, cancelado) y quién entra en cada uno | Hecho en la base de datos (PR 5.2, #139); las pantallas, en el 5.9 |
+| Códigos de prueba, clientes en prueba y "esta cuenta ya probó" | En revisión (PR 5.4, #142), sin fusionar |
+| Borrado automático de las pruebas | **No existe.** Pendiente del OK de P5-D9 y P5-D10 (PR 5.5); en estos textos, solo como propuesta |
 | Cobrar de verdad | No. Espera a la cuenta del proveedor (P5-3) y a la revisión de estos textos (P5-4, P5-7) |
 | Precios en la app del móvil | Nunca: solo en la web (D-fase5-5) |
 | IA | No existe. Llegará con la nutrición, en otra fase (D-fase5-17) |

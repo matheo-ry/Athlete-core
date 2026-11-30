@@ -293,6 +293,7 @@ Una tabla de negocio es cualquiera que guarde datos de un coach o de sus cliente
 
 - `profiles`: es del usuario, no de un tenant.
 - Catálogos de la plataforma: `plans`, `features`, `plan_features`. Solo lectura.
+- `plan_prices`: los precios de cada plan, en céntimos y con su moneda. Otro catálogo de la plataforma, como `plans`, sin datos de ningún negocio; lo lee también `anon` (la página de precios es pública) y nadie lo escribe desde la app (D-fase5-3, P5-D11).
 - `exercise_library`: el catálogo de ejercicios de la plataforma, con el nombre en inglés y en español. Solo lectura. Cada negocio recibe su propia copia en `exercises`, que sí lleva `tenant_id` (DECISIONES, D-071).
 
 ### Operaciones sensibles

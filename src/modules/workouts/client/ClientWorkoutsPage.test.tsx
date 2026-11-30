@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as nativeModule from '@/core/native';
+import { i18n } from '@/core/i18n';
 import { loadAllTranslations } from '@/test/load-translations';
 import type * as exercisesModule from '@/modules/exercises';
 
@@ -60,11 +61,13 @@ vi.mock('@/modules/exercises', async (importOriginal) => {
   };
 });
 
+let mockWeightUnit: 'kg' | 'lb' = 'kg';
 vi.mock('@/core/auth', () => ({
   useAuth: () => ({
     user: { id: 'client-1' },
     isPending: false,
   }),
+  useProfile: () => ({ data: { weightUnit: mockWeightUnit } }),
 }));
 
 vi.mock('@/core/tenancy', () => ({
@@ -74,6 +77,7 @@ vi.mock('@/core/tenancy', () => ({
   }),
   useHealthConsent: () => ({ isGranted: true }),
   useHealthConsentPrompt: () => ({ ensure: vi.fn().mockResolvedValue(true) }),
+  useTenantSettings: () => ({ intensityScale: 'rir' }),
 }));
 
 const mockYesterdayWorkout: ClientWorkoutRecord = {
@@ -185,6 +189,8 @@ describe('ClientWorkoutsPage', () => {
   beforeEach(async () => {
     await loadAllTranslations();
     vi.clearAllMocks();
+    mockWeightUnit = 'kg';
+    mockEnqueue.mockResolvedValue('ok');
 
     queryClient = new QueryClient({
       defaultOptions: {
@@ -318,7 +324,7 @@ describe('ClientWorkoutsPage', () => {
     expect(screen.getByText(/Corregir entreno|Edit workout/i)).toBeInTheDocument();
 
     // Change weight from 10 to 15
-    const weightInput = screen.getByTestId('set-weight-input-we-1-1');
+    const weightInput = screen.getByLabelText(`${i18n.t('workouts.history.weight')} (kg)`);
     await user.clear(weightInput);
     await user.type(weightInput, '15');
 
@@ -339,5 +345,55 @@ describe('ClientWorkoutsPage', () => {
     // The workout now displays "Editado"
     const editedBadges = screen.getAllByTestId('edited-badge');
     expect(editedBadges.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('quien usa lb corrige en lb y se guarda en kg', async () => {
+    vi.mocked(nativeModule.canLogWorkouts).mockReturnValue(true);
+    mockWeightUnit = 'lb';
+    const user = userEvent.setup();
+    renderComponent();
+
+    await user.click(await screen.findByTestId('correct-workout-workout-yesterday'));
+    const weightInput = screen.getByLabelText(`${i18n.t('workouts.history.weight')} (lb)`);
+    // 10 kg guardados se ven como 22 lb.
+    expect(weightInput).toHaveValue('22');
+    await user.clear(weightInput);
+    await user.type(weightInput, '100');
+    await user.click(screen.getByTestId('save-correction-button'));
+
+    const [, item] = mockEnqueue.mock.calls[0] as [
+      string,
+      { payload: { exercises: { sets: { weight_kg: number }[] }[] } },
+    ];
+    expect(item.payload.exercises[0]?.sets[0]?.weight_kg).toBeCloseTo(45.36, 2);
+  });
+
+  it('si no se puede guardar la corrección, lo dice y el diálogo sigue abierto', async () => {
+    vi.mocked(nativeModule.canLogWorkouts).mockReturnValue(true);
+    mockEnqueue.mockRejectedValue(new Error('queue full'));
+    const user = userEvent.setup();
+    renderComponent();
+
+    await user.click(await screen.findByTestId('correct-workout-workout-yesterday'));
+    await user.click(screen.getByTestId('save-correction-button'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      i18n.t('workouts.history.saveError'),
+    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('un peso que no es un número no se guarda y se avisa', async () => {
+    vi.mocked(nativeModule.canLogWorkouts).mockReturnValue(true);
+    const user = userEvent.setup();
+    renderComponent();
+
+    await user.click(await screen.findByTestId('correct-workout-workout-yesterday'));
+    const weightInput = screen.getByLabelText(`${i18n.t('workouts.history.weight')} (kg)`);
+    await user.clear(weightInput);
+    await user.type(weightInput, '-5');
+
+    expect(weightInput).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText(i18n.t('workouts.history.invalidNumber'))).toBeInTheDocument();
   });
 });

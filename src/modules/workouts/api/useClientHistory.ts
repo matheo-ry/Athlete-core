@@ -106,5 +106,12 @@ export function useCorrectWorkout() {
         payload,
       });
     },
+    // Si no se pudo poner en la cola de subida, se quita el cambio optimista:
+    // la lista vuelve a lo guardado y el diálogo dice que no se guardó.
+    onError: () => {
+      void queryClient.invalidateQueries({
+        queryKey: clientHistoryQueryKey(tenantId, clientId),
+      });
+    },
   });
 }

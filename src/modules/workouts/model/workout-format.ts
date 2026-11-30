@@ -1,10 +1,30 @@
+import { fromKg } from '@/core/lib';
+import type { WeightUnit } from '@/core/lib';
+
 import type { ComparisonArrow, WorkoutSetRecord } from './workout-types';
 
 /**
- * Formatea una serie individual al estilo Excel / app de notas:
- * Ej: "45×8(1)", "45s", "400m", "(F)".
+ * Cómo se escribe una serie para quien la lee: su unidad de peso (los pesos se
+ * guardan en kg) y las abreviaturas de lado y de calentamiento en su idioma.
  */
-export function formatSetExcel(set: WorkoutSetRecord): string {
+export interface SetFormat {
+  unit: WeightUnit;
+  /** "D" / "R": serie del lado derecho. */
+  rightPrefix: string;
+  /** "I" / "L": serie del lado izquierdo. */
+  leftPrefix: string;
+}
+
+/** Un decimal como mucho: 45, 99.2. */
+function shortNumber(value: number): string {
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(1)));
+}
+
+/**
+ * Formatea una serie individual al estilo Excel / app de notas:
+ * Ej: "45×8(1)", "45s", "400m", "(F)". El peso va en la unidad del lector.
+ */
+export function formatSetExcel(set: WorkoutSetRecord, format: SetFormat): string {
   let main: string;
   if (set.duration_seconds !== null && set.duration_seconds > 0) {
     main = `${set.duration_seconds}s`;
@@ -13,9 +33,7 @@ export function formatSetExcel(set: WorkoutSetRecord): string {
   } else {
     const weightStr =
       set.weight_kg !== null && set.weight_kg > 0
-        ? Number.isInteger(set.weight_kg)
-          ? String(set.weight_kg)
-          : String(Number(set.weight_kg.toFixed(1)))
+        ? shortNumber(fromKg(set.weight_kg, format.unit))
         : null;
 
     const repsStr = set.reps !== null ? String(set.reps) : '';
@@ -23,7 +41,7 @@ export function formatSetExcel(set: WorkoutSetRecord): string {
     if (weightStr !== null && repsStr !== '') {
       main = `${weightStr}×${repsStr}`;
     } else if (weightStr !== null) {
-      main = `${weightStr} kg`;
+      main = `${weightStr} ${format.unit}`;
     } else {
       main = repsStr;
     }
@@ -38,7 +56,12 @@ export function formatSetExcel(set: WorkoutSetRecord): string {
     intensityStr = `(@${set.intensity_value})`;
   }
 
-  const sidePrefix = set.side === 'right' ? 'D: ' : set.side === 'left' ? 'I: ' : '';
+  const sidePrefix =
+    set.side === 'right'
+      ? `${format.rightPrefix}: `
+      : set.side === 'left'
+        ? `${format.leftPrefix}: `
+        : '';
 
   return `${sidePrefix}${main}${intensityStr}`.trim();
 }
@@ -47,27 +70,34 @@ export function formatSetExcel(set: WorkoutSetRecord): string {
  * Une las series hechas de un ejercicio con " / ".
  * Ej: "45×8(1) / 45×7(1)" o para unilaterales "D: 30×9(1) / I: 30×8(1)".
  */
-export function formatExerciseSetsExcel(sets: readonly WorkoutSetRecord[]): string {
+export function formatExerciseSetsExcel(
+  sets: readonly WorkoutSetRecord[],
+  format: SetFormat,
+): string {
   const doneSets = sets.filter((s) => s.is_done && !s.is_warmup);
   if (doneSets.length === 0) {
     return '—';
   }
 
-  return doneSets.map(formatSetExcel).join(' / ');
+  return doneSets.map((set) => formatSetExcel(set, format)).join(' / ');
 }
 
 /**
  * Formatea las series de calentamiento hechas para la vista del coach (D-ideas-2):
  * Ej: "C1 20×10 / C2 40×6".
  */
-export function formatWarmupSets(sets: readonly WorkoutSetRecord[], prefix = 'C'): string | null {
+export function formatWarmupSets(
+  sets: readonly WorkoutSetRecord[],
+  prefix: string,
+  format: SetFormat,
+): string | null {
   const warmups = sets
     .filter((s) => s.is_done && s.is_warmup)
     .sort((a, b) => a.set_number - b.set_number);
   if (warmups.length === 0) {
     return null;
   }
-  return warmups.map((s) => `${prefix}${s.set_number} ${formatSetExcel(s)}`).join(' / ');
+  return warmups.map((s) => `${prefix}${s.set_number} ${formatSetExcel(s, format)}`).join(' / ');
 }
 
 /**

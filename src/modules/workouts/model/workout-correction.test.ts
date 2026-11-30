@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   SEVEN_DAYS_MS,
+  applySetCorrection,
   buildCorrectionSyncPayload,
   canCorrectWorkout,
   isPreviousRoutine,
+  parseCorrectionInput,
 } from './workout-correction';
+import type { WorkoutSetRecord } from './workout-types';
 import type { ClientWorkoutRecord } from './workout-correction';
 
 describe('workout-correction', () => {
@@ -138,5 +141,55 @@ describe('workout-correction', () => {
       expect(sets[0]?.reps).toBe(10);
       expect(sets[0]?.recorded_at).toBe(now);
     });
+  });
+});
+
+describe('parseCorrectionInput', () => {
+  it('el peso en lb sale en kg; vacío es sin dato; acepta coma', () => {
+    const lb = parseCorrectionInput('weight', '100', 'lb');
+    expect(lb.ok && lb.value).toBeCloseTo(45.359, 3);
+    expect(parseCorrectionInput('weight', '82,5', 'kg')).toEqual({ ok: true, value: 82.5 });
+    expect(parseCorrectionInput('reps', '  ', 'kg')).toEqual({ ok: true, value: null });
+  });
+
+  it('rechaza negativos, texto, reps con decimales e intensidad fuera de 0-10', () => {
+    expect(parseCorrectionInput('weight', '-5', 'kg')).toEqual({ ok: false });
+    expect(parseCorrectionInput('weight', 'abc', 'kg')).toEqual({ ok: false });
+    expect(parseCorrectionInput('reps', '8.5', 'kg')).toEqual({ ok: false });
+    expect(parseCorrectionInput('intensity', '11', 'kg')).toEqual({ ok: false });
+  });
+});
+
+describe('applySetCorrection', () => {
+  const set = {
+    id: 's1',
+    workout_exercise_id: 'we1',
+    set_number: 1,
+    side: 'none',
+    weight_kg: null,
+    reps: null,
+    duration_seconds: null,
+    distance_meters: null,
+    intensity_type: null,
+    intensity_value: null,
+    is_done: false,
+    is_extra: false,
+    recorded_at: '2026-11-17T10:00:00Z',
+  } as WorkoutSetRecord;
+
+  it('la intensidad se guarda con la escala del coach', () => {
+    expect(applySetCorrection(set, 'intensity', 8, 'rpe')).toMatchObject({
+      intensity_type: 'rpe',
+      intensity_value: 8,
+    });
+    expect(applySetCorrection(set, 'intensity', null, 'rpe')).toMatchObject({
+      intensity_type: null,
+      intensity_value: null,
+    });
+  });
+
+  it('un peso o unas repeticiones dan la serie por hecha', () => {
+    expect(applySetCorrection(set, 'reps', 10, 'rir')).toMatchObject({ reps: 10, is_done: true });
+    expect(applySetCorrection(set, 'weight', null, 'rir').is_done).toBe(false);
   });
 });

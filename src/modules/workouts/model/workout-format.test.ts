@@ -7,7 +7,9 @@ import {
   formatDurationBetween,
   formatExerciseSetsExcel,
   formatSetExcel,
+  formatWarmupSets,
 } from './workout-format';
+import type { SetFormat } from './workout-format';
 import type { WorkoutSetRecord } from './workout-types';
 
 function createSet(overrides: Partial<WorkoutSetRecord> = {}): WorkoutSetRecord {
@@ -29,17 +31,22 @@ function createSet(overrides: Partial<WorkoutSetRecord> = {}): WorkoutSetRecord 
   };
 }
 
+const KG: SetFormat = { unit: 'kg', rightPrefix: 'D', leftPrefix: 'I' };
+const LB_EN: SetFormat = { unit: 'lb', rightPrefix: 'R', leftPrefix: 'L' };
+
 describe('workout-format', () => {
   describe('formatSetExcel', () => {
     it('formatea series normales con peso, repeticiones y RIR', () => {
       expect(
         formatSetExcel(
           createSet({ weight_kg: 45, reps: 8, intensity_type: 'rir', intensity_value: 1 }),
+          KG,
         ),
       ).toBe('45×8(1)');
       expect(
         formatSetExcel(
           createSet({ weight_kg: 82.5, reps: 10, intensity_type: 'rir', intensity_value: 0 }),
+          KG,
         ),
       ).toBe('82.5×10(0)');
     });
@@ -48,14 +55,15 @@ describe('workout-format', () => {
       expect(
         formatSetExcel(
           createSet({ weight_kg: 80, reps: 6, intensity_type: 'rpe', intensity_value: 8 }),
+          KG,
         ),
       ).toBe('80×6(@8)');
     });
 
     it('formatea series al fallo', () => {
-      expect(formatSetExcel(createSet({ weight_kg: 45, reps: 8, intensity_type: 'failure' }))).toBe(
-        '45×8(F)',
-      );
+      expect(
+        formatSetExcel(createSet({ weight_kg: 45, reps: 8, intensity_type: 'failure' }), KG),
+      ).toBe('45×8(F)');
     });
 
     it('formatea unilaterales con prefijo D: o I:', () => {
@@ -68,6 +76,7 @@ describe('workout-format', () => {
             intensity_type: 'rir',
             intensity_value: 1,
           }),
+          KG,
         ),
       ).toBe('D: 30×9(1)');
       expect(
@@ -79,6 +88,7 @@ describe('workout-format', () => {
             intensity_type: 'rir',
             intensity_value: 1,
           }),
+          KG,
         ),
       ).toBe('I: 30×8(1)');
     });
@@ -93,6 +103,7 @@ describe('workout-format', () => {
             intensity_type: null,
             intensity_value: null,
           }),
+          KG,
         ),
       ).toBe('45s');
       expect(
@@ -104,6 +115,7 @@ describe('workout-format', () => {
             intensity_type: null,
             intensity_value: null,
           }),
+          KG,
         ),
       ).toBe('400m');
     });
@@ -112,8 +124,25 @@ describe('workout-format', () => {
       expect(
         formatSetExcel(
           createSet({ weight_kg: 0, reps: 12, intensity_type: 'rir', intensity_value: 1 }),
+          KG,
         ),
       ).toBe('12(1)');
+    });
+  });
+
+  describe('unidad e idioma del lector', () => {
+    it('quien usa lb ve los pesos en lb, no los kg guardados', () => {
+      expect(formatSetExcel(createSet({ weight_kg: 100, reps: 5 }), LB_EN)).toBe('220.5×5(1)');
+      expect(
+        formatSetExcel(createSet({ weight_kg: 20, reps: null, intensity_value: null }), LB_EN),
+      ).toBe('44.1 lb');
+    });
+
+    it('las abreviaturas de lado y de calentamiento salen del idioma', () => {
+      expect(formatSetExcel(createSet({ side: 'right' }), LB_EN)).toBe('R: 99.2×8(1)');
+      expect(
+        formatWarmupSets([createSet({ is_warmup: true, weight_kg: 20, reps: 10 })], 'W', KG),
+      ).toBe('W1 20×10(1)');
     });
   });
 
@@ -123,7 +152,7 @@ describe('workout-format', () => {
         createSet({ set_number: 1, weight_kg: 45, reps: 8, intensity_value: 1 }),
         createSet({ set_number: 2, weight_kg: 45, reps: 7, intensity_value: 1 }),
       ];
-      expect(formatExerciseSetsExcel(sets)).toBe('45×8(1) / 45×7(1)');
+      expect(formatExerciseSetsExcel(sets, KG)).toBe('45×8(1) / 45×7(1)');
     });
 
     it('ignora series no hechas (is_done: false)', () => {
@@ -131,12 +160,12 @@ describe('workout-format', () => {
         createSet({ set_number: 1, weight_kg: 45, reps: 8, is_done: true }),
         createSet({ set_number: 2, weight_kg: 45, reps: 8, is_done: false }),
       ];
-      expect(formatExerciseSetsExcel(sets)).toBe('45×8(1)');
+      expect(formatExerciseSetsExcel(sets, KG)).toBe('45×8(1)');
     });
 
     it('devuelve raya si no hay series hechas', () => {
-      expect(formatExerciseSetsExcel([createSet({ is_done: false })])).toBe('—');
-      expect(formatExerciseSetsExcel([])).toBe('—');
+      expect(formatExerciseSetsExcel([createSet({ is_done: false })], KG)).toBe('—');
+      expect(formatExerciseSetsExcel([], KG)).toBe('—');
     });
   });
 

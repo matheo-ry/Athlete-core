@@ -28,7 +28,6 @@
     "empty": "Aún no hay entrenos",
     "unknownExercise": "Ejercicio",
     "setsDone": "{{count}} series",
-    "setsDoneProgress": "{{done}} de {{total}} series",
     "duration": "Duración: {{duration}}",
     "day": "Día {{number}}",
     "missed": "Faltado",
@@ -139,7 +138,9 @@
     "unmark": "Desmarcar la serie {{number}}",
     "side": {
       "right": "Derecha",
-      "left": "Izquierda"
+      "left": "Izquierda",
+      "rightShort": "D",
+      "leftShort": "I"
     },
     "surePrompt": "¿Seguro? La vez anterior fueron {{previous}}",
     "sureYes": "Sí",
@@ -267,6 +268,9 @@
     "workoutNote": "Nota del entreno",
     "weight": "Peso",
     "reps": "Reps",
-    "intensity": "RIR / Intensidad"
+    "intensity": "RIR / Intensidad",
+    "close": "Cerrar",
+    "saveError": "No se pudieron guardar los cambios. Inténtalo otra vez.",
+    "invalidNumber": "Escribe un número válido"
   }
 }

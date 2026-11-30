@@ -144,15 +144,16 @@ function SummaryWorkoutNote({ workout }: { workout: ActiveWorkout }) {
         placeholder={t('workouts.workout.workoutNotePlaceholder')}
         className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
         value={draft}
-        onFocus={() => {
-          void (async () => {
-            if (!isGranted) {
-              const ok = await ensure();
+        onFocus={(event) => {
+          // Sin permiso de salud (D-126) se pide; si no lo da, se suelta el campo.
+          const field = event.currentTarget;
+          if (!isGranted) {
+            void ensure().then((ok) => {
               if (!ok) {
-                (document.activeElement as HTMLElement)?.blur();
+                field.blur();
               }
-            }
-          })();
+            });
+          }
         }}
         onChange={(e) => {
           setDraft(e.target.value);

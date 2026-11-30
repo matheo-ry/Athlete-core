@@ -1,3 +1,9 @@
+import { z } from 'zod';
+
+import { toKg } from '@/core/lib';
+import type { WeightUnit } from '@/core/lib';
+import type { IntensityScale } from '@/core/tenancy';
+
 import type { JsonValue } from './active-workout';
 import type { WorkoutSetRecord } from './workout-types';
 
@@ -132,4 +138,63 @@ export function buildCorrectionSyncPayload(
             })),
     })),
   };
+}
+
+/** Los números que se pueden corregir de una serie. */
+export type CorrectionField = 'weight' | 'reps' | 'intensity';
+
+export type CorrectionInput = { ok: true; value: number | null } | { ok: false };
+
+const CORRECTION_SCHEMAS: Record<CorrectionField, z.ZodNumber> = {
+  weight: z.number().min(0).max(2000),
+  reps: z.number().int().min(0).max(1000),
+  intensity: z.number().min(0).max(10),
+};
+
+/**
+ * Lee lo que escribe el cliente al corregir una serie (texto del campo). Vacío
+ * es "sin dato"; acepta coma decimal. El peso llega en la unidad del cliente y
+ * sale en kg, que es como se guarda (AGENTS §4).
+ */
+export function parseCorrectionInput(
+  field: CorrectionField,
+  raw: string,
+  unit: WeightUnit,
+): CorrectionInput {
+  const text = raw.trim().replace(',', '.');
+  if (text === '') {
+    return { ok: true, value: null };
+  }
+  if (!/^\d+(\.\d+)?$/.test(text)) {
+    return { ok: false };
+  }
+  const parsed = CORRECTION_SCHEMAS[field].safeParse(Number(text));
+  if (!parsed.success) {
+    return { ok: false };
+  }
+  return { ok: true, value: field === 'weight' ? toKg(parsed.data, unit) : parsed.data };
+}
+
+/**
+ * Aplica a una serie un número corregido. Un peso o unas repeticiones la dan
+ * por hecha; la intensidad se guarda con la escala del coach (RIR o RPE).
+ */
+export function applySetCorrection(
+  set: WorkoutSetRecord,
+  field: CorrectionField,
+  value: number | null,
+  intensityScale: IntensityScale,
+): WorkoutSetRecord {
+  if (field === 'intensity') {
+    return {
+      ...set,
+      intensity_value: value,
+      intensity_type: value === null ? null : intensityScale,
+    };
+  }
+  const updated = field === 'weight' ? { ...set, weight_kg: value } : { ...set, reps: value };
+  if (updated.weight_kg !== null || updated.reps !== null) {
+    updated.is_done = true;
+  }
+  return updated;
 }

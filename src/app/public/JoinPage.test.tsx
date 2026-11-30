@@ -1,5 +1,7 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+import { logger } from '@/core/lib';
 
 import { createFakeAuthService } from '@/test/fake-auth-service';
 import { createFakeTenancySource } from '@/test/fake-tenancy-source';
@@ -142,5 +144,48 @@ describe('primera pantalla y unirse con código (PR 1.9)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Too many attempts. Try again in a few minutes.',
     );
+  });
+
+  it('si la vista previa falla, lo dice y deja escribir otro código (no se queda cargando)', async () => {
+    const logError = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const tenancy = createFakeTenancySource();
+    tenancy.previewInvite = () => Promise.reject(new Error('network down'));
+    await renderApp('/join?code=NORTE001', { auth: signedOut(), tenancy });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong. Please try again.',
+    );
+    expect(screen.getByLabelText("Your coach's code")).toBeVisible();
+    expect(logError).toHaveBeenCalledWith('Could not preview invite code', {
+      message: 'network down',
+    });
+    logError.mockRestore();
+  });
+
+  it('si unirse falla sin respuesta, lo dice y lo registra', async () => {
+    const logError = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const auth = createFakeAuthService({ signedInAs: 'nobody-yet@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+    });
+    tenancy.joinWithCode = () => Promise.reject(new Error('network down'));
+    const { user } = await renderApp('/join?code=NORTE001', { auth, tenancy });
+
+    await user.click(await screen.findByRole('button', { name: 'Join' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong. Please try again.',
+    );
+    expect(logError).toHaveBeenCalledWith('Could not join with code', {
+      message: 'network down',
+    });
+    logError.mockRestore();
+  });
+
+  it('con sesión, el enlace "Volver" tiene una zona táctil de 44 px', async () => {
+    await renderAppAs('nobody-yet@example.test', '/join');
+
+    const back = await screen.findByRole('link', { name: 'Back' });
+    expect(back).toHaveClass('min-h-11', 'inline-flex', 'items-center');
   });
 });

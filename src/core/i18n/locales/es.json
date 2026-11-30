@@ -77,7 +77,6 @@
     "coachHome": {
       "title": "Panel del coach",
       "description": "Tus clientes y sus rutinas, de un vistazo.",
-      "businessLabel": "Tu negocio",
       "firstSteps": {
         "title": "Primeros pasos",
         "shareCode": "Comparte tu código",
@@ -89,7 +88,8 @@
     "clientHome": {
       "title": "Hoy",
       "description": "Lo que toca hoy.",
-      "coachLabel": "Tu coach"
+      "emptyTitle": "Todavía no hay nada para hoy",
+      "emptyDescription": "Cuando tu coach te asigne una rutina, aparecerá aquí."
     },
     "welcome": {
       "title": "Te damos la bienvenida",

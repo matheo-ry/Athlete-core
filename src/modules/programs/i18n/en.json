@@ -295,8 +295,7 @@
     "openMobileApp": "To train, open the app on your phone",
     "recoverSuffix": "(recover)",
     "missed": "Missed",
-    "doneOnWeekday": "{{name}}, done on {{weekday}}",
-    "doneOnWeekdayShort": "Done on {{weekday}}"
+    "doneOnWeekday": "{{name}}, done on {{weekday}}"
   },
   "blocks": {
     "label": "Blocks of the program",
@@ -344,7 +343,8 @@
     "notTrained": "Has not trained for {{days}} days",
     "exerciseChanged": "Changed {{exerciseName}} {{times}} times in 4 weeks",
     "endsOn": "Program ends {{date}}",
-    "repeating": "Finished: repeating until you change it"
+    "repeating": "Finished: repeating until you change it",
+    "alertsLoadError": "Could not load the alerts."
   },
   "missedDayRule": {
     "title": "If a workout is missed",

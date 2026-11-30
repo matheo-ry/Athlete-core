@@ -1,12 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { canLogWorkouts } from '@/core/native';
 import { Button, Card, EmptyState, ErrorState, Icon, Spinner, buttonClassName } from '@/core/ui';
 import { useClientToday, useDaySummary, useDayTitle } from '@/modules/programs';
 
 import { useActiveWorkout, useFinishedWorkout } from '../api/useActiveWorkout';
-import { useStartWorkout } from '../api/useStartWorkout';
 import { useWorkoutOwnership } from '../api/useWorkoutOwnership';
 import type { ActiveWorkout } from '../model/active-workout';
 import { isComplete } from '../model/close-workout';
@@ -14,6 +13,7 @@ import { ExerciseScreen } from './ExerciseScreen';
 import { FinishedScreen } from './FinishedScreen';
 import { OtherDeviceNotice } from './OtherDeviceNotice';
 import { useAutoClose } from './useCloseWorkout';
+import { useStartDay } from './useStartDay';
 import { WorkoutSummary } from './WorkoutSummary';
 
 /**
@@ -93,14 +93,16 @@ function OpenWorkout({ workout, position }: { workout: ActiveWorkout; position: 
 /** Empezar el entreno de un día desde "Entreno" (D-119). */
 function StartDay({ dayNumber }: { dayNumber: number }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const today = useClientToday();
   const title = useDayTitle(today.status === 'ready' ? today.block : undefined);
-  const starter = useStartWorkout();
+  const starter = useStartDay({ replace: true });
   const summary = useDaySummary();
 
   if (today.status === 'loading') {
     return <Spinner />;
+  }
+  if (today.status === 'error') {
+    return <ErrorState title={t('workouts.today.loadError')} onRetry={today.retry} />;
   }
   const day =
     today.status === 'ready'
@@ -128,16 +130,17 @@ function StartDay({ dayNumber }: { dayNumber: number }) {
       <Button
         size="lg"
         className="w-full"
-        disabled={!starter.isReady || starter.isPending}
-        onClick={() => {
-          void starter.start(today.program.id, today.block, day).then(() => {
-            void navigate('/client/workout', { replace: true });
-          });
-        }}
+        disabled={starter.isDisabled}
+        onClick={() => starter.start(today.program.id, today.block, day)}
       >
         <Icon name="play" className="size-5" />
         {t('workouts.today.start')}
       </Button>
+      {starter.failed ? (
+        <p role="alert" className="text-danger text-sm font-medium">
+          {t('workouts.today.startError')}
+        </p>
+      ) : null}
     </Card>
   );
 }

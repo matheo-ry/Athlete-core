@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import { useLanguage } from '@/core/i18n';
 import { canLogWorkouts } from '@/core/native';
@@ -8,8 +8,8 @@ import { shortDate, useClientToday, useDaySummary, useDayTitle } from '@/modules
 import type { ProgramBlock, ProgramDay } from '@/modules/programs';
 
 import { useActiveWorkout } from '../api/useActiveWorkout';
-import { useStartWorkout } from '../api/useStartWorkout';
 import { useWorkoutOwnership } from '../api/useWorkoutOwnership';
+import { useStartDay } from './useStartDay';
 
 const TITLE_LINK =
   'focus-ring rounded-md text-2xl leading-tight font-semibold tracking-tight underline-offset-4 hover:underline';
@@ -29,6 +29,21 @@ export function ClientTodayCard() {
 
   if (today.status === 'loading') {
     return null;
+  }
+  if (today.status === 'error') {
+    // Aviso tranquilo, sin `role="alert"`: es una tarjeta del inicio, no algo
+    // que el usuario acabe de hacer; el lector de pantalla no lo interrumpe.
+    return (
+      <Card className="flex items-center gap-4">
+        <IconBubble name="calendar" />
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          <p className="font-semibold">{t('workouts.today.loadError')}</p>
+          <Button variant="ghost" className="-ml-3" onClick={today.retry}>
+            {t('core.ui.retry')}
+          </Button>
+        </div>
+      </Card>
+    );
   }
   if (today.status === 'none') {
     return (
@@ -65,7 +80,7 @@ export function ClientTodayCard() {
           <p className="text-xl font-semibold tracking-tight">{t('workouts.today.rest')}</p>
           <Link
             to="/client/program"
-            className="focus-ring text-primary-readable inline-flex items-center gap-1 self-start rounded-md text-sm font-semibold"
+            className="focus-ring text-primary-readable inline-flex min-h-11 items-center gap-1 self-start rounded-md text-sm font-semibold"
           >
             {t('workouts.today.open')}
             <Icon name="arrowRight" className="size-4" />
@@ -125,9 +140,8 @@ type StartArgs = () => { programId: string; block: ProgramBlock; day: ProgramDay
 
 function StartButton({ start }: { start: StartArgs }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const active = useActiveWorkout();
-  const starter = useStartWorkout();
+  const starter = useStartDay({ replace: false });
   const ownership = useWorkoutOwnership();
   const open = active.data ?? null;
 
@@ -141,21 +155,24 @@ function StartButton({ start }: { start: StartArgs }) {
     );
   }
   return (
-    <Button
-      size="lg"
-      className="w-full"
-      disabled={!starter.isReady || starter.isPending}
-      onClick={() => {
-        const { programId, block, day } = start();
-        void starter.start(programId, block, day).then((workout) => {
-          if (workout !== null) {
-            void navigate('/client/workout');
-          }
-        });
-      }}
-    >
-      <Icon name="play" className="size-5" />
-      {t('workouts.today.start')}
-    </Button>
+    <div className="flex flex-col gap-2">
+      <Button
+        size="lg"
+        className="w-full"
+        disabled={starter.isDisabled}
+        onClick={() => {
+          const { programId, block, day } = start();
+          starter.start(programId, block, day);
+        }}
+      >
+        <Icon name="play" className="size-5" />
+        {t('workouts.today.start')}
+      </Button>
+      {starter.failed ? (
+        <p role="alert" className="text-danger text-sm font-medium">
+          {t('workouts.today.startError')}
+        </p>
+      ) : null}
+    </div>
   );
 }

@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import { cn } from '@/core/lib';
 import { useHealthConsent, useHealthConsentPrompt, useTenantSettings } from '@/core/tenancy';
 import { Button, Icon } from '@/core/ui';
 import { useExerciseOptions } from '@/modules/exercises';
 
-import { useDiscardActiveWorkout, useSaveActiveWorkout } from '../api/useActiveWorkout';
+import { useSaveActiveWorkout } from '../api/useActiveWorkout';
 import { useWorkoutMiniAchievements } from '../api/useWorkoutMiniAchievements';
 import { setCounts, setWorkoutNote } from '../model/active-workout';
 import type { ActiveWorkout } from '../model/active-workout';
 import { groupLabel } from '../model/superset-rounds';
+import { DiscardWorkout } from './DiscardWorkout';
 import { SetsRing } from './SetsRing';
 import { useCloseWorkout } from './useCloseWorkout';
 
@@ -140,9 +141,8 @@ function SummaryWorkoutNote({ workout }: { workout: ActiveWorkout }) {
         id={`summary-note-${workout.id}`}
         rows={2}
         maxLength={500}
-        aria-label={t('workouts.workout.workoutNote')}
         placeholder={t('workouts.workout.workoutNotePlaceholder')}
-        className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-sm outline-none"
+        className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
         value={draft}
         onFocus={() => {
           void (async () => {
@@ -200,48 +200,6 @@ function SetsBar({ done, total }: { done: number; total: number }) {
           )}
         />
       ))}
-    </div>
-  );
-}
-
-/** "Descartar entreno", con confirmación: lo borra con todo lo apuntado (D-119). */
-function DiscardWorkout({ workout }: { workout: ActiveWorkout }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const discard = useDiscardActiveWorkout();
-  const [isConfirming, setIsConfirming] = useState(false);
-
-  if (!isConfirming) {
-    return (
-      <button
-        type="button"
-        className="focus-ring text-muted hover:text-danger min-h-11 self-center rounded-full px-5 text-sm font-semibold transition-colors"
-        onClick={() => setIsConfirming(true)}
-      >
-        {t('workouts.discard.button')}
-      </button>
-    );
-  }
-  return (
-    <div
-      role="alert"
-      className="border-danger/40 bg-danger-soft animate-rise flex flex-col gap-3 rounded-3xl border p-4"
-    >
-      <p className="text-sm leading-6">{t('workouts.discard.confirm')}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="danger"
-          disabled={discard.isPending}
-          onClick={() => {
-            void discard.mutateAsync(workout).then(() => navigate('/client', { replace: true }));
-          }}
-        >
-          {t('workouts.discard.yes')}
-        </Button>
-        <Button variant="ghost" onClick={() => setIsConfirming(false)}>
-          {t('workouts.discard.cancel')}
-        </Button>
-      </div>
     </div>
   );
 }

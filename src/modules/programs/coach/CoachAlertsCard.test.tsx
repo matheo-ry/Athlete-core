@@ -83,4 +83,17 @@ describe('módulo programs: tarjeta de avisos del coach (PR 2.18, PR 3.14)', () 
     expect(screen.getByText('Ana Cliente')).toBeVisible();
     expect(screen.getByText('Changed Press horizontal 3 times in 4 weeks')).toBeVisible();
   });
+
+  it('si los avisos fallan, lo dice y deja reintentar', async () => {
+    const anaId = await anaUserId();
+    assignmentsApi.fetchClientPrograms.mockResolvedValue([activeProgramRow(anaId)]);
+    const refetch = vi.fn();
+    workoutAlerts.useWorkoutAlerts.mockReturnValue({ isSuccess: false, isError: true, refetch });
+
+    const { user } = await renderAppAs('coach@example.test', '/coach');
+
+    expect(await screen.findByText('Could not load the alerts.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
 });

@@ -109,7 +109,7 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
           </div>
           <button
             type="button"
-            className="text-primary-readable text-xs font-medium underline"
+            className="focus-ring text-primary-readable min-h-11 rounded-md px-2 text-sm font-medium underline"
             onClick={() => {
               setDraft(workout.note ?? '');
               setSaveError(false);
@@ -138,9 +138,8 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
         id={`final-note-${workout.id}`}
         rows={3}
         maxLength={500}
-        aria-label={t('workouts.finished.noteTitle')}
         placeholder={t('workouts.finished.notePlaceholder')}
-        className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-sm outline-none"
+        className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
         value={draft}
         onFocus={() => {
           void (async () => {

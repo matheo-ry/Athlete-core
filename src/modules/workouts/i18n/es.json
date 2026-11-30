@@ -59,7 +59,8 @@
     "notes_one": "{{count}} nota",
     "notes_other": "{{count}} notas",
     "newBadge": "Nuevo",
-    "showAll": "Ver todo ({{count}})"
+    "showAll": "Ver todo ({{count}})",
+    "activityLoadError": "No se pudo cargar la actividad."
   },
   "sync": {
     "noAccess": "No se pudo guardar: ya no tienes acceso a {{name}}.",
@@ -78,7 +79,9 @@
     "start": "Iniciar entreno",
     "continue": "Continuar entreno",
     "recoverSuffix": "(recuperar)",
-    "openMobileApp": "Para entrenar, abre la app en tu móvil"
+    "openMobileApp": "Para entrenar, abre la app en tu móvil",
+    "loadError": "No se pudo cargar tu rutina",
+    "startError": "No se pudo empezar el entreno. Inténtalo otra vez."
   },
   "workout": {
     "title": "Entreno de hoy",
@@ -178,7 +181,8 @@
     "button": "Descartar entreno",
     "confirm": "Se borrará este entreno con todo lo apuntado. No se puede deshacer.",
     "yes": "Sí, descartar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "error": "No se pudo descartar el entreno. Inténtalo otra vez."
   },
   "timeout": {
     "saved": "Guardamos tu entreno del {{day}}"

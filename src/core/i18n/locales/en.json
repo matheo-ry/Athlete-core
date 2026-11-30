@@ -77,7 +77,6 @@
     "coachHome": {
       "title": "Coach dashboard",
       "description": "Your clients and their programs, at a glance.",
-      "businessLabel": "Your business",
       "firstSteps": {
         "title": "First steps",
         "shareCode": "Share your code",
@@ -89,7 +88,8 @@
     "clientHome": {
       "title": "Today",
       "description": "What is on today.",
-      "coachLabel": "Your coach"
+      "emptyTitle": "Nothing for today yet",
+      "emptyDescription": "When your coach assigns you a program, it will show up here."
     },
     "welcome": {
       "title": "Welcome",

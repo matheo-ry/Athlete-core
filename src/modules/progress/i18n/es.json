@@ -45,7 +45,6 @@
   "chart": {
     "title": "Gráfica",
     "empty": "No hay suficientes datos para la gráfica",
-    "selectedSession": "Entreno seleccionado",
     "tapHint": "Toca o desliza en la gráfica para ver cada entreno"
   },
   "history": {

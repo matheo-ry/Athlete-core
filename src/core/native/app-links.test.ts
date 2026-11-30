@@ -132,8 +132,8 @@ describe('canOfferAppLink', () => {
     expect(canOfferAppLink(ANDROID_UA)).toBe(true);
   });
 
-  it('no en iPhone mientras no haya app de iOS con el esquema (D-4.7-1)', () => {
-    expect(canOfferAppLink(IPHONE_UA)).toBe(false);
+  it('sí con el navegador de iPhone, que ya registra el esquema (D-4.7-ios-1)', () => {
+    expect(canOfferAppLink(IPHONE_UA)).toBe(true);
   });
 
   it('no en el ordenador', () => {

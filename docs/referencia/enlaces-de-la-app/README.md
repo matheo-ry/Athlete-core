@@ -6,7 +6,7 @@ Cómo abre la app instalada un enlace de invitación (D-051 y D-fase4-16). Lo es
 
 - `athletecore://join?code=XXXX` abre la app en la pantalla de unirse con ese código.
 - **Android:** `android/app/src/main/AndroidManifest.xml` tiene un `intent-filter` para el esquema `athletecore` y el host `join`.
-- **iOS:** cuando exista `ios/` (PR 4.5a), hay que añadir a `ios/App/App/Info.plist`, dentro del `<dict>` principal:
+- **iOS:** hecho en el PR 4.7-ios. Está en `ios/App/App/Info.plist`, dentro del `<dict>` principal:
 
   ```xml
   <key>CFBundleURLTypes</key>
@@ -22,9 +22,9 @@ Cómo abre la app instalada un enlace de invitación (D-051 y D-fase4-16). Lo es
   </array>
   ```
 
-  `CFBundleURLName` es el identificador de la app (P4-9). Después, `npx cap sync ios`.
+  `CFBundleURLName` es el identificador de la app (P4-9): si cambia, se cambia aquí también.
 - **La app** (`src/core/native/app-links.ts`) solo acepta las rutas de una lista (hoy, `/join` con un código de 6 a 10 letras o números). Lo demás se ignora y queda un aviso en el registro, sin la URL.
-- **En la web de un Android,** `/join?code=XXXX` enseña "¿Tienes la app? Ábrela" con el enlace `athletecore://`. En el ordenador, en iPhone y dentro de la app no sale. Cuando se añada el bloque de iOS, hay que dejar que salga también en iPhone (`canOfferAppLink` en `src/core/native/app-links.ts`).
+- **En la web de un Android o de un iPhone,** `/join?code=XXXX` enseña "¿Tienes la app? Ábrela" con el enlace `athletecore://` (`canOfferAppLink` en `src/core/native/app-links.ts`). En el ordenador, en el iPad (Safari se presenta como un Mac) y dentro de la app no sale.
 
 Probarlo en un Android con la app instalada (con `adb`):
 

@@ -3,12 +3,15 @@ import { useMemo } from 'react';
 import { collectNavItems } from '@/core/modules';
 import type { ModuleNavItem } from '@/core/modules';
 import type { Profile } from '@/core/tenancy';
+import { developmentModuleKeys, registeredModules } from '@/modules';
 
 import { useActiveModules } from './useActiveModules';
 
 export interface ShellNavItem extends ModuleNavItem {
   /** `true` para que el enlace solo se marque activo en su ruta exacta. */
   end?: boolean;
+  /** En gris y sin abrirse: con la prueba gratuita terminada (PR 5.8). */
+  disabled?: boolean;
 }
 
 // La entrada de inicio la pone la carcasa. El resto del menú lo aportan los
@@ -31,5 +34,25 @@ export function useShellNav(profile: Profile): ShellNavItem[] {
   return useMemo(
     () => [HOME_ITEMS[profile], ...collectNavItems(modules, profile), ...END_ITEMS[profile]],
     [modules, profile],
+  );
+}
+
+/**
+ * La barra del cliente con la prueba terminada (D-ideas-9, PR 5.8): el inicio
+ * (la pantalla de cierre) y el perfil se abren; lo que aportan los módulos se
+ * ve en gris y no se abre. Salen todos los módulos registrados, porque con la
+ * prueba caducada no se pueden leer los flags del negocio.
+ */
+export function useTrialEndedNav(): ShellNavItem[] {
+  return useMemo(
+    () => [
+      HOME_ITEMS.client,
+      ...collectNavItems(
+        registeredModules.filter((module) => !developmentModuleKeys.has(module.key)),
+        'client',
+      ).map((item) => ({ ...item, disabled: true })),
+      ...END_ITEMS.client,
+    ],
+    [],
   );
 }

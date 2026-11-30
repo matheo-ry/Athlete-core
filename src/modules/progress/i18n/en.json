@@ -214,5 +214,24 @@
       "pending": "Pending",
       "today": "Today"
     }
+  },
+  "trialEnd": {
+    "title": "Your trial with {{coach}} has ended",
+    "intro": "Here's what you achieved these days.",
+    "volume": "Total weight lifted",
+    "daysTrained": "Days trained",
+    "noWorkouts": "You didn't log any workouts during the trial.",
+    "mostImproved": "Most improved",
+    "fromTo": "From {{from}} to {{to}}",
+    "estimateTitle": "If you keep going (estimate)",
+    "strengthEstimate": "Training a month like this, you could reach {{value}} in {{exercise}}.",
+    "bodyWeightEstimate": "Your body weight could be around {{value}}.",
+    "estimateNote": "This is an estimate based on these days, not a promise.",
+    "keepGoing": "To keep going with your plan without losing what you logged, sign up with your coach.",
+    "purgeNotice_one": "You have 1 day; after that it will be deleted and, if you sign up later, you'll start from scratch.",
+    "purgeNotice_other": "You have {{count}} days; after that it will be deleted and, if you sign up later, you'll start from scratch.",
+    "contact": "Contact {{coach}}",
+    "haveCode": "I have my coach’s code",
+    "purgeToday": "Today is the last day; after that it will be deleted and, if you sign up later, you'll start from scratch."
   }
 }

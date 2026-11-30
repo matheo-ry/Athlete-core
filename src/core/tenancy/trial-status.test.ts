@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { trialStatus } from './trial-status';
 
-describe('trialStatus (PR 5.7)', () => {
+describe('trialStatus (PR 5.7 y 5.8)', () => {
   it('sin prueba, none', () => {
     expect(trialStatus(null, Date.parse('2026-11-30T12:00:00Z'), 'UTC')).toEqual({ kind: 'none' });
   });

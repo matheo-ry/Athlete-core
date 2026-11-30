@@ -89,7 +89,10 @@
       "title": "Hoy",
       "description": "Lo que toca hoy.",
       "emptyTitle": "Todavía no hay nada para hoy",
-      "emptyDescription": "Cuando tu coach te asigne una rutina, aparecerá aquí."
+      "emptyDescription": "Cuando tu coach te asigne una rutina, aparecerá aquí.",
+      "trialDaysLeft_one": "Prueba con {{coach}} · queda 1 día",
+      "trialDaysLeft_other": "Prueba con {{coach}} · quedan {{count}} días",
+      "trialLastDay": "Prueba con {{coach}} · último día"
     },
     "welcome": {
       "title": "Te damos la bienvenida",
@@ -113,7 +116,8 @@
         "tenantInactive": "Este coach tiene la cuenta en pausa y ahora no puedes unirte. Prueba con otro código o crea tu propio negocio.",
         "planFull": "Tu coach no tiene plazas libres ahora mismo. Avísale para que te haga hueco.",
         "archived": "No estás activo con este coach. Pídele que te reactive.",
-        "ownBusiness": "Este es el código de tu propio negocio."
+        "ownBusiness": "Este es el código de tu propio negocio.",
+        "trialAlreadyUsed": "Ya hiciste una prueba con este coach. Para seguir, pídele su código."
       },
       "back": "Volver",
       "openInApp": "¿Tienes la app? Ábrela"

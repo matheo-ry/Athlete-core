@@ -2,7 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatDate } from '@/core/lib';
-import { useHealthConsent, useHealthConsentPrompt, useTenancy } from '@/core/tenancy';
+import {
+  useActiveTrial,
+  useHealthConsent,
+  useHealthConsentPrompt,
+  useTenancy,
+} from '@/core/tenancy';
 import type { HealthConsentChange, HealthConsentState } from '@/core/tenancy';
 import { Button, Card, ErrorState, Spinner } from '@/core/ui';
 
@@ -15,6 +20,9 @@ export function HealthDataSection() {
   const { t } = useTranslation();
   const coach = useTenancy().tenant?.name ?? '';
   const consent = useHealthConsent();
+  // Con la prueba terminada no puede apuntar nada en ese negocio: dar permiso no
+  // serviría de nada (PR 5.8).
+  const canGive = useActiveTrial().kind !== 'ended';
 
   return (
     <Card>
@@ -24,7 +32,12 @@ export function HealthDataSection() {
         {consent.isPending ? <Spinner /> : null}
         {consent.isError ? <ErrorState onRetry={() => void consent.refetch()} /> : null}
         {consent.state === undefined ? null : (
-          <ConsentControls state={consent.state} coach={coach} withdraw={consent.withdraw} />
+          <ConsentControls
+            state={consent.state}
+            coach={coach}
+            withdraw={consent.withdraw}
+            canGive={canGive}
+          />
         )}
       </div>
     </Card>
@@ -35,9 +48,10 @@ interface ConsentControlsProps {
   state: HealthConsentState;
   coach: string;
   withdraw: () => Promise<HealthConsentChange>;
+  canGive: boolean;
 }
 
-function ConsentControls({ state, coach, withdraw }: ConsentControlsProps) {
+function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsProps) {
   const { t, i18n } = useTranslation();
   const { ensure } = useHealthConsentPrompt();
   const [isConfirming, setIsConfirming] = useState(false);
@@ -100,12 +114,12 @@ function ConsentControls({ state, coach, withdraw }: ConsentControlsProps) {
             </Button>
           </div>
         )
-      ) : (
+      ) : canGive ? (
         <div>
           {/* La misma ventana que al entrar: así el texto es siempre el mismo. */}
           <Button onClick={() => void ensure()}>{t('app.healthData.give')}</Button>
         </div>
-      )}
+      ) : null}
       {failure === null ? null : (
         <p role="alert" className="text-danger text-sm font-medium">
           {t(failure === 'offline' ? 'core.errors.offline' : 'core.errors.unexpected')}

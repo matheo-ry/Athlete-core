@@ -214,5 +214,24 @@
       "pending": "Pendiente",
       "today": "Hoy"
     }
+  },
+  "trialEnd": {
+    "title": "Tu prueba con {{coach}} ha terminado",
+    "intro": "Esto es lo que has conseguido estos días.",
+    "volume": "Peso total levantado",
+    "daysTrained": "Días entrenados",
+    "noWorkouts": "No llegaste a apuntar ningún entreno en la prueba.",
+    "mostImproved": "Lo que más mejoraste",
+    "fromTo": "De {{from}} a {{to}}",
+    "estimateTitle": "Si sigues así (estimación)",
+    "strengthEstimate": "Si entrenas un mes como estos días, podrías llegar a {{value}} en {{exercise}}.",
+    "bodyWeightEstimate": "Tu peso podría quedar en torno a {{value}}.",
+    "estimateNote": "Es una estimación con lo de estos días, no una promesa.",
+    "keepGoing": "Para seguir con tu plan sin perder lo que has apuntado, contrata a tu coach.",
+    "purgeNotice_one": "Tienes 1 día; después se borrará y, si contratas más tarde, empezarás de cero.",
+    "purgeNotice_other": "Tienes {{count}} días; después se borrará y, si contratas más tarde, empezarás de cero.",
+    "contact": "Contactar con {{coach}}",
+    "haveCode": "Tengo el código de mi coach",
+    "purgeToday": "Hoy es el último día; después se borrará y, si contratas más tarde, empezarás de cero."
   }
 }

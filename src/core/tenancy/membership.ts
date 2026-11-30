@@ -22,6 +22,12 @@ export interface Membership {
   tenantName: string;
   /** `null` si el usuario ya no puede ver ese negocio (dado de baja, D-055). */
   tenant: Tenant | null;
+  /**
+   * Fin de su prueba gratuita (UTC), si es cliente en prueba (D-fase5-11). Ausente o
+   * `null`: no está en prueba. Pasada la fecha, la base de datos ya no le deja leer
+   * nada del negocio (is_member): la app le lleva a la pantalla de cierre (PR 5.8).
+   */
+  trialEndsAt?: string | null;
 }
 
 /** Cómo le va al usuario con un coach: 'ok', 'plan_full' al reactivar sin plazas… */
@@ -134,6 +140,8 @@ const spaceRowSchema = z.object({
   tenant_name: z.string(),
   // Solo llega en los espacios activos: de uno dado de baja solo se sabe el nombre.
   branding: z.unknown(),
+  // PR 5.4. Puede ser null (y en una base sin la migración 30, no llegar).
+  trial_ends_at: z.iso.datetime({ offset: true }).nullable().optional(),
 });
 
 export function parseMemberships(rows: unknown): Membership[] {
@@ -150,6 +158,7 @@ export function parseMemberships(rows: unknown): Membership[] {
         row.status === 'active'
           ? { id: row.tenant_id, name: row.tenant_name, branding: parseBrand(row.branding) }
           : null,
+      trialEndsAt: row.trial_ends_at ?? null,
     }));
 }
 

@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { InvitePreview, JoinResult } from './invite';
 import type { CreateBusinessResult } from './membership';
@@ -40,6 +40,7 @@ export function useInvitePreview() {
  */
 export function useJoinWithCode() {
   const { source, refresh, selectTenant } = useTenancyContext();
+  const queryClient = useQueryClient();
   return useMutation<JoinResult, Error, string>({
     mutationFn: async (code) => {
       if (!navigator.onLine) {
@@ -47,6 +48,11 @@ export function useJoinWithCode() {
       }
       const result = await source.joinWithCode(code);
       if ('tenantId' in result) {
+        // Al pasar a cliente desde una prueba caducada, lo leído entonces (el
+        // consentimiento de salud salía 'none') ya no vale (D-5.8-6).
+        await queryClient.invalidateQueries({
+          queryKey: ['tenancy', 'health-consent', result.tenantId],
+        });
         selectTenant(result.tenantId);
         await refresh();
       }

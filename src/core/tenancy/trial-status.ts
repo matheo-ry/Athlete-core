@@ -1,5 +1,5 @@
-// "En prueba · quedan N días" en la lista del coach (D-ideas-9, PR 5.7).
-// Lógica pura. La base de datos guarda el fin de la prueba en UTC; los días se
+// Cómo va una prueba gratuita: "quedan N días" en la lista del coach (PR 5.7)
+// y en el inicio del cliente, y si ya terminó (PR 5.8). Lógica pura. La base de datos guarda el fin de la prueba en UTC; los días se
 // cuentan en la zona del usuario (AGENTS §4): por días del calendario, para que
 // el número no cambie a mitad del día.
 

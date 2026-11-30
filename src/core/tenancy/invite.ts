@@ -21,6 +21,7 @@ export type JoinResult =
         | 'plan_full'
         | 'invalid_code'
         | 'tenant_inactive'
+        | 'trial_already_used'
         | 'rate_limited'
         | 'offline'
         | 'error';
@@ -48,7 +49,14 @@ const joinSchema = z.discriminatedUnion('status', [
     tenant_id: z.string(),
   }),
   z.object({
-    status: z.enum(['archived', 'plan_full', 'invalid_code', 'tenant_inactive', 'rate_limited']),
+    status: z.enum([
+      'archived',
+      'plan_full',
+      'invalid_code',
+      'tenant_inactive',
+      'trial_already_used',
+      'rate_limited',
+    ]),
   }),
 ]);
 

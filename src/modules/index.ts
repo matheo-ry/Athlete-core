@@ -25,6 +25,11 @@ const developmentModules: readonly ModuleManifest[] = import.meta.env.DEV
   ? [(await import('./_template')).templateModule]
   : [];
 
+// La pantalla de cierre de la prueba gratuita (PR 5.8, D-5.8-1). Con la prueba
+// caducada la base de datos no deja leer los flags del negocio y ningún módulo
+// se monta: la carcasa del cliente la pinta directamente, a través del registro.
+export { TrialClosingScreen } from './progress';
+
 export const registeredModules: readonly ModuleManifest[] = [
   ...productModules,
   ...developmentModules,

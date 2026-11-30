@@ -4,12 +4,11 @@ import { Link } from 'react-router';
 import { brandInitials } from '@/core/branding';
 import { useLanguage } from '@/core/i18n';
 import { formatDate } from '@/core/lib';
-import type { TenantMember } from '@/core/tenancy';
+import { trialStatus } from '@/core/tenancy';
+import type { TenantMember, TrialStatus } from '@/core/tenancy';
 import { Icon, Pill } from '@/core/ui';
 
 import { isNewClient } from '../model/client-list';
-import { trialStatus } from '../model/trial-status';
-import type { TrialStatus } from '../model/trial-status';
 
 interface ClientRowProps {
   client: TenantMember;

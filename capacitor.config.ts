@@ -1,8 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 // Capacitor empaqueta la misma app web para iOS y Android (ARQUITECTURA §12).
-// android/ existe desde el PR 3.1 (guía en android/README.md); ios/ llega en la
-// Fase 4. Tras cambiar este archivo hay que ejecutar `npx cap sync`.
+// android/ existe desde el PR 3.1 (guía en android/README.md) e ios/ desde el
+// PR 4.5a (docs/referencia/guia-ios.md). Tras cambiar este archivo hay que
+// ejecutar `npx cap sync`.
 const config: CapacitorConfig = {
   // Identificador PROVISIONAL. Hay que fijar el definitivo antes de publicar en
   // las tiendas: después ya no se puede cambiar sin publicar una app nueva.

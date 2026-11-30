@@ -2,6 +2,8 @@ export { cn } from './cn';
 export { formatDate, formatDateTime, formatDayLabel } from './dates';
 export { DEVICE_DRAFT_PREFIX, clearDeviceDrafts } from './device-drafts';
 export { logger } from './logger';
+export { initErrorReporting } from './sentry';
+export type { ErrorReportingConfig } from './sentry';
 export type { LogContext } from './logger';
 export {
   DEFAULT_WEIGHT_UNIT,

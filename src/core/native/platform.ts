@@ -5,7 +5,7 @@ import { env } from '../config';
 // Dónde se está usando la app: la app instalada en el móvil o un navegador.
 // El resto del código pregunta aquí y no a Capacitor (ARQUITECTURA §12).
 
-/** `true` dentro de la app instalada (Android; iOS en la Fase 4). */
+/** `true` dentro de la app instalada (Android o iOS). */
 export function isNativeApp(): boolean {
   return Capacitor.isNativePlatform();
 }

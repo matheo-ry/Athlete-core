@@ -3397,3 +3397,553 @@ Pasos manuales que los agentes no pueden hacer (D-fase4-4). Cada una dice qué d
 | **P4-11 · Resend** | Revisar si 100 emails al día bastan para los pilotos (D-046); si no, el plan de pago es decisión tuya. | Pilotos |
 | **P4-12 · Pilotos** | Elegir 3–5 coaches y seguir `docs/referencia/guia-pilotos.md`. Solo después de P4-7 si van a entrar datos reales. | Fase 4 terminada |
 | **P4-13 · Prueba completa** | Al cerrar la fase, probar como coach y como cliente en Android y en la web: dejar a un coach, borrar datos, descargar datos, borrar la cuenta y abrir `athletecore://join?code=IRONLAB1`. Lista de cambios para un lote de arreglos. | Cierre de la fase |
+
+---
+
+## 9. Fase 5 — Planes y pagos
+
+El diseño y sus decisiones están en `docs/cambios/fase-5-diseno.md` (D-fase5-1 a D-fase5-17). Son **13 PR listos para lanzar** (el 5.1, el 5.5 y el 5.12 esperan además un OK escrito del propietario), todos de **Claude**, y **4 bloqueados por decisiones o cuentas del propietario** (lista P5-x al final). La fase deja listos los planes, los límites, el estado del negocio y las pruebas gratuitas del coach; el proveedor de pagos se enchufa cuando exista la cuenta. Nada de esta fase toca producción ni cobra dinero de verdad.
+
+| Lote | PR | Qué hace | Rama | Quién | Base local | Carpetas que toca | Crítico D-148 |
+|---|---|---|---|---|---|---|---|
+| 1. Planes | 5.1 | BD: precios en céntimos y suscripción del negocio | `db/planes-y-suscripcion` | Claude | Sí | `supabase/` | No |
+| | 5.2 | BD: estado del negocio (pago pendiente, suspendido, cancelado) | `db/estado-del-negocio` | Claude | Sí | `supabase/` | No · revisión de seguridad (toca `is_member`) |
+| | 5.3 | Dinero y plazas en `core/billing` (solo lógica) | `feat/billing-modelo` | Claude | No | `src/core/billing` | No |
+| 2. Pruebas | 5.4 | BD: códigos de prueba y clientes en prueba | `db/pruebas-gratuitas` | Claude | Sí | `supabase/` | No |
+| | 5.5 | BD: borrado automático de las pruebas que no contratan | `db/borrado-de-pruebas` | Claude | Sí | `supabase/` | **Sí** · espera el OK de P5-D9 |
+| | 5.6 | Resumen de la prueba y proyecciones (solo lógica) | `feat/resumen-de-prueba` | Claude | No | `progress` (`model/`) | No |
+| | 5.7 | Pantallas del coach: códigos de prueba, "En prueba" y "Cómo contactarme" | `feat/pruebas-coach` | Claude | Sí (e2e) | `clients`, `src/app/coach`, `src/core/tenancy`, `src/core/i18n/locales`, `e2e/` | No |
+| | 5.8 | Pantallas del cliente en prueba y pantalla de cierre | `feat/pruebas-cliente` | Claude | Sí (e2e) | `src/app/client`, `progress` (pantalla), `src/core/i18n/locales`, `e2e/` | No |
+| 3. Facturación | 5.9 | Pantalla "Plan y facturación" y avisos del estado del negocio | `feat/plan-y-facturacion` | Claude | Sí (e2e) | `src/core/billing`, `src/app`, `src/core/i18n/locales`, `e2e/` | No |
+| | 5.10 | Borradores legales v3: suscripción, reembolsos, pruebas e IA | `docs/legal-v3` | Claude | No | `docs/referencia/` | No |
+| | 5.11 | Guía del proveedor de pagos | `docs/guia-pagos` | Claude | No | `docs/referencia/` | No |
+| 4. Cierre | 5.12 | Staging: migraciones de la Fase 5 | `docs/staging-fase-5` | Claude | No (staging) | Solo `docs/cambios/` | **Sí** · espera el OK de P5-D9 |
+| | 5.13 | Resumen de la Fase 5 | `docs/resumen-fase-5` | Claude | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §9 | No |
+| Bloqueados | 5.14 | Precios reales | `db/precios-reales` | Claude | Sí | `supabase/` | No · espera P5-D1 a P5-D4 |
+| | 5.15 | Cobro con el proveedor: alta, cambio de plan y avisos (webhook) | `feat/cobro-proveedor` | Claude | Sí | `supabase/functions/`, `supabase/`, `src/core/billing`, `src/app/coach` | No · espera P5-3 |
+| | 5.16 | Portal de facturación y facturas | `feat/portal-facturacion` | Claude | No | `supabase/functions/`, `src/core/billing` | No · espera 5.15 |
+| | 5.17 | Datos de un negocio cancelado | `db/negocio-cancelado` | Claude | Sí | `supabase/` | **Sí** · espera P5-D7 |
+
+"Base local": si el PR necesita `db:reset`, `db:test` o los tests e2e. Los nombres sin ruta son módulos de `src/modules/`. "Crítico D-148": el OK del propietario tiene que estar escrito (P5-D9) antes de lanzarlo, y el chat de fusión lo lleva en su prompt (D-fase5-16).
+
+### Orden de ejecución (D-fase5-2)
+
+Dos carriles, como en la Fase 4. Dentro de cada carril, **en serie**: el siguiente empieza cuando el anterior está fusionado. Los dos carriles van **a la vez**.
+
+| Carril | Orden | Por qué en este carril |
+|---|---|---|
+| **A** (base local, `src/app`, textos comunes) | 5.1 → 5.2 → 5.4 → 5.5 → 5.7 → 5.8 → 5.9 → 5.12 → 5.13 | Los cuatro primeros cambian `supabase/`; 5.7, 5.8 y 5.9 tocan `src/app`, `src/core/i18n/locales` y los e2e |
+| **B** (sin base local ni `src/app`) | 5.3 → 5.6 → 5.10 → 5.11 | Lógica pura y documentación; ninguno comparte carpeta con el carril A mientras corren |
+
+Esperas:
+
+- **El carril A empieza cuando la Fase 4 haya cerrado su carril A** (4.10 fusionado): usa la base local, `src/app` y los textos comunes. **El carril B puede empezar ya**: no comparte carpetas con ningún PR abierto de la Fase 4.
+- **5.5** solo se lanza con el OK escrito de P5-D9. Sin él, el carril A salta al 5.7 y el 5.5 va justo antes del 5.12.
+- **5.8** espera al 5.6 (usa su lógica). **5.9** espera al 5.3 (`src/core/billing`).
+- **5.12** espera a todos los PR de base de datos del carril A. **5.13** va el último, con los dos carriles terminados.
+- 5.14 a 5.17 no se lanzan hasta que el propietario haga lo que dice su línea.
+
+### Lo que dan por hecho todos los bloques
+
+- Se abre con la cabecera de §0 y, debajo, el bloque del PR. Se termina como indica AGENTS.md §8: un archivo `docs/cambios/5.x-<nombre>.md` con sus decisiones `D-5.x-<n>`, sin tocar `CONTEXTO.md`, `docs/ESTADO.md` ni `docs/DECISIONES.md`.
+- **Antes de empezar**, `gh pr list` y `git worktree list`: si otro PR abierto toca tus carpetas, para (GUIA-GIT §15).
+- **Los criterios se comprueban con tests o con comandos** cuyo resultado se pega en el PR (D-fase4-19). El propietario no prueba PR a PR.
+- **Sin cuentas, pagos ni claves reales (D-fase5-1).** Nada de crear cuentas en un proveedor de pagos, ni claves de prueba de verdad: lo que las necesite queda en los PR bloqueados.
+- **Dinero:** siempre en **céntimos** (`integer`) más el código de moneda ISO 4217 en mayúsculas (`EUR`). Nunca `numeric` ni decimales para importes. Se muestra con `Intl.NumberFormat` según el idioma (D-fase5-4).
+- **Producción nunca** (regla de oro 12). Las migraciones, solo en local; en staging, solo el 5.12.
+- **Los PR de base de datos** siguen AGENTS.md §5 y D-fase4-11: funciones `security definer` con `search_path = ''`, `grant execute` solo a `authenticated` (o a nadie si son privadas), tests pgTAP de aislamiento y tipos regenerados (`npm run db:types`).
+- **Zonas protegidas:** cada bloque dice cuáles toca; esa línea es el permiso expreso de la tarea (regla de oro 9).
+- **Librerías:** ninguna nueva en los PR que se lanzan ya. La extensión `pg_cron` (5.5) espera el OK de P5-D10, y la tabla `plan_prices` como excepción de ARQUITECTURA §8 (5.1), el de P5-D11.
+- **La app del móvil no enseña precios ni enlaces de pago** (D-fase5-5). En la app instalada, el plan solo se consulta.
+- Textos en inglés y en español, botones de 44 px o más y los 4 estados de cada pantalla.
+- Usuarios inventados del seed, contraseña `password123` (§7). Los precios del seed son **inventados** y lo dicen en un comentario.
+- **Fusionar:** con el CI en verde, el chat dice "PR N listo para fusionar" y termina. En los PR críticos, el prompt del chat de fusión lleva la línea de D-fase5-16.
+
+---
+
+### PR 5.1 — Base de datos: precios en céntimos y suscripción del negocio
+
+```
+TAREA: guardar los precios de cada plan en céntimos y la suscripción
+de cada negocio, sin proveedor de pagos todavía.
+RAMA: db/planes-y-suscripcion
+DECISIONES: D-017, D-ideas-13, D-ideas-15, D-fase5-3, D-fase5-4 y
+D-fase5-7.
+ZONAS PROTEGIDAS: supabase/ (migración nueva, seed y tests),
+database.types.ts (regenerado) y docs/ARQUITECTURA.md §8 (una línea:
+plan_prices es otra tabla de plataforma sin tenant_id, como plans),
+SOLO con el OK de P5-D11 en el prompt. Sin él, para.
+EMPIEZA: con el 4.10 fusionado (carril A de la Fase 4 cerrado).
+
+INCLUYE:
+1. plan_prices (catálogo de plataforma, sin tenant_id, como plans):
+   id uuid, plan → plans(key), billing_interval ('month' | 'year'),
+   currency (char(3), '^[A-Z]{3}$'), amount_cents integer > 0,
+   tax_behavior ('exclusive' | 'inclusive'), provider_price_id text
+   null, is_active boolean. Única (plan, billing_interval, currency)
+   entre las activas. select para anon y authenticated (la página de
+   precios es pública); nadie escribe desde la app.
+2. tenant_subscriptions (tabla de negocio, plantilla de AGENTS §5):
+   tenant_id (única: una por negocio), plan, billing_interval,
+   currency, status ('none' | 'active' | 'past_due' | 'canceled'),
+   current_period_end, cancel_at_period_end, provider,
+   provider_customer_id, provider_subscription_id, updated_at.
+   RLS: solo el dueño la lee; nadie la escribe desde la app.
+3. private.billing_events (esquema private, no expuesto): id del
+   evento del proveedor (clave primaria, para no aplicar dos veces el
+   mismo aviso), tipo, tenant_id, recibido, payload jsonb.
+4. private.apply_subscription_change(...): la única forma de cambiar
+   plan y suscripción. Idempotente por id de evento. Actualiza
+   tenant_subscriptions y tenants.plan, y deja audit_log
+   'billing.plan_changed' con plan anterior y nuevo (sin importes ni
+   datos de tarjeta). Sin grant a authenticated: la llamará la función
+   del proveedor (5.15) y, mientras tanto, el propietario a mano.
+5. get_billing_overview(p_tenant_id): solo el dueño. Devuelve plan,
+   estado, plazas usadas y máximas (clientes activos, sin contar los
+   que están en prueba cuando exista el 5.4), fin del periodo y los
+   precios activos de los planes de coach.
+6. seed: precios inventados en EUR (mensual y anual) para los planes
+   actuales, con un comentario "precios inventados, no son los
+   reales (P5-D2)".
+
+NO INCLUYE: cambiar los planes ni sus límites (5.14); el estado del
+negocio (5.2); proveedor de pagos (5.15); pantallas (5.9).
+
+CRITERIOS DE ACEPTACIÓN (pgTAP, npm run db:test en verde):
+1. Un precio con amount_cents 0, negativo, decimal o moneda 'eur'
+   falla.
+2. anon y Ana leen plan_prices; nadie puede insertar ni cambiar.
+3. coach.iron lee la suscripción de Iron Lab y no la de Norte; Ana
+   (cliente) no lee ninguna.
+4. apply_subscription_change dos veces con el mismo id de evento
+   cambia el plan una sola vez y deja un solo 'billing.plan_changed'.
+5. authenticated no puede llamar a apply_subscription_change.
+6. get_billing_overview de coach.iron da sus plazas usadas reales;
+   coach.norte no puede pedir la de Iron Lab.
+```
+
+### PR 5.2 — Base de datos: estado del negocio
+
+```
+TAREA: que el estado del negocio (al día, pago pendiente, suspendido,
+cancelado) decida en la base de datos quién entra.
+RAMA: db/estado-del-negocio
+DECISIONES: D-055, D-fase5-8 y D-fase5-9.
+REVISIÓN DE SEGURIDAD: cambia is_member, que usan todas las políticas.
+No relaja nada: solo quita acceso. Lista en el PR cada política
+afectada y pega el resultado de toda la batería pgTAP.
+ZONAS PROTEGIDAS: supabase/ y database.types.ts (regenerado).
+EMPIEZA: con el 5.1 fusionado.
+
+INCLUYE:
+1. tenants.status ya existe ('active', 'past_due', 'suspended',
+   'canceled'). private.apply_subscription_change (5.1) lo mueve:
+   active ↔ past_due; el proveedor, al agotar los reintentos, pasa a
+   suspended; al cancelar y llegar al fin del periodo, canceled.
+2. is_member: para los roles 'client' y 'staff' exige además que el
+   negocio esté en 'active' o 'past_due'. El dueño no cambia: entra
+   siempre (para pagar, exportar o borrar su cuenta).
+3. Unirse con código y reactivar a un cliente con el negocio
+   suspendido o cancelado: estado nuevo 'tenant_inactive' (el
+   cliente no ve por qué; D-fase5-9).
+4. get_my_spaces (o la que liste los espacios) devuelve también el
+   estado del negocio, para que la app pinte la pantalla de
+   "cuenta en pausa" sin otra consulta.
+5. Tests pgTAP de todo lo de arriba.
+
+NO INCLUYE: pantallas (5.9); borrar datos de un negocio cancelado
+(5.17).
+
+CRITERIOS DE ACEPTACIÓN (pgTAP):
+1. Con Iron Lab en past_due, Ana sigue leyendo sus entrenos y
+   sync_workout funciona.
+2. Con Iron Lab en suspended, Ana no lee ni escribe nada de Iron Lab
+   (entrenos, rutinas, peso); coach.iron sí lee sus clientes.
+3. Con Iron Lab en suspended, unirse con IRONLAB1 devuelve
+   'tenant_inactive' y no crea la fila.
+4. Volver a active devuelve a Ana todo su acceso sin perder datos.
+5. Los tests pgTAP que ya existían siguen en verde (pega el resumen).
+```
+
+### PR 5.3 — Dinero y plazas en core/billing
+
+```
+TAREA: la lógica pura de dinero y plazas que usarán las pantallas.
+RAMA: feat/billing-modelo
+DECISIONES: D-fase5-4 y D-fase5-10.
+ZONAS PROTEGIDAS: src/core/billing.
+EMPIEZA: ya (carril B).
+
+INCLUYE:
+1. money.ts: esquema Zod de un importe {amountCents: entero ≥ 0,
+   currency: ISO 4217 en mayúsculas} y formatMoney(importe, idioma)
+   con Intl.NumberFormat (sin decimales si son ,00). Nunca se opera
+   con decimales: annualSavingCents(mensual, anual) en enteros.
+2. seats.ts: seatUsage({active, max}) → {used, max, free, isFull,
+   isOverLimit}; max null = sin límite. canAddClient y la regla de
+   D-fase5-10 (por encima del límite no se archiva a nadie: solo no
+   se puede añadir ni reactivar).
+3. billing-overview-schema.ts: esquema Zod de lo que devuelve
+   get_billing_overview (5.1), con el tipo sacado de z.infer.
+4. README de core/billing actualizado (qué hay y qué falta).
+
+NO INCLUYE: llamadas a Supabase ni pantallas (5.9).
+
+CRITERIOS DE ACEPTACIÓN (tests unitarios):
+1. formatMoney(2900 EUR, 'es') → "29 €"; (2950 EUR, 'es') → "29,50 €";
+   (2900 USD, 'en') → "$29".
+2. El esquema rechaza 29.5, -1 y 'eur'.
+3. seatUsage({active: 31, max: 30}) → isOverLimit y canAddClient false.
+4. npm run check en verde.
+```
+
+### PR 5.4 — Base de datos: códigos de prueba y clientes en prueba
+
+```
+TAREA: el código de prueba del coach y el cliente en prueba, que no
+gasta plazas.
+RAMA: db/pruebas-gratuitas
+DECISIONES: D-ideas-5, D-ideas-8, D-ideas-9, D-fase5-11, D-fase5-12
+y D-fase5-13.
+ZONAS PROTEGIDAS: supabase/ y database.types.ts (regenerado).
+EMPIEZA: con el 5.2 fusionado.
+
+INCLUYE:
+1. tenant_invites.trial_days smallint null (7 a 10; null = código
+   normal). create_trial_invite(p_tenant_id, p_days): solo el dueño;
+   un código de prueba activo por negocio, como el normal.
+2. tenant_members.trial_ends_at timestamptz null. Al unirse con un
+   código de prueba: trial_ends_at = ahora + días. No gasta plaza:
+   todas las cuentas de plazas (base_schema y invites_and_memberships)
+   cuentan solo los clientes activos con trial_ends_at null.
+3. trial_usages (tabla de negocio: tenant_id, user_id, used_at,
+   única (tenant_id, user_id)): "esta cuenta ya probó con este
+   coach". Unirse con un código de prueba por segunda vez devuelve
+   'trial_already_used'. private.purge_member_data NO la borra; el
+   borrado de la cuenta sí (cascada de auth.users).
+4. Pasar a cliente: si un cliente en prueba (o en sus 7 días para
+   decidir) escribe el código normal, trial_ends_at pasa a null con
+   la misma fila y todos sus datos. Si no hay plaza, 'plan_full' y no
+   cambia nada.
+5. Prueba caducada (ahora > trial_ends_at): is_member la trata como no
+   activa (no lee ni escribe nada del negocio). get_trial_summary
+   (p_tenant_id) es lo único que puede pedir: kilos levantados por
+   semana, días entrenados, mejores series por ejercicio y su peso
+   corporal si lo apuntó, más el contacto del coach y la fecha de
+   borrado (trial_ends_at + 7 días). Solo sus filas.
+6. tenants.contact_link text null (hasta 200 caracteres; https://,
+   tel: o mailto:, con check). Lo cambia el dueño; lo leen sus
+   miembros y get_trial_summary.
+7. Cuando exista la IA, "en prueba" se sabrá con trial_ends_at no
+   null (D-ideas-8): no se construye nada más aquí.
+
+NO INCLUYE: el borrado automático (5.5); pantallas (5.7 y 5.8).
+
+CRITERIOS DE ACEPTACIÓN (pgTAP):
+1. Con Iron Lab lleno, un usuario nuevo entra con su código de prueba
+   (no gasta plaza) y no entra con el normal ('plan_full').
+2. La misma cuenta no repite prueba con Iron Lab; con Norte, sí.
+3. Ana en prueba pasa a cliente con el código normal y conserva sus
+   entrenos (mismo id).
+4. Con la prueba caducada no lee sus entrenos; get_trial_summary sí
+   le devuelve su resumen y nada de Bruno.
+5. Tras purge_client_data, la misma cuenta sigue sin poder repetir
+   prueba.
+6. Un código de prueba con 6 u 11 días falla; Ana no puede crear uno.
+```
+
+### PR 5.5 — Base de datos: borrado automático de las pruebas que no contratan
+
+```
+TAREA: borrar solos, cada día, los datos de las pruebas que acabaron
+hace más de 7 días sin contratar.
+RAMA: db/borrado-de-pruebas
+DECISIONES: D-ideas-5, D-fase5-12 y D-fase5-14.
+CRÍTICO D-148 (borrar datos): SOLO con la línea de OK de P5-D9 en el
+prompt. Sin ella, para. Solo local y staging. Producción nunca.
+LIBRERÍA: extensión pg_cron, solo con el OK de P5-D10.
+ZONAS PROTEGIDAS: supabase/ y database.types.ts (regenerado).
+EMPIEZA: con el 5.4 fusionado.
+
+INCLUYE:
+1. private.purge_expired_trials(): para cada miembro con
+   trial_ends_at + 7 días < ahora, private.purge_member_data (el del
+   4.3a) y audit_log 'member.trial_purged' con el user_id (uuid) y
+   nada más. Devuelve cuántos borró. Sin grant a nadie.
+2. Tarea de pg_cron diaria (03:15 UTC) que la llama.
+3. Si pg_cron no está disponible en el entorno, la migración no falla:
+   crea la función, deja un aviso y el PR lo explica.
+4. Tests pgTAP llamando a la función directamente (no se espera al
+   cron).
+
+NO INCLUYE: avisar por email antes del borrado (deuda).
+
+CRITERIOS DE ACEPTACIÓN (pgTAP):
+1. Una prueba acabada hace 8 días: no queda ninguna fila de esa
+   persona en ese negocio, salvo trial_usages; hay 'member.trial_purged'.
+2. Una prueba acabada hace 6 días y otra que pasó a cliente: no se
+   tocan.
+3. Sus datos en otros negocios siguen; su cuenta sigue.
+4. Pega en el PR la línea de cron.job que crea la migración.
+```
+
+### PR 5.6 — Resumen de la prueba y proyecciones
+
+```
+TAREA: la lógica de los resúmenes que motivan al acabar la prueba.
+RAMA: feat/resumen-de-prueba
+DECISIONES: D-ideas-9 y D-fase5-15.
+ZONAS PROTEGIDAS: ninguna (src/modules/progress/model).
+EMPIEZA: con el 5.3 fusionado (carril B).
+
+INCLUYE:
+1. trial-summary.ts (en progress/model, funciones puras): a partir de
+   los datos de get_trial_summary (esquema Zod propio, mismo contrato
+   que el 5.4), calcula kilos levantados en total y por semana, días
+   entrenados, el ejercicio que más mejoró y su mejora.
+2. Proyección a 4 semanas como estimación prudente: progreso semanal
+   observado, con un tope (D-fase5-15) y nunca más del 10 % de mejora
+   en un mes. Sin datos suficientes (menos de 2 entrenos de ese
+   ejercicio), no hay proyección. Igual con el peso corporal si hay
+   al menos 2 registros.
+3. Pesos en kg; la pantalla convierte con core/lib/units.
+4. Las series de calentamiento (is_warmup) no cuentan (D-ideas-2).
+
+NO INCLUYE: textos ni pantallas (5.8).
+
+CRITERIOS DE ACEPTACIÓN (tests unitarios):
+1. Un solo entreno: hay resumen y no hay proyección.
+2. Sentadilla 100 → 110 kg en una semana: la proyección no pasa de
+   110 kg × 1,10.
+3. Un calentamiento de 140 kg no cambia nada.
+4. npm run check en verde.
+```
+
+### PR 5.7 — Pantallas del coach: códigos de prueba, "En prueba" y "Cómo contactarme"
+
+```
+TAREA: que el coach cree su código de prueba, vea a quién tiene en
+prueba y deje su contacto.
+RAMA: feat/pruebas-coach
+DECISIONES: D-ideas-5, D-ideas-9 y D-fase5-13.
+ZONAS PROTEGIDAS: src/core/tenancy (api de los códigos y del
+contacto) y src/core/i18n/locales.
+EMPIEZA: con el 5.4 fusionado (y el 5.5 si tenía el OK).
+
+INCLUYE:
+1. En la pantalla de códigos de invitación, "Código de prueba": elige
+   de 7 a 10 días, lo crea, lo copia y lo comparte como el normal.
+   Explica en una frase que no gasta plazas.
+2. Lista de clientes: los que están en prueba llevan "En prueba ·
+   quedan N días" y, en sus 7 días para decidir, "Prueba terminada ·
+   se borra en N días". No hay pestaña aparte.
+3. Ajustes del coach: "Cómo contactarme" (enlace https, teléfono o
+   email), validado con Zod igual que el check de la base de datos.
+4. Un e2e nuevo.
+
+NO INCLUYE: lo que ve el cliente (5.8).
+
+CRITERIOS DE ACEPTACIÓN (e2e):
+1. Como coach.iron: creo un código de prueba de 7 días y lo veo en la
+   pantalla de códigos.
+2. Un usuario nuevo entra con él y sale en la lista de coach.iron con
+   "En prueba · quedan 7 días"; las plazas usadas no cambian.
+3. "Cómo contactarme" con "hola" no se guarda; con
+   https://wa.me/34600000000, sí.
+4. Tests unitarios del cálculo de "quedan N días" (fechas en UTC en
+   la base de datos, días en la zona del usuario, AGENTS §4).
+```
+
+### PR 5.8 — Pantallas del cliente en prueba y pantalla de cierre
+
+```
+TAREA: lo que ve quien está en prueba, y al acabarla.
+RAMA: feat/pruebas-cliente
+DECISIONES: D-ideas-5, D-ideas-9 y D-fase5-15.
+ZONAS PROTEGIDAS: src/core/i18n/locales.
+EMPIEZA: con el 5.7 y el 5.6 fusionados.
+
+INCLUYE:
+1. Durante la prueba: un aviso discreto en el inicio del cliente
+   "Prueba con [coach] · quedan N días".
+2. Prueba caducada: la carcasa del cliente lleva a la pantalla de
+   cierre. Resumen del 5.6 (las proyecciones con la palabra
+   "estimación", nunca como promesa), el texto de D-ideas-9 con los
+   días que quedan antes del borrado, el botón de contacto del coach
+   (si no hay, no sale) y "Tengo el código de mi coach" (lleva a
+   /join). El resto de la navegación se ve en gris y no se abre.
+3. Con 'trial_already_used' al unirse: mensaje traducido propio.
+4. Un e2e nuevo.
+
+NO INCLUYE: notificaciones ni emails de aviso (deuda).
+
+CRITERIOS DE ACEPTACIÓN (e2e):
+1. Un cliente en prueba ve "quedan N días" en su inicio.
+2. Con la prueba caducada (el test la caduca con SQL en la base
+   local), ve el resumen y no puede abrir "Entrenar".
+3. Escribe IRONLAB1: vuelve a su inicio normal con su historial.
+4. Tests unitarios de la pantalla: sin contacto no sale el botón.
+```
+
+### PR 5.9 — Pantalla "Plan y facturación" y avisos del estado del negocio
+
+```
+TAREA: que el coach vea su plan y sus plazas, y que coach y clientes
+vean qué pasa si el negocio no está al día.
+RAMA: feat/plan-y-facturacion
+DECISIONES: D-fase5-5, D-fase5-6, D-fase5-8, D-fase5-9 y D-fase5-10.
+ZONAS PROTEGIDAS: src/core/billing (api y hooks) y
+src/core/i18n/locales.
+EMPIEZA: con el 5.8 y el 5.3 fusionados.
+
+INCLUYE:
+1. Ajustes del coach → "Plan y facturación": plan actual, plazas
+   usadas de las máximas (barra), estado y fin del periodo, con
+   get_billing_overview validado con el esquema del 5.3.
+2. En la web: los planes y precios activos (mensual y anual, con el
+   ahorro anual en céntimos) y "Cambiar de plan" desactivado con
+   "Muy pronto" mientras el flag billing_checkout esté apagado
+   (migración: flag nuevo, apagado). En la app del móvil: solo plan y
+   plazas, "Se gestiona desde la web", sin precios ni enlaces.
+3. Pago pendiente (past_due): aviso arriba para el coach, nunca para
+   sus clientes.
+4. Suspendido o cancelado: el dueño va a "Plan y facturación" con el
+   aviso; un cliente ve "[Coach] tiene la cuenta en pausa" con la
+   marca de ATHLETE CORE y las salidas de D-055 (otro código, crear
+   negocio, cerrar sesión).
+5. Plazas: con el plan lleno o por encima, "Añadir cliente" y
+   "Reactivar" explican por qué no se puede (D-fase5-10).
+6. Un e2e nuevo.
+
+NO INCLUYE: cobrar (5.15); portal de facturas (5.16).
+
+CRITERIOS DE ACEPTACIÓN (e2e y unitarios):
+1. Como coach.iron en la web: veo mi plan, mis plazas y los precios
+   del seed formateados ("29 €").
+2. Con la plataforma 'android' simulada: no aparece ningún precio.
+3. Con Iron Lab en suspended (SQL en la base local), Ana ve la
+   pantalla de cuenta en pausa; coach.iron llega a "Plan y
+   facturación".
+4. Con Iron Lab en past_due, Ana no ve ningún aviso.
+```
+
+### PR 5.10 — Borradores legales v3: suscripción, reembolsos, pruebas e IA
+
+```
+TAREA: los borradores para el abogado de lo que añade la Fase 5.
+RAMA: docs/legal-v3
+DECISIONES: D-060, D-fase4-18, D-fase5-5 y D-fase5-17.
+ZONAS PROTEGIDAS: ninguna (docs/referencia/).
+EMPIEZA: con el 5.6 fusionado (carril B) y el 4.8 fusionado.
+
+INCLUYE (en docs/referencia/legal-v3/, marcados BORRADOR):
+1. Condiciones de suscripción para coaches: planes por número de
+   clientes, renovación automática, cambio de plan, cancelación al
+   final del periodo, pago pendiente y suspensión (D-fase5-8), y qué
+   pasa con los datos al cancelar (hueco para P5-D7).
+2. Reembolsos (aplazado del 4.8): propuesta y huecos donde decide el
+   propietario.
+3. Pruebas gratuitas del coach: lo que acepta quien entra con un
+   código de prueba, el borrado a los 7 días (D-ideas-5) y por qué se
+   guarda "esta cuenta ya probó" (trial_usages).
+4. IA (para adelantar al abogado, D-ideas-1): Google como encargado
+   del tratamiento, ampliación del consentimiento de salud (D-126)
+   para mandar datos a la IA y "tu coach puede leer esta
+   conversación" (D-ideas-19).
+5. Una lista de preguntas concretas para el abogado.
+
+NO INCLUYE: pasarlos a la app ni subir la versión aceptada (después
+de P5-4).
+
+CRITERIOS DE ACEPTACIÓN: npm run format:check en verde; ningún
+importe real (los huecos dicen "[precio, P5-D2]").
+```
+
+### PR 5.11 — Guía del proveedor de pagos
+
+```
+TAREA: la guía para que el propietario monte el proveedor de pagos
+cuando decida (P5-3).
+RAMA: docs/guia-pagos
+DECISIONES: D-fase5-1, D-fase5-3 y D-fase5-5.
+ZONAS PROTEGIDAS: ninguna (docs/referencia/).
+EMPIEZA: con el 5.10 fusionado.
+
+INCLUYE: docs/referencia/guia-pagos.md, para un no programador, con
+la opción recomendada en P5-D5 y huecos si decide otra: crear la
+cuenta en modo de prueba, activar impuestos automáticos, crear un
+producto por plan y un precio por intervalo y moneda (con la tabla de
+plan_prices al lado), configurar el portal del cliente (cancelar al
+final del periodo, sin bajar a un plan con menos plazas que clientes
+activos), crear el webhook hacia la función de Supabase del 5.15,
+dónde se guardan las claves (secretos de Supabase, nunca en el
+repositorio ni en .env de la app) y cómo comprobar todo con una
+tarjeta de prueba del proveedor.
+
+CRITERIOS DE ACEPTACIÓN: ninguna clave ni valor real; npm run
+format:check en verde.
+```
+
+### PR 5.12 — Staging: migraciones de la Fase 5
+
+```
+TAREA: aplicar en staging las migraciones de la Fase 5 y pasar los
+tests contra staging, como el 4.10.
+RAMA: docs/staging-fase-5
+DECISIONES: D-fase5-16 y docs/cambios/staging-migracion-22.md.
+CRÍTICO D-148: SOLO con la línea de OK de P5-D9 (incluye el borrado
+automático del 5.5). Producción nunca: comprueba con supabase
+projects list que el ref enlazado es el de athlete-core-staging
+(udlqahiitcjsnldypqal). Si es otro, para.
+EMPIEZA: con 5.1, 5.2, 5.4, 5.5 y 5.9 fusionados.
+
+INCLUYE: dry-run (solo las migraciones de la Fase 5), push, supabase
+test db contra staging y docs/cambios/staging-fase-5.md con el
+resultado. Sin sesión de la CLI o sin la contraseña de la base de
+datos, para: queda como tarea del propietario (P5-5).
+
+CRITERIOS DE ACEPTACIÓN: pegados el dry-run, el push y "Result:
+PASS".
+```
+
+### PR 5.13 — Resumen de la Fase 5
+
+```
+TAREA: resumir docs/cambios de la Fase 5 en CONTEXTO.md y
+docs/ESTADO.md (D-153) y marcar lo hecho en PROMPTS §9.
+RAMA: docs/resumen-fase-5
+EMPIEZA: con los PR 5.1 a 5.12 fusionados.
+
+INCLUYE: la Fase 5 en ESTADO con lo hecho, lo bloqueado (5.14 a 5.17)
+y la lista P5-x; P-05 cerrado en lo que haya decidido el propietario;
+"Qué ven los miembros de un negocio suspendido" fuera de los
+bloqueos (D-fase5-9); CONTEXTO con "Siguiente tarea".
+
+CRITERIOS DE ACEPTACIÓN: CONTEXTO.md por debajo de 80 líneas;
+npm run format:check en verde.
+```
+
+### PR 5.14 a 5.17 — Bloqueados (no se lanzan hoy)
+
+- **5.14 — Precios reales (D-fase5-3).** Espera a P5-D1 a P5-D4. Migración nueva con los planes de coach decididos (hasta 500 clientes, D-ideas-15) y sus precios en céntimos por moneda e intervalo; los clientes de los negocios de prueba del seed se recolocan si cambian las claves. Los negocios que ya existen pasan al plan equivalente, sin perder plazas.
+- **5.15 — Cobro con el proveedor (D-fase5-1, D-fase5-3).** Espera a P5-3 (cuenta en modo de prueba) y a P5-D5. Dos funciones de Supabase (Edge Functions) en `supabase/functions/`: `billing-checkout` (con la sesión del dueño, crea la sesión de pago del proveedor para un `plan_prices.id`) y `billing-webhook` (comprueba la firma, guarda el evento en `private.billing_events` y llama a `private.apply_subscription_change`). Las claves, solo en los secretos de Supabase. Enciende el flag `billing_checkout` solo en staging. La librería del proveedor para Deno necesita el OK en el prompt.
+- **5.16 — Portal de facturación y facturas.** Espera al 5.15. "Gestionar mi suscripción" (portal del proveedor) y lista de facturas, solo en la web.
+- **5.17 — Datos de un negocio cancelado.** Espera a P5-D7 y es **crítico** (borra datos). Lo que decida el propietario: plazo de conservación, aviso al dueño antes de borrar y borrado del negocio entero con la lógica de `delete_my_account` (4.3b).
+- **Cobros del coach a sus clientes:** no está en esta fase si el propietario acepta la recomendación de P5-D8 (pasa a la Fase 6).
+
+---
+
+### Tareas del propietario
+
+Pasos manuales y decisiones que los agentes no pueden hacer (D-fase5-1). Las decisiones P5-Dx, con la recomendación de Claude, están en `docs/cambios/fase-5-diseno.md`.
+
+| Tarea | Pasos exactos | Desbloquea |
+|---|---|---|
+| **P5-1 · Hablar de precios con los pilotos** | Con los 3–5 coaches de P4-12, la pregunta 11 de D-070: cuántos clientes llevan, cuánto pagan hoy por su herramienta y qué pagarían. Apuntar las respuestas en un archivo de `docs/cambios/`. | P5-D1 a P5-D4 con datos |
+| **P5-2 · Asesor fiscal** | Con el asesor: alta en el IVA de ventas a otros países de la UE (OSS) o dejarlo en manos del proveedor, facturas, y si los precios se enseñan con o sin IVA (P5-D4). | P5-D4 y P5-D5 |
+| **P5-3 · Cuenta del proveedor de pagos** | Seguir `docs/referencia/guia-pagos.md` (5.11) en **modo de prueba**: crear la cuenta, productos y precios, portal y webhook; guardar la clave secreta de prueba y el secreto del webhook en los secretos de Supabase de staging (`supabase secrets set`), nunca en el repositorio. Avisar a un agente con el nombre de cada secreto (no su valor). | 5.15 y 5.16 |
+| **P5-4 · Abogado** | Darle `docs/referencia/legal-v3/` (5.10). Con sus cambios, un agente los pasa a la app y sube la versión de los términos (D-060). | Cobrar al primer coach; la IA más adelante |
+| **P5-5 · Supabase de staging y de producción** | Si el 5.12 no pudo: `supabase link --project-ref udlqahiitcjsnldypqal`, `supabase db push --remote` y `supabase test db`. Antes de cobrar al primer coach: aplicar tú mismo las migraciones en producción y comprobar que `pg_cron` está activo allí (Database → Extensions). | Funciones de la Fase 5 en staging; cobrar de verdad |
+| **P5-6 · Cuenta de pago de Gemini** | Para la fase de nutrición, no para esta: crear la clave de la API de pago de Google AI y comprobar en sus condiciones que en ese nivel no usa los datos para entrenar (D-ideas-1). Guardarla solo en los secretos de Supabase. | Diseño de la fase de nutrición e IA |
+| **P5-7 · Pasar a cobrar de verdad** | Cuando 5.15 funcione en staging y el abogado haya aprobado los textos: activar la cuenta real del proveedor, crear los precios reales, poner las claves reales en los secretos de **producción** (solo tú) y encender `billing_checkout`. | Primer cobro |
+| **P5-8 · Prueba completa** | Al cerrar la fase, como coach y como cliente, en la web y en Android: crear un código de prueba, entrar con él, caducarlo, ver la pantalla de cierre, pasar a cliente con el código normal, ver "Plan y facturación" y comprobar que la app del móvil no enseña precios. Lista de cambios para un lote de arreglos. | Cierre de la fase |

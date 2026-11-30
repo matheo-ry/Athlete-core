@@ -5,9 +5,7 @@ type UrlHandler = (event: { url: string }) => void;
 const mocks = vi.hoisted(() => ({
   native: false,
   urlHandler: null as UrlHandler | null,
-  launchUrl: undefined as string | undefined,
   addListener: vi.fn(),
-  getLaunchUrl: vi.fn(),
   warn: vi.fn(),
 }));
 
@@ -15,13 +13,13 @@ vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: () => mocks.native },
 }));
 vi.mock('@capacitor/app', () => ({
-  App: { addListener: mocks.addListener, getLaunchUrl: mocks.getLaunchUrl },
+  App: { addListener: mocks.addListener },
 }));
 vi.mock('../lib', () => ({
   logger: { warn: mocks.warn, error: vi.fn(), info: vi.fn() },
 }));
 
-const { appJoinLink, appLinkPath, isMobileBrowser, listenToAppLinks } = await import('./app-links');
+const { appJoinLink, appLinkPath, canOfferAppLink, listenToAppLinks } = await import('./app-links');
 
 const PUBLIC = 'https://app.example.test';
 const ANDROID_UA =
@@ -34,14 +32,10 @@ const DESKTOP_UA =
 beforeEach(() => {
   mocks.native = false;
   mocks.urlHandler = null;
-  mocks.launchUrl = undefined;
   mocks.addListener.mockImplementation((_event: string, handler: UrlHandler) => {
     mocks.urlHandler = handler;
     return Promise.resolve({ remove: vi.fn() });
   });
-  mocks.getLaunchUrl.mockImplementation(() =>
-    Promise.resolve(mocks.launchUrl === undefined ? undefined : { url: mocks.launchUrl }),
-  );
 });
 
 afterEach(() => {
@@ -57,6 +51,11 @@ describe('appLinkPath (D-fase4-16)', () => {
     expect(appLinkPath('athletecore://join/?code=ironlab1', null)).toBe('/join?code=IRONLAB1');
   });
 
+  it('no depende de cómo parta la URL el WebView: lee el texto del enlace', () => {
+    expect(appLinkPath('athletecore://join?code=IRONLAB1#x', null)).toBe('/join?code=IRONLAB1');
+    expect(appLinkPath('ATHLETECORE://join?code=IRONLAB1', null)).toBe('/join?code=IRONLAB1');
+  });
+
   it('acepta https con el host de VITE_PUBLIC_APP_URL (para el 4.13)', () => {
     expect(appLinkPath('https://app.example.test/join?code=NORTE001', PUBLIC)).toBe(
       '/join?code=NORTE001',
@@ -69,6 +68,8 @@ describe('appLinkPath (D-fase4-16)', () => {
     'athletecore://join?code=IRON%20LAB',
     'athletecore://join?code=IRONLAB1%3Cscript%3E',
     'athletecore://join?code=AB',
+    'athletecore://join/../coach?code=IRONLAB1',
+    'athletecore:///join?code=IRONLAB1x9',
     'javascript:alert(1)//athletecore://join?code=IRONLAB1',
     'https://evil.example.test/join?code=IRONLAB1',
     'http://app.example.test/join?code=IRONLAB1',
@@ -88,7 +89,6 @@ describe('listenToAppLinks', () => {
     const navigate = vi.fn();
     listenToAppLinks(navigate)();
     expect(mocks.addListener).not.toHaveBeenCalled();
-    expect(mocks.getLaunchUrl).not.toHaveBeenCalled();
   });
 
   it('en la app lleva el enlace permitido a su pantalla', async () => {
@@ -113,28 +113,36 @@ describe('listenToAppLinks', () => {
     expect(mocks.warn).toHaveBeenCalledWith('App link ignored', { scheme: 'athletecore' });
   });
 
-  it('el enlace que abrió la app cerrada también lleva a su pantalla', async () => {
+  it('el enlace que abrió la app cerrada (evento guardado por Android) navega una sola vez', async () => {
     mocks.native = true;
-    mocks.launchUrl = 'athletecore://join?code=NORTE001';
+    // Como Capacitor: el appUrlOpen del arranque se entrega al primer listener.
+    mocks.addListener.mockImplementation((_event: string, handler: UrlHandler) => {
+      handler({ url: 'athletecore://join?code=NORTE001' });
+      return Promise.resolve({ remove: vi.fn() });
+    });
     const navigate = vi.fn();
     listenToAppLinks(navigate);
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/join?code=NORTE001'));
+    expect(navigate).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('isMobileBrowser', () => {
-  it('sí con el navegador de Android o de iPhone', () => {
-    expect(isMobileBrowser(ANDROID_UA)).toBe(true);
-    expect(isMobileBrowser(IPHONE_UA)).toBe(true);
+describe('canOfferAppLink', () => {
+  it('sí con el navegador de Android', () => {
+    expect(canOfferAppLink(ANDROID_UA)).toBe(true);
+  });
+
+  it('no en iPhone mientras no haya app de iOS con el esquema (D-4.7-1)', () => {
+    expect(canOfferAppLink(IPHONE_UA)).toBe(false);
   });
 
   it('no en el ordenador', () => {
-    expect(isMobileBrowser(DESKTOP_UA)).toBe(false);
+    expect(canOfferAppLink(DESKTOP_UA)).toBe(false);
   });
 
   it('no dentro de la app instalada', () => {
     mocks.native = true;
-    expect(isMobileBrowser(ANDROID_UA)).toBe(false);
+    expect(canOfferAppLink(ANDROID_UA)).toBe(false);
   });
 });
 

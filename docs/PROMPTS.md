@@ -2807,10 +2807,10 @@ El diseño y sus decisiones están en `docs/cambios/fase-4-diseno.md` (D-fase4-1
 | | 4.4a | Pantallas: dejar a un coach y borrar datos para siempre | `feat/dejar-y-borrar-cliente` | Claude | Sí (e2e) | `clients`, `src/app`, `src/core/tenancy`, `src/core/i18n/locales`, `e2e/` · hecho (#118) | **Sí**, OK en D-fase4-1 |
 | | 4.4b | Pantallas: borrar mi cuenta y descargar mis datos | `feat/borrar-cuenta-y-exportar` | Claude | Sí (e2e) | `src/app`, `src/core/auth`, `src/core/i18n/locales`, `e2e/` · hecho (#119) | **Sí**, OK en D-fase4-1 |
 | 3. Móvil | 4.5a | Proyecto de iOS y su compilación en la nube | `feat/app-ios` | Claude | No | `ios/`, `capacitor.config.ts`, `package.json`, `.github/workflows/ios.yml`, `docs/referencia/` · hecho (#121) | No |
-| | 4.5b | Subir a TestFlight desde GitHub | `feat/ios-testflight` | Claude | No | `.github/workflows/ios-testflight.yml`, `ios/` (opciones de exportación), `docs/referencia/` | No |
+| | 4.5b | Subir a TestFlight desde GitHub | `feat/ios-testflight` | Claude | No | `.github/workflows/ios-testflight.yml`, `ios/` (opciones de exportación), `docs/referencia/` · hecho (#124) | No |
 | | 4.6 | Android para Google Play (AAB firmado) | `feat/android-play` | Claude | No | `android/`, `scripts/`, `package.json`, `.gitignore`, `docs/referencia/` · hecho (#117) | No |
 | | 4.7 | Enlaces que abren la app | `feat/enlaces-a-la-app` | Claude | No | `src/core/native`, `src/app` (raíz y `/join`), `src/core/i18n/locales`, `android/`, `ios/`, `docs/referencia/` · hecho (#126) | No |
-| 4. Legal y tiendas | 4.8 | Textos legales v2 y página "Borrar tu cuenta" | `feat/legal-v2` | Claude | No | `src/app/public`, `src/app/router.tsx`, `src/core/i18n/locales`, `src/core/config`, `.env.example`, `docs/referencia/` | No |
+| 4. Legal y tiendas | 4.8 | Textos legales v2 y página "Borrar tu cuenta" | `feat/legal-v2` | Claude | No | `src/app/public`, `src/app/router.tsx`, `src/core/i18n/locales`, `src/core/config`, `.env.example`, `docs/referencia/` · hecho (#122) | No |
 | | 4.9 | Fichas de tienda, formularios de privacidad y guía de pilotos | `docs/tiendas-y-pilotos` | Claude | No | `docs/referencia/` · hecho (#115) | No |
 | 5. Cierre | 4.10 | Staging: migraciones de la Fase 4 | `docs/staging-fase-4` | Claude | No (staging) | Solo `docs/cambios/` · hecho (#128) | **Sí**, OK en D-fase4-1 |
 | | 4.11 | Resumen de la Fase 4 | `docs/resumen-fase-4` | Claude | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §8 | No |

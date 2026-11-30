@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 
 import { LanguageSwitcher } from '@/core/i18n';
@@ -8,6 +8,7 @@ import { isTenantInactive, useActiveTenantStatus, useTenancy } from '@/core/tena
 
 import { BottomNav } from '../BottomNav';
 import { BrandMark } from '../BrandMark';
+import { PlatformBrand } from '../PlatformBrand';
 import { ShellNavLink } from '../ShellNavLink';
 import { TenantPausedScreen } from '../TenantPausedScreen';
 import { useActiveModules } from '../useActiveModules';
@@ -62,14 +63,22 @@ export function CoachLayout() {
               className="bg-accent-soft mb-5 rounded-xl px-3 py-2.5 text-sm"
               data-testid="past-due-banner"
             >
-              {t('app.billing.pastDueBanner')}{' '}
-              <Link to="/coach/billing" className="font-semibold underline">
-                {t('app.billing.title')}
-              </Link>
+              <Trans
+                i18nKey="app.billing.pastDueBanner"
+                components={{
+                  link: (
+                    <Link
+                      to="/coach/billing"
+                      className="focus-ring inline-flex min-h-11 items-center font-semibold underline"
+                    />
+                  ),
+                }}
+              />
             </p>
           ) : null}
           <ClientProfileTabsProvider tabs={tabs}>
             <div key={pathname} className="animate-rise">
+              {inactive && !isOwner ? <PlatformBrand /> : null}
               {inactive && !isOwner && pathname !== '/coach/settings' ? (
                 <TenantPausedScreen accountPath="/coach/settings" />
               ) : (

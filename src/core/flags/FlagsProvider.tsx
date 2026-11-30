@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { useActiveTrial, useTenancy } from '../tenancy';
+import { useTenancy, useTenantAccess } from '../tenancy';
 import { createSupabaseFlagsSource } from './api/supabase-flags-source';
 import { flagsFor } from './feature-flags';
 import { FlagsContext } from './flags-context';
@@ -27,10 +27,11 @@ export function FlagsProvider({ children, source }: FlagsProviderProps) {
   const { tenant } = useTenancy();
   const [flagsSource] = useState(() => source ?? createSupabaseFlagsSource());
   const tenantId = tenant?.id ?? null;
-  // Con la prueba gratuita terminada, la base de datos no devuelve flags (is_member).
-  // Va en la clave: al pasar a cliente con el código, la consulta es otra y se
-  // vuelve a pedir, en vez de quedarse con la lista vacía (D-5.8-6).
-  const access = useActiveTrial().kind === 'ended' ? 'trial-ended' : 'member';
+  // Con la prueba terminada o el negocio en pausa, la base de datos no devuelve
+  // flags (is_member). Va en la clave: al volver a tener acceso (pasar a cliente,
+  // el negocio vuelve a 'active'), la consulta es otra y se vuelve a pedir, en vez
+  // de quedarse con la lista vacía (D-5.8-6, D-5.9-6).
+  const access = useTenantAccess();
 
   const query = useQuery({
     queryKey: ['flags', tenantId, access],

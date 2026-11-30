@@ -605,7 +605,7 @@
       "changePlan": "Change plan",
       "comingSoon": "Coming soon",
       "checkoutPending": "Coming soon: payments aren’t connected yet.",
-      "pastDueBanner": "A payment is pending. Everything keeps working; check it in",
+      "pastDueBanner": "A payment is pending. Everything keeps working; check it in <link>Plan and billing</link>.",
       "notice": {
         "past_due": "A payment is pending. Everything keeps working while it’s resolved.",
         "suspended": "Your account is paused: your clients and staff can’t get in. You can still download your data or delete your account in Settings.",

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 
-import { DEFAULT_BRAND, useBrandPreview } from '@/core/branding';
 import { useTenancy } from '@/core/tenancy';
 import { buttonClassName } from '@/core/ui';
 
+import { PlatformBrand } from './PlatformBrand';
 import { InviteCodeForm } from './public/InviteCodeForm';
 import { SignOutButton } from './SignOutButton';
 
@@ -20,11 +20,11 @@ export function TenantPausedScreen({ accountPath }: { accountPath: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { tenant } = useTenancy();
-  // La marca del coach no: su cuenta está en pausa.
-  useBrandPreview(DEFAULT_BRAND);
 
   return (
     <section className="flex flex-col gap-5" data-testid="tenant-paused">
+      {/* La marca del coach no: su cuenta está en pausa. */}
+      <PlatformBrand />
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl leading-[1.08] font-semibold md:text-4xl">
           {t('app.paused.title', { coach: tenant?.name ?? '' })}

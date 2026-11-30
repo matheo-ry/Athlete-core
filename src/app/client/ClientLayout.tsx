@@ -11,6 +11,7 @@ import { TrialClosingScreen } from '@/modules';
 
 import { BottomNav } from '../BottomNav';
 import { BrandMark } from '../BrandMark';
+import { PlatformBrand } from '../PlatformBrand';
 import { TenantPausedScreen } from '../TenantPausedScreen';
 import { useShellNav, useTrialEndedNav } from '../useShellNav';
 import { HealthConsentDialog } from './HealthConsentDialog';
@@ -40,6 +41,8 @@ export function ClientLayout() {
   if (paused) {
     return (
       <HealthConsentPromptProvider>
+        {/* También en su perfil: nada lleva la marca del coach en pausa. */}
+        <PlatformBrand />
         <div className="flex flex-1 flex-col">
           <header className="flex items-center gap-2 px-5 pt-4">
             <BrandMark />

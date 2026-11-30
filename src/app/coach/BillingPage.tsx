@@ -26,7 +26,8 @@ export function BillingPage() {
   return (
     <section className="flex max-w-3xl flex-col gap-5">
       <PageHeader title={t('app.billing.title')} description={t('app.billing.description')} />
-      <TenantStatusNotice status={status} />
+      {/* Solo el dueño: el staff no ve nada de pagos (D-fase5-8). */}
+      {role === 'owner' ? <TenantStatusNotice status={status} /> : null}
       {role !== 'owner' ? <p className="text-muted">{t('app.billing.ownerOnly')}</p> : null}
       {role === 'owner' && overview.isPending ? <Spinner /> : null}
       {role === 'owner' && overview.isError ? (

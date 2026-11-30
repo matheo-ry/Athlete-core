@@ -44,6 +44,8 @@ export { trialStatus } from './trial-status';
 export type { TrialStatus } from './trial-status';
 export { useActiveTrial } from './useActiveTrial';
 export { useActiveTenantStatus } from './useActiveTenantStatus';
+export { useTenantAccess } from './useTenantAccess';
+export type { TenantAccess } from './useTenantAccess';
 export { TENANT_STATUSES, isTenantInactive } from './membership';
 export type { TenantStatus } from './membership';
 export {

@@ -2,10 +2,15 @@ import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BillingOverview } from '@/core/billing';
+import type { FlagsSource } from '@/core/flags';
+import { MEMBERSHIPS_QUERY_KEY } from '@/core/tenancy';
 import type { Membership, TenantStatus } from '@/core/tenancy';
 import { createFakeAuthService } from '@/test/fake-auth-service';
+import { PRODUCT_FEATURES } from '@/test/fake-flags-source';
 import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
 import { renderApp } from '@/test/render-app';
+
+const brandPrimary = () => document.documentElement.style.getPropertyValue('--brand-primary');
 
 const api = vi.hoisted(() => ({
   fetchBillingOverview: vi.fn<(tenantId: string) => Promise<BillingOverview>>(),
@@ -119,8 +124,16 @@ describe('"Plan y facturación" (PR 5.9)', () => {
     expect(router.state.location.pathname).toBe('/coach/billing');
   });
 
-  it('suspendido, el staff ve que la cuenta está en pausa', async () => {
-    await renderAs('coach@example.test', space('staff', 'suspended'), '/coach');
+  it('por encima del límite, lo dice sin dar de baja a nadie (D-fase5-10)', async () => {
+    api.fetchBillingOverview.mockResolvedValue({ ...OVERVIEW, seats: { used: 4, max: 3 } });
+    await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing');
+
+    expect(await screen.findByText(/You have 1 client more than your plan allows/)).toBeVisible();
+    expect(screen.getByText('4 of 3 spots used')).toBeVisible();
+  });
+
+  it('suspendido, el staff ve que la cuenta está en pausa y no se pide la facturación', async () => {
+    await renderAs('coach@example.test', space('staff', 'suspended'), '/coach/billing');
 
     expect(
       await screen.findByRole('heading', { name: 'Iron Lab has their account paused' }),
@@ -140,6 +153,58 @@ describe('lo que ve el cliente según el estado del negocio (PR 5.9)', () => {
     expect(screen.getByRole('link', { name: /Create my business|create/i })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeVisible();
     expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('en pausa, ni la pantalla ni el perfil llevan la marca del coach, y no se ofrece dar permiso', async () => {
+    const { router } = await renderAs(
+      'client@example.test',
+      space('client', 'suspended'),
+      '/client',
+    );
+    await screen.findByRole('heading', { name: 'Iron Lab has their account paused' });
+    // Iron Lab es #DC2626; la plataforma, #2563eb.
+    expect(brandPrimary()).toBe('#2563eb');
+
+    await router.navigate('/client/profile');
+    expect(await screen.findByRole('button', { name: 'Sign out' })).toBeVisible();
+    expect(brandPrimary()).toBe('#2563eb');
+    expect(screen.queryByRole('button', { name: /Give permission/ })).toBeNull();
+  });
+
+  it('cuando el negocio vuelve a estar al día, vuelven los módulos y no pide otra vez el consentimiento (D-5.9-6)', async () => {
+    let status: TenantStatus = 'suspended';
+    const auth = createFakeAuthService({ signedInAs: 'client@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+      memberships: { 'client@example.test': [space('client', 'active')] },
+    });
+    const listMemberships = tenancy.listMemberships.bind(tenancy);
+    tenancy.listMemberships = async (userId) =>
+      (await listMemberships(userId)).map((item) => ({ ...item, tenantStatus: status }));
+    // Como la base de datos: con el negocio en pausa, ni flags ni consentimiento (is_member).
+    const readConsent = tenancy.getHealthConsent.bind(tenancy);
+    tenancy.getHealthConsent = (tenantId, userId) =>
+      status === 'suspended' ? Promise.resolve({ status: 'none' }) : readConsent(tenantId, userId);
+    const flags: FlagsSource = {
+      listEnabledFeatures: () =>
+        Promise.resolve(status === 'suspended' ? [] : [...PRODUCT_FEATURES].sort()),
+    };
+    // Como en la app: lo cargado vale 30 s (con 0 se volvería a pedir solo).
+    const { queryClient } = await renderApp('/client', {
+      auth,
+      tenancy,
+      flags,
+      staleTime: 30_000,
+    });
+    await screen.findByRole('heading', { name: 'Iron Lab has their account paused' });
+
+    // El negocio paga: my_spaces lo dice la próxima vez que se pide.
+    status = 'active';
+    await queryClient.invalidateQueries({ queryKey: MEMBERSHIPS_QUERY_KEY });
+
+    expect(await screen.findByRole('link', { name: 'Training' })).toBeVisible();
+    expect(screen.queryByTestId('tenant-paused')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Your health data' })).toBeNull();
   });
 
   it('con pago pendiente, el cliente no ve ningún aviso', async () => {

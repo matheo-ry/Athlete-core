@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { chooseSpace, signIn, signOut } from './helpers';
-import { setTenantStatus } from './local-sql';
+import { runLocalSql, setTenantStatus } from './local-sql';
 import { E2E_PASSWORD, createJoinedClient, createTestBusiness } from './supabase-helpers';
 
 // "Plan y facturación" y el estado del negocio (PR 5.9), contra Supabase local.
@@ -31,6 +31,11 @@ test('suspendido: el cliente ve la cuenta en pausa y la coach llega a "Plan y fa
 }) => {
   const business = await createTestBusiness('E2E Pausa');
   const client = await createJoinedClient(business.code);
+  // Una marca propia (rojo), para comprobar que la pantalla de pausa no la usa.
+  runLocalSql(
+    `update public.tenants set branding = jsonb_set(branding, '{colors,primary}', '"#DC2626"')
+     where id = '${business.tenantId}'`,
+  );
   setTenantStatus(business.tenantId, 'suspended');
 
   await signIn(page, client, '/login', E2E_PASSWORD);

@@ -61,7 +61,7 @@ export async function renderApp(initialPath = '/', options: RenderAppOptions = {
     </AppProviders>,
   );
 
-  return { ...view, router, auth, user: userEvent.setup() };
+  return { ...view, router, auth, queryClient, user: userEvent.setup() };
 }
 
 /** Atajo: la app con la sesión abierta de una cuenta de `fake-auth-service.ts`. */

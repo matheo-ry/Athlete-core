@@ -1,7 +1,7 @@
 # ESTADO DEL PROYECTO
 
 **Última actualización:** 2026-11-30
-**Fase actual:** 5 — Planes y pagos (`docs/PROMPTS.md` §9, `docs/cambios/fase-5-diseno.md`, D-fase5-1 a 17). Fusionado todo lo que no esperaba al propietario (5.1 a 5.4 y 5.6 a 5.11). No hechos: 5.5 y 5.12, sin el OK de P5-D9 y P5-D10. Bloqueados: 5.14 a 5.17. Las Fases 0 a 3 están terminadas; de la Fase 4 solo quedan los bloqueados (4.12 y 4.13) y las tareas del propietario.
+**Fase actual:** 5 — Planes y pagos (`docs/PROMPTS.md` §9, `docs/cambios/fase-5-diseno.md`, D-fase5-1 a 17). Fusionado todo lo que no esperaba al propietario (5.1 a 5.4 y 5.6 a 5.11). No hechos: 5.5 (sin el OK de P5-D9 y P5-D10) y 5.12 (sin el OK de P5-D9). Bloqueados: 5.14 a 5.17. Las Fases 0 a 3 están terminadas; de la Fase 4 solo quedan los bloqueados (4.12 y 4.13) y las tareas del propietario.
 
 Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade su archivo en `docs/cambios/`, y un solo PR de Claude lo resume aquí y en `CONTEXTO.md` al cerrar cada lote. Una tarea está hecha si su archivo está en `main`. Lo anterior al 2026-11-18 está completo aquí.
 
@@ -14,7 +14,7 @@ Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade 
 Ninguna tarea de agentes está lista para lanzar: todo espera al propietario.
 
 1. **Decisiones de la Fase 5** (`docs/cambios/fase-5-diseno.md`):
-   - **P5-D9 y P5-D10** (OK escrito del borrado automático y de `pg_cron`): desbloquean el **5.5**, que es lo primero después, y el **5.12**. Sin el 5.5, una prueba caducada no se borra nunca y `purge_at` es null: **no usar códigos de prueba con pilotos reales hasta que exista**.
+   - **P5-D9 y P5-D10** (OK escrito del borrado automático y de `pg_cron`): desbloquean el **5.5**, que es lo primero después; el **5.12** solo necesita P5-D9. Sin el 5.5, una prueba caducada no se borra nunca y `purge_at` es null: **no usar códigos de prueba con pilotos reales hasta que exista**.
    - P5-D1 a P5-D4 (tramos, precios, plan gratis, monedas e IVA) → 5.14. P5-D5 (proveedor) y P5-3 (cuenta en modo de prueba) → 5.15 y 5.16. P5-D7 → 5.17. P5-D6 y P5-D8 confirman lo propuesto.
 2. **Staging** (P4-4 y P5-5): aplicar las migraciones 23 a 31 (las cuatro de `docs/cambios/4.10-staging-fase-4.md`, la 27 de #132 y las 28 a 31 de la Fase 5) y pasar los tests (28 archivos). Los agentes no pueden hacer `supabase link`. Hasta entonces, en staging fallan dejar, borrar y exportar, y no existe nada de la Fase 5.
 3. **Tareas del propietario de la Fase 5** (PROMPTS §9): P5-1 (precios con los pilotos), P5-2 (asesor fiscal), P5-3 (cuenta de pagos de prueba, con `docs/referencia/guia-pagos.md`), P5-4 (abogado, con `docs/referencia/legal-v3/`), P5-8 (prueba completa al cerrar).
@@ -227,7 +227,7 @@ Diseñada en `docs/PROMPTS.md` §9 y `docs/cambios/fase-5-diseno.md` (#127, D-fa
 - [x] 5.10 — Borradores legales v3 para el abogado (#141, D-5.10-1 a 3). Revisarlos es P5-4.
 - [x] 5.11 — Guía del proveedor de pagos en modo de prueba (#143, D-5.11-1 a 5). Seguirla es P5-3.
 - [ ] 5.12 — Staging: migraciones de la Fase 5. **No hecho:** espera P5-D9, y los agentes no pueden enlazar la CLI; queda P5-5 (con P4-4).
-- [x] 5.13 — Este resumen
+- [ ] 5.13 — Este resumen (#147)
 - [ ] 5.14 — Precios reales: espera P5-D1 a P5-D4
 - [ ] 5.15 — Cobro con el proveedor: espera P5-3 y P5-D5
 - [ ] 5.16 — Portal de facturación y facturas: espera el 5.15
@@ -343,7 +343,7 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
 
-- 2026-11-30 — Resumen de la Fase 5 (5.13, `docs/cambios/5.13-resumen-fase-5.md`): fusionados 5.1 (#137), 5.2 (#139), 5.3 (#138), 5.4 (#142), 5.6 (#140), 5.7 (#144), 5.8 (#145), 5.9 (#146), 5.10 (#141) y 5.11 (#143), con las migraciones 28 a 31; 5.5 y 5.12 sin hacer (P5-D9 y P5-D10); 5.14 a 5.17, bloqueados. Remate de iOS del 4.7 (#134) y arreglo del test de fechas (#135).
+- 2026-11-30 — Resumen de la Fase 5 (5.13, `docs/cambios/5.13-resumen-fase-5.md`): fusionados 5.1 (#137), 5.2 (#139), 5.3 (#138), 5.4 (#142), 5.6 (#140), 5.7 (#144), 5.8 (#145), 5.9 (#146), 5.10 (#141) y 5.11 (#143), con las migraciones 28 a 31; 5.5 sin hacer (P5-D9 y P5-D10) y 5.12 (P5-D9); 5.14 a 5.17, bloqueados. Remate de iOS del 4.7 (#134) y arreglo del test de fechas (#135).
 - 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.1 a 4.10 y los arreglos de la revisión (#130, #131 y #132, este con la migración 27); 4.12 y 4.13, bloqueados; staging sin aplicar (P4-4). Diseño de la Fase 5 (#127) y CI más barato: los cambios solo de documentación se saltan la base de datos y los e2e (#123, `docs/cambios/ci-ahorrar-minutos.md`).
 - 2026-11-29 — Diseño de la Fase 4 (#112). PR 3.10b (#110) y 3.19 (#111) fusionados: la Fase 3 queda cerrada.
 

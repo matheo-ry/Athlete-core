@@ -21,8 +21,8 @@
 
 ## Dónde estamos
 
-- **Fase actual:** 5 — Planes y pagos. Hecho todo lo que no esperaba al propietario: 5.1 a 5.4 y 5.6 a 5.11 (#137 a #146). **No hechos:** 5.5 (borrado automático de pruebas) y 5.12 (staging), sin el OK de P5-D9 y P5-D10. **Bloqueados:** 5.14 a 5.17 (P5-x). Las Fases 1 a 4 están cerradas en lo que podían hacer los agentes; el remate de iOS del 4.7 entró en #134.
-- **Siguiente tarea:** ninguna de agentes lista para lanzar. Espera al propietario: P5-D9 y P5-D10 (desbloquean el 5.5 y el 5.12), P5-1 a P5-4 y P5-D1 a P5-D5 (5.14 y 5.15). Con el OK, el 5.5 es lo primero.
+- **Fase actual:** 5 — Planes y pagos. Hecho todo lo que no esperaba al propietario: 5.1 a 5.4 y 5.6 a 5.11 (#137 a #146). **No hechos:** 5.5 (borrado automático de pruebas, sin el OK de P5-D9 y P5-D10) y 5.12 (staging, sin el OK de P5-D9). **Bloqueados:** 5.14 a 5.17 (P5-x). Las Fases 1 a 4 están cerradas en lo que podían hacer los agentes; el remate de iOS del 4.7 entró en #134.
+- **Siguiente tarea:** ninguna de agentes lista para lanzar. Espera al propietario: P5-D9 y P5-D10 (desbloquean el 5.5; el 5.12 solo necesita P5-D9), P5-1 a P5-4 y P5-D1 a P5-D5 (5.14 y 5.15). Con el OK, el 5.5 es lo primero.
 - **Del propietario, lo primero:** **staging** (P4-4 y P5-5: migraciones 23 a 31; los agentes no pueden enlazar la CLI), P4-9 (identificador), las cuentas de Google Play y Apple (P4-5, P4-6) y las decisiones P5-D de `docs/cambios/fase-5-diseno.md`.
 
 ## Cómo es la Fase 5 (D-fase5-1 a 17)

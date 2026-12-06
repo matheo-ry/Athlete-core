@@ -21,6 +21,7 @@ vi.mock('@/core/branding', async (importOriginal) => ({
 const tenancyMock = vi.hoisted(() => ({ achievementsEnabled: true }));
 vi.mock('@/core/tenancy', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  useSharingSettings: () => ({ data: { friendPassEnabled: false, instagramHandle: null } }),
   useTenantSettings: () => ({
     intensityScale: 'rir',
     achievementsEnabled: tenancyMock.achievementsEnabled,

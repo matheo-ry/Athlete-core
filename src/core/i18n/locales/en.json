@@ -411,6 +411,22 @@
         "save": "Save contact",
         "saving": "Saving…",
         "saved": "Contact saved."
+      },
+      "sharing": {
+        "title": "Sharing",
+        "friendPassLabel": "Let clients invite a friend",
+        "friendPassHint": "Each client can give one friend a 7-day free trial, at most once every 30 days. Friends do not take up a spot while they try.",
+        "friendPassSaved": "Saved.",
+        "invitedTitle": "Who invited whom",
+        "invitedEmpty": "Nobody has joined with an invite yet.",
+        "invitedRow": "{{guest}} joined with the invite from {{host}}",
+        "unknownPerson": "Someone",
+        "handleLabel": "Instagram username",
+        "handleHint": "Shown on the cards your clients share. Letters, numbers, dots and underscores. Leave it empty to hide it.",
+        "handleInvalid": "Use only letters, numbers, dots and underscores (up to 30 characters).",
+        "handleSave": "Save username",
+        "handleSaving": "Saving…",
+        "handleSaved": "Username saved."
       }
     },
     "clientProfile": {
@@ -655,6 +671,61 @@
       "title": "{{coach}} has their account paused",
       "description": "You can’t get in right now. You can join another coach with their code, create your own business or sign out.",
       "account": "My account and my data"
+    },
+    "friendPass": {
+      "title": "Invite a friend",
+      "description": "Give a friend 7 days to try {{coach}} for free. Your invite works once.",
+      "create": "Create invite",
+      "creating": "Creating…",
+      "yourCode": "Your invite code",
+      "copy": "Copy code",
+      "copied": "Code copied",
+      "share": "Share link",
+      "shared": "Invite shared",
+      "shareMessage": "Come and try {{coach}} for 7 days",
+      "nextAvailable": "You can invite another friend on {{date}}.",
+      "errors": {
+        "not_allowed": "You cannot invite friends right now.",
+        "disabled": "Your coach has turned friend invites off.",
+        "already_active": "You already have an invite.",
+        "limit_reached": "You can bring one friend every 30 days."
+      }
+    },
+    "referrals": {
+      "title": "Invite another coach",
+      "description": "Share your code. When a coach you invite starts paying, you earn 20% of what they pay during their first 12 months, as credit on your invoices. It is never paid out as cash.",
+      "codeLabel": "Your code",
+      "noCode": "Your code appears once your plan is paid.",
+      "copy": "Copy code",
+      "copied": "Code copied",
+      "invited_one": "{{count}} business joined with your code",
+      "invited_other": "{{count}} businesses joined with your code",
+      "creditTitle": "Credit",
+      "creditEmpty": "No credit yet.",
+      "creditOnWeb": "Your credit and movements are shown on the web.",
+      "reason": {
+        "referral_payment": "Payment from an invited business",
+        "referral_refund": "Refund from an invited business",
+        "referral_dispute": "Dispute from an invited business"
+      },
+      "claimTitle": "Another coach’s code",
+      "claimHint": "Did another coach invite you? Enter their code before your first payment.",
+      "claimLabel": "Code",
+      "claimApply": "Apply code",
+      "claimApplying": "Applying…",
+      "claimedTitle": "You joined with another coach’s code.",
+      "claim": {
+        "claimed": "Code applied.",
+        "rate_limited": "Too many attempts. Try again in a few minutes.",
+        "invalid_code": "That code does not exist.",
+        "self_referral": "You cannot use your own code.",
+        "inviter_is_member": "You cannot use the code of a business you belong to.",
+        "already_claimed": "You already applied a code.",
+        "not_new_coach": "Codes are only for coaches who are creating their first business.",
+        "window_expired": "The 30 days to apply a code have passed.",
+        "already_paid": "Codes must be applied before the first payment.",
+        "invalid_format": "Write the code the other coach gave you."
+      }
     }
   }
 }

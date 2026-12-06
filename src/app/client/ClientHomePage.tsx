@@ -7,6 +7,7 @@ import { useActiveTrial, useTenancy } from '@/core/tenancy';
 import { EmptyState, PageHeader } from '@/core/ui';
 
 import { useActiveModules } from '../useActiveModules';
+import { FriendPassCard } from './FriendPassCard';
 
 /** Retraso de entrada de cada bloque: la pantalla se va "montando" de arriba abajo. */
 function riseDelay(index: number): CSSProperties {
@@ -41,6 +42,7 @@ export function ClientHomePage() {
               })}
         </p>
       ) : null}
+      <FriendPassCard />
       {cards.length === 0 ? (
         // Sin módulos con tarjeta (o todos apagados por flag), la pantalla no queda en blanco.
         <EmptyState

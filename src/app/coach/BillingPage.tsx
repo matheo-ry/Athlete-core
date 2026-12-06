@@ -12,6 +12,7 @@ import { Card, ErrorState, PageHeader, Spinner } from '@/core/ui';
 import { BillingManage } from './BillingManage';
 import { BillingPlans } from './BillingPlans';
 import { planLabel } from './plan-label';
+import { ReferralSection } from './ReferralSection';
 
 /**
  * Ajustes del coach → "Plan y facturación" (PR 5.9): plan, plazas, estado y fin
@@ -55,6 +56,8 @@ export function BillingPage() {
       {overview.data !== undefined ? (
         <BillingContent overview={overview.data} onPlanUpdated={onPlanUpdated} />
       ) : null}
+      {/* Embajadores (PR 6.7): el dueño y con el flag `coach_referrals`; sin importes en el móvil. */}
+      {role === 'owner' ? <ReferralSection /> : null}
     </section>
   );
 }

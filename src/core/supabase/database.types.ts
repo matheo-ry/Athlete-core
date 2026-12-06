@@ -1226,6 +1226,7 @@ export type Database = {
       tenants: {
         Row: {
           branding: NonNullable<Json>;
+          canceled_at: string | null;
           config_version: number;
           contact_link: string | null;
           created_at: string;
@@ -1239,6 +1240,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           branding?: NonNullable<Json>;
+          canceled_at?: string | null;
           config_version?: number;
           contact_link?: string | null;
           created_at?: string;
@@ -1251,6 +1253,7 @@ export type Database = {
         };
         Update: {
           branding?: NonNullable<Json>;
+          canceled_at?: string | null;
           config_version?: number;
           contact_link?: string | null;
           created_at?: string;

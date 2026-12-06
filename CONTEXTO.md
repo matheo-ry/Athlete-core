@@ -14,50 +14,47 @@
 
 ## Cómo está montada
 
-- **Tecnología:** React + Vite + TypeScript, Tailwind, TanStack Query, Zod, i18next, Supabase (Postgres con RLS), Capacitor para móvil.
+- **Tecnología:** React + Vite + TypeScript, Tailwind, TanStack Query, Zod, i18next, Supabase (Postgres con RLS y funciones Edge), Capacitor para móvil.
 - **Carpetas:** `src/core/` (cimientos, zona protegida), `src/modules/<función>/` (una carpeta por función), `src/app/` (rutas y carcasas de coach y cliente).
 - **Seguridad:** toda tabla de negocio lleva `tenant_id` y RLS. Lo delicado (crear negocio, unirse con código, borrar) va por funciones de la base de datos; ocultar un botón no es seguridad.
 - **Git:** una tarea = una rama = un Pull Request. Commits en Conventional Commits, en español.
 
 ## Dónde estamos
 
-- **Fase actual:** 5 — Planes y pagos. Hecho todo lo que no esperaba al propietario: 5.1 a 5.4 y 5.6 a 5.11 (#137 a #146). **No hechos:** 5.5 (borrado automático de pruebas, sin el OK de P5-D9 y P5-D10) y 5.12 (staging, sin el OK de P5-D9). **Bloqueados:** 5.14 a 5.17 (P5-x). Las Fases 1 a 4 están cerradas en lo que podían hacer los agentes; el remate de iOS del 4.7 entró en #134.
-- **Siguiente tarea:** ninguna de agentes lista para lanzar. Espera al propietario: P5-D9 y P5-D10 (desbloquean el 5.5; el 5.12 solo necesita P5-D9), P5-1 a P5-4 y P5-D1 a P5-D5 (5.14 y 5.15). Con el OK, el 5.5 es lo primero.
-- **Del propietario, lo primero:** **staging** (P4-4 y P5-5: migraciones 23 a 31; los agentes no pueden enlazar la CLI), P4-9 (identificador), las cuentas de Google Play y Apple (P4-5, P4-6) y las decisiones P5-D de `docs/cambios/fase-5-diseno.md`.
+- **Fase 5 (planes y pagos): cerrada en lo que podían hacer los agentes.** Todo hecho salvo el **5.17** (borrar negocios cancelados a los 90 días): PR 159 **abierto** esperando el OK escrito del propietario. Sin cobrar todavía (D-fase5-1): el cobro con el proveedor existe (5.15, 5.16) pero sin cuentas ni claves.
+- **Fase 6 (crecimiento): hecho** lo que no tocaba pagos ni permisos: tarjetas de récords (6.1, 6.2), textos legales (6.3), guía de cobros del coach (6.4) y staging (6.12). **Abiertos, apilados y apagados, esperando el OK P6-3:** 6.5 (PR 163), 6.6 (164), 6.8 (165), 6.9 (168) y el 6.7 (166, pantallas, apilado sobre 6.5 y 6.6). **Bloqueados:** Modo Alumni 6.10, 6.11 y 6.15 (P6-2), 6.14 y 6.16 (cuenta del proveedor).
+- **Siguiente tarea:** ninguna de agentes lista para lanzar. Todo espera al propietario: `docs/PANEL-PROPIETARIO.md` (lista completa) y `docs/ESTADO.md`.
+- **Importante:** **no usar códigos de prueba con pilotos reales hasta encender el borrado de pruebas** en ese entorno (P6-4). El borrado nace apagado y el OK de P5-D9 solo cubre local y staging.
 
-## Cómo es la Fase 5 (D-fase5-1 a 17)
+## Cómo es lo nuevo (Fases 5 y 6)
 
-- **Sin cobrar todavía** (D-fase5-1): ni cuentas, ni claves, ni pagos reales. Precios del seed inventados, en céntimos (`plan_prices`, P5-D11 aprobado).
-- **Suscripción y estado del negocio:** todo cambio pasa por `private.apply_subscription_change`. Con el negocio suspendido o cancelado, el dueño va a "Plan y facturación" y sus clientes y staff ven "[Coach] tiene la cuenta en pausa" (D-fase5-9).
-- **"Plan y facturación"** (`/coach/billing`, solo el dueño): plan y plazas; los precios solo en la web, nunca en la app del móvil (D-fase5-5). "Cambiar de plan" desactivado hasta el 5.15 (flag `billing_checkout`).
-- **Pruebas gratuitas:** código de prueba de 7 a 10 días que no gasta plazas; el cliente en prueba ve un aviso y, al acabar, la pantalla de cierre con su resumen y proyecciones (siempre "estimación").
-- **Sin el 5.5, una prueba caducada no se borra nunca** y `purge_at` es null: no se promete ninguna fecha. **No usar códigos de prueba con pilotos reales hasta que exista el 5.5.**
-- **Documentos:** textos legales v3 para el abogado (`docs/referencia/legal-v3/`, P5-4) y guía de pagos en modo de prueba (`docs/referencia/guia-pagos.md`, P5-3).
+- **Decidido por delegación** (`docs/cambios/fase-5-decisiones-delegadas.md`): planes `free` 3, `starter` 15, `pro` 40, `studio` 100 y `max` 500 clientes; 19, 39, 79 y 199 € al mes (provisionales); solo EUR sin IVA; proveedor Stripe; se contrata solo en la web; negocio cancelado, 90 días. **El propietario lo revisa al final de la Fase 6.**
+- **Estado del negocio:** todo cambio pasa por `private.apply_subscription_change`. Suspendido o cancelado: el dueño va a "Plan y facturación" y sus clientes ven "[Coach] tiene la cuenta en pausa". Precios solo en la web, nunca en el móvil (D-fase5-5).
+- **Cobro (5.15, 5.16):** funciones Edge `billing-checkout`, `billing-webhook`, `billing-portal` y `billing-invoices`. El plan solo cambia con el aviso del proveedor. Flag `billing_checkout` apagado.
+- **Pruebas gratuitas:** código de 7 a 10 días que no gasta plaza. El borrado automático de las caducadas (5.5) **nace apagado en cada base de datos** (D-5.5-1); sin él, `purge_at` es null.
+- **Tarjetas de récords (6.1, 6.2):** imagen 1080×1920 dibujada en el dispositivo, con la marca del coach; en la pestaña de logros; nunca datos de salud (D-fase6-6, 7).
+- **Pase, embajadores y cobros a clientes** (flags `friend_pass`, `coach_referrals`, `client_payments`, apagados): pase de 7 días de un cliente a un amigo; coach que invita a coach gana 20 % de 12 meses como saldo, nunca efectivo; cuotas de los clientes en la cuenta del coach (D-fase6-8 a 12).
 
 ## Qué existe ya
 
-- **Cuentas y espacios (Fase 1):** registro con código de 6 dígitos, contraseña o código, recuperar contraseña, dar de baja y reactivar clientes, varios espacios, marca del coach y unirse con código.
-- **Ejercicios y rutinas (Fase 2):** 120 ejercicios, editor de rutinas con bloques, superseries, sustituir y copiar; asignar a clientes.
-- **Entreno (Fase 3):** solo en el móvil y sin conexión; notas, calentamiento, historial, cronómetro, día saltado, progreso, récords, logros y Excel. Todo se guarda en el móvil y se sube solo (D-118).
-- **Pilotos (Fase 4):** dejar a un coach, borrar datos y la cuenta, descargar datos; Sentry, web en Cloudflare Pages, AAB de Android, TestFlight, enlaces `athletecore://` en Android e iOS y textos legales v2.
-- **Base de datos local:** migraciones en `supabase/migrations/` (31); tests pgTAP (`npm run db:test`); 2 coaches y 6 clientes inventados (`supabase/seed.sql`, contraseña `password123`). Tests: `npm run check` y e2e (`npm run test:e2e`), también en el CI.
-- **Staging:** proyecto `athlete-core-staging` con datos inventados, **sin las migraciones 23 a 31**. Emails por Resend. Se prueba con `npm run dev:staging`.
+- **Fases 1 a 4:** cuentas y espacios, ejercicios y rutinas, entreno sin conexión con progreso y logros, y lo de los pilotos (dejar a un coach, borrar y exportar datos, Sentry, web en Cloudflare, AAB de Android, TestFlight, enlaces `athletecore://`, textos legales v2).
+- **Base de datos local:** 37 migraciones en `supabase/migrations/`; 35 archivos pgTAP (`npm run db:test`); `supabase/seed.sql` con datos inventados (contraseña `password123`). Tests: `npm run check` y e2e (`npm run test:e2e`), también en el CI.
+- **Staging:** `athlete-core-staging`, datos inventados, **en la migración 22 de 37** (P4-4 y P5-5). Se pone al día con una sola guía: `docs/cambios/staging-al-dia.md`. Se prueba con `npm run dev:staging`.
 
 ## Últimos cambios
 
 El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 
-- 2026-11-30 — Fase 5: 5.1 (#137), 5.2 (#139), 5.3 (#138), 5.4 (#142), 5.6 (#140), 5.7 (#144), 5.8 (#145), 5.9 (#146), 5.10 (#141) y 5.11 (#143). Remate de iOS del 4.7 (#134) y test de fechas (#135).
-- 2026-11-30 — Resumen de la Fase 4 (#129) y arreglos de su revisión (#130, #131, #132). Diseño de la Fase 5 (#127).
+- 2026-12-07 — Fase 6: 6.1 (#154), 6.2 (#156, pulido #161), 6.3 (#150), 6.4 (#151) y 6.12 (#167). Abiertos: 6.5, 6.6, 6.7, 6.8, 6.9.
+- 2026-12-06 — Fase 5: 5.5 (#149, deuda #157), 5.12 (#153), 5.14 (#152, fixtures #160), 5.15 (#155, endurecimiento #162) y 5.16 (#158). Abierto: 5.17 (#159).
 
 ## A tener en cuenta ahora
 
 - El proyecto vive en `C:\dev\athlete-core`, **fuera de OneDrive**. Se usa **TypeScript 6**, no 7 (D-022).
-- `git push` y `npm run check` desde **PowerShell**: desde Git Bash, Vitest falla entero ("failed to find the runner").
-- Fusiona el chat de fusión con el CI en verde (D-148). Producción, nunca. `main` no está protegida en GitHub (GUIA-GIT §12).
-- Supabase en plan gratuito (D-063): sin copias de seguridad recuperables. Si staging no responde, está pausado: **Restore project** en el panel.
-- El identificador de la app (`app.athletecore.mobile`) es provisional: lo fija P4-9 antes de la primera subida a Google Play.
-- Las ideas de `docs/referencia/ideas-de-negocio.md` **no son decisiones**: lo decidido está en D-132 a D-134 y en `docs/cambios/ideas-gemini-decisiones.md`.
+- `git push` y `npm run check` desde **PowerShell**: desde Git Bash, Vitest falla entero.
+- Fusiona el chat de fusión con el CI en verde (D-148). Producción, nunca. Los PR apilados de la Fase 6 se actualizan desde `main` y reescriben las funciones que redefinen antes de fusionar (D-fase6-4).
+- Supabase en plan gratuito (D-063): sin copias recuperables. Si staging no responde, está pausado: **Restore project**.
+- Las ideas de `docs/referencia/ideas-de-negocio.md` **no son decisiones**: lo decidido está en D-132 a D-134 y `docs/cambios/ideas-gemini-decisiones.md`.
 
 ## Para saber más
 
@@ -67,5 +64,6 @@ El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 | Saber dónde va cada cosa | `docs/ARQUITECTURA.md` |
 | Hacer un cambio con Git | `docs/GUIA-GIT.md` |
 | El estado detallado y las fases | `docs/ESTADO.md` |
+| Lo que tiene que hacer el propietario | `docs/PANEL-PROPIETARIO.md` |
 | El porqué de una decisión | `docs/DECISIONES.md` (hasta D-153) y `docs/cambios/` (desde D-153) |
 | Una plantilla de prompt | `docs/PROMPTS.md` |

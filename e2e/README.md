@@ -13,4 +13,7 @@ Tests de flujos completos con Playwright: abren la app en un navegador de verdad
 - **Qué no va aquí:** tests de lógica o de un componente suelto. Esos van con Vitest, junto al archivo que prueban.
 - **En el CI** (desde el PR 3.1b): el trabajo "Tests de flujos completos" de `.github/workflows/ci.yml` arranca Supabase local, escribe `.env.local` con sus valores y `VITE_ALLOW_WEB_WORKOUTS=true`, y ejecuta `npm run test:e2e`. Si falla, el informe se descarga desde la ejecución ("Artifacts"). No forman parte de `npm run check`.
 - **Entrenos en el navegador:** los tests de entreno necesitan `VITE_ALLOW_WEB_WORKOUTS=true` en `.env.local` (D-116).
+- **Puerto y servidor propios:** Playwright levanta su servidor en el puerto `5273` (no el 5173 de `npm run dev`) y no reutiliza uno ya abierto, para no probar contra el código de otro worktree. Si dos worktrees ejecutan e2e a la vez, el segundo falla con "port in use": dale otro puerto con `E2E_PORT=5274`. `E2E_REUSE_SERVER=1` reutiliza un servidor ya levantado (a tu cuenta y riesgo). Workers: 4 en local, 2 en el CI.
+- **Avisos:** para comprobar un aviso usa `expectNotice(page, 'texto')` de `helpers.ts`, no `getByRole('status')` suelto: hay varias zonas `status` en la página y la comprobación sería ambigua.
+- **Fechas:** `p_today` y las fechas de inicio son la fecha local del dispositivo, no `toISOString()` (UTC), que cerca de medianoche da otro día.
 - Solo datos inventados.

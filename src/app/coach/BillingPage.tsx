@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
@@ -28,9 +29,23 @@ export function BillingPage() {
   const returned = params.get('billing');
   // El aviso del proveedor tarda unos segundos: se vuelve a pedir el resumen entonces.
   const refetch = overview.refetch;
+  const refetchTimer = useRef<number | null>(null);
   const onPlanUpdated = () => {
-    window.setTimeout(() => void refetch(), 4000);
+    if (refetchTimer.current !== null) {
+      window.clearTimeout(refetchTimer.current);
+    }
+    refetchTimer.current = window.setTimeout(() => void refetch(), 4000);
   };
+  // Al salir de la pantalla, el aviso pendiente se cancela: si no, volvería a pedir el
+  // resumen en una pantalla que ya no existe (y, en los tests, en otro test).
+  useEffect(
+    () => () => {
+      if (refetchTimer.current !== null) {
+        window.clearTimeout(refetchTimer.current);
+      }
+    },
+    [],
+  );
 
   return (
     <section className="flex max-w-3xl flex-col gap-5">

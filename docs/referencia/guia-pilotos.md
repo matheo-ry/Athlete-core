@@ -50,22 +50,40 @@ Explícales desde el principio que es una **prueba**: puede haber fallos, y la a
 
 ### Ampliar el plan del coach
 
-Cada negocio nuevo empieza con el plan gratuito, que admite **3 clientes** (`plans` en `supabase/migrations/20261113210000_base_schema.sql`). Un piloto de 10–15 clientes necesita más. Todavía no hay pantalla para cambiarlo (los pagos llegan en la Fase 5), así que lo cambias tú en el panel de Supabase:
+Cada negocio nuevo empieza con el plan gratuito, que admite **3 clientes**. Un piloto de 10–15 clientes necesita más. Los planes reales (migración 33, provisionales y editables) son:
+
+| Plan | Clientes | Al mes (EUR, sin IVA) |
+|---|---|---|
+| `free` | 3 | — |
+| `starter` | 15 | 19 |
+| `pro` | 40 | 39 |
+| `studio` | 100 | 79 |
+| `max` | 500 | 199 |
+
+Todavía no se puede contratar desde la app (el cobro está apagado, flag `billing_checkout`), así que lo cambias tú. **Un cambio de plan pasa siempre por `private.apply_subscription_change`**, no con un `update` suelto a `tenants`: así se actualizan a la vez el plan, la suscripción y el registro de cambios.
 
 1. Supabase → el proyecto (staging en la demo, producción en el piloto real) → **SQL Editor**.
-2. Busca el negocio por su nombre:
+2. Busca el negocio por su nombre y copia su `id`:
 
    ```sql
    select id, name, plan from public.tenants where name ilike '%nombre del negocio%';
    ```
 
-3. Copia su `id` y cámbiale el plan a `pro` (30 clientes):
+3. Pon el plan que necesite (para 10–15 clientes, `starter`; para hasta 40, `pro`). Cambia el `id` y el plan; el primer valor (`manual-…`) tiene que ser distinto cada vez:
 
    ```sql
-   update public.tenants set plan = 'pro' where id = 'el-id-que-copiaste';
+   select private.apply_subscription_change(
+     'manual-' || gen_random_uuid()::text, 'manual',
+     'el-id-que-copiaste'::uuid, 'pro', 'active',
+     'month', 'EUR', now() + interval '1 month'
+   );
    ```
 
-Esto cambia **datos**, no la estructura: no es una migración (AGENTS regla 6). En producción solo lo haces tú (regla 12). Cuando acabe el piloto, decide si lo dejas así o lo bajas.
+   Tiene que contestar `applied`.
+
+4. En «Plan y facturación» del coach tiene que salir el plan nuevo y sus plazas.
+
+Esto cambia **datos**, no la estructura: no es una migración (AGENTS regla 6). En producción solo lo haces tú (regla 12). Cuando acabe el piloto, decide si lo dejas o lo bajas a `free` con la misma función (`'free'`, `'none'`). Los clientes **en prueba** no gastan plaza (Fase 5).
 
 ### Los clientes del coach
 
@@ -73,7 +91,7 @@ Esto cambia **datos**, no la estructura: no es una migración (AGENTS regla 6). 
 2. "Crear cuenta" → escriben el código del coach.
 3. Aceptan (o no) el permiso de datos de salud (D-126). Sin él entrenan igual, pero sin peso, medidas ni notas.
 
-Si un cliente ve "Tu coach no tiene plazas libres ahora mismo", el plan sigue en 3: amplíalo.
+Si un cliente ve "Tu coach no tiene plazas libres ahora mismo", el plan se ha llenado (el gratuito admite 3): amplíalo.
 
 ## 4. La primera semana
 

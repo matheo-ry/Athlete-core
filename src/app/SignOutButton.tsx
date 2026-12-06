@@ -3,9 +3,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/core/auth';
-import { cn } from '@/core/lib';
+import { cn, logger } from '@/core/lib';
 import { getDeviceStore, getUploadQueue, useUploadQueue } from '@/core/native';
 import { Button } from '@/core/ui';
+
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : 'unknown';
+}
 
 interface SignOutButtonProps {
   className?: string;
@@ -36,7 +40,10 @@ export function SignOutButton({ className }: SignOutButtonProps) {
           await getDeviceStore().removeUser(userId);
         }
       })
-      .catch(() => setHasFailed(true))
+      .catch((error: unknown) => {
+        logger.error('Could not sign out', { reason: describeError(error) });
+        setHasFailed(true);
+      })
       .finally(() => {
         setIsPending(false);
         setIsAsking(false);

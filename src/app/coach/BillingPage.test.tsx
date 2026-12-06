@@ -171,6 +171,30 @@ describe('"Plan y facturación" (PR 5.9)', () => {
       expect(assign).not.toHaveBeenCalled();
     });
 
+    it('el nuevo repaso del resumen (4 s) se cancela al salir de la pantalla', async () => {
+      checkoutApi.startCheckout.mockResolvedValue({ status: 'updated' });
+      const setSpy = vi.spyOn(window, 'setTimeout');
+      const clearSpy = vi.spyOn(window, 'clearTimeout');
+      const { user, unmount } = await renderAs(
+        'coach@example.test',
+        space('owner', 'active'),
+        '/coach/billing',
+        true,
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Choose Starter yearly' }));
+      await screen.findByText('Done. Your plan will update in a few seconds.');
+      const call = setSpy.mock.calls.findIndex(([, delay]) => delay === 4000);
+      expect(call).toBeGreaterThanOrEqual(0);
+      const timerId: unknown = setSpy.mock.results[call]?.value;
+
+      unmount();
+
+      expect(clearSpy).toHaveBeenCalledWith(timerId);
+      setSpy.mockRestore();
+      clearSpy.mockRestore();
+    });
+
     it('si la función lo rechaza, lo explica', async () => {
       checkoutApi.startCheckout.mockResolvedValue({ status: 'error', reason: 'not_enough_seats' });
       const { user } = await renderAs(
@@ -276,6 +300,42 @@ describe('"Plan y facturación" (PR 5.9)', () => {
 
       expect(await screen.findByText(/have a subscription to manage yet/)).toBeVisible();
       expect(assign).not.toHaveBeenCalled();
+    });
+
+    it.each(['past_due', 'canceled'] as const)(
+      'suspendido y con la suscripción en %s, el dueño sigue viendo "Gestionar" para regularizar el pago',
+      async (subscriptionStatus) => {
+        api.fetchBillingOverview.mockResolvedValue({ ...SUBSCRIBED, status: subscriptionStatus });
+        await renderAs('coach@example.test', space('owner', 'suspended'), '/coach/billing', true);
+
+        expect(await screen.findByTestId('tenant-status-notice')).toBeVisible();
+        expect(await screen.findByTestId('billing-manage')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Manage my subscription' })).toBeEnabled();
+      },
+    );
+
+    it('sin facturas, lo dice (estado vacío)', async () => {
+      portalApi.fetchInvoices.mockResolvedValue([]);
+      await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing', true);
+
+      expect(await screen.findByText('No invoices yet.')).toBeVisible();
+      expect(screen.queryByTestId('invoice-list')).toBeNull();
+    });
+
+    it('si las facturas fallan, lo dice y "Try again" las vuelve a pedir (estado de error)', async () => {
+      portalApi.fetchInvoices.mockRejectedValueOnce(new Error('boom'));
+      const { user } = await renderAs(
+        'coach@example.test',
+        space('owner', 'active'),
+        '/coach/billing',
+        true,
+      );
+
+      const manage = await screen.findByTestId('billing-manage');
+      await user.click(await within(manage).findByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByTestId('invoice-list')).toBeVisible();
+      expect(portalApi.fetchInvoices).toHaveBeenCalledTimes(2);
     });
 
     it('con el flag apagado, o sin suscripción, no sale nada de esto y no se piden facturas', async () => {

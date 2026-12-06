@@ -615,7 +615,8 @@
         "free": "Gratis",
         "starter": "Starter",
         "pro": "Pro",
-        "studio": "Studio"
+        "studio": "Studio",
+        "max": "Max"
       }
     },
     "paused": {

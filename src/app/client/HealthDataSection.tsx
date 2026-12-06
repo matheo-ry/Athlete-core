@@ -74,10 +74,11 @@ function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsPro
         }
       })
       .catch((error: unknown) => {
+        // Primero el aviso al usuario: si el registro fallara, no se pierde.
+        setFailure('error');
         logger.error('Could not withdraw health consent', {
           reason: error instanceof Error ? error.message : 'unknown',
         });
-        setFailure('error');
       })
       .finally(() => {
         setIsPending(false);

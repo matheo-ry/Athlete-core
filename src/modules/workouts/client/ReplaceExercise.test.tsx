@@ -19,13 +19,23 @@ vi.mock('@/modules/exercises', async (importOriginal) => ({
   ExercisePicker: ({
     onPick,
   }: {
-    onPick: (picked: { id: string; measurement: string; isUnilateral: boolean }) => void;
+    onPick: (picked: {
+      id: string;
+      name: string;
+      measurement: string;
+      isUnilateral: boolean;
+    }) => void;
   }) => (
     <div>
       <button
         type="button"
         onClick={() => {
-          onPick({ id: 'ex-same-shape', measurement: 'weight_reps', isUnilateral: false });
+          onPick({
+            id: 'ex-same-shape',
+            name: 'Press militar',
+            measurement: 'weight_reps',
+            isUnilateral: false,
+          });
         }}
       >
         misma forma
@@ -33,7 +43,12 @@ vi.mock('@/modules/exercises', async (importOriginal) => ({
       <button
         type="button"
         onClick={() => {
-          onPick({ id: 'ex-unilateral', measurement: 'weight_reps', isUnilateral: true });
+          onPick({
+            id: 'ex-unilateral',
+            name: 'Remo a una mano',
+            measurement: 'weight_reps',
+            isUnilateral: true,
+          });
         }}
       >
         otra forma
@@ -141,6 +156,25 @@ describe('ReplaceExercise: cambiar de ejercicio sin perder lo apuntado sin avisa
     expect(save).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Cambiar y borrar' }));
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('la confirmación nombra el ejercicio actual y el elegido', () => {
+    renderReplace(true);
+    fireEvent.click(screen.getByRole('button', { name: 'otra forma' }));
+    expect(screen.getByTestId('replace-confirm')).toHaveTextContent(
+      'Cambiar «Press banca» por «Remo a una mano»',
+    );
+  });
+
+  it('al aparecer la confirmación, el foco va a "Mantener" y Escape cancela', () => {
+    const onClose = renderReplace(true);
+    fireEvent.click(screen.getByRole('button', { name: 'otra forma' }));
+    expect(screen.getByRole('button', { name: 'Mantener este ejercicio' })).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('si se arrepiente, mantiene el ejercicio y no guarda nada', () => {

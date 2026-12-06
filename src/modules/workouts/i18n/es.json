@@ -105,7 +105,7 @@
     },
     "replace": "Cambiar ejercicio",
     "replaceTitle": "Cambiar «{{name}}» por…",
-    "replaceConfirm": "Cambiar este ejercicio borrará lo que llevas apuntado en él, porque se mide o se apunta de otra forma. ¿Cambiarlo igualmente?",
+    "replaceConfirm": "Cambiar «{{from}}» por «{{to}}» borrará lo que llevas apuntado en él, porque se mide o se apunta de otra forma. ¿Cambiarlo igualmente?",
     "replaceYes": "Cambiar y borrar",
     "replaceCancel": "Mantener este ejercicio",
     "replaces": "En lugar de {{name}}",

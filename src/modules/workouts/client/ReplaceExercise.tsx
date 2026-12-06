@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/core/ui';
@@ -29,7 +29,8 @@ export function ReplaceExercise({
 }) {
   const { t } = useTranslation();
   const save = useSaveActiveWorkout();
-  const [pending, setPending] = useState<ReplacementExercise | null>(null);
+  const [pending, setPending] = useState<{ to: ReplacementExercise; name: string } | null>(null);
+  const actions = useRef<HTMLDivElement>(null);
   const exercise = workout.exercises[position - 1];
 
   const apply = (to: ReplacementExercise) => {
@@ -39,6 +40,24 @@ export function ReplaceExercise({
     onClose();
   };
 
+  // El foco va al botón que no pierde nada, y Escape es lo mismo que "Mantener".
+  const isConfirming = pending !== null;
+  useEffect(() => {
+    if (!isConfirming) {
+      return;
+    }
+    actions.current?.querySelector<HTMLButtonElement>('button[data-keep]')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isConfirming, onClose]);
+
   if (pending !== null) {
     return (
       <div
@@ -46,17 +65,19 @@ export function ReplaceExercise({
         className="border-danger/40 bg-danger-soft animate-rise flex flex-col gap-3 rounded-3xl border p-4"
         data-testid="replace-confirm"
       >
-        <p className="text-sm leading-6">{t('workouts.workout.replaceConfirm')}</p>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-sm leading-6">
+          {t('workouts.workout.replaceConfirm', { from: currentName, to: pending.name })}
+        </p>
+        <div ref={actions} className="flex flex-wrap gap-2">
           <Button
             variant="danger"
             onClick={() => {
-              apply(pending);
+              apply(pending.to);
             }}
           >
             {t('workouts.workout.replaceYes')}
           </Button>
-          <Button variant="ghost" onClick={onClose}>
+          <Button data-keep="" variant="ghost" onClick={onClose}>
             {t('workouts.workout.replaceCancel')}
           </Button>
         </div>
@@ -76,7 +97,7 @@ export function ReplaceExercise({
           isUnilateral: picked.isUnilateral,
         };
         if (exercise !== undefined && replaceLosesEntries(exercise, to)) {
-          setPending(to);
+          setPending({ to, name: picked.name });
         } else {
           apply(to);
         }

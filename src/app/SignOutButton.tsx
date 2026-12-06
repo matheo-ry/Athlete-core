@@ -41,8 +41,9 @@ export function SignOutButton({ className }: SignOutButtonProps) {
         }
       })
       .catch((error: unknown) => {
-        logger.error('Could not sign out', { reason: describeError(error) });
+        // Primero el aviso al usuario: si el registro fallara, no se pierde.
         setHasFailed(true);
+        logger.error('Could not sign out', { reason: describeError(error) });
       })
       .finally(() => {
         setIsPending(false);

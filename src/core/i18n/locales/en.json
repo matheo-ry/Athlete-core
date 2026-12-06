@@ -631,6 +631,8 @@
         "disabled": "Changing plan isn’t available yet.",
         "notEnoughSeats": "That plan has fewer spots than clients you have.",
         "alreadyOnPlan": "You already have that plan.",
+        "currencyNotSupported": "That price is not available in your currency yet.",
+        "tenantSuspended": "Your account is paused. Use \"Manage my subscription\" to update your payment method.",
         "priceNotFound": "That price is no longer available. Reload the page.",
         "priceNotLinked": "Payments for that plan aren’t ready yet."
       },

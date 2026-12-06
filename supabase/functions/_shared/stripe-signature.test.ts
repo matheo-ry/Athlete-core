@@ -23,6 +23,19 @@ describe('verifyStripeSignature (PR 5.15)', () => {
     ).toBe(true);
   });
 
+  it('firma los bytes exactos: un cuerpo que no es UTF-8 válido sigue verificándose', async () => {
+    // 0xff no es UTF-8: leído como texto y vuelto a codificar cambiaría (U+FFFD).
+    const bytes = new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]);
+    const signature = await signStripePayload(bytes, NOW, SECRET);
+    expect(
+      await verifyStripeSignature(bytes, `t=${String(NOW)},v1=${signature}`, SECRET, NOW),
+    ).toBe(true);
+    const asText = new TextDecoder().decode(bytes);
+    expect(
+      await verifyStripeSignature(asText, `t=${String(NOW)},v1=${signature}`, SECRET, NOW),
+    ).toBe(false);
+  });
+
   it('rechaza si el cuerpo cambió un solo carácter', async () => {
     expect(await verifyStripeSignature(`${BODY} `, await header(NOW), SECRET, NOW)).toBe(false);
   });

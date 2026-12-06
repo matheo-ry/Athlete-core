@@ -5,7 +5,7 @@
 -- 2 coaches y 6 clientes:
 --   * Iron Lab (coach.iron@example.com), código IRONLAB1, plan free (3):
 --     clientes ana, bruno y carla. El plan está LLENO.
---   * Norte Strength (coach.norte@example.com), código NORTE001, plan starter (10),
+--   * Norte Strength (coach.norte@example.com), código NORTE001, plan starter (15),
 --     suscripción mensual en EUR puesta a mano (sin proveedor):
 --     clientes diego, elena y la propia coach de Iron Lab (coach y clienta a
 --     la vez, D-048). fran está DADO DE BAJA (D-055).
@@ -62,17 +62,6 @@ select
   'email', now(), now(), now()
 from auth.users u
 where u.email like '%@example.com';
-
--- Precios de los planes de pago, en céntimos (D-fase5-4).
--- Precios inventados, no son los reales (P5-D2). El anual, a precio de
--- 10 meses. El plan free no tiene precio.
-insert into public.plan_prices (plan, billing_interval, currency, amount_cents) values
-  ('starter', 'month', 'EUR',  1900),
-  ('starter', 'year',  'EUR', 19000),
-  ('pro',     'month', 'EUR',  3900),
-  ('pro',     'year',  'EUR', 39000),
-  ('studio',  'month', 'EUR',  7900),
-  ('studio',  'year',  'EUR', 79000);
 
 -- El borrado de las pruebas caducadas nace apagado (migración 32). El seed
 -- lo enciende en LOCAL. En staging no llega solo (`db push` no lleva el

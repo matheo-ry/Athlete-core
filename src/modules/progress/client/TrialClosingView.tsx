@@ -40,8 +40,8 @@ function exerciseName(
  * La pantalla de cierre de la prueba gratuita (D-ideas-9, PR 5.8): solo
  * resúmenes que motivan, proyecciones como estimación (D-fase5-15), el aviso
  * para contratar, el contacto del coach (si lo dejó) y "Tengo el código de mi
- * coach". Sin `purge_at` (no hay borrado automático, D-5.4-6) no se promete
- * ninguna fecha.
+ * coach". Con `purge_at` null (borrado apagado o negocio en pausa) no se
+ * promete ninguna fecha (D-5.4-6, D-5.5-3).
  */
 export function TrialClosingView({
   coachName,

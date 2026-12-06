@@ -12,7 +12,11 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(22);
+select plan(38);
+
+-- Sin depender de lo que haya en la base: ninguna otra prueba caducada
+-- (todo se deshace al final).
+update public.tenant_members set trial_ends_at = null where trial_ends_at is not null;
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000a1', 'coach-iron@example.test'),
@@ -110,6 +114,26 @@ select throws_ok($$ select private.purge_expired_trials() $$, '42501', null,
   'anon tampoco');
 set local role postgres;
 
+-- ----- El interruptor nace apagado y falla cerrado -----
+select is(
+  (select column_default from information_schema.columns
+   where table_schema = 'private' and table_name = 'trial_purge_settings'
+     and column_name = 'is_enabled'),
+  'false', 'is_enabled nace en false por defecto');
+-- Como lo deja la migración, sin el seed.
+delete from private.trial_purge_settings;
+insert into private.trial_purge_settings (id) values (true);
+select is((select is_enabled from private.trial_purge_settings), false,
+  'la fila que crea la migración está apagada');
+delete from private.trial_purge_settings;
+select is(private.purge_expired_trials(), 0, 'sin fila de ajustes no borra nada');
+select ok(pg_temp.rows_of(current_setting('t.iron')::uuid, current_setting('t.eid')::uuid) > 0,
+  'los datos siguen');
+select is(private.trial_purge_active(), false, 'y no se da por activo');
+select private.set_trial_purge(true);
+select is((select is_enabled from private.trial_purge_settings), true,
+  'set_trial_purge crea la fila si no existe');
+
 -- ----- Apagado (como en producción): no borra nada y no promete fecha -----
 select private.set_trial_purge(false);
 select is(private.purge_expired_trials(), 0, 'apagado, no borra nada');
@@ -122,8 +146,20 @@ select is(public.get_trial_summary(current_setting('t.iron')::uuid) -> 'purge_at
 set local role postgres;
 set local request.jwt.claims to '{}';
 
--- ----- Encendido -----
+-- ----- Encender no se lleva lo atrasado: 7 días desde el encendido -----
 select private.set_trial_purge(true);
+select is(private.purge_expired_trials(), 0,
+  'recién encendido no borra ni la prueba acabada hace 8 días');
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.e'), true);
+select is(
+  (public.get_trial_summary(current_setting('t.iron')::uuid) ->> 'purge_at')::timestamptz,
+  now() + interval '7 days', 'y purge_at son 7 días desde el encendido');
+set local role postgres;
+set local request.jwt.claims to '{}';
+-- Encendido desde hace un mes.
+update private.trial_purge_settings set enabled_at = now() - interval '30 days';
+
 select is((select schedule || ' | ' || command from cron.job where jobname = 'purge-expired-trials'),
   '15 3 * * * | select private.purge_expired_trials()', 'la tarea diaria está en cron.job');
 set local role authenticated;
@@ -132,16 +168,51 @@ select is(
   (public.get_trial_summary(current_setting('t.iron')::uuid) ->> 'purge_at')::timestamptz,
   (public.get_trial_summary(current_setting('t.iron')::uuid) ->> 'trial_ends_at')::timestamptz
     + interval '7 days',
-  'encendido, purge_at es el fin de la prueba + 7 días');
+  'encendido hace tiempo, purge_at es el fin de la prueba + 7 días');
 set local role postgres;
 set local request.jwt.claims to '{}';
 
--- Con el negocio suspendido no puede contratar: no se borra todavía.
+-- ----- El límite: 7 días completos -----
+update public.tenant_members set trial_ends_at = now() - interval '7 days' + interval '1 hour'
+where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.eid')::uuid;
+select is(private.purge_expired_trials(), 0, '7 días menos 1 hora: no borra');
+update public.tenant_members set trial_ends_at = now() - interval '8 days'
+where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.eid')::uuid;
+
+-- ----- Negocio en pausa: ni borra ni promete -----
 update public.tenants set status = 'suspended' where id = current_setting('t.iron')::uuid;
 select is(private.purge_expired_trials(), 0, 'con el negocio suspendido no se borra');
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.e'), true);
+select is(public.get_trial_summary(current_setting('t.iron')::uuid) -> 'purge_at', 'null'::jsonb,
+  'y purge_at es null');
+set local role postgres;
+set local request.jwt.claims to '{}';
+update public.tenants set status = 'canceled' where id = current_setting('t.iron')::uuid;
+select is(private.purge_expired_trials(), 0, 'cancelado tampoco');
 update public.tenants set status = 'active' where id = current_setting('t.iron')::uuid;
+select is(private.purge_expired_trials(), 0, 'al volver, otros 7 días completos para decidir');
+update public.tenants set resumed_at = now() - interval '8 days'
+where id = current_setting('t.iron')::uuid;
 
-select is(private.purge_expired_trials(), 1, 'borra una sola prueba: la de hace 8 días');
+-- ----- Dado de baja: sus datos se conservan (D-055); reactivado, plazo nuevo -----
+update public.tenant_members set status = 'archived'
+where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.eid')::uuid;
+select is(private.purge_expired_trials(), 0, 'una prueba dada de baja no se borra');
+select ok(pg_temp.rows_of(current_setting('t.iron')::uuid, current_setting('t.eid')::uuid) >= 5,
+  'sus datos siguen');
+update public.tenant_members set status = 'active'
+where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.eid')::uuid;
+select is(private.purge_expired_trials(), 0, 'reactivada hoy: no se borra esta noche');
+update public.tenant_members set reactivated_at = now() - interval '7 days' + interval '1 hour'
+where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.eid')::uuid;
+select is(private.purge_expired_trials(), 0, 'ni a falta de 1 hora de sus 7 días');
+update public.tenant_members set reactivated_at = now() - interval '8 days'
+where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.eid')::uuid;
+
+-- ----- Con pago pendiente sí se borra -----
+update public.tenants set status = 'past_due' where id = current_setting('t.iron')::uuid;
+select is(private.purge_expired_trials(), 1, 'past_due: borra una sola prueba, la de hace 8 días');
 select is(pg_temp.rows_of(current_setting('t.iron')::uuid, current_setting('t.eid')::uuid), 0,
   'de E no queda ninguna fila en Iron');
 select is((select count(*)::int from public.trial_usages

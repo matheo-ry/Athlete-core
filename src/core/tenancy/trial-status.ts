@@ -6,7 +6,7 @@
 export type TrialStatus =
   | { kind: 'none' }
   | { kind: 'trial'; daysLeft: number }
-  /** Sin el borrado automático (5.5) no se dice cuándo se borra (D-5.4-6). */
+  /** La fecha de borrado, si la hay, la da `get_trial_summary` (`purge_at`, PR 5.5). */
   | { kind: 'ended' };
 
 const DAY_MS = 24 * 60 * 60 * 1000;

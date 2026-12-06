@@ -18,12 +18,12 @@ Lo que añade la Fase 5 (planes y pagos) y lo que conviene adelantar de la IA (D
 
 Lo que todavía no ha decidido el propietario va entre corchetes con la decisión de la que depende, por ejemplo **[precio, P5-D2]** o **[proveedor de pagos, P5-D5]**. No hay ningún importe real en estos textos.
 
-Hay dos cosas que el propietario **no ha aprobado todavía** y que el texto describe como **propuesta**:
+Dos cosas las decidió **Claude por delegación del propietario** (`docs/cambios/fase-5-decisiones-delegadas.md`) y el propietario todavía las tiene que revisar:
 
-- **P5-D9:** el OK escrito para el borrado automático de los datos de las pruebas que no contratan (PR 5.5).
-- **P5-D10:** la extensión `pg_cron` de Supabase, que haría ese borrado cada día.
+- **P5-D9:** el borrado automático de los datos de las pruebas que no contratan (PR 5.5), solo en local y staging.
+- **P5-D10:** la extensión `pg_cron` de Supabase, que lo hace cada día.
 
-Hasta que estén, el borrado automático **no existe en la app**: si el abogado lo da por bueno, el texto se queda; si no, se cambia antes de construirlo.
+El borrado está construido pero **apagado en producción**: si el abogado lo da por bueno, el texto se queda; si no, no se enciende.
 
 ## Qué hace ya la app (Fase 5)
 
@@ -35,7 +35,7 @@ Para que el abogado sepa qué es real y qué es propuesta:
 | Suscripción de cada negocio (plan, estado, fin del periodo) | En la base de datos (PR 5.1); solo la lee el dueño |
 | Estado del negocio (al día, pago pendiente, suspendido, cancelado) y quién entra en cada uno | Hecho en la base de datos (PR 5.2, #139); las pantallas, en el 5.9 |
 | Códigos de prueba, clientes en prueba y "esta cuenta ya probó" | En revisión (PR 5.4, #142), sin fusionar |
-| Borrado automático de las pruebas | **No existe.** Pendiente del OK de P5-D9 y P5-D10 (PR 5.5); en estos textos, solo como propuesta |
+| Borrado automático de las pruebas | Construido (PR 5.5) y **apagado en producción**; pendiente de revisión |
 | Cobrar de verdad | No. Espera a la cuenta del proveedor (P5-3) y a la revisión de estos textos (P5-4, P5-7) |
 | Precios en la app del móvil | Nunca: solo en la web (D-fase5-5) |
 | IA | No existe. Llegará con la nutrición, en otra fase (D-fase5-17) |

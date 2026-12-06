@@ -74,9 +74,10 @@ insert into public.plan_prices (plan, billing_interval, currency, amount_cents) 
   ('studio',  'month', 'EUR',  7900),
   ('studio',  'year',  'EUR', 79000);
 
--- El borrado de las pruebas caducadas nace apagado (migración 32). En local
--- (y en staging, que usa estos datos) se enciende; en producción, nunca sin
--- que el propietario lo decida (D-5.5-1). El seed no se carga en producción.
+-- El borrado de las pruebas caducadas nace apagado (migración 32). El seed
+-- lo enciende en LOCAL. En staging no llega solo (`db push` no lleva el
+-- seed): lo enciende el 5.12 a propósito. En producción, nunca sin que el
+-- propietario lo decida (D-5.5-1).
 select private.set_trial_purge(true);
 
 -- Negocios y clientes, actuando como cada usuario.

@@ -5,6 +5,8 @@
 
 **Decididas por Claude por delegación del propietario (2026-12-06); las revisa al final de la Fase 6.**
 
+El propietario no dijo ninguna de las decisiones de la tabla: las tomó el chat orquestador (Claude) al recibir su delegación. De él es solo la cita de abajo.
+
 ## Las palabras del propietario
 
 Tal como las transmitió el chat orquestador al chat del carril A:
@@ -26,7 +28,7 @@ Quedan decididas las P5-D de `fase-5-diseno.md`, siguiendo sus recomendaciones.
 | **P5-D6** | Se contrata solo en la web. |
 | **P5-D7** | Los datos de un negocio cancelado se guardan **90 días**. |
 | **P5-D8** | Los cobros del coach a sus clientes pasan a la **Fase 6**. |
-| **P5-D9** | OK para el borrado automático de las pruebas caducadas, **solo en local y staging, nunca en producción**. |
+| **P5-D9** | El orquestador (no el propietario) da el OK al borrado automático de las pruebas caducadas, y lo limita a **local y staging, nunca producción**. |
 | **P5-D10** | OK a la extensión `pg_cron`. |
 
 P5-D11 ya la había dado el propietario (PR 5.1). D-fase5-1 sigue en pie: sin cuentas, claves ni cobros.

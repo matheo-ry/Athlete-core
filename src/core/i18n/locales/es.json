@@ -633,6 +633,22 @@
         "alreadyOnPlan": "Ya tienes ese plan.",
         "priceNotFound": "Ese precio ya no está disponible. Recarga la página.",
         "priceNotLinked": "Los pagos de ese plan todavía no están listos."
+      },
+      "manage": {
+        "title": "Gestionar mi suscripción",
+        "description": "Cambia tu tarjeta, mira tus facturas o cancela al final del periodo.",
+        "open": "Gestionar mi suscripción",
+        "invoices": "Facturas",
+        "noInvoices": "Todavía no hay facturas.",
+        "viewInvoice": "Ver factura",
+        "noCustomer": "Todavía no tienes una suscripción que gestionar.",
+        "invoiceStatus": {
+          "paid": "Pagada",
+          "open": "Pendiente",
+          "draft": "Borrador",
+          "void": "Anulada",
+          "uncollectible": "Incobrable"
+        }
       }
     },
     "paused": {

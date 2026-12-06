@@ -5,7 +5,8 @@
 
 import { DbError } from './postgrest.ts';
 import { StripeError, changeSubscriptionPrice, createCheckoutSession } from './stripe-api.ts';
-import type { StripeClient } from './stripe-api.ts';
+import type { InvoiceSummary, StripeClient } from './stripe-api.ts';
+import { createPortalSession, listInvoices } from './stripe-api.ts';
 import { translateStripeEvent } from './stripe-events.ts';
 import type { BillingEventArgs } from './stripe-events.ts';
 import { verifyStripeSignature } from './stripe-signature.ts';
@@ -98,7 +99,7 @@ export async function handleWebhook(request: Request, deps: WebhookDeps): Promis
 }
 
 // ---------------------------------------------------------------------
-// Rutas de la web: cobrar y cambiar de plan
+// Rutas de la web: cobrar, cambiar de plan, portal y facturas
 // ---------------------------------------------------------------------
 
 export interface CorsConfig {
@@ -122,6 +123,7 @@ const DB_ERROR_STATUS: Record<string, number> = {
   price_not_linked: 409,
   not_enough_seats: 409,
   already_on_plan: 409,
+  no_customer: 409,
 };
 
 function failure(error: unknown, cors: Record<string, string>): Response {
@@ -245,6 +247,68 @@ export async function handleCheckout(request: Request, deps: WebRouteDeps): Prom
       cancelUrl: `${appUrl}/coach/billing?billing=cancel`,
     });
     return json(200, { mode: 'checkout', url: session.url }, cors);
+  } catch (error) {
+    return failure(error, cors);
+  }
+}
+
+function customerIdOf(value: unknown): string | null {
+  return typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { customer_id?: unknown }).customer_id === 'string'
+    ? (value as { customer_id: string }).customer_id
+    : null;
+}
+
+/** "Gestionar mi suscripción": el portal del proveedor (PR 5.16). */
+export async function handlePortal(request: Request, deps: WebRouteDeps): Promise<Response> {
+  const prepared = await prepare(request, deps);
+  if ('response' in prepared) {
+    return prepared.response;
+  }
+  const { body, cors } = prepared;
+  const tenantId = validTenant(body);
+  if (tenantId === null) {
+    return json(400, { error: 'invalid_body' }, cors);
+  }
+  try {
+    const customerId = customerIdOf(
+      await deps.rpcAsUser('billing_customer_context', { p_tenant_id: tenantId }),
+    );
+    if (customerId === null) {
+      return json(500, { error: 'internal_error' }, cors);
+    }
+    const session = await createPortalSession(
+      deps.stripe as StripeClient,
+      customerId,
+      `${deps.appUrl as string}/coach/billing`,
+    );
+    return json(200, { url: session.url }, cors);
+  } catch (error) {
+    return failure(error, cors);
+  }
+}
+
+/** Las últimas facturas (PR 5.16): lo mínimo para enseñarlas, sin datos de pago. */
+export async function handleInvoices(request: Request, deps: WebRouteDeps): Promise<Response> {
+  const prepared = await prepare(request, deps);
+  if ('response' in prepared) {
+    return prepared.response;
+  }
+  const { body, cors } = prepared;
+  const tenantId = validTenant(body);
+  if (tenantId === null) {
+    return json(400, { error: 'invalid_body' }, cors);
+  }
+  try {
+    const customerId = customerIdOf(
+      await deps.rpcAsUser('billing_customer_context', { p_tenant_id: tenantId }),
+    );
+    if (customerId === null) {
+      return json(500, { error: 'internal_error' }, cors);
+    }
+    const invoices: InvoiceSummary[] = await listInvoices(deps.stripe as StripeClient, customerId);
+    return json(200, { invoices }, cors);
   } catch (error) {
     return failure(error, cors);
   }

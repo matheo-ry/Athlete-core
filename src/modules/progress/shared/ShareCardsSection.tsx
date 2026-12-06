@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { WeightUnit } from '@/core/lib';
+import { useTenantSettings } from '@/core/tenancy';
 import { shareOrDownloadFile } from '@/core/native';
 import type { FileShareOutcome } from '@/core/native';
 import { Button, Card, EmptyState, ErrorState, Icon, SkeletonCard, Spinner } from '@/core/ui';
@@ -36,14 +37,17 @@ export function ShareCardsSection({
   onRetry,
 }: ShareCardsSectionProps) {
   const { t, i18n } = useTranslation();
+  const { achievementsEnabled } = useTenantSettings();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
   const cards = useMemo(() => {
+    // Con la motivación apagada (D-130) no se calcula nada.
+    if (!achievementsEnabled) return [];
     const exercises = new Map<string, ExerciseInfo>();
     for (const [id, option] of exerciseOptionsById) exercises.set(id, { id, ...option });
     const { maxStreak, totalWorkouts } = calculateMotivation({ rawWorkouts });
     return buildShareCards({ workouts: rawWorkouts, exercises, maxStreak, totalWorkouts });
-  }, [rawWorkouts, exerciseOptionsById]);
+  }, [achievementsEnabled, rawWorkouts, exerciseOptionsById]);
 
   const textOptions = useMemo(
     () => ({
@@ -53,6 +57,8 @@ export function ShareCardsSection({
     }),
     [t, unit, i18n.language],
   );
+
+  if (!achievementsEnabled) return null;
 
   const selected = cards.find((card) => shareCardKey(card) === selectedKey) ?? null;
 

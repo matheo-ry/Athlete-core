@@ -37,6 +37,13 @@ describe('layoutShareCard', () => {
     expect(texts(elements).map((e) => e.text)).not.toContain('IL');
   });
 
+  it('un @usuario vacío, solo espacios o solo arroba no pinta nada', () => {
+    for (const handle of ['', '   ', '@', '@@', ' @ ']) {
+      const { elements } = layoutShareCard(content, { ...brand, handle });
+      expect(texts(elements).some((e) => e.text.startsWith('@'))).toBe(false);
+    }
+  });
+
   it('ningún texto se sale del ancho, ni con un nombre de 80 caracteres', () => {
     for (const title of [
       'Press inclinado con mancuernas '.repeat(3).slice(0, 80),

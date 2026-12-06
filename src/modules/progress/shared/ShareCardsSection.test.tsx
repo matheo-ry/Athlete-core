@@ -18,6 +18,15 @@ vi.mock('@/core/branding', async (importOriginal) => ({
   useBrand: () => brandMock.current,
 }));
 
+const tenancyMock = vi.hoisted(() => ({ achievementsEnabled: true }));
+vi.mock('@/core/tenancy', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useTenantSettings: () => ({
+    intensityScale: 'rir',
+    achievementsEnabled: tenancyMock.achievementsEnabled,
+  }),
+}));
+
 const native = vi.hoisted(() => ({ shareOrDownloadFile: vi.fn() }));
 vi.mock('@/core/native', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -99,6 +108,7 @@ async function openPreview() {
 describe('ShareCardsSection (PR 6.2, D-fase6-6 y D-fase6-7)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    tenancyMock.achievementsEnabled = true;
     await loadAllTranslations();
     await i18n.changeLanguage('en');
     drawing.renderShareCardBlob.mockResolvedValue(BLOB);
@@ -106,6 +116,12 @@ describe('ShareCardsSection (PR 6.2, D-fase6-6 y D-fase6-7)', () => {
     native.shareOrDownloadFile.mockResolvedValue('downloaded');
     URL.createObjectURL = vi.fn(() => 'blob:card');
     URL.revokeObjectURL = vi.fn();
+  });
+
+  it('con la motivación apagada no sale nada', () => {
+    tenancyMock.achievementsEnabled = false;
+    renderSection();
+    expect(screen.queryByTestId('share-cards-section')).not.toBeInTheDocument();
   });
 
   it('cargando: no enseña tarjetas ni el vacío', () => {

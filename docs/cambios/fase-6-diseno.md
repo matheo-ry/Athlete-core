@@ -25,12 +25,14 @@ Corregido tras la revisión del PR 148 (dos revisores): D-fase6-4, 5, 6, 8, 9, 1
 - **Decisión:** D-fase5-5 vale para todo lo de esta fase, también para el cliente. En Android e iOS no sale ningún importe, botón ni enlace de pago, ni "contrátalo en la web".
 - **Por qué:** normas de Apple y Google.
 
-### D-fase6-4 · Orden y carriles
-- **Decisión:** carril C (sin `supabase/`): tarjetas y documentos. Empieza con el **5.5 (#149) en `main`**, porque toca `progress` y `e2e/`; el 6.2 no corre mientras otro PR use la base local. Carril D (base de datos): empieza cuando estén en `main` el 5.5, el 5.14, el 5.17 y cualquier 5.15 o 5.16 que se llegue a lanzar, y no quede ningún PR de la Fase 5 abierto en `supabase/`. En serie dentro de cada carril. Cada migración 6.x lleva una marca de tiempo posterior a la última de `main` (si queda abierta y `main` avanza, se renombra antes de fusionar) y redefine las funciones desde su última versión (también `get_trial_summary` del 5.5).
-- **Por qué:** dos PR a la vez en `supabase/` chocan en el orden de las migraciones, en las funciones y en la base local (GUIA-GIT §15).
+### D-fase6-4 · Orden, carriles y ramas apiladas
+- **Decisión:** carril C (sin `supabase/`): tarjetas y documentos. Empieza con el **5.5 (#149) en `main`**, porque toca `progress` y `e2e/`; el 6.2 no corre mientras otro PR use la base local. Carril D (base de datos y pantallas): **empieza con lo que esté fusionado** (como mínimo el 5.5) y sin otro chat usando la base local. No espera al 5.14 ni al 5.17: los desbloquea `docs/cambios/fase-5-decisiones-delegadas.md` (carril A), y el **5.17 quedará abierto** esperando el OK del propietario.
+- Los PR 6.5 → 6.6 → 6.7 → 6.8 → 6.9 van en **ramas apiladas**: cada una sale de la anterior, su PR apunta a ella y cada función se redefine desde su última versión en la pila. Se fusionan en ese orden.
+- **Antes de fusionar un PR que quedó abierto** (de la Fase 6 o de la 5, como el 5.17): se actualiza desde `main` (merge, sin `push --force`), se **reescriben las funciones que redefine a partir de la última versión fusionada** (renombrar la migración no basta), se pone una marca de tiempo posterior a la última de `main`, se regeneran los tipos y pasan **todos** los pgTAP.
+- **Por qué:** dos migraciones que redefinen la misma función (`purge_member_data`, `export_my_data`, `delete_my_account`…) no dan conflicto en Git: la última fusionada desharía la otra sin que nadie lo vea.
 
 ### D-fase6-5 · PR críticos: se construyen y esperan el OK para fusionar
-- **Decisión (del chat ARQUITECTO, por delegación, para 6.8 y 6.9):** 6.5 (cambia quién puede dar acceso a un negocio), 6.6 (libro de saldo), 6.8 (pagos y acceso) y 6.9 (sus pantallas) son críticos (D-148). Se construyen **solo en local y con su flag apagado**, y su PR **queda abierto, sin fusionar**, hasta que el propietario escriba el OK (P6-3): "Tienes mi OK para fusionar el PR 6.x: toca pagos o permisos, queda apagado." El 6.8 y el 6.9 van los últimos y **ningún otro PR depende de ellos**. El 6.7 depende del 6.5 y del 6.6, así que espera a que estén fusionados.
+- **Decisión (del chat ARQUITECTO, por delegación):** 6.5 (cambia quién puede dar acceso a un negocio), 6.6 (libro de saldo), 6.8 (pagos y acceso) y 6.9 (sus pantallas) son críticos (D-148). Se construyen **solo en local y con su flag apagado**, y su PR **queda abierto, sin fusionar**, hasta que el propietario escriba el OK (P6-3): "Tienes mi OK para fusionar el PR 6.x: toca pagos o permisos, queda apagado." El 6.7 no es crítico, pero va apilado sobre el 6.5 y el 6.6: se construye ya y se fusiona después de ellos. El 6.8 y el 6.9 van arriba de la pila, así que nada de lo anterior depende de ellos.
 - **Por qué:** D-148 pide el OK del propietario para fusionar lo que toca pagos o permisos, y una delegación general no lo es.
 
 ### D-fase6-6 · Qué lleva una tarjeta de récords · [Negocio]
@@ -90,7 +92,7 @@ Corregido tras la revisión del PR 148 (dos revisores): D-fase6-4, 5, 6, 8, 9, 1
 |---|---|---|---|
 | **P6-1** | Cuenta del proveedor con cobros a terceros (p. ej. Stripe Connect), en modo de prueba, con la guía del 6.4. Depende de P5-D5 y P5-3. | Después de P5-3. | 6.14 |
 | **P6-2** | Abogado y tiendas: textos y preguntas del 6.3, y las normas de pago de Apple y Google para Alumni. | Junto con P5-4. | 6.10, 6.11, 6.15, 6.14 y encender cualquier flag |
-| **P6-3** | OK escrito de D-fase6-5 para fusionar 6.5, 6.6, 6.8 y 6.9. | Darlo tras leer cada PR: quedan apagados. | Fusionar 6.5, 6.6, 6.8, 6.9 (y por ello el 6.7) |
+| **P6-3** | OK escrito de D-fase6-5 para fusionar 6.5, 6.6, 6.8 y 6.9. | Darlo tras leer cada PR: quedan apagados. | Fusionar 6.5, 6.6, 6.8, 6.9 (y, por la pila, el 6.7) |
 | **P6-4** | Antes de encender `friend_pass` con personas reales: encender el borrado de pruebas en ese entorno (en producción, con un OK nuevo: P5-D9 solo cubre local y staging). | No encenderlo antes. | `friend_pass` |
 | **P6-D2** | Revisar las decisiones **[Negocio]** (D-fase6-6, 8, 10 a 12) y la de Alumni (D-fase6-13). | Al cerrar la fase. | Encender los flags |
 

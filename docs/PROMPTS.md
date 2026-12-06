@@ -3980,11 +3980,13 @@ El diseño y sus decisiones están en `docs/cambios/fase-6-diseno.md` (D-fase6-1
 | Carril | Orden | Cuándo empieza |
 |---|---|---|
 | **C** (sin `supabase/`) | 6.1 → 6.2 → 6.3 → 6.4 | Con el 5.5 (#149) en `main`. El 6.2, sin otro PR usando la base local |
-| **D** (base de datos y pantallas) | 6.5 → 6.6 → 6.7 → 6.12 → 6.13 → 6.8 → 6.9 | Con 5.5, 5.14, 5.17 y los 5.15/5.16 lanzados en `main`, y ningún PR de la Fase 5 abierto en `supabase/` |
+| **D** (base de datos y pantallas) | 6.5 → 6.6 → 6.7 → 6.8 → 6.9 → 6.12 → 6.13 | Con lo fusionado (como mínimo el 5.5) y sin otro chat usando la base local |
 
-- 6.5, 6.6, 6.8 y 6.9 se construyen y **se quedan abiertos sin fusionar** hasta P6-3. El chat dice "PR N listo, esperando el OK del propietario" y sigue con el siguiente que pueda. El 6.6 y el 6.8 salen de `main`, no unos de otros.
-- El 6.7 espera a que 6.5 y 6.6 estén fusionados. Sin eso, 6.12 y 6.13 se hacen igual y dicen qué falta. El 6.13 espera también al carril C.
-- Ningún PR depende del 6.8 ni del 6.9.
+- **Ramas apiladas** 6.5 → 6.6 → 6.7 → 6.8 → 6.9: cada una sale de la anterior (el 6.5, de `main`), su PR apunta a ella y cada función se redefine desde su última versión en la pila. Se fusionan en ese orden.
+- 6.5, 6.6, 6.8 y 6.9 **se quedan abiertos sin fusionar** hasta P6-3; el 6.7 se construye ya y se fusiona después del 6.5 y el 6.6. El chat dice "PR N listo, esperando el OK del propietario" y sigue con el siguiente.
+- El carril D no espera al 5.14 ni al 5.17 (los desbloquea `docs/cambios/fase-5-decisiones-delegadas.md`, del carril A); el 5.17 quedará abierto esperando el OK del propietario.
+- **Antes de fusionar un PR que quedó abierto** (también el 5.17): actualizarlo desde `main` sin `push --force`, **reescribir las funciones que redefine desde la última versión fusionada** (renombrar la migración no basta), marca de tiempo posterior a la última de `main`, `npm run db:types` y **todos** los pgTAP en verde.
+- 6.12 y 6.13 salen de `main`, dicen qué queda abierto y el 6.13 espera también al carril C.
 
 ### Lo que dan por hecho todos los bloques
 
@@ -4108,7 +4110,7 @@ DECISIONES: D-ideas-9, D-fase5-11, D-fase5-12 y D-fase6-2, 5, 8, 16,
 ZONAS PROTEGIDAS: supabase/, database.types.ts y src/core/tenancy
 (solo para que las consultas del código de prueba y del normal
 excluyan los pases). CRÍTICO: el PR no se fusiona sin P6-3.
-EMPIEZA: carril D (D-fase6-4).
+EMPIEZA: carril D (D-fase6-4); la rama sale de main.
 
 INCLUYE: flag friend_pass (apagado); columna del negocio para el
 ajuste (solo el dueño); invited_by en el código y en el miembro (on
@@ -4118,7 +4120,10 @@ join_tenant_with_code comprueban flag, ajuste y que quien invitó sigue
 siendo cliente activo con acceso; tras bloquear el negocio, consumir el
 pase con update ... where is_active returning; quien ya es miembro no
 lo gasta; fetchTrialInvite y getInviteCode excluyen pases;
-tenants.instagram_handle; purga, exportación y borrado de cuenta.
+tenants.instagram_handle (grant de update solo de esa columna, con la
+política del dueño, y lectura para los miembros del negocio: la usan
+los ajustes y la tarjeta del 6.7); purga, exportación y borrado de
+cuenta.
 
 NO INCLUYE: pantallas; descuentos.
 
@@ -4138,6 +4143,8 @@ CRITERIOS DE ACEPTACIÓN (pgTAP):
    cliente cambian el ajuste.
 8. Purgar o borrar a quien invitó vacía invited_by y apaga su pase; la
    exportación lo incluye.
+9. instagram_handle: solo el dueño lo cambia; los miembros del
+   negocio lo leen y otro negocio no.
 ```
 
 ### PR 6.6 — BD: libro de saldo y embajadores (crítico)
@@ -4149,12 +4156,15 @@ DECISIONES: D-fase5-4, D-fase5-7 y D-fase6-2, 5, 9, 10 y 16.
 ZONAS PROTEGIDAS: supabase/ y database.types.ts. Si hace falta una
 excepción de ARQUITECTURA §8, anótala en el PR: entra en el OK de
 P6-3. CRÍTICO: no se fusiona sin P6-3.
-EMPIEZA: con el 6.5 construido; la rama sale de main.
+EMPIEZA: con el 6.5 construido; la rama sale de db/pase-amigo.
 
 INCLUYE: flag coach_referrals (apagado); códigos, invitaciones y
 private.credit_entries (RLS activado, sin acceso directo);
-claim_referral (dueño); get_referral_overview (dueño: cuántos, saldo y
-apuntes, sin datos del invitado); private.record_referral_credit por
+claim_referral (dueño); get_referral_overview (solo dueño y con flag:
+el código propio, creándolo si no existe y solo si el negocio es de
+pago; can_claim calculado en la base con las mismas reglas que
+claim_referral; cuántos invitados, saldo y apuntes, sin datos de
+ellos); private.record_referral_credit por
 cobro, reembolso y contracargo; test pgTAP.
 
 NO INCLUYE: restar el saldo de una factura (6.16).
@@ -4174,6 +4184,10 @@ CRITERIOS DE ACEPTACIÓN (pgTAP):
 5. get_referral_overview no devuelve ids ni nombres del invitado.
 6. authenticated no escribe saldo ni llama a la función privada; otro
    negocio no lee nada.
+7. get_referral_overview: un negocio de pago recibe su código (el mismo
+   al repetir) y uno sin pago no tiene; can_claim es false cuando
+   claim_referral fallaría y true cuando funcionaría; staff, cliente y
+   flag apagado: falla.
 ```
 
 ### PR 6.7 — Pantallas del pase, el @usuario y embajadores
@@ -4184,7 +4198,8 @@ RAMA: feat/pase-y-embajadores
 DECISIONES: D-fase6-3, 6, 8, 10 y 17.
 ZONAS PROTEGIDAS: src/core/tenancy, src/core/billing y
 src/core/i18n/locales.
-EMPIEZA: con el 6.2, el 6.5 y el 6.6 fusionados.
+EMPIEZA: con el 6.2 fusionado y el 6.6 construido; la rama sale de
+db/embajadores (apilada) y se fusiona después del 6.5 y el 6.6.
 
 INCLUYE: cliente, "Invita a un amigo" (get_my_friend_pass); coach, el
 interruptor, quién invitó a quién, el @usuario en Ajustes (y en la
@@ -4210,7 +4225,8 @@ RAMA: db/cobros-clientes
 DECISIONES: D-fase5-4, D-fase5-7 y D-fase6-2, 5, 11, 12, 16, 17 y 18.
 ZONAS PROTEGIDAS: supabase/ y database.types.ts. CRÍTICO: solo local,
 flag apagado; el PR queda ABIERTO hasta P6-3.
-EMPIEZA: con el 6.13 hecho; la rama sale de main.
+EMPIEZA: con el 6.7 construido; la rama sale de
+feat/pase-y-embajadores.
 
 INCLUYE: flag client_payments (apagado); cuenta conectada de cada
 negocio; cuotas (céntimos y moneda) y suscripción de cada cliente
@@ -4244,8 +4260,8 @@ CRITERIOS DE ACEPTACIÓN (pgTAP):
 ```
 TAREA: el coach define cuotas y ve quién va al día; el cliente ve su
 estado.
-RAMA: feat/cobros-clientes (sale de db/cobros-clientes si el 6.8 sigue
-abierto; su PR apunta a esa rama).
+RAMA: feat/cobros-clientes (sale de db/cobros-clientes; su PR apunta
+a esa rama).
 DECISIONES: D-fase6-3, 5, 11, 12 y 17.
 ZONAS PROTEGIDAS: src/core/billing, src/core/tenancy (Membership y
 useTenantAccess con un acceso nuevo), src/core/flags si hace falta y

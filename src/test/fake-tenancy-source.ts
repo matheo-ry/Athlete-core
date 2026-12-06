@@ -96,7 +96,7 @@ export const FAKE_NAMES: Readonly<Record<string, string>> = {
 /** Planes falsos. Iron Lab tiene 1 plaza y ya está ocupada: su plan está lleno. */
 const FAKE_PLANS: Readonly<Record<string, PlanLimit>> = {
   [TEST_TENANTS.iron.id]: { plan: 'free', maxClients: 1 },
-  [TEST_TENANTS.norte.id]: { plan: 'starter', maxClients: 10 },
+  [TEST_TENANTS.norte.id]: { plan: 'starter', maxClients: 15 },
 };
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

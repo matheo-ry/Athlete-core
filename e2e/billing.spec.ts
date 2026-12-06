@@ -9,7 +9,9 @@ import { E2E_PASSWORD, createJoinedClient, createTestBusiness } from './supabase
 // del negocio crean el suyo: así no dejan a Iron Lab suspendido para los demás
 // tests, que van en paralelo. El estado se cambia con SQL en la base local.
 
-test('como coach.iron en la web: mi plan, mis plazas y los precios del seed', async ({ page }) => {
+test('como coach.iron en la web: mi plan, mis plazas y los precios del catálogo', async ({
+  page,
+}) => {
   await signIn(page, 'coach.iron@example.com');
   await chooseSpace(page, 'Iron Lab');
   await page.goto('/coach/settings');

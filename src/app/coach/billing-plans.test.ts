@@ -13,7 +13,7 @@ function price(
   return {
     id: `00000000-0000-4000-8000-${plan === 'starter' ? '1' : '2'}${billing_interval === 'month' ? '1' : '2'}0000000000`,
     plan,
-    max_clients: plan === 'starter' ? 10 : null,
+    max_clients: plan === 'starter' ? 15 : null,
     billing_interval,
     currency,
     amount_cents,
@@ -32,7 +32,7 @@ describe('planOffers (PR 5.9)', () => {
     ).toEqual([
       {
         plan: 'starter',
-        maxClients: 10,
+        maxClients: 15,
         monthly: { amountCents: 1900, currency: 'EUR' },
         annual: { amountCents: 19000, currency: 'EUR' },
         annualSaving: { amountCents: 3800, currency: 'EUR' },

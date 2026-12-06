@@ -41,7 +41,7 @@ describe('código de prueba y clientes en prueba (PR 5.7)', () => {
     expect(diego).not.toBeNull();
     expect(within(diego as HTMLElement).getByText('On trial · 7 days left')).toBeVisible();
     // Dana Dual ocupa plaza; Diego, en prueba, no.
-    expect(await screen.findByText('1 of 10 spots')).toBeVisible();
+    expect(await screen.findByText('1 of 15 spots')).toBeVisible();
   });
 
   it('con la prueba terminada dice "Prueba terminada", sin fecha de borrado (D-5.4-6)', async () => {

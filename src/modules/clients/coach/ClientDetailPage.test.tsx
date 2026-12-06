@@ -38,7 +38,7 @@ describe('dar de baja y reactivar a un cliente (PR 1.11, D-055)', () => {
     expect(await screen.findByRole('button', { name: 'Reactivate' })).toBeVisible();
 
     await user.click(screen.getByRole('link', { name: 'Back to clients' }));
-    expect(await screen.findByText('1 of 10 spots')).toBeVisible();
+    expect(await screen.findByText('1 of 15 spots')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Removed' }));
     const list = await screen.findByRole('list');
     expect(within(list).getByText('Diego Norte')).toBeVisible();

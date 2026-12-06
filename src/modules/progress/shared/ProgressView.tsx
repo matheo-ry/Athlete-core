@@ -11,6 +11,7 @@ import { AchievementsSection } from './AchievementsSection';
 import { ChoiceChips } from './ChoiceChips';
 import { ExerciseProgressCard } from './ExerciseProgressCard';
 import { HealthProgressSection } from './HealthProgressSection';
+import { ShareCardsSection } from './ShareCardsSection';
 
 export interface ProgressViewProps {
   clientId: string | null;
@@ -123,7 +124,20 @@ export function ProgressView({
       </div>
 
       {activeTab === 'achievements' && achievementsEnabled ? (
-        <AchievementsSection clientId={clientId} rawWorkouts={rawWorkouts} />
+        <div className="flex flex-col gap-6">
+          <AchievementsSection clientId={clientId} rawWorkouts={rawWorkouts} />
+          {/* Las tarjetas son del cliente: el coach que mira su progreso no las comparte. */}
+          {isCoach ? null : (
+            <ShareCardsSection
+              rawWorkouts={rawWorkouts}
+              exerciseOptionsById={exerciseOptionsById}
+              unit={unit}
+              isPending={isPending}
+              isError={isError}
+              onRetry={onRetry}
+            />
+          )}
+        </div>
       ) : activeTab === 'health' ? (
         <HealthProgressSection
           clientId={clientId}

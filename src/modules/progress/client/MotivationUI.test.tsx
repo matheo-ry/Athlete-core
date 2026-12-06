@@ -78,7 +78,7 @@ function mockWorkout(
 
 async function renderWithProviders(
   ui: React.ReactElement,
-  options: { achievementsEnabled?: boolean } = {},
+  options: { achievementsEnabled?: boolean; route?: string } = {},
 ) {
   await loadAllTranslations();
   const email = 'client@example.test';
@@ -104,7 +104,7 @@ async function renderWithProviders(
       <I18nextProvider i18n={i18n}>
         <AuthProvider service={auth}>
           <TenancyProvider source={tenancy}>
-            <MemoryRouter>{ui}</MemoryRouter>
+            <MemoryRouter initialEntries={[options.route ?? '/']}>{ui}</MemoryRouter>
           </TenancyProvider>
         </AuthProvider>
       </I18nextProvider>
@@ -218,6 +218,47 @@ describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
       );
 
       expect(await screen.findByTestId('tab-achievements')).toBeInTheDocument();
+    });
+
+    it('PR 6.2: el cliente ve "Compartir" en la pestaña de logros; el coach no', async () => {
+      const view = (isCoach: boolean) => (
+        <ProgressView
+          clientId="client-1"
+          groups={[]}
+          rawWorkouts={[mockWorkout('w-1', '2026-11-24')]}
+          isPending={false}
+          isError={false}
+          unit="kg"
+          isCoach={isCoach}
+        />
+      );
+      const client = await renderWithProviders(view(false), { route: '/?tab=achievements' });
+      expect(await screen.findByTestId('share-cards-section')).toBeInTheDocument();
+      client.unmount();
+
+      await renderWithProviders(view(true), { route: '/?tab=achievements' });
+      expect(await screen.findByTestId('achievements-section')).toBeInTheDocument();
+      expect(screen.queryByTestId('share-cards-section')).not.toBeInTheDocument();
+    });
+
+    it('PR 6.2: con la motivación apagada, ?tab=achievements no enseña logros ni "Compartir"', async () => {
+      await renderWithProviders(
+        <ProgressView
+          clientId="client-1"
+          groups={[]}
+          rawWorkouts={[mockWorkout('w-1', '2026-11-24')]}
+          isPending={false}
+          isError={false}
+          unit="kg"
+        />,
+        { achievementsEnabled: false, route: '/?tab=achievements' },
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('tab-achievements')).not.toBeInTheDocument();
+      });
+      expect(screen.queryByTestId('achievements-section')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('share-cards-section')).not.toBeInTheDocument();
     });
   });
 });

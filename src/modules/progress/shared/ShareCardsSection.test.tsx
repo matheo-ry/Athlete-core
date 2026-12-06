@@ -155,7 +155,7 @@ describe('ShareCardsSection (PR 6.2, D-fase6-6 y D-fase6-7)', () => {
 
     fireEvent.click(screen.getByTestId('share-action'));
     await screen.findByText('Image downloaded');
-    expect(native.shareOrDownloadFile).toHaveBeenCalledWith(BLOB, 'max_weight-ex-bench.png');
+    expect(native.shareOrDownloadFile).toHaveBeenCalledWith(BLOB, 'athlete-core-record.png');
   });
 
   it('si la persona cierra el menú de compartir no sale ningún aviso', async () => {
@@ -165,6 +165,10 @@ describe('ShareCardsSection (PR 6.2, D-fase6-6 y D-fase6-7)', () => {
     fireEvent.click(screen.getByTestId('share-action'));
     await waitFor(() => {
       expect(native.shareOrDownloadFile).toHaveBeenCalled();
+    });
+    // El botón vuelve a estar habilitado cuando acaba el intento: solo entonces se asierta.
+    await waitFor(() => {
+      expect(screen.getByTestId('share-action')).toBeEnabled();
     });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();

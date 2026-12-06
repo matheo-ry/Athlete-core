@@ -1,5 +1,5 @@
 // Pinta en un `canvas` lo que dice `layoutShareCard` (D-fase6-7). Es la capa fina: no
-// decide nada de quÃ© va ni dÃ³nde; solo traduce cada elemento a llamadas del canvas.
+// decide nada de qué va ni dónde; solo traduce cada elemento a llamadas del canvas.
 
 import type { CardColorRole, ShareCardLayout } from '../model/share-card-layout';
 
@@ -7,7 +7,7 @@ export type ShareCardColors = Record<CardColorRole, string>;
 
 const FONT_FAMILY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-/** Dibuja la tarjeta entera en un contexto ya dimensionado a `layout.width Ã— height`. */
+/** Dibuja la tarjeta entera en un contexto ya dimensionado a `layout.width × height`. */
 export function drawShareCard(
   ctx: CanvasRenderingContext2D,
   layout: ShareCardLayout,

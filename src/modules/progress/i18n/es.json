@@ -233,5 +233,35 @@
     "contact": "Contactar con {{coach}}",
     "haveCode": "Tengo el código de mi coach",
     "purgeToday": "Hoy es el último día; después se borrará y, si contratas más tarde, empezarás de cero."
+  },
+  "share": {
+    "title": "Compartir",
+    "description": "Crea una imagen con tus récords, tu racha o tus entrenos para enseñarla donde quieras. Se hace en tu dispositivo y no se sube a ningún sitio.",
+    "headline": {
+      "record": "Récord personal",
+      "estimatedRm": "1RM estimado",
+      "streak": "Racha",
+      "workouts": "Entrenos completados"
+    },
+    "reps_one": "{{count}} repetición",
+    "reps_other": "{{count}} repeticiones",
+    "estimate": "Estimación",
+    "weeksInARow_one": "semana seguida",
+    "weeksInARow_other": "semanas seguidas",
+    "workoutsDone_one": "entreno",
+    "workoutsDone_other": "entrenos",
+    "empty": {
+      "title": "Todavía no hay nada que compartir",
+      "description": "Tus récords, rachas y metas de entrenos aparecerán aquí según entrenes."
+    },
+    "open": "Vista previa: {{label}}",
+    "preview": "Vista previa",
+    "imageAlt": "Vista previa de la imagen para compartir",
+    "action": "Compartir imagen",
+    "close": "Cerrar",
+    "shared": "Compartido",
+    "downloaded": "Imagen descargada",
+    "failed": "No se pudo compartir la imagen. Inténtalo de nuevo.",
+    "error": "No se pudo crear la imagen. Inténtalo de nuevo."
   }
 }

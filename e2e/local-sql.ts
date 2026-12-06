@@ -84,3 +84,29 @@ export function setTenantStatus(
 ): void {
   runLocalSql(`update public.tenants set status = '${status}' where id = '${checkUuid(tenantId)}'`);
 }
+
+/**
+ * Pone el ejercicio de `insertWorkout` en la rutina del cliente (un bloque, un día y el
+ * ejercicio). Un cliente solo lee los ejercicios de sus rutinas (RLS), y sin la ficha del
+ * ejercicio no hay tarjeta de récord (PR 6.1, D-6.1-2).
+ */
+export function addWorkoutExerciseToProgram(tenantId: string, userId: string): void {
+  const tenant = checkUuid(tenantId);
+  const user = checkUuid(userId);
+  runLocalSql(
+    `with pr as (
+       select id from public.programs
+       where tenant_id = '${tenant}' and client_id = '${user}' limit 1
+     ), bl as (
+       insert into public.program_blocks (tenant_id, program_id, position, cycle_days)
+       select '${tenant}', pr.id, 1, 7 from pr returning id, program_id
+     ), dy as (
+       insert into public.program_days (tenant_id, program_id, block_id, day_number, kind)
+       select '${tenant}', bl.program_id, bl.id, 1, 'training' from bl returning id, program_id
+     )
+     insert into public.program_day_exercises (tenant_id, program_id, day_id, position, exercise_id)
+     select '${tenant}', dy.program_id, dy.id, 1, ex.id
+     from dy, public.exercises ex
+     where ex.tenant_id = '${tenant}' and ex.name = 'Sentadilla E2E'`,
+  );
+}

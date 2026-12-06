@@ -233,5 +233,35 @@
     "contact": "Contact {{coach}}",
     "haveCode": "I have my coach’s code",
     "purgeToday": "Today is the last day; after that it will be deleted and, if you sign up later, you'll start from scratch."
+  },
+  "share": {
+    "title": "Share",
+    "description": "Make an image of your records, streak or workouts to show anyone. It is made on your device and is not uploaded anywhere.",
+    "headline": {
+      "record": "Personal record",
+      "estimatedRm": "Estimated 1RM",
+      "streak": "Streak",
+      "workouts": "Workouts completed"
+    },
+    "reps_one": "{{count}} rep",
+    "reps_other": "{{count}} reps",
+    "estimate": "Estimate",
+    "weeksInARow_one": "week in a row",
+    "weeksInARow_other": "weeks in a row",
+    "workoutsDone_one": "workout",
+    "workoutsDone_other": "workouts",
+    "empty": {
+      "title": "Nothing to share yet",
+      "description": "Your records, streaks and workout milestones will show up here as you train."
+    },
+    "open": "Preview: {{label}}",
+    "preview": "Preview",
+    "imageAlt": "Preview of the image to share",
+    "action": "Share image",
+    "close": "Close",
+    "shared": "Shared",
+    "downloaded": "Image downloaded",
+    "failed": "Could not share the image. Try again.",
+    "error": "Could not create the image. Try again."
   }
 }

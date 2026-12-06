@@ -416,6 +416,7 @@
         "title": "Sharing",
         "friendPassLabel": "Let clients invite a friend",
         "friendPassHint": "Each client can give one friend a 7-day free trial, at most once every 30 days. Friends do not take up a spot while they try.",
+        "friendPassNote": "Clients will see the invite option once friend passes are active for your account; turning this on may not show it to them yet.",
         "friendPassSaved": "Saved.",
         "invitedTitle": "Who invited whom",
         "invitedEmpty": "Nobody has joined with an invite yet.",
@@ -694,6 +695,7 @@
     "referrals": {
       "title": "Invite another coach",
       "description": "Share your code. When a coach you invite starts paying, you earn 20% of what they pay during their first 12 months, as credit on your invoices. It is never paid out as cash.",
+      "descriptionNative": "Share your code with another coach.",
       "codeLabel": "Your code",
       "noCode": "Your code appears once your plan is paid.",
       "copy": "Copy code",
@@ -702,7 +704,6 @@
       "invited_other": "{{count}} businesses joined with your code",
       "creditTitle": "Credit",
       "creditEmpty": "No credit yet.",
-      "creditOnWeb": "Your credit and movements are shown on the web.",
       "reason": {
         "referral_payment": "Payment from an invited business",
         "referral_refund": "Refund from an invited business",

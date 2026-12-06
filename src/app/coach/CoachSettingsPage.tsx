@@ -49,7 +49,7 @@ export function CoachSettingsPage() {
       ) : null}
       {tenant !== null && role === 'owner' ? <TrainingSection key={tenant.id} /> : null}
       {tenant !== null && role === 'owner' ? <ContactSection key={tenant.id} /> : null}
-      {tenant !== null && role === 'owner' ? <SharingSection key={tenant.id} /> : null}
+      {tenant !== null && role === 'owner' ? <SharingSection key={`sharing-${tenant.id}`} /> : null}
       <MySpacesSection />
       <AccountSection />
     </section>

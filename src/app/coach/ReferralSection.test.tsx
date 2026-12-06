@@ -14,7 +14,7 @@ const billing = vi.hoisted(() => ({
 vi.mock('@/core/billing/api/billing-api', () => billing);
 
 const api = vi.hoisted(() => ({
-  fetchReferralOverview: vi.fn<(tenantId: string) => Promise<ReferralOverview>>(),
+  fetchReferralOverview: vi.fn<(tenantId: string) => Promise<ReferralOverview | null>>(),
   claimReferral: vi.fn<(tenantId: string, code: string) => Promise<ClaimReferralResult>>(),
 }));
 vi.mock('@/core/tenancy/api/referrals-api', () => api);
@@ -98,7 +98,8 @@ describe('"Invita a otro coach" (PR 6.7, D-fase6-10)', () => {
     native.isNative = true;
     await renderOwner(true);
     expect(await screen.findByTestId('referral-code')).toBeVisible();
-    expect(screen.getByTestId('referral-credit-on-web')).toBeVisible();
+    expect(screen.getByTestId('referral-section')).not.toHaveTextContent('%');
+    expect(screen.getByTestId('referral-section')).not.toHaveTextContent(/web/i);
     expect(screen.queryByTestId('referral-credit')).toBeNull();
     expect(screen.getByTestId('referral-section')).not.toHaveTextContent('€');
     expect(screen.getByTestId('referral-section')).not.toHaveTextContent('5.80');
@@ -143,11 +144,52 @@ describe('"Invita a otro coach" (PR 6.7, D-fase6-10)', () => {
 
   it('reclamar con éxito lo confirma', async () => {
     api.fetchReferralOverview.mockResolvedValue({ ...OVERVIEW, canClaim: true });
-    api.claimReferral.mockResolvedValue({ status: 'claimed' });
+    api.claimReferral.mockImplementation(() => {
+      api.fetchReferralOverview.mockResolvedValue({ ...OVERVIEW, claimed: true });
+      return Promise.resolve({ status: 'claimed' });
+    });
     const { user } = await renderOwner(true);
     await user.type(await screen.findByRole('textbox', { name: 'Code' }), 'K7M49XQ2');
     await user.click(screen.getByRole('button', { name: 'Apply code' }));
-    expect(await screen.findByText('Code applied.')).toBeVisible();
+    expect(await screen.findByText('You joined with another coach’s code.')).toBeVisible();
+    expect(screen.queryByTestId('referral-claim')).toBeNull();
+  });
+
+  it.each([
+    ['already_claimed', 'You already applied a code.'],
+    ['not_new_coach', 'first business'],
+    ['window_expired', 'have passed'],
+    ['already_paid', 'before the first payment'],
+  ] as const)(
+    'reclamar con %s: el formulario se va pero el mensaje se queda',
+    async (status, text) => {
+      api.fetchReferralOverview.mockResolvedValue({ ...OVERVIEW, canClaim: true });
+      api.claimReferral.mockImplementation(() => {
+        // El refetch ya no deja reclamar: el formulario se desmonta.
+        api.fetchReferralOverview.mockResolvedValue({ ...OVERVIEW, canClaim: false });
+        return Promise.resolve({ status });
+      });
+      const { user } = await renderOwner(true);
+      await user.type(await screen.findByRole('textbox', { name: 'Code' }), 'K7M49XQ2');
+      await user.click(screen.getByRole('button', { name: 'Apply code' }));
+      await vi.waitFor(() => {
+        expect(screen.queryByTestId('referral-claim')).toBeNull();
+      });
+      expect(await screen.findByTestId('referral-claim-note')).toHaveTextContent(
+        new RegExp(text, 'i'),
+      );
+    },
+  );
+
+  it('si embajadores está apagado en el servidor, no sale nada ni un error', async () => {
+    api.fetchReferralOverview.mockResolvedValue(null);
+    await renderOwner(true);
+    await screen.findByTestId('billing-summary');
+    await vi.waitFor(() => {
+      expect(api.fetchReferralOverview).toHaveBeenCalled();
+    });
+    expect(screen.queryByTestId('referral-section')).toBeNull();
+    expect(screen.queryByRole('button', { name: /try again|retry/i })).toBeNull();
   });
 
   it('si ya reclamó, lo dice y no hay campo', async () => {

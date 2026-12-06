@@ -416,6 +416,7 @@
         "title": "Compartir",
         "friendPassLabel": "Dejar que los clientes inviten a un amigo",
         "friendPassHint": "Cada cliente puede dar a un amigo una prueba gratuita de 7 días, como mucho una vez cada 30 días. Los amigos no ocupan plaza mientras prueban.",
+        "friendPassNote": "Tus clientes verán la invitación cuando los pases para amigos estén activos en tu cuenta; encender esto puede no mostrárselo todavía.",
         "friendPassSaved": "Guardado.",
         "invitedTitle": "Quién invitó a quién",
         "invitedEmpty": "Todavía nadie ha entrado con una invitación.",
@@ -694,6 +695,7 @@
     "referrals": {
       "title": "Invita a otro coach",
       "description": "Comparte tu código. Cuando un coach al que invitas empiece a pagar, ganas el 20 % de lo que pague durante sus 12 primeros meses, como saldo en tus facturas. Nunca se paga en efectivo.",
+      "descriptionNative": "Comparte tu código con otro coach.",
       "codeLabel": "Tu código",
       "noCode": "Tu código aparece cuando tu plan sea de pago.",
       "copy": "Copiar código",
@@ -702,7 +704,6 @@
       "invited_other": "{{count}} negocios han entrado con tu código",
       "creditTitle": "Saldo",
       "creditEmpty": "Todavía no tienes saldo.",
-      "creditOnWeb": "Tu saldo y sus movimientos se ven en la web.",
       "reason": {
         "referral_payment": "Pago de un negocio invitado",
         "referral_refund": "Devolución de un negocio invitado",

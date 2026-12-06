@@ -18,10 +18,15 @@ vi.mock('@/core/branding', async (importOriginal) => ({
   useBrand: () => brandMock.current,
 }));
 
-const tenancyMock = vi.hoisted(() => ({ achievementsEnabled: true }));
+const tenancyMock = vi.hoisted(() => ({
+  achievementsEnabled: true,
+  instagramHandle: null as string | null,
+}));
 vi.mock('@/core/tenancy', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  useSharingSettings: () => ({ data: { friendPassEnabled: false, instagramHandle: null } }),
+  useSharingSettings: () => ({
+    data: { friendPassEnabled: false, instagramHandle: tenancyMock.instagramHandle },
+  }),
   useTenantSettings: () => ({
     intensityScale: 'rir',
     achievementsEnabled: tenancyMock.achievementsEnabled,
@@ -110,6 +115,7 @@ describe('ShareCardsSection (PR 6.2, D-fase6-6 y D-fase6-7)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     tenancyMock.achievementsEnabled = true;
+    tenancyMock.instagramHandle = null;
     await loadAllTranslations();
     await i18n.changeLanguage('en');
     drawing.renderShareCardBlob.mockResolvedValue(BLOB);
@@ -221,6 +227,16 @@ describe('ShareCardsSection (PR 6.2, D-fase6-6 y D-fase6-7)', () => {
     expect(layout.elements.some((e) => e.type === 'logo')).toBe(true);
     expect(layout.elements.some((e) => e.type === 'text' && e.text === 'IL')).toBe(false);
     expect(logo).toBe(image);
+  });
+
+  it('el @usuario del coach sale en la tarjeta', async () => {
+    tenancyMock.instagramHandle = 'iron.lab';
+    renderSection();
+    await openPreview();
+    const layout = drawing.renderShareCardBlob.mock.calls[0]?.[0] as ShareCardLayout;
+    expect(layout.elements.some((e) => e.type === 'text' && e.text.includes('iron.lab'))).toBe(
+      true,
+    );
   });
 
   it('en español, los textos de la tarjeta salen en español', async () => {

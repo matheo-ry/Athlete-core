@@ -120,7 +120,8 @@ test('con la app nativa simulada, embajadores no enseña importes', async ({ pag
   await signIn(page, business.coachEmail, '/login', E2E_PASSWORD);
   await page.goto('/coach/billing');
   await expect(page.getByTestId('referral-code')).toBeVisible();
-  await expect(page.getByTestId('referral-credit-on-web')).toBeVisible();
+  await expect(page.getByTestId('referral-section')).not.toContainText('%');
+  await expect(page.getByTestId('referral-section')).not.toContainText(/web/i);
   await expect(page.getByTestId('referral-credit')).toHaveCount(0);
   await expect(page.getByTestId('referral-section')).not.toContainText('€');
 });

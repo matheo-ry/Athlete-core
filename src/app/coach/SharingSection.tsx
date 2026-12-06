@@ -142,6 +142,11 @@ function FriendPassSettings({ enabled }: { enabled: boolean }) {
           }}
         />
         <p className="text-muted text-sm">{t('app.coachSettings.sharing.friendPassHint')}</p>
+        {enabled ? (
+          <p className="text-muted text-sm" data-testid="friend-pass-note">
+            {t('app.coachSettings.sharing.friendPassNote')}
+          </p>
+        ) : null}
         {error !== null ? (
           <p role="alert" className="text-danger text-sm">
             {error}

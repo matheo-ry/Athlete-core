@@ -112,6 +112,18 @@ describe('Ajustes → "Compartir" (PR 6.7, D-fase6-6 y D-fase6-8)', () => {
     );
   });
 
+  it('con el interruptor encendido avisa de que a los clientes quizá aún no les sale', async () => {
+    api.fetchSharingSettings.mockResolvedValue({ friendPassEnabled: true, instagramHandle: null });
+    await renderOwner(true);
+    expect(await screen.findByTestId('friend-pass-note')).toBeVisible();
+  });
+
+  it('con el interruptor apagado no hay aviso', async () => {
+    await renderOwner(true);
+    await screen.findByTestId('friend-pass-settings');
+    expect(screen.queryByTestId('friend-pass-note')).toBeNull();
+  });
+
   it('sin invitaciones lo dice', async () => {
     await renderOwner(true);
     expect(await screen.findByText('Nobody has joined with an invite yet.')).toBeVisible();

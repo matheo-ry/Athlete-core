@@ -42,19 +42,19 @@ export function FriendPassCard() {
     );
   }
   const { allowed, code, nextAvailableAt } = pass.data;
-  if (!allowed && nextAvailableAt === null) {
+  // `allowed` no cuenta el límite de 30 días: con `allowed` y fecha, solo se avisa de cuándo.
+  if (!allowed) {
     return null;
   }
-  return <FriendPassContent allowed={allowed} code={code} nextAvailableAt={nextAvailableAt} />;
+  return <FriendPassContent code={code} nextAvailableAt={nextAvailableAt} />;
 }
 
 interface ContentProps {
-  allowed: boolean;
   code: string | null;
   nextAvailableAt: string | null;
 }
 
-function FriendPassContent({ allowed, code, nextAvailableAt }: ContentProps) {
+function FriendPassContent({ code, nextAvailableAt }: ContentProps) {
   const { t, i18n } = useTranslation();
   const { tenant } = useTenancy();
   const create = useCreateFriendPass();
@@ -91,7 +91,15 @@ function FriendPassContent({ allowed, code, nextAvailableAt }: ContentProps) {
     }
     const link = friendPassLink(env.publicAppUrl ?? window.location.origin, code);
     void shareOrCopyLink(link, t('app.friendPass.shareMessage', { coach })).then((outcome) => {
-      setNotice(outcome === 'failed' ? 'copyFailed' : outcome === 'cancelled' ? null : 'shared');
+      setNotice(
+        outcome === 'failed'
+          ? 'copyFailed'
+          : outcome === 'cancelled'
+            ? null
+            : outcome === 'copied'
+              ? 'copied'
+              : 'shared',
+      );
     });
   };
 
@@ -118,12 +126,12 @@ function FriendPassContent({ allowed, code, nextAvailableAt }: ContentProps) {
           </div>
         </div>
       ) : null}
-      {code === null && allowed ? (
+      {code === null && nextAvailableAt === null ? (
         <Button className="self-start" onClick={handleCreate} disabled={create.isPending}>
           {create.isPending ? t('app.friendPass.creating') : t('app.friendPass.create')}
         </Button>
       ) : null}
-      {code === null && !allowed && nextAvailableAt !== null ? (
+      {code === null && nextAvailableAt !== null ? (
         <p className="text-muted text-sm">
           {t('app.friendPass.nextAvailable', {
             date: formatDate(nextAvailableAt, i18n.language),

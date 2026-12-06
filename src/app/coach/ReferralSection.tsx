@@ -26,26 +26,37 @@ export function ReferralSection() {
   const { t } = useTranslation();
   const flagOn = useFeature('coach_referrals');
   const overview = useReferralOverview(flagOn);
-  if (!flagOn) {
+  const native = isNativeApp();
+  // `null`: el servidor dice que embajadores está apagado para este negocio. Nada que enseñar.
+  if (!flagOn || (overview.isSuccess && overview.data === null)) {
     return null;
   }
   return (
     <Card className="flex flex-col gap-4" data-testid="referral-section">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">{t('app.referrals.title')}</h2>
-        <p className="text-muted text-sm">{t('app.referrals.description')}</p>
+        <p className="text-muted text-sm">
+          {t(native ? 'app.referrals.descriptionNative' : 'app.referrals.description')}
+        </p>
       </div>
       {overview.isPending ? <Spinner /> : null}
       {overview.isError ? <ErrorState onRetry={() => void overview.refetch()} /> : null}
-      {overview.isSuccess ? <ReferralContent overview={overview.data} /> : null}
+      {overview.isSuccess && overview.data !== null ? (
+        <ReferralContent overview={overview.data} />
+      ) : null}
     </Card>
   );
 }
+
+type ClaimNote = string;
 
 function ReferralContent({ overview }: { overview: ReferralOverview }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const native = isNativeApp();
+  // El resultado de aplicar un código vive aquí y no en el formulario: al cambiar
+  // `claimed` o `canClaim` el formulario se desmonta y el aviso se perdería.
+  const [claimNote, setClaimNote] = useState<ClaimNote | null>(null);
 
   return (
     <div className="flex flex-col gap-5">
@@ -81,17 +92,20 @@ function ReferralContent({ overview }: { overview: ReferralOverview }) {
           {t('app.referrals.invited', { count: overview.invitedCount })}
         </p>
       </div>
-      {native ? (
-        <p className="text-muted text-sm" data-testid="referral-credit-on-web">
-          {t('app.referrals.creditOnWeb')}
-        </p>
-      ) : (
-        <Credit overview={overview} />
-      )}
+      {native ? null : <Credit overview={overview} />}
       {overview.claimed ? (
         <p className="text-sm font-medium">{t('app.referrals.claimedTitle')}</p>
       ) : overview.canClaim ? (
-        <ClaimForm />
+        <ClaimForm onResult={setClaimNote} />
+      ) : null}
+      {claimNote !== null && !overview.claimed ? (
+        <p
+          role="alert"
+          className="text-danger text-sm font-medium"
+          data-testid="referral-claim-note"
+        >
+          {claimNote}
+        </p>
       ) : null}
     </div>
   );
@@ -118,8 +132,12 @@ function Credit({ overview }: { overview: ReferralOverview }) {
       )}
       {overview.entries.length > 0 ? (
         <ul className="flex flex-col gap-1">
-          {overview.entries.map((entry) => (
-            <li key={`${entry.at}-${String(entry.amountCents)}`} className="text-muted text-sm">
+          {overview.entries.map((entry, index) => (
+            // Dos apuntes pueden coincidir en fecha e importe: el índice los distingue.
+            <li
+              key={`${entry.at}-${String(entry.amountCents)}-${String(index)}`}
+              className="text-muted text-sm"
+            >
               {formatDate(entry.at, i18n.language)} ·{' '}
               {t(`app.referrals.reason.${entry.reason}`, { defaultValue: entry.reason })} ·{' '}
               {entry.amountCents < 0 ? '−' : '+'}
@@ -135,34 +153,32 @@ function Credit({ overview }: { overview: ReferralOverview }) {
   );
 }
 
-function ClaimForm() {
+function ClaimForm({ onResult }: { onResult: (note: string | null) => void }) {
   const { t } = useTranslation();
   const claim = useClaimReferral();
   const [value, setValue] = useState('');
-  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const [formatError, setFormatError] = useState<string | null>(null);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    onResult(null);
     if (!isInviteCodeFormat(value)) {
-      setMessage({ text: t('app.referrals.claim.invalid_format'), ok: false });
+      setFormatError(t('app.referrals.claim.invalid_format'));
       return;
     }
-    setMessage(null);
+    setFormatError(null);
     claim
       .mutateAsync(normalizeInviteCode(value))
       .then((result) => {
         if (result.status === 'offline') {
-          setMessage({ text: t('core.errors.offline'), ok: false });
+          onResult(t('core.errors.offline'));
         } else if (result.status === 'error') {
-          setMessage({ text: t('core.errors.unexpected'), ok: false });
-        } else {
-          setMessage({
-            text: t(`app.referrals.claim.${result.status}`),
-            ok: result.status === 'claimed',
-          });
+          onResult(t('core.errors.unexpected'));
+        } else if (result.status !== 'claimed') {
+          onResult(t(`app.referrals.claim.${result.status}`));
         }
       })
-      .catch(() => setMessage({ text: t('core.errors.unexpected'), ok: false }));
+      .catch(() => onResult(t('core.errors.unexpected')));
   };
 
   return (
@@ -176,7 +192,7 @@ function ClaimForm() {
       <Input
         label={t('app.referrals.claimLabel')}
         hint={t('app.referrals.claimHint')}
-        error={message !== null && !message.ok ? message.text : undefined}
+        error={formatError ?? undefined}
         name="referralCode"
         type="text"
         autoComplete="off"
@@ -188,11 +204,6 @@ function ClaimForm() {
         <Button type="submit" disabled={claim.isPending}>
           {claim.isPending ? t('app.referrals.claimApplying') : t('app.referrals.claimApply')}
         </Button>
-        {message?.ok === true ? (
-          <p role="status" className="text-sm">
-            {message.text}
-          </p>
-        ) : null}
       </div>
     </form>
   );

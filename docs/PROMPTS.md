@@ -3410,19 +3410,19 @@ El diseño y sus decisiones están en `docs/cambios/fase-5-diseno.md` (D-fase5-1
 | | 5.2 | BD: estado del negocio (pago pendiente, suspendido, cancelado) | `db/estado-del-negocio` | Claude | Sí | `supabase/` · hecho (#139) | No · revisión de seguridad (toca `is_member`) |
 | | 5.3 | Dinero y plazas en `core/billing` (solo lógica) | `feat/billing-modelo` | Claude | No | `src/core/billing` · hecho (#138) | No |
 | 2. Pruebas | 5.4 | BD: códigos de prueba y clientes en prueba | `db/pruebas-gratuitas` | Claude | Sí | `supabase/` · hecho (#142) | No |
-| | 5.5 | BD: borrado automático de las pruebas que no contratan | `db/borrado-de-pruebas` | Claude | Sí | `supabase/` | **Sí** · espera el OK de P5-D9 |
+| | 5.5 | BD: borrado automático de las pruebas que no contratan | `db/borrado-de-pruebas` | Claude | Sí | `supabase/` · hecho (#149, deuda #157) | **Sí** · OK por delegación (D-5.5-1), nace apagado |
 | | 5.6 | Resumen de la prueba y proyecciones (solo lógica) | `feat/resumen-de-prueba` | Claude | No | `progress` (`model/`) · hecho (#140) | No |
 | | 5.7 | Pantallas del coach: códigos de prueba, "En prueba" y "Cómo contactarme" | `feat/pruebas-coach` | Claude | Sí (e2e) | `clients`, `src/app/coach`, `src/core/tenancy`, `src/core/i18n/locales`, `e2e/` · hecho (#144) | No |
 | | 5.8 | Pantallas del cliente en prueba y pantalla de cierre | `feat/pruebas-cliente` | Claude | Sí (e2e) | `src/app/client`, `progress` (pantalla), `src/core/i18n/locales`, `e2e/` · hecho (#145) | No |
 | 3. Facturación | 5.9 | Pantalla "Plan y facturación" y avisos del estado del negocio | `feat/plan-y-facturacion` | Claude | Sí (e2e) | `src/core/billing`, `src/app`, `src/core/i18n/locales`, `e2e/` · hecho (#146) | No |
 | | 5.10 | Borradores legales v3: suscripción, reembolsos, pruebas e IA | `docs/legal-v3` | Claude | No | `docs/referencia/` · hecho (#141) | No |
 | | 5.11 | Guía del proveedor de pagos | `docs/guia-pagos` | Claude | No | `docs/referencia/` · hecho (#143) | No |
-| 4. Cierre | 5.12 | Staging: migraciones de la Fase 5 | `docs/staging-fase-5` | Claude | No (staging) | Solo `docs/cambios/` | **Sí** · espera el OK de P5-D9 |
-| | 5.13 | Resumen de la Fase 5 | `docs/resumen-fase-5` | Claude | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §9 | No |
-| Bloqueados | 5.14 | Precios reales | `db/precios-reales` | Claude | Sí | `supabase/` | No · espera P5-D1 a P5-D4 |
-| | 5.15 | Cobro con el proveedor: alta, cambio de plan y avisos (webhook) | `feat/cobro-proveedor` | Claude | Sí | `supabase/functions/`, `supabase/`, `src/core/billing`, `src/app/coach` | No · espera P5-3 |
-| | 5.16 | Portal de facturación y facturas | `feat/portal-facturacion` | Claude | No | `supabase/functions/`, `src/core/billing` | No · espera 5.15 |
-| | 5.17 | Datos de un negocio cancelado | `db/negocio-cancelado` | Claude | Sí | `supabase/` | **Sí** · espera P5-D7 |
+| 4. Cierre | 5.12 | Staging: migraciones de la Fase 5 | `docs/staging-fase-5` | Claude | No (staging) | Solo `docs/cambios/` · hecho (#153) | **Sí** · OK por delegación; no se aplicó nada |
+| | 5.13 | Resumen de la Fase 5 | `docs/resumen-fase-5` | Claude | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §9 · hecho (#147) | No |
+| Bloqueados | 5.14 | Precios reales | `db/precios-reales` | Claude | Sí | `supabase/` · hecho (#152, fixtures #160) | No · decidido por delegación (P5-D1 a P5-D4) |
+| | 5.15 | Cobro con el proveedor: alta, cambio de plan y avisos (webhook) | `feat/cobro-proveedor` | Claude | Sí | `supabase/functions/`, `supabase/`, `src/core/billing`, `src/app/coach` · hecho (#155, endurecimiento #162) | No · sin cuentas ni claves (D-fase5-1) |
+| | 5.16 | Portal de facturación y facturas | `feat/portal-facturacion` | Claude | No | `supabase/functions/`, `src/core/billing` · hecho (#158) | No |
+| | 5.17 | Datos de un negocio cancelado | `db/negocio-cancelado` | Claude | Sí | `supabase/` | **Sí** · PR 159 abierto, espera el OK escrito del propietario |
 
 "Base local": si el PR necesita `db:reset`, `db:test` o los tests e2e. Los nombres sin ruta son módulos de `src/modules/`. "Crítico D-148": el OK del propietario tiene que estar escrito (P5-D9) antes de lanzarlo, y el chat de fusión lo lleva en su prompt (D-fase5-16).
 
@@ -3956,17 +3956,17 @@ El diseño y sus decisiones están en `docs/cambios/fase-6-diseno.md` (D-fase6-1
 
 | PR | Qué hace | Rama | Base local | Carpetas que toca | Crítico D-148 |
 |---|---|---|---|---|---|
-| 6.1 | Tarjetas de récords: lógica | `feat/tarjetas-modelo` | No | `progress` (`model/`) | No |
-| 6.2 | Tarjetas de récords: dibujar y compartir | `feat/tarjetas-compartir` | Sí (e2e) | `progress`, `e2e/` | No |
-| 6.3 | Textos para el abogado y normas de las tiendas | `docs/legal-fase-6` | No | `docs/referencia/` | No |
-| 6.4 | Guía de cobros a terceros | `docs/guia-cobros-coach` | No | `docs/referencia/` | No |
-| 6.5 | BD: pase para un amigo y @usuario | `db/pase-amigo` | Sí | `supabase/`, `src/core/tenancy` | **Sí** · P6-3 |
-| 6.6 | BD: libro de saldo y embajadores | `db/embajadores` | Sí | `supabase/` | **Sí** · P6-3 |
-| 6.7 | Pantallas del pase, el @usuario y embajadores | `feat/pase-y-embajadores` | Sí (e2e) | `clients`, `progress`, `src/app`, `src/core/tenancy`, `src/core/billing`, `src/core/i18n/locales`, `e2e/` | No |
-| 6.12 | Staging: migraciones a aplicar (documento) | `docs/staging-fase-6` | No | Solo `docs/cambios/` | No |
+| 6.1 | Tarjetas de récords: lógica | `feat/tarjetas-modelo` | No | `progress` (`model/`) · hecho (#154) | No |
+| 6.2 | Tarjetas de récords: dibujar y compartir | `feat/tarjetas-compartir` | Sí (e2e) | `progress`, `e2e/` · hecho (#156, pulido #161) | No |
+| 6.3 | Textos para el abogado y normas de las tiendas | `docs/legal-fase-6` | No | `docs/referencia/` · hecho (#150) | No |
+| 6.4 | Guía de cobros a terceros | `docs/guia-cobros-coach` | No | `docs/referencia/` · hecho (#151) | No |
+| 6.5 | BD: pase para un amigo y @usuario | `db/pase-amigo` | Sí | `supabase/`, `src/core/tenancy` | **Sí** · P6-3 · PR 163 abierto |
+| 6.6 | BD: libro de saldo y embajadores | `db/embajadores` | Sí | `supabase/` | **Sí** · P6-3 · PR 164 abierto |
+| 6.7 | Pantallas del pase, el @usuario y embajadores | `feat/pase-y-embajadores` | Sí (e2e) | `clients`, `progress`, `src/app`, `src/core/tenancy`, `src/core/billing`, `src/core/i18n/locales`, `e2e/` | No · PR 166 abierto |
+| 6.12 | Staging: migraciones a aplicar (documento) | `docs/staging-fase-6` | No | Solo `docs/cambios/` · hecho (#167) | No |
 | 6.13 | Resumen de la Fase 6 | `docs/resumen-fase-6` | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §10 | No |
-| 6.8 | BD: cuotas de los clientes y estado de pago | `db/cobros-clientes` | Sí | `supabase/` | **Sí** · P6-3 |
-| 6.9 | Pantallas de cuotas | `feat/cobros-clientes` | Sí (e2e) | `clients`, `src/app`, `src/core/billing`, `src/core/tenancy`, `src/core/flags`, `src/core/i18n/locales`, `e2e/` | **Sí** · P6-3 |
+| 6.8 | BD: cuotas de los clientes y estado de pago | `db/cobros-clientes` | Sí | `supabase/` | **Sí** · P6-3 · PR 165 abierto |
+| 6.9 | Pantallas de cuotas | `feat/cobros-clientes` | Sí (e2e) | `clients`, `src/app`, `src/core/billing`, `src/core/tenancy`, `src/core/flags`, `src/core/i18n/locales`, `e2e/` | **Sí** · P6-3 · PR 168 abierto |
 | 6.10 | **Bloqueado:** Modo Alumni, base de datos | — | — | — | P6-2 (D-fase6-13) |
 | 6.11 | **Bloqueado:** Modo Alumni, pantallas | — | — | — | P6-2 |
 | 6.14 | **Bloqueado:** funciones del proveedor para los cobros del coach | `feat/cobros-proveedor` | Sí | `supabase/functions/` | Sí · P6-1, P6-2, 5.15, 6.8 |

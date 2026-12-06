@@ -37,6 +37,20 @@ export interface ReplacementExercise extends ExerciseInfo {
 }
 
 /**
+ * ¿Cambiar a `to` borraría algo apuntado? Solo si la forma cambia (se mide de otra
+ * manera o pasa a unilateral, o al revés) y ya hay una serie hecha o con algo
+ * apuntado: entonces las series empiezan de cero y hay que avisar antes (D-122).
+ */
+export function replaceLosesEntries(exercise: ActiveExercise, to: ReplacementExercise): boolean {
+  const sameShape =
+    exercise.measurement === to.measurement && exercise.isUnilateral === to.isUnilateral;
+  if (sameShape || exercise.exerciseId === to.exerciseId) {
+    return false;
+  }
+  return exercise.sets.some((set) => set.isDone || set.recordedAt !== null);
+}
+
+/**
  * "Cambiar ejercicio" (D-122): hoy se hace otro. Lo apuntado cuenta para el
  * que se hizo de verdad (`exerciseId`); el de la rutina queda en
  * `replacesExerciseId`. Volver a elegir el de la rutina lo deshace. Si el

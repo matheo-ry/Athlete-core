@@ -688,7 +688,7 @@
         "feeFor": "Fee for {{name}}"
       },
       "status": {
-        "none": "Not paid yet",
+        "none": "No payment recorded",
         "active": "Up to date",
         "past_due": "Payment late",
         "unpaid": "Unpaid"
@@ -706,8 +706,8 @@
       }
     },
     "paymentBlocked": {
-      "title": "{{coach}} is waiting for your payment",
-      "description": "Your fee isn't up to date, so you can't get in right now. Talk to your coach. Nothing has been deleted: you'll get back in as soon as it's sorted.",
+      "title": "Your access with {{coach}} is on hold",
+      "description": "You can't get in right now. Talk to your coach to pick it back up. Nothing has been deleted: you'll be back in as soon as it's sorted.",
       "account": "My account and my data"
     }
   }

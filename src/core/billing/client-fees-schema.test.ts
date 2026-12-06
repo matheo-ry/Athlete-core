@@ -25,6 +25,15 @@ describe('parseAmountToCents', () => {
 });
 
 describe('feeFormSchema', () => {
+  it('el nombre llega a 60 caracteres, como el check de la base de datos', () => {
+    expect(
+      feeFormSchema.safeParse({ name: 'a'.repeat(60), amountCents: 100, currency: 'EUR' }).success,
+    ).toBe(true);
+    expect(
+      feeFormSchema.safeParse({ name: 'a'.repeat(61), amountCents: 100, currency: 'EUR' }).success,
+    ).toBe(false);
+  });
+
   it('pide nombre e importe mayor que 0', () => {
     expect(feeFormSchema.safeParse({ name: ' ', amountCents: 100, currency: 'EUR' }).success).toBe(
       false,

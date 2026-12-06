@@ -6,6 +6,7 @@ import {
   E2E_PASSWORD,
   createJoinedClient,
   createTestBusiness,
+  rpc,
   signInApi,
 } from './supabase-helpers';
 
@@ -48,7 +49,7 @@ test('past_due avisa, unpaid con bloqueo cierra la puerta y al volver a active e
   setClientPayment(business.tenantId, client.userId, 'unpaid');
   await page.evaluate("window.dispatchEvent(new Event('visibilitychange'))");
   await expect(
-    page.getByRole('heading', { name: 'E2E Cuotas is waiting for your payment' }),
+    page.getByRole('heading', { name: 'Your access with E2E Cuotas is on hold' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: /try again/i })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'My account and my data' })).toBeVisible();
@@ -84,4 +85,41 @@ test('la coach crea una cuota, se la da a un cliente y enciende el bloqueo', asy
   await expect(page.getByLabel(/Block clients who haven/)).toBeChecked();
   await page.reload();
   await expect(page.getByLabel(/Block clients who haven/)).toBeChecked();
+});
+
+test('un cliente bloqueado abre su perfil: retira su permiso de salud, exporta sus datos y deja al coach', async ({
+  page,
+}) => {
+  const business = await createTestBusiness('E2E Cuotas Cuenta');
+  const email = await createJoinedClient(business.code);
+  const client = await signInApi(email, E2E_PASSWORD);
+  // Da el permiso de salud antes de que lo bloqueen.
+  await rpc(client, 'grant_health_consent', {
+    p_tenant: business.tenantId,
+    p_text_version: '2026-11-draft',
+  });
+  enableClientPayments(business.tenantId);
+  setBlockUnpaid(business.tenantId, true);
+  setClientPayment(business.tenantId, client.userId, 'unpaid');
+
+  await signIn(page, email, '/login', E2E_PASSWORD);
+  await expect(page.getByTestId('payment-blocked')).toBeVisible();
+  await page.getByRole('link', { name: 'My account and my data' }).click();
+
+  // Ve que lo tiene dado y puede retirarlo (RGPD art. 7.3); no puede darlo de nuevo.
+  await expect(page.getByTestId('health-consent-status')).toContainText('Permission given on');
+  await page.getByRole('button', { name: 'Withdraw permission' }).click();
+  await page.getByRole('button', { name: 'Withdraw and delete' }).click();
+  await expect(page.getByTestId('health-consent-status')).toContainText('Permission withdrawn on');
+  await expect(page.getByRole('button', { name: 'Give permission' })).toHaveCount(0);
+
+  // Exporta sus datos.
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download my data' }).click();
+  expect((await downloadPromise).suggestedFilename()).toMatch(/^athlete-core-my-data-/);
+
+  // Y deja al coach.
+  await page.getByRole('button', { name: 'Leave this coach' }).click();
+  await page.getByRole('button', { name: 'Yes, leave E2E Cuotas Cuenta' }).click();
+  await expect(page).toHaveURL(/\/welcome$/);
 });

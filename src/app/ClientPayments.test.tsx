@@ -127,7 +127,7 @@ describe('el cliente con la cuota atrasada o sin pagar (PR 6.9)', () => {
     await renderClient(clientSpace('unpaid', true));
 
     expect(
-      await screen.findByRole('heading', { name: 'Iron Lab is waiting for your payment' }),
+      await screen.findByRole('heading', { name: 'Your access with Iron Lab is on hold' }),
     ).toBeVisible();
     const screenBlock = screen.getByTestId('payment-blocked');
     expect(screenBlock.textContent).not.toMatch(/[€$£]/);
@@ -135,6 +135,33 @@ describe('el cliente con la cuota atrasada o sin pagar (PR 6.9)', () => {
     expect(within(screenBlock).queryByRole('link', { name: /pay|checkout/i })).toBeNull();
     expect(within(screenBlock).getByRole('link', { name: 'My account and my data' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Training' })).toBeNull();
+  });
+
+  it('bloqueado, abre su perfil y puede retirar su consentimiento de salud, no darlo (RGPD 7.3)', async () => {
+    const setup = clientSetup(clientSpace('unpaid', true));
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => setup.auth.currentUser?.email ?? null,
+      memberships: { 'client@example.test': [clientSpace('unpaid', true)] },
+      initialHealthConsent: {
+        status: 'granted',
+        grantedAt: '2026-11-16T10:00:00Z',
+        textVersion: '2026-11-draft',
+      },
+    });
+    const { user } = await renderApp('/client', { auth: setup.auth, tenancy, flags: setup.flags });
+
+    await user.click(
+      await within(await screen.findByTestId('payment-blocked')).findByRole('link', {
+        name: 'My account and my data',
+      }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Withdraw permission' }));
+    await user.click(screen.getByRole('button', { name: 'Withdraw and delete' }));
+
+    await waitFor(() => expect(tenancy.healthConsentCalls.withdrawn).toBe(1));
+    // Retirado, ya no puede darlo mientras esté bloqueado.
+    expect(await screen.findByText(/Permission withdrawn on/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Give permission' })).toBeNull();
   });
 
   it('unpaid sin bloqueo: sigue entrando y no ve la pantalla de bloqueo', async () => {
@@ -162,7 +189,7 @@ describe('el cliente con la cuota atrasada o sin pagar (PR 6.9)', () => {
       },
       staleTime: 30_000,
     });
-    await screen.findByRole('heading', { name: 'Iron Lab is waiting for your payment' });
+    await screen.findByRole('heading', { name: 'Your access with Iron Lab is on hold' });
 
     membership = clientSpace('active', false);
     await queryClient.invalidateQueries({ queryKey: MEMBERSHIPS_QUERY_KEY });

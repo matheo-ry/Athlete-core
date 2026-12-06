@@ -93,7 +93,7 @@ export function needsAttention(status: ClientPaymentStatus): boolean {
 }
 
 export const feeFormSchema = z.object({
-  name: z.string().trim().min(1).max(80),
+  name: z.string().trim().min(1).max(60),
   amountCents: amountCentsSchema.min(1),
   currency: currencyCodeSchema,
 });

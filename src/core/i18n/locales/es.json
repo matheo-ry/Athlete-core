@@ -688,7 +688,7 @@
         "feeFor": "Cuota de {{name}}"
       },
       "status": {
-        "none": "Sin pagar aún",
+        "none": "Sin cobro registrado",
         "active": "Al día",
         "past_due": "Pago atrasado",
         "unpaid": "Sin pagar"
@@ -706,8 +706,8 @@
       }
     },
     "paymentBlocked": {
-      "title": "{{coach}} espera tu pago",
-      "description": "Tu cuota no está al día y por ahora no puedes entrar. Habla con tu coach. No se ha borrado nada: volverás a entrar en cuanto se arregle.",
+      "title": "Tu acceso con {{coach}} está en pausa",
+      "description": "Ahora mismo no puedes entrar. Habla con tu coach para retomarlo. No se ha borrado nada: volverás a entrar en cuanto se arregle.",
       "account": "Mi cuenta y mis datos"
     }
   }

@@ -52,7 +52,7 @@ export function ClientFeeForm() {
         <Input
           label={t('app.clientFees.form.name')}
           value={name}
-          maxLength={80}
+          maxLength={60}
           onChange={(event) => setName(event.target.value)}
         />
         <Input

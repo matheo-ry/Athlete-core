@@ -23,7 +23,7 @@ Guía única, paso a paso, para arrancar el proyecto y para trabajar cada día c
 | Qué | Para qué | Dónde |
 |---|---|---|
 | **Git for Windows** | Guardar el historial de cambios | git-scm.com |
-| **Node.js (versión LTS)** | Ejecutar y compilar la app | nodejs.org |
+| **Node.js 24 (versión LTS)** | Ejecutar y compilar la app | nodejs.org |
 | **GitHub CLI** (`gh`), opcional | Crear el repositorio y los Pull Requests desde la terminal | cli.github.com |
 | **Antigravity** con la extensión de Claude Code | Donde trabajan Claude y Gemini | (ya lo tienes) |
 | **Este kit** | Reglas, arquitectura y prompts | `kit-app-coaches.zip` |
@@ -35,7 +35,7 @@ Después de instalar `gh`, inicia sesión una vez: `gh auth login`.
 | Qué | Cuándo | Dónde |
 |---|---|---|
 | **GitHub Student Developer Pack** (incluye GitHub Pro) | Antes de proteger `main` (Parte 1, paso 8) | education.github.com/pack |
-| **Docker Desktop** | Antes de la Fase 1 (base de datos local) | docker.com |
+| **Docker Desktop** | Base de datos local (necesario desde la Fase 1; hoy, para trabajar) | docker.com |
 | Cuentas de **Supabase** (staging y producción) | Fase 1 | supabase.com |
 | Cuentas de desarrollador de **Apple** y **Google Play** | Fase 4 | developer.apple.com · play.google.com/console |
 

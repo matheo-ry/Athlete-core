@@ -6,7 +6,7 @@
 
 ## Dónde está staging hoy
 
-Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **37**. Faltan **15** y los tests pasan de 22 a **35 archivos**.
+Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **37**. Faltan **15** y los tests pasan de 20 a **35 archivos**.
 
 | Nº | Migración | Qué hace |
 |---|---|---|
@@ -36,7 +36,7 @@ Si ya se fusionaron más migraciones, el `--dry-run` las enseña también: se ap
 git pull
 ```
 
-**1.** Tiene que salir **solo** `athlete-core-staging` con ref `udlqahiitcjsnldypqal`. Si sale otro, para.
+**1.** Tiene que aparecer `athlete-core-staging` con ref `udlqahiitcjsnldypqal`. Puede haber más proyectos en la lista; lo que cuenta es que el que lleve la marca de «enlazado» sea ese ref. Si el enlazado es otro, para.
 
 ```powershell
 npx supabase projects list
@@ -48,7 +48,7 @@ npx supabase projects list
 npx supabase link --project-ref udlqahiitcjsnldypqal
 ```
 
-**3.** Simulación (no cambia nada). Tienen que salir las 15 de la tabla, y ninguna más. En `Target`, «production» es solo el nombre que Supabase da a la rama principal de cualquier proyecto: lo que cuenta es el ref.
+**3.** Simulación (no cambia nada). Tienen que salir las de la tabla (15 hoy; si `main` ha ganado más migraciones desde que se escribió esta guía, saldrán más y es normal) y ninguna que no esté en `supabase/migrations/`. En `Target`, «production» es solo el nombre que Supabase da a la rama principal de cualquier proyecto: lo que cuenta es el ref.
 
 ```powershell
 npx supabase db push --remote --dry-run
@@ -78,6 +78,8 @@ npx supabase test db --remote
 ```sql
 select * from cron.job;
 ```
+
+Si sale **vacío**, no lo arregles a mano: avisa a un agente. Significa que `pg_cron` no estaba disponible cuando se aplicó la migración de la tarea programada.
 
 ## Después, cuando se fusionen los PR abiertos de la Fase 6
 

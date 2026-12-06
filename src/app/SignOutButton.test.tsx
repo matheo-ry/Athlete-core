@@ -1,5 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { logger } from '@/core/lib';
 
 import { getUploadQueue } from '@/core/native';
 import { createFakeAuthService } from '@/test/fake-auth-service';
@@ -66,5 +68,18 @@ describe('cerrar sesión con entrenos sin subir (D-118)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
     expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('si cerrar sesión falla, avisa y deja constancia en el registro', async () => {
+    const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const auth = createFakeAuthService({ signedInAs: EMAIL });
+    auth.signOut = () => Promise.reject(new Error('boom'));
+    const { user } = await renderApp('/client/profile', { auth });
+
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(error).toHaveBeenCalledWith('Could not sign out', { reason: 'boom' });
+    error.mockRestore();
   });
 });

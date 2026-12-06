@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 import { signIn } from './helpers';
-import { insertWorkout } from './local-sql';
+import { addWorkoutExerciseToProgram, insertWorkout } from './local-sql';
 import {
   E2E_PASSWORD,
   createConfirmedUser,
@@ -14,7 +14,7 @@ import {
 
 // Tarjetas de récords para compartir (PR 6.2, D-fase6-6 y D-fase6-7), contra Supabase
 // local. Cada test crea su propio negocio y su cliente, con un entreno inventado
-// (`insertWorkout`: 60 kg × 8; según el idioma del navegador sale en kg o en lb). En la web, "Compartir" descarga el PNG.
+// (`insertWorkout` más `addWorkoutExerciseToProgram`, porque el cliente solo lee los ejercicios de sus rutinas: 60 kg × 8; según el idioma del navegador sale en kg o en lb). En la web, "Compartir" descarga el PNG.
 
 test('el cliente descarga la tarjeta de su récord como PNG de 1080×1920', async ({ page }) => {
   const business = await createTestBusiness('E2E Tarjetas');
@@ -24,6 +24,7 @@ test('el cliente descarga la tarjeta de su récord como PNG de 1080×1920', asyn
     status: 'joined',
   });
   insertWorkout(business.tenantId, session.userId);
+  addWorkoutExerciseToProgram(business.tenantId, session.userId);
 
   await signIn(page, email, '/login', E2E_PASSWORD);
   await page.goto('/client/progress?tab=achievements');

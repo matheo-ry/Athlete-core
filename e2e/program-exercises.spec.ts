@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { chooseSpace, signIn } from './helpers';
+import { chooseSpace, expectNotice, signIn } from './helpers';
 import { addExercise, items, openExercise, openPruebaMonday } from './program-helpers';
 
 // Los ejercicios de cada día del editor (PR 2.9), contra Supabase local. Los
@@ -48,7 +48,7 @@ test('añade ejercicios buscándolos, crea uno sin salir, los ordena, quita uno 
   await openExercise(page, 3);
   await page.getByRole('button', { name: 'Remove: Leg press' }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
 
   await page.reload();
   await page.getByRole('list', { name: 'Days of the cycle' }).getByRole('button').first().click();
@@ -62,7 +62,7 @@ test('en el móvil se añaden y se ordenan ejercicios igual', async ({ page }) =
   await addExercise(page, 'leg press', 'Leg press');
   await page.getByRole('button', { name: 'Move up: Leg press' }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
   await expect(items(page)).toHaveText([/^1\. Leg press/, /^2\. Lat pulldown/]);
 });
 
@@ -89,7 +89,7 @@ test('sustituye un ejercicio conservando sus series, y uno archivado se ve con s
   await page.getByRole('button', { name: 'Add a note' }).first().click();
   await page.getByLabel('Note for “Neutral-grip lat pulldown”').fill('Codos pegados');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
   const editorUrl = page.url();
 
   // Criterio 6: se archiva "Leg press" en Ejercicios.
@@ -97,7 +97,7 @@ test('sustituye un ejercicio conservando sus series, y uno archivado se ve con s
   await page.getByLabel('Search by name').fill('leg press');
   await page.getByRole('button', { name: /^Leg press ?Quads/ }).click();
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('archived');
+  await expect(page.getByRole('status').filter({ hasText: 'archived' })).toBeVisible();
 
   await page.goto(editorUrl);
   await expect(items(page).nth(1)).toContainText('2. Leg press3 setsArchived');

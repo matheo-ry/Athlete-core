@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { chooseSpace, signIn } from './helpers';
+import { chooseSpace, expectNotice, signIn } from './helpers';
 import { E2E_PASSWORD, createTestBusiness } from './supabase-helpers';
 
 // Módulo programs (PR 2.7), contra Supabase local y las plantillas del seed.
@@ -67,7 +67,7 @@ test('un negocio nuevo no tiene plantillas; crea una, la renombra, la archiva y 
   await page.getByRole('button', { name: 'Rename: Prueba' }).click();
   await page.getByLabel('New name for “Prueba”').fill('Prueba 2');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('status')).toHaveText('Renamed to “Prueba 2”.');
+  await expectNotice(page, 'Renamed to “Prueba 2”.');
   await page.reload();
   await expect(page.getByRole('listitem')).toContainText('Prueba 2');
 
@@ -98,7 +98,7 @@ test('un negocio nuevo no tiene plantillas; crea una, la renombra, la archiva y 
     await page.getByLabel('Place (optional)').fill(place ?? '');
   }
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
 
   await page.reload();
@@ -130,7 +130,7 @@ test('el editor enseña las rutinas de ejemplo y guardar no pierde ejercicios ni
     await expect(page.getByRole('heading', { name: 'Friday', level: 2 })).toBeVisible();
     await page.getByLabel('Subtitle (optional)').fill(subtitle);
     await page.getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.getByRole('status')).toHaveText('Changes saved.');
+    await expectNotice(page, 'Changes saved.');
     await expect(days.nth(4)).toContainText(`Friday${subtitle} · Casa · 5 exercises · 16 sets`);
     await expect(days.nth(0)).toContainText('7 exercises · 20 sets');
   }
@@ -205,7 +205,7 @@ test('el editor avisa al salir sin guardar, recupera los cambios al volver y no 
   await expect(other.getByRole('heading', { name: 'Thursday', level: 2 })).toBeVisible();
   await other.getByRole('button', { name: 'Training', exact: true }).click();
   await other.getByRole('button', { name: 'Save changes' }).click();
-  await expect(other.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(other, 'Changes saved.');
 
   await again.getByRole('button', { name: 'Save changes' }).click();
   await expect(again.getByRole('alert')).toContainText(

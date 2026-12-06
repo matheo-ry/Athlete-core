@@ -15,6 +15,7 @@ import { isComplete } from './close-workout';
 import {
   canSkip,
   replaceExercise,
+  replaceLosesEntries,
   skipExercise,
   unskipExercise,
   withSides,
@@ -200,6 +201,37 @@ describe('cambiar un ejercicio (D-122)', () => {
     expect(prescribedReference(workout().exercises[0]!, 1)?.weightKg).toBe(60);
     expect(prescribedReference(changed.exercises[0]!, 1)?.weightKg).toBeNull();
     expect(prescribedReference(changed.exercises[0]!, 1)?.reps).toBe(8);
+  });
+});
+
+describe('replaceLosesEntries: cuándo hay que avisar antes de cambiar', () => {
+  const unilateral = { ...dumbbell, isUnilateral: true };
+
+  it('con la misma forma no se pierde nada', () => {
+    const done = changeSet(workout(), 1, 1, { reps: 8 }, NOW);
+    expect(replaceLosesEntries(done.exercises[0]!, { ...dumbbell, isUnilateral: false })).toBe(
+      false,
+    );
+  });
+
+  it('con otra forma y sin nada apuntado tampoco', () => {
+    expect(replaceLosesEntries(workout().exercises[0]!, unilateral)).toBe(false);
+  });
+
+  it('con otra forma y algo apuntado, sí', () => {
+    const done = changeSet(workout(), 1, 1, { reps: 8 }, NOW);
+    expect(replaceLosesEntries(done.exercises[0]!, unilateral)).toBe(true);
+  });
+
+  it('elegir el mismo ejercicio nunca pierde nada', () => {
+    const done = changeSet(workout(), 1, 1, { reps: 8 }, NOW);
+    expect(
+      replaceLosesEntries(done.exercises[0]!, {
+        exerciseId: 'bench',
+        measurement: 'weight_reps',
+        isUnilateral: true,
+      }),
+    ).toBe(false);
   });
 });
 

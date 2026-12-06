@@ -98,6 +98,8 @@ create table public.client_subscriptions (
   provider_subscription_id  text check (char_length(provider_subscription_id) <= 200),
   last_event_at             timestamptz,
   updated_at                timestamptz not null default now(),
+  -- Una suscripción del proveedor siempre dice en qué cuenta conectada está.
+  check (provider_subscription_id is null or provider_account_id is not null),
   primary key (tenant_id, client_id),
   foreign key (tenant_id, client_id)
     references public.tenant_members (tenant_id, user_id) on delete cascade,
@@ -197,7 +199,7 @@ begin
     return 'duplicate';
   end if;
 
-  if v_sub.last_event_at is not null and p_event_at < v_sub.last_event_at then
+  if v_sub.last_event_at is not null and coalesce(p_event_at, now()) < v_sub.last_event_at then
     update private.client_payment_events set outcome = 'stale' where event_id = p_event_id;
     return 'stale';
   end if;
@@ -206,7 +208,7 @@ begin
     status               = p_status,
     current_period_end   = p_current_period_end,
     provider_customer_id = coalesce(p_customer_id, v_sub.provider_customer_id),
-    last_event_at        = p_event_at
+    last_event_at        = coalesce(p_event_at, now())
   where tenant_id = v_sub.tenant_id and client_id = v_sub.client_id;
 
   update private.client_payment_events set outcome = 'applied' where event_id = p_event_id;
@@ -224,6 +226,37 @@ revoke all on function private.apply_client_payment_change(
 --    flag Y el ajuste encendidos. past_due y quien no tiene cuota no se
 --    bloquean. Solo QUITA acceso. Misma firma y mismos permisos.
 -- ---------------------------------------------------------------------
+-- ¿Está este cliente bloqueado ahora por no pagar? Una sola condición para
+-- is_member y para los pases de amigo (D-6.8-5): flag Y ajuste Y 'unpaid' con cuota.
+create function private.client_blocked_by_payment(p_tenant uuid, p_user uuid)
+returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.client_subscriptions s
+    where s.tenant_id = p_tenant and s.client_id = p_user
+      and s.status = 'unpaid' and s.fee_id is not null
+      and private.client_block_active(p_tenant)
+  );
+$$;
+revoke all on function private.client_blocked_by_payment(uuid, uuid) from public, anon, authenticated;
+
+-- Redefinida desde su última versión (6.5): quien invita no puede estar bloqueado
+-- por no pagar, ni para crear un pase ni para que el que ya existe se canjee.
+create or replace function private.friend_pass_inviter_ok(p_tenant uuid, p_user uuid)
+returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1
+    from public.tenant_members m
+    join public.tenants t on t.id = m.tenant_id
+    where m.tenant_id = p_tenant and m.user_id = p_user
+      and m.role = 'client' and m.status = 'active'
+      and m.trial_ends_at is null
+      and t.status in ('active', 'past_due')
+  ) and not private.client_blocked_by_payment(p_tenant, p_user);
+$$;
+revoke all on function private.friend_pass_inviter_ok(uuid, uuid) from public, anon, authenticated;
+
 create or replace function public.is_member(
   p_tenant uuid,
   p_roles  text[] default array['owner','staff','client']
@@ -239,11 +272,7 @@ language sql stable security definer set search_path = '' as $$
       and m.role      = any (p_roles)
       and (m.role = 'owner' or t.status in ('active', 'past_due'))
       and (m.trial_ends_at is null or m.trial_ends_at > now())
-      and (m.role <> 'client' or not exists (
-            select 1 from public.client_subscriptions s
-            where s.tenant_id = m.tenant_id and s.client_id = m.user_id
-              and s.status = 'unpaid' and s.fee_id is not null
-              and private.client_block_active(m.tenant_id)))
+      and (m.role <> 'client' or not private.client_blocked_by_payment(m.tenant_id, m.user_id))
   );
 $$;
 

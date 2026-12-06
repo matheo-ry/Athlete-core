@@ -36,11 +36,12 @@ select is(
 -- billing_checkout no es un módulo: es el flag release de "Cambiar de plan"
 -- (PR 5.9, D-fase5-6), apagado. friend_pass es el del pase para un amigo
 -- (PR 6.5, D-fase6-8), apagado; coach_referrals, el de los embajadores
--- (PR 6.6, D-fase6-10), apagado.
+-- (PR 6.6, D-fase6-10), apagado; client_payments, el de las cuotas de los
+-- clientes (PR 6.8, D-fase6-11), apagado.
 select is(
   array(select key from public.features order by key),
-  array['billing_checkout', 'clients', 'coach_referrals', 'exercises', 'friend_pass', 'programs', 'progress', 'workouts'],
-  'el catálogo de flags tiene uno por módulo del producto, billing_checkout, friend_pass y coach_referrals (ARQUITECTURA §15)'
+  array['billing_checkout', 'client_payments', 'clients', 'coach_referrals', 'exercises', 'friend_pass', 'programs', 'progress', 'workouts'],
+  'el catálogo de flags tiene uno por módulo del producto, billing_checkout, friend_pass, coach_referrals y client_payments (ARQUITECTURA §15)'
 );
 
 select * from finish();

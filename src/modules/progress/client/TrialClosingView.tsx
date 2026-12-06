@@ -58,7 +58,9 @@ export function TrialClosingView({
   const strengthProjection = improved?.projection ?? null;
   const bodyProjection = summary.bodyWeight?.projection ?? null;
   const purge = data.purge_at === null ? null : trialStatus(data.purge_at, now);
-  const daysToPurge = purge?.kind === 'trial' ? purge.daysLeft : null;
+  // Pasada la fecha, la tarea diaria todavía no habrá corrido: es "hoy".
+  const daysToPurge =
+    purge === null || purge.kind === 'none' ? null : purge.kind === 'trial' ? purge.daysLeft : 0;
 
   return (
     <section className="flex flex-col gap-5" data-testid="trial-closing">

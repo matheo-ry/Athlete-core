@@ -41,7 +41,7 @@ export function WorkoutSummary({ workout }: { workout: ActiveWorkout }) {
           {achievementsEnabled && miniAchievementsCount > 0 ? (
             <div
               data-testid="summary-mini-achievements"
-              className="flex items-center gap-1.5 text-sm font-medium text-amber-500"
+              className="flex items-center gap-1.5 text-sm font-medium text-primary-readable"
             >
               <Icon name="sparkles" className="size-4 shrink-0" />
               <span>

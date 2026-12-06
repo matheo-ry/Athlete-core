@@ -257,6 +257,21 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function private.friend_pass_inviter_ok(uuid, uuid) from public, anon, authenticated;
 
+-- Cada cliente ACTIVO lee su PROPIA fila de consentimiento sin pasar por is_member: un
+-- bloqueado por impago (o con la prueba terminada o el negocio en pausa) tiene que
+-- ver que lo tiene dado y poder retirarlo (RGPD art. 7.3). Cambio de PERMISOS
+-- (RLS): entra en el OK de P6-3. El coach sigue leyéndolos como antes.
+drop policy health_consents_read on public.health_consents;
+create policy health_consents_read on public.health_consents
+  for select to authenticated
+  using (
+    public.is_member(tenant_id, array['owner','staff'])
+    or (user_id = auth.uid() and exists (
+          select 1 from public.tenant_members m
+          where m.tenant_id = health_consents.tenant_id and m.user_id = auth.uid()
+            and m.role = 'client' and m.status = 'active'))
+  );
+
 create or replace function public.is_member(
   p_tenant uuid,
   p_roles  text[] default array['owner','staff','client']

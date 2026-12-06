@@ -12,7 +12,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(73);
+select plan(76);
 
 -- Cuántas filas cambia un UPDATE (con la política de quien llama).
 create function pg_temp.upd(p_sql text) returns int language plpgsql as $fn$
@@ -237,8 +237,18 @@ select is(public.export_my_data() ->> 'client_payments' ~ 'sub_|cus_|acct_', fal
   'sin identificadores del proveedor');
 -- Retirar el consentimiento de salud (C6, bloqueado).
 set local role postgres;
-insert into public.health_consents (tenant_id, user_id, granted_at, text_version)
-values (current_setting('t.pro')::uuid, current_setting('t.u6')::uuid, now(), 'v1');
+insert into public.health_consents (tenant_id, user_id, granted_at, text_version) values
+  (current_setting('t.pro')::uuid, current_setting('t.u6')::uuid, now(), 'v1'),
+  (current_setting('t.pro')::uuid, current_setting('t.u1')::uuid, now(), 'v1');
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.c1'), true);
+select is((select count(*)::int from public.health_consents), 1,
+  'un bloqueado lee su propio consentimiento (para poder retirarlo)');
+select is((select count(*)::int from public.health_consents where user_id = current_setting('t.u6')::uuid), 0,
+  'y no el de otro cliente');
+select is(public.has_health_consent(current_setting('t.pro')::uuid, current_setting('t.u1')::uuid), true,
+  'y su consentimiento sigue dado hasta que lo retire');
+set local role postgres;
 set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.c6'), true);
 select lives_ok($$ select public.withdraw_health_consent(current_setting('t.pro')::uuid) $$,

@@ -3952,41 +3952,45 @@ Pasos manuales y decisiones que los agentes no pueden hacer (D-fase5-1). Las dec
 
 ## 10. Fase 6 — Crecimiento
 
-El diseño y sus decisiones están en `docs/cambios/fase-6-diseno.md` (D-fase6-1 a D-fase6-15). Son **13 PR de Claude** (6.1 a 6.13; el 6.8 al 6.11 esperan además el OK de P6-3) y **3 bloqueados** (6.14 a 6.16). Nada toca producción ni cobra dinero de verdad.
+El diseño y sus decisiones están en `docs/cambios/fase-6-diseno.md` (D-fase6-1 a D-fase6-13 y 16 a 18). Son **11 PR de Claude** para lanzar y **5 bloqueados** (6.10, 6.11, 6.14, 6.15 y 6.16). Los números 6.10 y 6.11 se conservan para el Modo Alumni. Nada toca producción ni cobra dinero de verdad.
 
 | PR | Qué hace | Rama | Base local | Carpetas que toca | Crítico D-148 |
 |---|---|---|---|---|---|
-| 6.1 | Tarjetas de récords: lógica (qué se pinta) | `feat/tarjetas-modelo` | No | `progress` (`model/`) | No |
+| 6.1 | Tarjetas de récords: lógica | `feat/tarjetas-modelo` | No | `progress` (`model/`) | No |
 | 6.2 | Tarjetas de récords: dibujar y compartir | `feat/tarjetas-compartir` | Sí (e2e) | `progress`, `e2e/` | No |
-| 6.3 | Documentos: textos para el abogado y normas de las tiendas | `docs/legal-fase-6` | No | `docs/referencia/` | No |
-| 6.4 | Guía de cobros a terceros en modo de prueba | `docs/guia-cobros-coach` | No | `docs/referencia/` | No |
-| 6.5 | BD: pase para un amigo y @usuario del negocio | `db/pase-amigo` | Sí | `supabase/` | No · revisión de seguridad |
-| 6.6 | BD: libro de saldo y embajadores | `db/embajadores` | Sí | `supabase/` | No · revisión de seguridad |
-| 6.7 | Pantallas del pase, del @usuario y de embajadores | `feat/pase-y-embajadores` | Sí (e2e) | `clients`, `progress`, `src/app`, `src/core/tenancy`, `src/core/billing`, `src/core/i18n/locales`, `e2e/` | No |
-| 6.8 | BD: cuotas de los clientes y su estado de pago | `db/cobros-clientes` | Sí | `supabase/` | **Sí** · P6-3 |
-| 6.9 | Pantallas de cuotas (coach y cliente) | `feat/cobros-clientes` | Sí (e2e) | `clients`, `src/app`, `src/core/billing`, `src/core/i18n/locales`, `e2e/` | No |
-| 6.10 | BD: Modo Alumni (acceso y lo que deja de ver el coach) | `db/modo-alumni` | Sí | `supabase/` | **Sí** · P6-3 |
-| 6.11 | Pantallas del Modo Alumni | `feat/modo-alumni` | Sí (e2e) | `clients`, `workouts`, `src/app`, `src/core/tenancy`, `src/core/i18n/locales`, `e2e/` | No |
-| 6.12 | Staging: qué migraciones aplicar (documento para el propietario) | `docs/staging-fase-6` | No | Solo `docs/cambios/` | No |
+| 6.3 | Textos para el abogado y normas de las tiendas | `docs/legal-fase-6` | No | `docs/referencia/` | No |
+| 6.4 | Guía de cobros a terceros | `docs/guia-cobros-coach` | No | `docs/referencia/` | No |
+| 6.5 | BD: pase para un amigo y @usuario | `db/pase-amigo` | Sí | `supabase/`, `src/core/tenancy` | **Sí** · P6-3 |
+| 6.6 | BD: libro de saldo y embajadores | `db/embajadores` | Sí | `supabase/` | **Sí** · P6-3 |
+| 6.7 | Pantallas del pase, el @usuario y embajadores | `feat/pase-y-embajadores` | Sí (e2e) | `clients`, `progress`, `src/app`, `src/core/tenancy`, `src/core/billing`, `src/core/i18n/locales`, `e2e/` | No |
+| 6.12 | Staging: migraciones a aplicar (documento) | `docs/staging-fase-6` | No | Solo `docs/cambios/` | No |
 | 6.13 | Resumen de la Fase 6 | `docs/resumen-fase-6` | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §10 | No |
-| 6.14 | **Bloqueado:** funciones del proveedor para los cobros del coach (alta, pago, avisos) | `feat/cobros-proveedor` | Sí | `supabase/functions/` | Sí · P6-1, P6-2, 5.15 |
-| 6.15 | **Bloqueado:** compra del Modo Alumni | `feat/alumni-compra` | Sí | `supabase/`, `src/core/billing` | Sí · P6-2, P6-D1, 5.15 |
-| 6.16 | **Bloqueado:** aplicar el saldo a favor a las facturas del proveedor | `feat/saldo-facturas` | Sí | `supabase/functions/` | Sí · 5.15 |
+| 6.8 | BD: cuotas de los clientes y estado de pago | `db/cobros-clientes` | Sí | `supabase/` | **Sí** · P6-3 |
+| 6.9 | Pantallas de cuotas | `feat/cobros-clientes` | Sí (e2e) | `clients`, `src/app`, `src/core/billing`, `src/core/tenancy`, `src/core/flags`, `src/core/i18n/locales`, `e2e/` | **Sí** · P6-3 |
+| 6.10 | **Bloqueado:** Modo Alumni, base de datos | — | — | — | P6-2 (D-fase6-13) |
+| 6.11 | **Bloqueado:** Modo Alumni, pantallas | — | — | — | P6-2 |
+| 6.14 | **Bloqueado:** funciones del proveedor para los cobros del coach | `feat/cobros-proveedor` | Sí | `supabase/functions/` | Sí · P6-1, P6-2, 5.15, 6.8 |
+| 6.15 | **Bloqueado:** compra del Modo Alumni | — | — | — | P6-2, 6.10 |
+| 6.16 | **Bloqueado:** aplicar el saldo a las facturas | `feat/saldo-facturas` | Sí | `supabase/functions/` | Sí · 5.15 |
 
-6.14 a 6.16 no se pueden construir ni probar sin la cuenta del proveedor: la firma de sus avisos, el alta de cuentas conectadas, el cobro y el saldo en factura son llamadas a un servicio que no existe todavía.
+6.14 a 6.16 no se pueden construir ni probar sin la cuenta del proveedor.
 
-### Orden de ejecución (D-fase6-4)
+### Orden de ejecución (D-fase6-4 y D-fase6-5)
 
 | Carril | Orden | Cuándo empieza |
 |---|---|---|
-| **C** (sin `supabase/`) | 6.1 → 6.2 → 6.3 → 6.4 | Ya. El 6.2 toca `progress` y e2e: comprobar que no hay otro PR abierto ahí |
-| **D** (base de datos y pantallas) | 6.5 → 6.6 → 6.7 → 6.8 → 6.9 → 6.10 → 6.11 → 6.12 → 6.13 | Cuando el carril A de la Fase 5 no tenga PR abiertos ni por lanzar en `supabase/` |
+| **C** (sin `supabase/`) | 6.1 → 6.2 → 6.3 → 6.4 | Con el 5.5 (#149) en `main`. El 6.2, sin otro PR usando la base local |
+| **D** (base de datos y pantallas) | 6.5 → 6.6 → 6.7 → 6.12 → 6.13 → 6.8 → 6.9 | Con 5.5, 5.14, 5.17 y los 5.15/5.16 lanzados en `main`, y ningún PR de la Fase 5 abierto en `supabase/` |
 
-Sin P6-3, el carril D hace 6.5, 6.6, 6.7, 6.12 y 6.13, y el resumen lo dice. El 6.13 espera también al carril C.
+- 6.5, 6.6, 6.8 y 6.9 se construyen y **se quedan abiertos sin fusionar** hasta P6-3. El chat dice "PR N listo, esperando el OK del propietario" y sigue con el siguiente que pueda. El 6.6 y el 6.8 salen de `main`, no unos de otros.
+- El 6.7 espera a que 6.5 y 6.6 estén fusionados. Sin eso, 6.12 y 6.13 se hacen igual y dicen qué falta. El 6.13 espera también al carril C.
+- Ningún PR depende del 6.8 ni del 6.9.
 
 ### Lo que dan por hecho todos los bloques
 
 - Como en §9: cabecera de §0, archivo `docs/cambios/6.x-<nombre>.md` con decisiones `D-6.x-<n>`, `gh pr list` y `git worktree list` antes de empezar, criterios comprobados con tests, textos en `en` y `es`, botones de 44 px, 4 estados, datos inventados, sin librerías nuevas, producción nunca.
+- Cada dato nuevo de una persona entra en la misma migración en `purge_member_data`, `export_my_data` y `delete_my_account`, con su pgTAP (D-fase6-16).
+- Los e2e usan un negocio propio (`createTestBusiness`) y encienden el flag solo para él en `tenant_features` con `e2e/local-sql.ts`; nunca Iron Lab.
 - Base de datos: AGENTS.md §5 (`tenant_id`, RLS, claves compuestas, índices, pgTAP de aislamiento), funciones `security definer` con `search_path = ''`, tipos con `npm run db:types`. Una migración fusionada no se edita.
 - Dinero en céntimos más moneda (D-fase5-4). Los flags se comprueban en la base de datos (D-fase6-2). La app instalada, sin precios ni enlaces de pago (D-fase6-3).
 - `git push` y `npm run check`, desde PowerShell.
@@ -4001,7 +4005,7 @@ y qué se pinta en cada una.
 RAMA: feat/tarjetas-modelo
 DECISIONES: D-129, D-130, D-fase6-6 y D-fase6-7.
 ZONAS PROTEGIDAS: ninguna.
-EMPIEZA: ya (carril C).
+EMPIEZA: con el 5.5 (#149) fusionado.
 
 INCLUYE (src/modules/progress/model/):
 1. share-card.ts: a partir del historial, las tarjetas disponibles
@@ -4015,8 +4019,9 @@ NO INCLUYE: canvas, pantallas ni base de datos.
 
 CRITERIOS DE ACEPTACIÓN (Vitest):
 1. Los calentamientos y las series sin hacer no dan tarjeta.
-2. Un ejercicio de peso corporal enseña lastre y repeticiones; el
-   total y el peso corporal no aparecen en ningún elemento.
+2. Un ejercicio de peso corporal solo da tarjeta de lastre y
+   repeticiones: ninguna de RM estimado, y ni el total, ni el peso
+   corporal, ni un número derivado de ellos aparece en la tarjeta.
 3. La entrada de la tarjeta no tiene campos de nombre del cliente,
    notas ni medidas.
 4. Sin @usuario y sin logo, la tarjeta sale con las iniciales.
@@ -4056,7 +4061,7 @@ CRITERIOS DE ACEPTACIÓN:
 ```
 TAREA: textos borrador y preguntas de la Fase 6.
 RAMA: docs/legal-fase-6
-DECISIONES: D-fase6-8 a D-fase6-15.
+DECISIONES: D-fase6-8 a D-fase6-13.
 EMPIEZA: con el 6.2 fusionado (carril C).
 
 INCLUYE (docs/referencia/legal-fase-6/): condiciones de embajadores,
@@ -4082,7 +4087,9 @@ DECISIONES: D-fase6-11 y D-fase6-12.
 EMPIEZA: con el 6.3 fusionado.
 
 INCLUYE: docs/referencia/guia-cobros-coach.md, como la guía del 5.11:
-cuentas conectadas, cobro directo sin comisión, avisos necesarios y
+cuentas conectadas, cobro directo sin comisión, avisos de cuentas
+conectadas por un endpoint y un secreto aparte que nunca llaman a las
+funciones de saldo ni de suscripción de la plataforma, avisos necesarios y
 cómo se traducen a active, past_due y unpaid, y nombres de los
 secretos (nunca valores).
 
@@ -4090,64 +4097,83 @@ CRITERIOS DE ACEPTACIÓN: ningún secreto ni clave; dice qué bloques
 quedan para el 6.14; npm run format:check en verde.
 ```
 
-### PR 6.5 — BD: pase para un amigo y @usuario
+### PR 6.5 — BD: pase para un amigo y @usuario (crítico)
 
 ```
 TAREA: que un cliente pueda crear un pase de 7 días si su coach lo
 permite.
 RAMA: db/pase-amigo
-DECISIONES: D-ideas-9, D-fase5-11, D-fase5-12, D-fase6-2 y D-fase6-8.
-ZONAS PROTEGIDAS: supabase/ y database.types.ts.
+DECISIONES: D-ideas-9, D-fase5-11, D-fase5-12 y D-fase6-2, 5, 8, 16,
+17 y 18.
+ZONAS PROTEGIDAS: supabase/, database.types.ts y src/core/tenancy
+(solo para que las consultas del código de prueba y del normal
+excluyan los pases). CRÍTICO: el PR no se fusiona sin P6-3.
 EMPIEZA: carril D (D-fase6-4).
 
-INCLUYE: flag friend_pass (apagado); ajuste del negocio "pase para un
-amigo" (apagado, solo lo cambia el dueño); quién invitó en el código y
-en el miembro; create_friend_pass; join_tenant_with_code acepta el
-pase (un uso); tenants.instagram_handle (columna con check, solo la
-cambia el dueño); test pgTAP.
+INCLUYE: flag friend_pass (apagado); columna del negocio para el
+ajuste (solo el dueño); invited_by en el código y en el miembro (on
+delete set null); create_friend_pass y get_my_friend_pass;
+create_trial_invite no toca los pases; preview_invite y
+join_tenant_with_code comprueban flag, ajuste y que quien invitó sigue
+siendo cliente activo con acceso; tras bloquear el negocio, consumir el
+pase con update ... where is_active returning; quien ya es miembro no
+lo gasta; fetchTrialInvite y getInviteCode excluyen pases;
+tenants.instagram_handle; purga, exportación y borrado de cuenta.
 
 NO INCLUYE: pantallas; descuentos.
 
 CRITERIOS DE ACEPTACIÓN (pgTAP):
-1. Con el flag o el ajuste apagados, create_friend_pass falla.
-2. Un cliente en prueba, archivado o de otro negocio no puede crear.
-3. El pase sirve una vez; el segundo intento falla.
-4. Un cliente no tiene dos pases activos ni dos usados en 30 días.
-5. Quien entra tiene trial_ends_at a 7 días y no gasta plaza; quien ya
-   probó con ese coach recibe trial_already_used.
-6. Un cliente no ve los pases ni los invitados de otro.
+1. Sin flag, sin ajuste o sin private.trial_purge_active(),
+   create_friend_pass falla.
+2. En prueba, archivado o de otro negocio: no puede crear.
+3. Apagar el flag o el ajuste después de crearlo, o dar de baja a
+   quien invitó, deja el pase sin valor.
+4. Un solo uso: el segundo canje falla. Dos activos, o dos usados en
+   30 días, imposible.
+5. Crear el código de prueba del coach no desactiva pases, y la
+   consulta del coach no los devuelve.
+6. Quien entra: trial_ends_at a 7 días, sin gastar plaza; quien ya
+   probó, trial_already_used.
+7. Un cliente no lee los pases ni invitados de otro; ni staff ni
+   cliente cambian el ajuste.
+8. Purgar o borrar a quien invitó vacía invited_by y apaga su pase; la
+   exportación lo incluye.
 ```
 
-### PR 6.6 — BD: libro de saldo y embajadores
+### PR 6.6 — BD: libro de saldo y embajadores (crítico)
 
 ```
 TAREA: apuntar quién invitó a qué coach y el saldo que gana.
 RAMA: db/embajadores
-DECISIONES: D-fase5-3, D-fase5-4, D-fase5-7, D-fase6-2, D-fase6-9 y
-D-fase6-10.
-ZONAS PROTEGIDAS: supabase/ y database.types.ts. Si el libro o las
-invitaciones necesitan una excepción de ARQUITECTURA §8, para y pide
-el OK.
-EMPIEZA: con el 6.5 fusionado.
+DECISIONES: D-fase5-4, D-fase5-7 y D-fase6-2, 5, 9, 10 y 16.
+ZONAS PROTEGIDAS: supabase/ y database.types.ts. Si hace falta una
+excepción de ARQUITECTURA §8, anótala en el PR: entra en el OK de
+P6-3. CRÍTICO: no se fusiona sin P6-3.
+EMPIEZA: con el 6.5 construido; la rama sale de main.
 
 INCLUYE: flag coach_referrals (apagado); códigos, invitaciones y
-private.credit_entries (tenant_id = quien gana, RLS activado, sin
-acceso directo); claim_referral (dueño); get_referral_overview (dueño:
-número de invitados, saldo y apuntes sin datos del invitado);
-private.record_referral_credit por evento de cobro (la llamará el
-proveedor); test pgTAP.
+private.credit_entries (RLS activado, sin acceso directo);
+claim_referral (dueño); get_referral_overview (dueño: cuántos, saldo y
+apuntes, sin datos del invitado); private.record_referral_credit por
+cobro, reembolso y contracargo; test pgTAP.
 
 NO INCLUYE: restar el saldo de una factura (6.16).
 
 CRITERIOS DE ACEPTACIÓN (pgTAP):
-1. No se puede invitarse a sí mismo, ni con un negocio de más de 30
-   días o que ya pagó, ni dos veces.
-2. Un cobro de 2900 EUR suma 580; repetir el mismo evento no suma.
-3. Un cobro en el mes 13 no suma; un reembolso resta.
-4. get_referral_overview no devuelve ids ni nombres del invitado.
-5. authenticated no puede escribir saldo ni llamar a la función
-   privada; otro negocio no lee nada.
-6. Con el flag apagado, claim_referral falla.
+1. claim_referral falla: sin flag, a sí mismo, siendo miembro del
+   negocio que invita, con más de 30 días, habiendo pagado (según
+   billing_events y tenant_subscriptions), dos veces o pasado el tope
+   de intentos.
+2. Cobro de 2900 sin impuestos suma 580; con impuestos o saldo
+   aplicado, solo cuenta lo cobrado sin ellos. Repetirlo no suma.
+3. Reembolso parcial resta su 20 %; repetidos nunca restan más de lo
+   abonado; el de un cobro que no sumó no resta; si llega antes que su
+   cobro, el resultado final es el mismo. Contracargo igual.
+4. Mes 13 desde el primer cobro: no suma. Invitador sin plan de pago
+   en ese momento: no suma. Dos monedas: dos saldos.
+5. get_referral_overview no devuelve ids ni nombres del invitado.
+6. authenticated no escribe saldo ni llama a la función privada; otro
+   negocio no lee nada.
 ```
 
 ### PR 6.7 — Pantallas del pase, el @usuario y embajadores
@@ -4155,130 +4181,93 @@ CRITERIOS DE ACEPTACIÓN (pgTAP):
 ```
 TAREA: las pantallas de lo que hicieron el 6.5 y el 6.6.
 RAMA: feat/pase-y-embajadores
-DECISIONES: D-fase6-3, D-fase6-6, D-fase6-8 y D-fase6-10.
+DECISIONES: D-fase6-3, 6, 8, 10 y 17.
 ZONAS PROTEGIDAS: src/core/tenancy, src/core/billing y
 src/core/i18n/locales.
-EMPIEZA: con el 6.2 y el 6.6 fusionados.
+EMPIEZA: con el 6.2, el 6.5 y el 6.6 fusionados.
 
-INCLUYE: cliente, "Invita a un amigo"; coach, el interruptor, quién
-invitó a quién, el @usuario en Ajustes (y en la tarjeta) y "Invita a
-otro coach" con su saldo (importes solo en la web).
+INCLUYE: cliente, "Invita a un amigo" (get_my_friend_pass); coach, el
+interruptor, quién invitó a quién, el @usuario en Ajustes (y en la
+tarjeta), "Invita a otro coach" con su saldo (importes solo en la web)
+y el campo "Código de otro coach" (solo dueño, con flag y mientras se
+pueda reclamar), con sus errores.
 
-CRITERIOS DE ACEPTACIÓN:
-1. e2e: Ana crea un pase, una cuenta nueva entra y el coach ve "Invitado
-   por Ana".
-2. Con los flags apagados no aparece nada.
-3. Con la app nativa simulada, embajadores no enseña importes.
-4. Un @usuario no válido se rechaza con mensaje traducido.
+CRITERIOS DE ACEPTACIÓN (e2e con negocios propios):
+1. Un cliente crea un pase, una cuenta nueva entra y el coach ve quién
+   la invitó.
+2. El negocio A comparte su código, el B lo aplica y A ve 1 invitado.
+3. Con los flags apagados no aparece nada.
+4. Con la app nativa simulada, embajadores no enseña importes.
+5. Un @usuario no válido se rechaza con mensaje traducido.
 ```
 
-### PR 6.8 — BD: cuotas de los clientes y estado de pago (crítico)
+### PR 6.8 — BD: cuotas de los clientes y estado de pago (crítico, de los últimos)
 
 ```
-TAREA: que cada coach tenga cuotas y cada cliente un estado de pago,
-sin proveedor todavía.
+TAREA: cuotas de cada coach y estado de pago de cada cliente, sin
+proveedor.
 RAMA: db/cobros-clientes
-DECISIONES: D-fase5-4, D-fase5-7, D-fase6-2, D-fase6-11 y D-fase6-12.
-ZONAS PROTEGIDAS: supabase/ y database.types.ts. CRÍTICO: sin la línea
-de D-fase6-5 en el prompt, para.
-EMPIEZA: con el 6.7 fusionado.
+DECISIONES: D-fase5-4, D-fase5-7 y D-fase6-2, 5, 11, 12, 16, 17 y 18.
+ZONAS PROTEGIDAS: supabase/ y database.types.ts. CRÍTICO: solo local,
+flag apagado; el PR queda ABIERTO hasta P6-3.
+EMPIEZA: con el 6.13 hecho; la rama sale de main.
 
-INCLUYE: flag client_payments (apagado); cuotas del negocio (céntimos
-y moneda, mensual) y suscripción de cada cliente (tablas de negocio con
-tenant_id, claves compuestas, RLS); private.apply_client_payment_change
-idempotente; ajuste "bloquear si no paga" (apagado); is_member excluye
-al cliente unpaid solo con flag y ajuste encendidos; test pgTAP.
+INCLUYE: flag client_payments (apagado); cuenta conectada de cada
+negocio; cuotas (céntimos y moneda) y suscripción de cada cliente
+(tenant_id, claves compuestas, RLS);
+private.apply_client_payment_change (idempotente, con event_at, deriva
+el negocio de la cuenta conectada); columna "bloquear si no paga";
+is_member excluye al unpaid solo con flag y ajuste; my_spaces devuelve
+estado y bloqueo propios; lectura de la suscripción propia sin
+is_member; cola "cancelar en el proveedor" al dar de baja, salir,
+purgar o borrar la cuenta; purga y exportación.
 
 NO INCLUYE: cobrar (6.14).
 
 CRITERIOS DE ACEPTACIÓN (pgTAP):
-1. Con el ajuste o el flag apagados, un unpaid sigue entrando.
+1. Sin flag o sin ajuste, un unpaid sigue entrando.
 2. Con ambos, no lee ni escribe; al volver a active, todo vuelve.
 3. past_due y quien no tiene cuota no se bloquean.
-4. El bloqueado sigue pudiendo leave_coach, export_my_data y
-   delete_my_account.
-5. Un cliente solo lee su suscripción; no puede cambiar su estado.
-6. Repetir un evento o llegar uno viejo no cambia nada.
-7. Otro negocio no lee ni escribe.
-8. Los tests 26 a 28 siguen pasando.
+4. El bloqueado puede leer su estado, my_spaces, leave_coach,
+   export_my_data, delete_my_account y withdraw_health_consent.
+5. Un aviso de una cuenta conectada no toca clientes de otro negocio;
+   repetido o viejo, no cambia nada.
+6. Un cliente solo lee lo suyo y no cambia su estado; ni staff ni
+   cliente cambian el ajuste; otro negocio no lee nada.
+7. Dar de baja, salir, purgar y borrar cuenta (cliente y dueño) dejan
+   la cancelación en la cola, sin datos personales.
+8. Todos los tests anteriores siguen pasando.
 ```
 
-### PR 6.9 — Pantallas de cuotas
+### PR 6.9 — Pantallas de cuotas (crítico, el último)
 
 ```
 TAREA: el coach define cuotas y ve quién va al día; el cliente ve su
 estado.
-RAMA: feat/cobros-clientes
-DECISIONES: D-fase6-3, D-fase6-11 y D-fase6-12.
-ZONAS PROTEGIDAS: src/core/billing y src/core/i18n/locales.
-EMPIEZA: con el 6.8 fusionado.
+RAMA: feat/cobros-clientes (sale de db/cobros-clientes si el 6.8 sigue
+abierto; su PR apunta a esa rama).
+DECISIONES: D-fase6-3, 5, 11, 12 y 17.
+ZONAS PROTEGIDAS: src/core/billing, src/core/tenancy (Membership y
+useTenantAccess con un acceso nuevo), src/core/flags si hace falta y
+src/core/i18n/locales. No se fusiona sin P6-3.
+EMPIEZA: con el 6.8 construido.
 
-INCLUYE: en la web, cuotas y estado de cada cliente, y el interruptor
-de bloqueo; botones de conectar cuenta y pagar desactivados con "Muy
-pronto"; pantalla del cliente bloqueado como la de D-055.
+INCLUYE: en la web, cuotas, estado de cada cliente e interruptor;
+conectar cuenta y pagar desactivados ("Muy pronto"); pantalla del
+cliente bloqueado como la de D-055, con acceso a su cuenta; el acceso
+nuevo en la clave de flags y consentimiento (como D-5.9-6).
 
-CRITERIOS DE ACEPTACIÓN:
+CRITERIOS DE ACEPTACIÓN (e2e con negocio propio):
 1. Con el flag apagado no aparece nada.
-2. e2e: con datos inventados en SQL, un past_due ve el aviso y un
-   unpaid con bloqueo ve la pantalla sin errores de carga.
+2. Con datos inventados en SQL, past_due ve el aviso y unpaid con
+   bloqueo ve la pantalla sin errores de carga; al volver a active,
+   entra sin reiniciar.
 3. Con la app nativa simulada no hay importes, botones ni enlaces.
 ```
 
-### PR 6.10 — BD: Modo Alumni (crítico)
+### PR 6.10 y 6.11 — Modo Alumni: bloqueados
 
-```
-TAREA: que un exalumno pueda seguir por libre sin que su antiguo coach
-vea lo nuevo.
-RAMA: db/modo-alumni
-DECISIONES: D-055, D-126, D-fase6-2, D-fase6-13 y D-fase6-14.
-ZONAS PROTEGIDAS: supabase/ y database.types.ts. CRÍTICO: sin la línea
-de D-fase6-5 en el prompt, para.
-EMPIEZA: con el 6.9 fusionado.
-
-INCLUYE: flag alumni_mode (apagado); ofrecer, aceptar y rechazar;
-miembro alumni sin plaza; lee su última rutina y registra entrenos;
-las políticas del coach y del staff excluyen lo creado desde
-alumni_since en TODAS las tablas de entreno y salud (la lista, en el PR,
-revisada contra el esquema); volver a ser cliente; la parte del coach
-con private.credit_entries al aplicar un cobro inventado; test pgTAP.
-
-NO INCLUYE: la compra (6.15).
-
-CRITERIOS DE ACEPTACIÓN (pgTAP):
-1. Nadie pasa a alumni sin aceptar; sin flag, falla.
-2. Tras alumni_since, coach y staff no leen ningún entreno, serie,
-   peso, medida ni nota nuevos; lo anterior sí. Una aserción por tabla.
-3. El coach no puede editar su rutina ni sus datos.
-4. El alumni no ve ejercicios ni rutinas que no sean suyos ni a otros
-   clientes.
-5. No gasta plaza; volver sin plaza da plan_full y sigue de alumni.
-6. Negocio suspendido: el alumni no entra.
-7. Un cobro de 799 EUR da 160 de saldo (redondeo al céntimo más
-   cercano) y repetirlo no suma.
-8. Al volver a ser cliente, el coach NO ve lo registrado como alumni.
-```
-
-### PR 6.11 — Pantallas del Modo Alumni
-
-```
-TAREA: ofrecerlo, aceptarlo y usar la app como alumni.
-RAMA: feat/modo-alumni
-DECISIONES: D-116, D-fase6-3, D-fase6-13 y D-fase6-15.
-ZONAS PROTEGIDAS: src/core/tenancy y src/core/i18n/locales.
-EMPIEZA: con el 6.10 fusionado.
-
-INCLUYE: opción al dar de baja; pantalla para aceptar que dice qué
-verá y qué no verá el coach; carcasa del cliente en modo alumni; lista
-del coach; sin precio ni compra.
-
-CRITERIOS DE ACEPTACIÓN:
-1. Flag apagado: dar de baja es igual que hoy.
-2. e2e: ofrecer, aceptar, registrar (app simulada) y el coach no ve el
-   entreno nuevo.
-3. Ninguna pantalla de la app nativa enseña precio ni enlace.
-4. El acceso 'alumni' entra en la clave de flags y consentimiento
-   (como D-5.9-6).
-```
+No se construyen en esta tanda (D-fase6-13). Esperan P6-2 y un rediseño que cumpla sus seis requisitos.
 
 ### PR 6.12 — Staging
 
@@ -4286,7 +4275,8 @@ CRITERIOS DE ACEPTACIÓN:
 TAREA: dejar escrito qué migraciones de la Fase 6 tiene que aplicar el
 propietario en staging y cómo comprobarlas. No enlazar la CLI.
 RAMA: docs/staging-fase-6
-EMPIEZA: con los PR de base de datos de la fase fusionados.
+EMPIEZA: tras el 6.7 (o cuando se sepa que espera el OK). Lista las
+migraciones fusionadas y, aparte, las de PR abiertos (sin aplicar).
 CRITERIOS DE ACEPTACIÓN: lista las migraciones por nombre y los pasos;
 npm run format:check en verde.
 ```
@@ -4305,10 +4295,10 @@ format:check en verde.
 
 ### PR 6.14 a 6.16 — Bloqueados
 
-- **6.14 · Cobros del coach con el proveedor.** Funciones de Supabase para el alta de la cuenta conectada, el pago y el webhook que llama a `private.apply_client_payment_change`. Espera P6-1, P6-2 y el 5.15.
-- **6.15 · Compra del Modo Alumni.** Solo web. Espera P6-2 (incluida la respuesta sobre las tiendas, D-fase6-15), P6-D1 y el 5.15.
-- **6.16 · Saldo a favor en las facturas.** Espera el 5.15: es el proveedor quien descuenta el saldo.
+- **6.14 · Cobros del coach con el proveedor.** Alta de la cuenta conectada, pago y webhook (endpoint y secreto propios) que llama a `private.apply_client_payment_change`. Debe procesar la cola "cancelar en el proveedor" y, para embajadores, comparar el cliente o medio de pago y poder anular apuntes. Espera P6-1, P6-2, el 5.15 y el 6.8 fusionado.
+- **6.15 · Compra del Modo Alumni.** Espera P6-2 y el rediseño; su cobro se para si el negocio queda suspendido, cancelado o borrado.
+- **6.16 · Saldo a favor en las facturas.** Espera el 5.15; con la misma comprobación de abuso.
 
 ### Tareas del propietario
 
-P6-1, P6-2, P6-3, P6-D1 y P6-D2: la tabla está en `docs/cambios/fase-6-diseno.md`.
+P6-1 a P6-4 y P6-D2: la tabla está en `docs/cambios/fase-6-diseno.md`.

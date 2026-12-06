@@ -14,6 +14,9 @@ import { buildShareCards } from '../model/share-card';
 import { shareCardContent, shareCardKey } from '../model/share-card-content';
 import { useShareCardImage } from './useShareCardImage';
 
+/** Nombre neutro: no lleva ids ni nombres del ejercicio. */
+const SHARE_FILE_NAME = 'athlete-core-record.png';
+
 export interface ShareCardsSectionProps {
   rawWorkouts: RawWorkout[];
   exerciseOptionsById: Map<string, { name: string; measurement: string; isUnilateral: boolean }>;
@@ -143,7 +146,7 @@ function SharePreview({ card, textOptions, onClose }: SharePreviewProps) {
     if (image.status !== 'ready') return;
     setIsSharing(true);
     setOutcome(null);
-    void shareOrDownloadFile(image.blob, `${shareCardKey(card)}.png`).then((result) => {
+    void shareOrDownloadFile(image.blob, SHARE_FILE_NAME).then((result) => {
       setOutcome(result);
       setIsSharing(false);
     });

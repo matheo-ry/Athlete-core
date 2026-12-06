@@ -71,6 +71,10 @@ begin
 end;
 $fn$;
 
+-- El borrado automático (5.5) apagado, como en producción: así purge_at es
+-- null. El caso encendido lo prueba el test 29.
+select private.set_trial_purge(false);
+
 -- ----- Negocios: Iron (free, 3 plazas) con C1 y C2; S es su staff -----
 set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.i'), true);
@@ -239,7 +243,7 @@ select is(current_setting('t.summary')::jsonb -> 'body_weights',
   jsonb_build_array(jsonb_build_object('measured_on', current_date, 'weight_kg', 70)),
   'y su peso, porque dio su consentimiento');
 select is(current_setting('t.summary')::jsonb -> 'purge_at', 'null'::jsonb,
-  'sin el borrado automático (5.5), purge_at es null: no se promete fecha de borrado (D-5.4-6)');
+  'con el borrado apagado, purge_at es null: no se promete fecha de borrado (D-5.4-6)');
 select is(public.join_tenant_with_code(current_setting('t.trial_iron')),
   '{"status": "trial_already_used"}'::jsonb, 'con la prueba caducada, el código de prueba no la repite');
 select set_config('request.jwt.claims', current_setting('t.u'), true);

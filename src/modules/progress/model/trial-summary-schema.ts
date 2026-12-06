@@ -44,8 +44,8 @@ export const trialSummarySchema = z.object({
   trial_started_at: z.iso.datetime({ offset: true }),
   trial_ends_at: z.iso.datetime({ offset: true }),
   /**
-   * Cuándo se borran sus datos si no contrata. null mientras no exista el borrado
-   * automático (5.5): entonces no se promete ninguna fecha (D-5.4-6).
+   * Cuándo se borran sus datos si no contrata. null si el borrado automático está
+   * apagado: entonces no se promete ninguna fecha (D-5.4-6, D-5.5-3).
    */
   purge_at: z.iso.datetime({ offset: true }).nullable(),
   workouts: z.array(trialWorkoutSchema),

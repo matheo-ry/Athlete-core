@@ -1109,6 +1109,7 @@ export type Database = {
       tenant_members: {
         Row: {
           created_at: string;
+          reactivated_at: string | null;
           role: string;
           status: string;
           tenant_id: string;
@@ -1118,6 +1119,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          reactivated_at?: string | null;
           role: string;
           status?: string;
           tenant_id: string;
@@ -1126,6 +1128,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          reactivated_at?: string | null;
           role?: string;
           status?: string;
           tenant_id?: string;
@@ -1229,6 +1232,7 @@ export type Database = {
           id: string;
           name: string;
           plan: string;
+          resumed_at: string | null;
           settings: NonNullable<Json>;
           status: string;
         };
@@ -1241,6 +1245,7 @@ export type Database = {
           id?: string;
           name: string;
           plan?: string;
+          resumed_at?: string | null;
           settings?: NonNullable<Json>;
           status?: string;
         };
@@ -1252,6 +1257,7 @@ export type Database = {
           id?: string;
           name?: string;
           plan?: string;
+          resumed_at?: string | null;
           settings?: NonNullable<Json>;
           status?: string;
         };

@@ -105,6 +105,12 @@ describe('TrialClosingView (PR 5.8)', () => {
     expect(screen.queryByText(/deleted/)).toBeNull();
   });
 
+  it('con la fecha de borrado ya pasada (la tarea aún no ha corrido), dice que es hoy', () => {
+    renderView({ ...BASE, purge_at: '2026-11-30T09:00:00+00:00' });
+
+    expect(screen.getByText(/Today is the last day; after that it will be deleted/)).toBeVisible();
+  });
+
   it('con purge_at, dice cuántos días quedan antes del borrado (D-ideas-9)', () => {
     renderView({ ...BASE, purge_at: '2026-12-04T09:00:00+00:00' });
 

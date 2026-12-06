@@ -2,7 +2,7 @@
 
 > **BORRADOR pendiente de revisión legal.** Lo que acepta quien entra en la app con un **código de prueba** de un coach. Iría en los términos de uso (`/legal/terms`), en la política de privacidad (`/legal/privacy`) y como aviso corto al usar el código.
 >
-> **Importante:** el borrado automático de §3 es una **propuesta**. El propietario no ha dado todavía el OK escrito (P5-D9) ni el de la extensión `pg_cron` que lo haría cada día (P5-D10). Hasta entonces no está construido.
+> **Importante:** el borrado automático de §3 está **construido pero apagado** (PR 5.5): no funciona en producción. Lo decidió Claude por delegación del propietario (P5-D9 y P5-D10, `docs/cambios/fase-5-decisiones-delegadas.md`) y el propietario todavía lo tiene que revisar, igual que el abogado.
 
 Decisiones en las que se basa: D-ideas-5, D-ideas-9, D-fase5-11, D-fase5-12, D-fase5-13 y D-fase5-14.
 
@@ -24,19 +24,19 @@ Decisiones en las que se basa: D-ideas-5, D-ideas-9, D-fase5-11, D-fase5-12, D-f
 
 2.3. Tu cuenta de ATHLETE CORE no se borra: puedes seguir usándola con otros coaches o crear tu propio negocio.
 
-## 3. Borrado de los datos de la prueba (propuesta, pendiente de P5-D9 y P5-D10)
+## 3. Borrado de los datos de la prueba (pendiente de revisión; apagado en producción)
 
-3.1. _Propuesta:_ si no pasas a ser cliente en esos 7 días, **se borran automáticamente** los datos de esa prueba: tus entrenos y tus datos de salud en el espacio de ese coach. El borrado es definitivo.
+3.1. Si no pasas a ser cliente, **se borran automáticamente** los datos de esa prueba: tus entrenos y tus datos de salud en el espacio de ese coach. El borrado es definitivo. Tienes siempre al menos 7 días completos, contados desde lo último que ocurra: el fin de tu prueba, la puesta en marcha del borrado, la vuelta del coach tras una pausa de su cuenta o tu reactivación. No se borra mientras la cuenta del coach está en pausa ni si el coach te dio de baja.
 
 3.2. Es la única excepción a la regla general de la app, en la que un coach que da de baja a un cliente **guarda** sus datos (D-055). Se hace así porque una prueba que no sigue no tiene por qué dejar datos tuyos en manos del coach.
 
-3.3. Hasta que el propietario lo apruebe (P5-D9, P5-D10), los datos de una prueba caducada se tratan como los de un cliente dado de baja: se guardan hasta que el coach los borra o hasta que tú borras tu cuenta. **[Texto final según lo que decida el propietario]**
+3.3. Mientras el borrado esté apagado, los datos de una prueba caducada se tratan como los de un cliente dado de baja: se guardan hasta que el coach los borra o hasta que tú borras tu cuenta.
 
 ## 4. Qué guardamos después: "esta cuenta ya probó"
 
 4.1. Para que la misma cuenta no repita prueba con el mismo coach, guardamos **solo** dos identificadores internos: el del negocio del coach y el de tu cuenta, con la fecha. No guardamos tu nombre, tu email ni ningún dato de tus entrenos.
 
-4.2. Este registro **no se borra** cuando el coach borra tus datos ni, si se aprueba el borrado de §3, cuando se borran los datos de la prueba. **Sí se borra** si borras tu cuenta.
+4.2. Este registro **no se borra** cuando el coach borra tus datos ni cuando se borran los datos de la prueba (§3). **Sí se borra** si borras tu cuenta.
 
 4.3. Base legal propuesta: **interés legítimo** de ATHLETE CORE y del coach en evitar que la prueba gratuita se use sin fin. **[Confirmar con el abogado: pregunta 6]**
 

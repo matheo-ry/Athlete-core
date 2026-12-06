@@ -42,6 +42,8 @@ test('en prueba ve los días que le quedan; caducada, el cierre; con el código 
     page.getByRole('heading', { name: 'Your trial with E2E Cierre has ended' }),
   ).toBeVisible();
   await expect(page.getByTestId('trial-days')).toHaveText(/^Days trained\s*1$/);
+  // En local el borrado automático está encendido (seed): dice cuántos días quedan (PR 5.5).
+  await expect(page.getByText(/You have \d days; after that it will be deleted/)).toBeVisible();
   const training = page.getByRole('link', { name: 'Training' });
   await expect(training).toHaveAttribute('aria-disabled', 'true');
   await training.click({ force: true });

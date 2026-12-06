@@ -13,7 +13,7 @@
 ## Pruebas gratuitas
 
 6. **"Esta cuenta ya probó" (`trial_usages`).** Para que una cuenta no repita prueba con el mismo coach guardamos dos identificadores (negocio y cuenta) sin nombre ni email, y **no** se borran con los datos de la prueba: solo al borrar la cuenta. ¿Es suficiente el interés legítimo como base? ¿Quién es responsable de ese registro, el coach o ATHLETE CORE? ¿Hay que dar un plazo máximo? (`pruebas-gratuitas.md` §4 y §6)
-7. **Borrado a los 7 días (propuesta, pendiente de P5-D9 y P5-D10).** Si quien prueba no pasa a cliente en 7 días, se borrarían sus entrenos y datos de salud de ese espacio. Al ser el coach el responsable y nosotros el encargado, ¿podemos fijar ese borrado nosotros en las condiciones para coaches o lo tiene que decidir cada coach? ¿Hay que avisar por email antes de borrar? (`pruebas-gratuitas.md` §3)
+7. **Borrado a los 7 días (construido y apagado en producción).** Si quien prueba no pasa a cliente en 7 días, se borrarían sus entrenos y datos de salud de ese espacio. Al ser el coach el responsable y nosotros el encargado, ¿podemos fijar ese borrado nosotros en las condiciones para coaches o lo tiene que decidir cada coach? ¿Hay que avisar por email antes de borrar? (`pruebas-gratuitas.md` §3)
 
 ## IA (adelanto, no existe todavía)
 

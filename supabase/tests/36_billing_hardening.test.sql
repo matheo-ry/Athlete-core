@@ -9,7 +9,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(25);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000a1', 'coach-iron@example.test'),
@@ -169,6 +169,17 @@ select is(
   public.billing_apply_event('e8', 'customer.subscription.updated', 2001,
     null, 'sub_1', 'cus_1', 'price_pro_month', 'active', null, false),
   'applied', 'uno posterior sí la reactiva');
+
+-- ----- El portal con el negocio suspendido (regularizar el pago) -----
+set local role postgres;
+update public.tenants set status = 'suspended' where id = current_setting('t.iron')::uuid;
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.i'), true);
+select is(public.billing_customer_context(current_setting('t.iron')::uuid) ->> 'customer_id', 'cus_1',
+  'suspendido, el dueño sigue recibiendo su cliente del proveedor (para regularizar el pago)');
+select set_config('request.jwt.claims', current_setting('t.s'), true);
+select throws_ok($$ select public.billing_customer_context(current_setting('t.iron')::uuid) $$,
+  'P0001', 'not_allowed', 'y el staff, con el negocio suspendido, no');
 
 select * from finish();
 rollback;

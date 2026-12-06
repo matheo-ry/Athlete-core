@@ -643,7 +643,11 @@
         "invoices": "Invoices",
         "noInvoices": "No invoices yet.",
         "viewInvoice": "View invoice",
-        "noCustomer": "You don’t have a subscription to manage yet.",
+        "errors": {
+          "notAllowed": "Only the business owner can manage the subscription.",
+          "disabled": "Subscription management isn’t available right now.",
+          "noCustomer": "You don’t have a subscription to manage yet."
+        },
         "invoiceStatus": {
           "paid": "Paid",
           "open": "Pending",

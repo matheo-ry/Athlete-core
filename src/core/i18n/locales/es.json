@@ -643,7 +643,11 @@
         "invoices": "Facturas",
         "noInvoices": "Todavía no hay facturas.",
         "viewInvoice": "Ver factura",
-        "noCustomer": "Todavía no tienes una suscripción que gestionar.",
+        "errors": {
+          "notAllowed": "Solo la dueña o el dueño del negocio puede gestionar la suscripción.",
+          "disabled": "La gestión de la suscripción no está disponible ahora.",
+          "noCustomer": "Todavía no tienes una suscripción que gestionar."
+        },
         "invoiceStatus": {
           "paid": "Pagada",
           "open": "Pendiente",

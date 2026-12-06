@@ -1,5 +1,12 @@
 # EMPEZAR AQUÍ
 
+> **¿Llegas a un proyecto que ya está en marcha?** El repositorio ya existe: las Partes 1 y 2 (preparar el repositorio y el prompt de la Fase 0) son históricas y no hay que repetirlas. Haz esto:
+>
+> 1. Instala lo de la Parte 0 (Git, Node.js 24, Docker Desktop, GitHub CLI) y sigue «Cómo arrancar el proyecto» de `README.md`.
+> 2. Lee `CONTEXTO.md` (en qué punto está el proyecto) y `AGENTS.md` (las reglas).
+> 3. Para trabajar con los chats, ve directamente a la **Parte 3**.
+> 4. Si eres el propietario, tus tareas están en `docs/PANEL-PROPIETARIO.md`.
+
 Guía única, paso a paso, para arrancar el proyecto y para trabajar cada día con Claude y Gemini en Antigravity.
 
 - **Parte 0.** Qué descargar.

@@ -22,8 +22,8 @@ Al terminar tendrás:
 
 | Decisión                    | Qué necesita esta guía                                                | Si no está                                                   |
 | --------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------ |
-| **P5-D1** Tramos            | Cuántos planes de pago hay y cuántos clientes tiene cada uno          | Usa los planes actuales (`starter`, `pro`, `studio`)         |
-| **P5-D2** Precios           | El precio de cada plan, mensual y anual                               | En modo de prueba puedes poner precios inventados y cambiar después |
+| **P5-D1** Tramos            | Cuántos planes de pago hay y cuántos clientes tiene cada uno          | Decidido por delegación: `starter` 15, `pro` 40, `studio` 100 y `max` 500 clientes (`free` 3, sin Stripe) |
+| **P5-D2** Precios           | El precio de cada plan, mensual y anual                               | Decidido por delegación (provisional): 19, 39, 79 y 199 € al mes; el anual, 10 meses |
 | **P5-D4** Monedas e IVA     | En qué monedas cobras y si el precio lleva el IVA dentro              | Empieza solo en EUR y **sin IVA dentro** (recomendado)       |
 | **P5-D5** Proveedor         | Stripe u otro                                                         | Esta guía es para Stripe                                     |
 | **P5-2** Asesor fiscal      | Dónde estás dado de alta en el IVA (OSS) y quién emite las facturas   | Puedes hacer los pasos 2 a 9 y dejar el 4 a medias           |
@@ -58,21 +58,23 @@ La app guarda los precios en la tabla `plan_prices` (PR 5.1): **una fila por pla
 2. **Name:** el nombre del plan (por ejemplo `ATHLETE CORE Pro`). **Description:** "Hasta N clientes" **[N según P5-D1]**.
 3. **Pricing:** **Recurring**, **[precio, P5-D2]**, moneda **EUR**, **Monthly**. **Include tax in price: No** (salvo que P5-D4 diga lo contrario).
 4. Pulsa **Add another price** para el anual: **Recurring**, **[precio, P5-D2]**, **Yearly**. La recomendación de P5-D2 es el anual a precio de 10 meses.
-5. Guarda. Repite con cada plan de pago. **El plan gratuito no se crea en Stripe**: no se cobra.
+5. Guarda. Repite con cada plan de pago (`starter`, `pro`, `studio` y `max`). **El plan gratuito no se crea en Stripe**: no se cobra.
 6. Abre cada precio y copia su **identificador** (empieza por `price_`). **No es una clave secreta**: se puede compartir con un agente.
 
 Rellena esta tabla (puedes copiarla en un mensaje para el agente del 5.14 o del 5.15):
 
-| plan (`plans.key`) | billing_interval | currency | amount_cents  | Identificador del precio en Stripe (`provider_price_id`) |
-| ------------------ | ---------------- | -------- | ------------- | -------------------------------------------------------- |
-| `starter`          | `month`          | `EUR`    | [precio, P5-D2] | `price_…`                                              |
-| `starter`          | `year`           | `EUR`    | [precio, P5-D2] | `price_…`                                              |
-| `pro`              | `month`          | `EUR`    | [precio, P5-D2] | `price_…`                                              |
-| `pro`              | `year`           | `EUR`    | [precio, P5-D2] | `price_…`                                              |
-| `studio`           | `month`          | `EUR`    | [precio, P5-D2] | `price_…`                                              |
-| `studio`           | `year`           | `EUR`    | [precio, P5-D2] | `price_…`                                              |
+| plan (`plans.key`) | billing_interval | currency | amount_cents | Identificador del precio en Stripe (`provider_price_id`) |
+| ------------------ | ---------------- | -------- | ------------ | -------------------------------------------------------- |
+| `starter`          | `month`          | `EUR`    | 1900 (19 €)   | `price_…`                                              |
+| `starter`          | `year`           | `EUR`    | 19000 (190 €) | `price_…`                                              |
+| `pro`              | `month`          | `EUR`    | 3900 (39 €)   | `price_…`                                              |
+| `pro`              | `year`           | `EUR`    | 39000 (390 €) | `price_…`                                              |
+| `studio`           | `month`          | `EUR`    | 7900 (79 €)   | `price_…`                                              |
+| `studio`           | `year`           | `EUR`    | 79000 (790 €) | `price_…`                                              |
+| `max`              | `month`          | `EUR`    | 19900 (199 €) | `price_…`                                              |
+| `max`              | `year`           | `EUR`    | 199000 (1990 €) | `price_…`                                            |
 
-Los planes son los de hoy en la base de datos; si P5-D1 cambia los tramos, la tabla cambia igual (PR 5.14). **Los precios del seed local son inventados** y no se copian a Stripe. Los importes de Stripe y los de `amount_cents` tienen que coincidir: Stripe los enseña en euros y la tabla los guarda en céntimos (un euro son `100`).
+Los planes y precios son los de la migración 33 (`20261206110000_real_plans_and_prices.sql`, PR 5.14): provisionales y editables; si el propietario los cambia, cambian con otra migración y esta tabla también. **Los precios del seed local son inventados** y no se copian a Stripe. Los importes de Stripe y los de `amount_cents` tienen que coincidir: Stripe los enseña en euros y la tabla los guarda en céntimos (un euro son `100`).
 
 > **Cambiar un precio:** en Stripe un precio no se edita, se **archiva** y se crea otro. En la app pasa lo mismo: el agente pone `is_active = false` en la fila vieja y crea una nueva con el identificador nuevo.
 
@@ -118,17 +120,16 @@ El webhook es el aviso que manda Stripe cuando algo cambia (un pago, una cancela
 1. En Stripe: **Developers** → **Webhooks** (o **Workbench** → **Webhooks** / **Event destinations**) → **Add endpoint**.
 2. **Endpoint URL:** `https://<ref-de-staging>.supabase.co/functions/v1/billing-webhook`. El `<ref-de-staging>` es el identificador del proyecto de staging (está en la dirección del panel de Supabase y en `supabase/README.md`).
 3. **Events to send** (solo estos):
-   - `checkout.session.completed`
    - `customer.subscription.created`
    - `customer.subscription.updated`
    - `customer.subscription.deleted`
-   - `invoice.paid`
-   - `invoice.payment_failed`
+
+   La función solo atiende estos tres (D-5.15-1): cualquier otro evento se contesta 200 y se ignora, así que no hace falta mandarlos.
 4. Guarda. Abre el webhook → **Signing secret** → **Reveal**. Cópialo.
 5. En Supabase de staging → **Edge Functions** → **Secrets** → **Add new secret**: **Name** `STRIPE_WEBHOOK_SECRET` · **Value** el secreto que copiaste.
 6. Dile al agente: "He guardado `STRIPE_WEBHOOK_SECRET`". Solo el nombre.
 
-Los nombres de los secretos del 5.15 son `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `APP_URL` (la dirección de la web de staging, sin barra final: `supabase secrets set APP_URL=https://…`). Las funciones `billing-webhook` y `billing-checkout` están en `supabase/functions/`. La función solo atiende `customer.subscription.created`, `updated` y `deleted`; los otros eventos de la lista del paso 9 se contestan 200 y se ignoran, así que no hace falta quitarlos.
+Los nombres de los secretos del 5.15 son `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `APP_URL` (la dirección de la web de staging, sin barra final: `supabase secrets set APP_URL=https://…`). Las cuatro funciones están en `supabase/functions/`: `billing-checkout` (abre el pago o cambia el precio de la suscripción), `billing-webhook` (recibe los avisos de Stripe), `billing-portal` (abre «Gestionar mi suscripción») y `billing-invoices` (lista las facturas). Solo `billing-webhook` usa la clave de servicio de Supabase; las otras tres van con la sesión del dueño (D-5.15-7, D-5.16-1). La función solo atiende `customer.subscription.created`, `updated` y `deleted`; los otros eventos de la lista del paso 9 se contestan 200 y se ignoran, así que no hace falta quitarlos.
 
 ## 10. Comprobar que todo funciona (con el 5.15 en staging)
 

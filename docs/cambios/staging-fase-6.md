@@ -19,7 +19,7 @@ Los números de abajo se han leído con `gh pr list` y `git ls-tree` el 2026-12-
 | [164](https://github.com/matheo-ry/Athlete-core/pull/164) | 6.6 | `db/embajadores` → `db/pase-amigo` | `20261207110000_referrals_and_credit_ledger.sql` | Abierto, crítico (libro de saldo). Espera P6-3. |
 | [165](https://github.com/matheo-ry/Athlete-core/pull/165) | 6.8 | `db/cobros-clientes` → `db/embajadores` | `20261207120000_client_payments.sql` | Abierto, crítico (pagos y acceso). Espera P6-3. |
 | [166](https://github.com/matheo-ry/Athlete-core/pull/166) | 6.7 | `feat/pase-y-embajadores` → `db/embajadores` | ninguna (solo pantallas) | Abierto, apilado. Se fusiona después del 6.5 y el 6.6. |
-| — | 6.9 | pantallas de cobros | ninguna previsible | **Todavía no existe.** Añadirlo aquí cuando se abra. |
+| [168](https://github.com/matheo-ry/Athlete-core/pull/168) | 6.9 | `feat/cobros-clientes` → `db/cobros-clientes` | ninguna (solo pantallas) | Abierto, apilado sobre el 6.8. Crítico (acceso). Espera P6-3. |
 
 Las ramas de 6.6 y 6.8 salen de la anterior: cada PR contiene también las migraciones de los de abajo hasta que estos se fusionen. Se fusionan **en este orden**: 6.5 → 6.6 → 6.7 → 6.8 → 6.9 (D-fase6-4), y el 5.17 cuando el propietario lo diga, sin depender de los demás.
 
@@ -54,7 +54,7 @@ El 5.17 tiene una marca (`…150000`) **anterior** a `20261206160000_billing_har
 
 Cada PR abierto **debe actualizarse desde `main` antes de fusionarse** (merge, sin `push --force`) y, además:
 
-1. **Reescribir las funciones que redefine** a partir de la última versión fusionada. Renombrar la migración no basta. Varias funciones se redefinen en más de un PR de esta pila: `purge_member_data` y `export_my_data` (6.5, 6.6 y 6.8). Además cada una toca las suyas: `create_trial_invite`, `preview_invite` y `join_tenant_with_code` (6.5) e `is_member` (6.8), que pueden chocar con lo que se fusione antes en `main`. Git no avisa del choque: la última migración fusionada deshace a la otra sin que nadie lo vea.
+1. **Reescribir las funciones que redefine** a partir de la última versión fusionada. Renombrar la migración no basta. Varias funciones se redefinen en más de un PR de esta pila: `purge_member_data` y `export_my_data` (6.5, 6.6 y 6.8). Además cada una toca las suyas: `create_trial_invite`, `preview_invite` y `join_tenant_with_code` (6.5) e `is_member`, `my_spaces` y `private.friend_pass_inviter_ok` (6.8; esta última también la redefine el 6.5), que pueden chocar con lo que se fusione antes en `main`. Git no avisa del choque: la última migración fusionada deshace a la otra sin que nadie lo vea.
 2. Poner una marca de tiempo **posterior** a la última migración de `main`.
 3. Regenerar los tipos (`database.types.ts`).
 4. Que pasen **todos** los pgTAP.

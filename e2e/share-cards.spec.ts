@@ -14,7 +14,7 @@ import {
 
 // Tarjetas de récords para compartir (PR 6.2, D-fase6-6 y D-fase6-7), contra Supabase
 // local. Cada test crea su propio negocio y su cliente, con un entreno inventado
-// (`insertWorkout`: 60 kg × 8). En la web, "Compartir" descarga el PNG.
+// (`insertWorkout`: 60 kg × 8; según el idioma del navegador sale en kg o en lb). En la web, "Compartir" descarga el PNG.
 
 test('el cliente descarga la tarjeta de su récord como PNG de 1080×1920', async ({ page }) => {
   const business = await createTestBusiness('E2E Tarjetas');
@@ -29,7 +29,9 @@ test('el cliente descarga la tarjeta de su récord como PNG de 1080×1920', asyn
   await page.goto('/client/progress?tab=achievements');
 
   await expect(page.getByTestId('share-cards-section')).toBeVisible();
-  await page.getByRole('button', { name: /Preview: Sentadilla E2E · 60 kg · 8 reps/ }).click();
+  await page
+    .getByRole('button', { name: /Preview: Sentadilla E2E · (60 kg|132\.3 lb) · 8 reps/ })
+    .click();
   await expect(page.getByTestId('share-preview-image')).toBeVisible();
 
   const downloadPromise = page.waitForEvent('download');

@@ -14,7 +14,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(77);
+select plan(84);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000a1', 'coach-paga@example.test'),
@@ -319,6 +319,25 @@ select throws_ok($$ select count(*) from private.referrals $$,
   '42501', null, 'ni las invitaciones');
 select throws_ok($$ select count(*) from private.referral_codes $$,
   '42501', null, 'ni los códigos');
+
+-- ----- 10. Borrar negocios no destruye la prueba de un cobro -----
+set local role postgres;
+select set_config('t.bal0', pg_temp.bal(current_setting('t.paga')::uuid, 'EUR')::text, true);
+select is(private.record_referral_credit('pdel', 'payment', 'ch_del', current_setting('t.nueva')::uuid,
+                                         'EUR', 1000), 'credited', 'un cobro nuevo del invitado se apunta');
+select is(pg_temp.bal(current_setting('t.paga')::uuid, 'EUR'), current_setting('t.bal0')::bigint + 200,
+  'y suma 200');
+delete from public.tenants where id = current_setting('t.nueva')::uuid;
+select is((select count(*)::int from public.tenants where id = current_setting('t.nueva')::uuid), 0,
+  'el negocio invitado se borra');
+select is((select credited_cents from private.referral_charges where charge_id = 'ch_del'), 200,
+  'el cobro sigue, sin negocio invitado');
+select is(private.record_referral_credit('rdel', 'refund', 'ch_del', null, 'EUR', 500), 'reversed',
+  'un reembolso posterior se resta igualmente');
+select is(pg_temp.bal(current_setting('t.paga')::uuid, 'EUR'), current_setting('t.bal0')::bigint + 100,
+  'del saldo del que invitó (100 menos)');
+select is((select count(*)::int from private.referral_pending_refunds where charge_id = 'ch_del'), 0,
+  'y no queda en pendientes');
 
 select * from finish();
 rollback;

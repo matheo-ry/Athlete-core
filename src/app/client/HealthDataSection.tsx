@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatDate } from '@/core/lib';
+import { formatDate, logger } from '@/core/lib';
 import {
   isTenantInactive,
   useActiveTenantStatus,
@@ -73,7 +73,10 @@ function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsPro
           setFailure(result);
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        logger.error('Could not withdraw health consent', {
+          reason: error instanceof Error ? error.message : 'unknown',
+        });
         setFailure('error');
       })
       .finally(() => {

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/core/auth';
+import { logger } from '@/core/lib';
 import { getUploadQueue } from '@/core/native';
 import { useTenancy } from '@/core/tenancy';
 
@@ -41,7 +42,11 @@ export function useExerciseSetups() {
           const merged = { ...cached, ...remote };
           await writeOfflineSetups(userId, tenantId, merged);
           return merged;
-        } catch {
+        } catch (error: unknown) {
+          // Sin red o con el servidor caído se usa lo guardado en el dispositivo.
+          logger.warn('Could not load exercise setups, using the device copy', {
+            reason: error instanceof Error ? error.message : 'unknown',
+          });
           return cached;
         }
       }
@@ -79,8 +84,11 @@ export function useExerciseSetups() {
       if (typeof navigator !== 'undefined' && navigator.onLine) {
         try {
           await saveClientSetup(tenantId, userId, exerciseId, setup);
-        } catch {
-          // La cola de subida se encargará
+        } catch (error: unknown) {
+          // La cola de subida se encargará; se deja constancia del fallo.
+          logger.warn('Could not upload the exercise setup now, the queue will retry', {
+            reason: error instanceof Error ? error.message : 'unknown',
+          });
         }
       }
     },

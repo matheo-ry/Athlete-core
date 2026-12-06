@@ -107,7 +107,7 @@ describe('"Invita a un amigo" (PR 6.7, D-fase6-8)', () => {
     api.fetchMyFriendPass.mockResolvedValue({ ...NO_PASS, code: 'K7M49XQ2' });
     const { user } = await renderClient(true);
     await user.click(await screen.findByRole('button', { name: 'Share link' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Code copied');
+    expect(await screen.findByText('Code copied')).toBeVisible();
   });
 
   it('si se comparte con el menú del móvil, dice "compartido"', async () => {
@@ -115,7 +115,7 @@ describe('"Invita a un amigo" (PR 6.7, D-fase6-8)', () => {
     api.fetchMyFriendPass.mockResolvedValue({ ...NO_PASS, code: 'K7M49XQ2' });
     const { user } = await renderClient(true);
     await user.click(await screen.findByRole('button', { name: 'Share link' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Invite shared');
+    expect(await screen.findByText('Invite shared')).toBeVisible();
   });
 
   it('sin permiso (coach lo tiene apagado, en prueba…) no sale nada', async () => {

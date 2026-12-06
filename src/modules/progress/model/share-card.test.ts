@@ -125,4 +125,72 @@ describe('buildShareCards', () => {
     ]);
     expect(build([], 3, 9)).toEqual([]);
   });
+
+  it('en un empate gana la fecha más antigua, también en RM estimado y peso corporal', () => {
+    const squat = build([
+      workout('2026-11-09', 'squat', [set(100, 3)]),
+      workout('2026-11-02', 'squat', [set(100, 3)]),
+    ]);
+    expect(squat.map((c) => c.kind === 'estimated_rm' && c.performedOn)).toContain('2026-11-02');
+    expect(squat.every((c) => 'performedOn' in c && c.performedOn === '2026-11-02')).toBe(true);
+    const pullup = build([
+      workout('2026-11-09', 'pullup', [set(10, 8)]),
+      workout('2026-11-02', 'pullup', [set(10, 8)]),
+    ]);
+    expect(pullup[0]).toMatchObject({ kind: 'bodyweight', performedOn: '2026-11-02' });
+  });
+
+  it('con el mismo peso, gana la serie con más repeticiones y su fecha es la de esa serie', () => {
+    const cards = build([
+      workout('2026-11-02', 'squat', [set(100, 3)]),
+      workout('2026-11-09', 'squat', [set(100, 5)]),
+    ]);
+    expect(cards[0]).toMatchObject({
+      kind: 'max_weight',
+      weightKg: 100,
+      reps: 5,
+      performedOn: '2026-11-09',
+    });
+  });
+
+  it('el RM estimado usa la intensidad: el RIR suma repeticiones y más de 12 efectivas no dan RM', () => {
+    const withRir = build([
+      workout('2026-11-02', 'squat', [set(100, 5, { intensity_type: 'rir', intensity_value: 2 })]),
+    ]);
+    expect(withRir.find((c) => c.kind === 'estimated_rm')).toMatchObject({ rmKg: 123.3 });
+
+    const tooMany = build([
+      workout('2026-11-02', 'squat', [set(100, 11, { intensity_type: 'rir', intensity_value: 2 })]),
+    ]);
+    expect(tooMany.map((c) => c.kind)).toEqual(['max_weight']);
+  });
+
+  it('un peso negativo en peso corporal cuenta como sin lastre', () => {
+    expect(build([workout('2026-11-02', 'pullup', [set(-5, 8)])])[0]).toMatchObject({
+      addedWeightKg: null,
+      reps: 8,
+    });
+  });
+
+  it('privacidad: cada tarjeta lleva solo los campos de una lista cerrada', () => {
+    const cards = build(
+      [
+        workout('2026-11-02', 'squat', [set(100, 3)]),
+        workout('2026-11-03', 'pullup', [set(10, 8)]),
+      ],
+      12,
+      100,
+    );
+    const allowed: Record<string, string[]> = {
+      max_weight: ['exerciseId', 'exerciseName', 'kind', 'performedOn', 'reps', 'weightKg'],
+      estimated_rm: ['exerciseId', 'exerciseName', 'kind', 'performedOn', 'rmKg'],
+      bodyweight: ['addedWeightKg', 'exerciseId', 'exerciseName', 'kind', 'performedOn', 'reps'],
+      streak: ['kind', 'weeks'],
+      workouts: ['count', 'kind'],
+    };
+    expect(new Set(cards.map((c) => c.kind))).toEqual(new Set(Object.keys(allowed)));
+    for (const card of cards) {
+      expect(Object.keys(card).sort()).toEqual(allowed[card.kind]);
+    }
+  });
 });

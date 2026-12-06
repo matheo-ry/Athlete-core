@@ -5,7 +5,8 @@
 
 import { DbError } from './postgrest.ts';
 import { StripeError, changeSubscriptionPrice, createCheckoutSession } from './stripe-api.ts';
-import type { StripeClient } from './stripe-api.ts';
+import type { InvoiceSummary, StripeClient } from './stripe-api.ts';
+import { createPortalSession, listInvoices } from './stripe-api.ts';
 import { translateStripeEvent } from './stripe-events.ts';
 import type { BillingEventArgs } from './stripe-events.ts';
 import { verifyStripeSignature } from './stripe-signature.ts';
@@ -42,6 +43,8 @@ const FINAL_RESULTS = new Set([
   'ignored',
   'other_subscription',
   'tenant_not_found',
+  // El aviso no cuadra con lo guardado: se apunta en la base de datos y no se reintenta.
+  'tenant_mismatch',
 ]);
 
 export async function handleWebhook(request: Request, deps: WebhookDeps): Promise<Response> {
@@ -53,9 +56,10 @@ export async function handleWebhook(request: Request, deps: WebhookDeps): Promis
     deps.log('billing-webhook: secret not configured', {});
     return json(500, { error: 'not_configured' });
   }
-  const body = await request.text();
+  // Los bytes exactos: la firma se calcula sobre ellos, no sobre un texto re-codificado.
+  const raw = new Uint8Array(await request.arrayBuffer());
   const valid = await verifyStripeSignature(
-    body,
+    raw,
     request.headers.get('stripe-signature'),
     deps.webhookSecret,
     deps.nowSeconds(),
@@ -66,7 +70,7 @@ export async function handleWebhook(request: Request, deps: WebhookDeps): Promis
 
   let event: unknown;
   try {
-    event = JSON.parse(body);
+    event = JSON.parse(new TextDecoder().decode(raw));
   } catch {
     return json(400, { error: 'invalid_json' });
   }
@@ -98,7 +102,7 @@ export async function handleWebhook(request: Request, deps: WebhookDeps): Promis
 }
 
 // ---------------------------------------------------------------------
-// Rutas de la web: cobrar y cambiar de plan
+// Rutas de la web: cobrar, cambiar de plan, portal y facturas
 // ---------------------------------------------------------------------
 
 export interface CorsConfig {
@@ -106,9 +110,18 @@ export interface CorsConfig {
   appUrl: string | undefined;
 }
 
+/** `APP_URL` sin barras finales: el origen CORS y las direcciones de vuelta salen de aquí. */
+export function normalizeAppUrl(value: string | undefined): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const trimmed = value.trim().replace(/\/+$/, '');
+  return trimmed === '' ? undefined : trimmed;
+}
+
 function corsHeaders(config: CorsConfig): Record<string, string> {
   return {
-    'Access-Control-Allow-Origin': config.appUrl ?? 'null',
+    'Access-Control-Allow-Origin': normalizeAppUrl(config.appUrl) ?? 'null',
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     Vary: 'Origin',
@@ -122,6 +135,9 @@ const DB_ERROR_STATUS: Record<string, number> = {
   price_not_linked: 409,
   not_enough_seats: 409,
   already_on_plan: 409,
+  no_customer: 409,
+  currency_not_supported: 409,
+  tenant_suspended: 409,
 };
 
 function failure(error: unknown, cors: Record<string, string>): Response {
@@ -167,7 +183,7 @@ async function prepare(
   if (!deps.hasSession) {
     return { response: json(401, { error: 'unauthorized' }, cors) };
   }
-  if (deps.stripe === null || deps.appUrl === undefined || deps.appUrl === '') {
+  if (deps.stripe === null || normalizeAppUrl(deps.appUrl) === undefined) {
     return { response: json(500, { error: 'not_configured' }, cors) };
   }
   const body = parseBody(await request.json().catch(() => null));
@@ -216,7 +232,7 @@ export async function handleCheckout(request: Request, deps: WebRouteDeps): Prom
     return json(400, { error: 'invalid_body' }, cors);
   }
   const stripe = deps.stripe as StripeClient;
-  const appUrl = deps.appUrl as string;
+  const appUrl = normalizeAppUrl(deps.appUrl) as string;
 
   try {
     const context = await deps.rpcAsUser('billing_checkout_context', {
@@ -245,6 +261,68 @@ export async function handleCheckout(request: Request, deps: WebRouteDeps): Prom
       cancelUrl: `${appUrl}/coach/billing?billing=cancel`,
     });
     return json(200, { mode: 'checkout', url: session.url }, cors);
+  } catch (error) {
+    return failure(error, cors);
+  }
+}
+
+function customerIdOf(value: unknown): string | null {
+  return typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { customer_id?: unknown }).customer_id === 'string'
+    ? (value as { customer_id: string }).customer_id
+    : null;
+}
+
+/** "Gestionar mi suscripción": el portal del proveedor (PR 5.16). */
+export async function handlePortal(request: Request, deps: WebRouteDeps): Promise<Response> {
+  const prepared = await prepare(request, deps);
+  if ('response' in prepared) {
+    return prepared.response;
+  }
+  const { body, cors } = prepared;
+  const tenantId = validTenant(body);
+  if (tenantId === null) {
+    return json(400, { error: 'invalid_body' }, cors);
+  }
+  try {
+    const customerId = customerIdOf(
+      await deps.rpcAsUser('billing_customer_context', { p_tenant_id: tenantId }),
+    );
+    if (customerId === null) {
+      return json(500, { error: 'internal_error' }, cors);
+    }
+    const session = await createPortalSession(
+      deps.stripe as StripeClient,
+      customerId,
+      `${normalizeAppUrl(deps.appUrl) as string}/coach/billing`,
+    );
+    return json(200, { url: session.url }, cors);
+  } catch (error) {
+    return failure(error, cors);
+  }
+}
+
+/** Las últimas facturas (PR 5.16): lo mínimo para enseñarlas, sin datos de pago. */
+export async function handleInvoices(request: Request, deps: WebRouteDeps): Promise<Response> {
+  const prepared = await prepare(request, deps);
+  if ('response' in prepared) {
+    return prepared.response;
+  }
+  const { body, cors } = prepared;
+  const tenantId = validTenant(body);
+  if (tenantId === null) {
+    return json(400, { error: 'invalid_body' }, cors);
+  }
+  try {
+    const customerId = customerIdOf(
+      await deps.rpcAsUser('billing_customer_context', { p_tenant_id: tenantId }),
+    );
+    if (customerId === null) {
+      return json(500, { error: 'internal_error' }, cors);
+    }
+    const invoices: InvoiceSummary[] = await listInvoices(deps.stripe as StripeClient, customerId);
+    return json(200, { invoices }, cors);
   } catch (error) {
     return failure(error, cors);
   }

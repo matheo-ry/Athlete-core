@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { handleCheckout, handleWebhook } from './handlers.ts';
+import {
+  handleCheckout,
+  handleInvoices,
+  handlePortal,
+  handleWebhook,
+  normalizeAppUrl,
+} from './handlers.ts';
 import type { WebhookDeps } from './handlers.ts';
 import { DbError } from './postgrest.ts';
 import type { FetchFn } from './stripe-api.ts';
@@ -122,11 +128,27 @@ describe('handleWebhook (PR 5.15)', () => {
   });
 
   it('los resultados finales de la base de datos (duplicado, atrasado…) se contestan 200', async () => {
-    for (const result of ['duplicate', 'stale', 'ignored', 'other_subscription', 'tenant_not_found']) {
+    for (const result of ['duplicate', 'stale', 'ignored', 'other_subscription', 'tenant_not_found', 'tenant_mismatch']) {
       const { deps } = webhookDeps({ applyEvent: () => Promise.resolve(result) });
       const response = await handleWebhook(await webhookRequest(JSON.stringify(EVENT)), deps);
       expect(response.status).toBe(200);
     }
+  });
+
+  it('con un cuerpo con caracteres no UTF-8 la firma sigue valiendo (bytes exactos)', async () => {
+    const bytes = new Uint8Array([...new TextEncoder().encode('{"id":"evt_x","n":"'), 0xff, 0x22, 0x7d]);
+    const header = `t=${String(NOW)},v1=${await signStripePayload(bytes, NOW, SECRET)}`;
+    const { deps } = webhookDeps();
+    const response = await handleWebhook(
+      new Request('https://x.test/billing-webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': header },
+        body: bytes,
+      }),
+      deps,
+    );
+    // Firma buena: no es invalid_signature (con `request.text()` lo sería) y el aviso, que no es de suscripción, se ignora.
+    expect(response.status).toBe(200);
   });
 
   it('un precio sin enlazar (unknown_price) se contesta 422: el proveedor reintenta', async () => {
@@ -237,6 +259,8 @@ describe('handleCheckout (PR 5.15)', () => {
       ['already_on_plan', 409],
       ['price_not_found', 404],
       ['price_not_linked', 409],
+      ['currency_not_supported', 409],
+      ['tenant_suspended', 409],
     ];
     for (const [code, status] of cases) {
       const { deps, calls } = checkoutDeps(() => Promise.reject(new DbError(400, code)));
@@ -258,10 +282,97 @@ describe('handleCheckout (PR 5.15)', () => {
     expect((await handleCheckout(checkoutRequest({ tenantId: TENANT }), deps)).status).toBe(400);
   });
 
+  it('APP_URL con barra final no duplica la barra ni en el origen CORS ni en las vueltas', async () => {
+    const { deps, calls } = checkoutDeps(() => Promise.resolve(NEW_CONTEXT));
+    const withSlash = { ...deps, appUrl: 'https://app.test//' };
+    await handleCheckout(checkoutRequest({ tenantId: TENANT, priceId: PRICE }), withSlash);
+    const body = decodeURIComponent(calls[0]?.body ?? '');
+    expect(body).toContain('success_url=https://app.test/coach/billing?billing=success');
+    expect(body).not.toContain('app.test//');
+    const options = await handleCheckout(checkoutRequest({}, 'OPTIONS'), withSlash);
+    expect(options.headers.get('access-control-allow-origin')).toBe('https://app.test');
+    expect(normalizeAppUrl('  ')).toBeUndefined();
+  });
+
   it('solo la web configurada puede llamar desde un navegador (CORS)', async () => {
     const { deps } = checkoutDeps(() => Promise.resolve(NEW_CONTEXT));
     const response = await handleCheckout(checkoutRequest({}, 'OPTIONS'), deps);
     expect(response.status).toBe(204);
     expect(response.headers.get('access-control-allow-origin')).toBe('https://app.test');
+  });
+});
+
+// ---------------------------------------------------------------------
+// Portal y facturas (PR 5.16)
+// ---------------------------------------------------------------------
+
+function portalDeps(rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>) {
+  const calls: string[] = [];
+  const fetchFn: FetchFn = (url) => {
+    calls.push(url);
+    const json = url.includes('/billing_portal/sessions')
+      ? { url: 'https://billing.stripe.com/p/session/x' }
+      : { data: [{ id: 'in_1', created: 1, total: 2299, currency: 'eur', status: 'paid' }] };
+    return Promise.resolve(new Response(JSON.stringify(json), { status: 200 }));
+  };
+  return {
+    calls,
+    deps: {
+      appUrl: 'https://app.test',
+      hasSession: true,
+      stripe: { secretKey: 'sk_test_inventada', fetchFn },
+      rpcAsUser: rpc,
+    },
+  };
+}
+
+describe('handlePortal y handleInvoices (PR 5.16)', () => {
+  it('el portal se abre con el cliente que dice la base de datos, no uno que mande la web', async () => {
+    const seen: Record<string, unknown>[] = [];
+    const { deps, calls } = portalDeps((_name, args) => {
+      seen.push(args);
+      return Promise.resolve({ customer_id: 'cus_1' });
+    });
+
+    const response = await handlePortal(checkoutRequest({ tenantId: TENANT, customerId: 'cus_otro' }), deps);
+
+    expect(await response.json()).toEqual({ url: 'https://billing.stripe.com/p/session/x' });
+    expect(seen).toEqual([{ p_tenant_id: TENANT }]);
+    expect(calls).toEqual(['https://api.stripe.com/v1/billing_portal/sessions']);
+  });
+
+  it('las facturas salen del cliente del negocio y sin nada más', async () => {
+    const { deps, calls } = portalDeps(() => Promise.resolve({ customer_id: 'cus_1' }));
+
+    const response = await handleInvoices(checkoutRequest({ tenantId: TENANT }), deps);
+
+    expect(response.status).toBe(200);
+    expect(calls[0]).toContain('customer=cus_1');
+    const body = (await response.json()) as { invoices: { id: string }[] };
+    expect(body.invoices.map((invoice) => invoice.id)).toEqual(['in_1']);
+  });
+
+  it('si la base de datos lo rechaza (no es el dueño, sin cliente, flag apagado), no se llama al proveedor', async () => {
+    const cases: [string, number][] = [
+      ['not_allowed', 403],
+      ['checkout_disabled', 403],
+      ['no_customer', 409],
+    ];
+    for (const [code, status] of cases) {
+      for (const handler of [handlePortal, handleInvoices]) {
+        const { deps, calls } = portalDeps(() => Promise.reject(new DbError(400, code)));
+        const response = await handler(checkoutRequest({ tenantId: TENANT }), deps);
+        expect(response.status).toBe(status);
+        expect(calls).toHaveLength(0);
+      }
+    }
+  });
+
+  it('sin sesión, 401; con un negocio que no es uuid, 400', async () => {
+    const { deps } = portalDeps(() => Promise.resolve({ customer_id: 'cus_1' }));
+    for (const handler of [handlePortal, handleInvoices]) {
+      expect((await handler(checkoutRequest({ tenantId: TENANT }), { ...deps, hasSession: false })).status).toBe(401);
+      expect((await handler(checkoutRequest({ tenantId: 'x' }), deps)).status).toBe(400);
+    }
   });
 });

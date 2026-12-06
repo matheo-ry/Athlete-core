@@ -4,7 +4,9 @@ import {
   StripeError,
   changeSubscriptionPrice,
   createCheckoutSession,
+  createPortalSession,
   encodeForm,
+  listInvoices,
 } from './stripe-api.ts';
 import type { FetchFn } from './stripe-api.ts';
 
@@ -132,5 +134,69 @@ describe('changeSubscriptionPrice (PR 5.15)', () => {
       code: 'no_subscription_item',
     });
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe('createPortalSession y listInvoices (PR 5.16)', () => {
+  it('abre el portal del cliente con la dirección de vuelta', async () => {
+    const { calls, client } = fakeFetch([{ json: { url: 'https://billing.stripe.com/p/session/x' } }]);
+
+    const session = await createPortalSession(client, 'cus_1', 'https://app.test/coach/billing');
+
+    expect(session.url).toBe('https://billing.stripe.com/p/session/x');
+    expect(calls[0]?.url).toBe('https://api.stripe.com/v1/billing_portal/sessions');
+    const body = decodeURIComponent(calls[0]?.body ?? '');
+    expect(body).toContain('customer=cus_1');
+    expect(body).toContain('return_url=https://app.test/coach/billing');
+  });
+
+  it('rechaza un portal sin dirección https', async () => {
+    const { client } = fakeFetch([{ json: { url: 'http://raro.test' } }]);
+    await expect(createPortalSession(client, 'cus_1', 'https://app.test')).rejects.toMatchObject({
+      code: 'no_portal_url',
+    });
+  });
+
+  it('lista las facturas del cliente con solo lo que se enseña', async () => {
+    const { calls, client } = fakeFetch([
+      {
+        json: {
+          data: [
+            {
+              id: 'in_1',
+              number: 'ATH-0001',
+              created: 1_800_000_000,
+              total: 2299,
+              currency: 'eur',
+              status: 'paid',
+              hosted_invoice_url: 'https://invoice.stripe.com/i/x',
+              customer_email: 'no-debe-salir@example.test',
+              payment_intent: { card: '4242' },
+            },
+            { id: 'in_roto' },
+            { id: 'in_borrador', created: 2, total: 5, currency: 'eur', status: 'draft' },
+            { id: 'in_2', created: 1, total: 100, currency: 'eur', status: 'open', hosted_invoice_url: 'http://x' },
+          ],
+        },
+      },
+    ]);
+
+    const invoices = await listInvoices(client, 'cus_1');
+
+    expect(calls[0]?.method).toBe('GET');
+    expect(calls[0]?.url).toBe('https://api.stripe.com/v1/invoices?customer=cus_1&limit=24');
+    expect(invoices).toEqual([
+      {
+        id: 'in_1',
+        number: 'ATH-0001',
+        created: 1_800_000_000,
+        totalCents: 2299,
+        currency: 'EUR',
+        status: 'paid',
+        hostedUrl: 'https://invoice.stripe.com/i/x',
+      },
+      { id: 'in_2', number: null, created: 1, totalCents: 100, currency: 'EUR', status: 'open', hostedUrl: null },
+    ]);
+    expect(JSON.stringify(invoices)).not.toContain('no-debe-salir');
   });
 });

@@ -28,6 +28,7 @@ La base de datos del proyecto (ARQUITECTURA §8). Supabase en local necesita Doc
   - `_shared/`: la lógica, como funciones puras que reciben sus dependencias (firma, traducir avisos, llamadas a Stripe y a PostgREST, manejadores). Las prueba Vitest (`npm run test`, proyecto `functions`), sin Deno ni red.
   - `billing-webhook/`: recibe los avisos de Stripe (PR 5.15). `verify_jwt = false` en `config.toml`: la protege la firma. Usa la clave de servicio que Supabase da a la función.
   - `billing-checkout/`: el dueño paga o cambia de plan (PR 5.15), con su sesión.
+  - `billing-portal/` y `billing-invoices/`: "Gestionar mi suscripción" (el portal del proveedor) y las últimas facturas (PR 5.16), también con la sesión del dueño. Solo en la web.
   - Secretos que espera: `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY` y `APP_URL` (la web, sin barra final; también la única que puede llamar desde un navegador).
 - **Qué no va aquí:** datos reales, copias de la base de datos ni claves.
 - La estructura solo cambia con migraciones, nunca a mano desde el panel de Supabase.

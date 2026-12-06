@@ -9,6 +9,7 @@ import { useActiveTenantStatus, useTenancy } from '@/core/tenancy';
 import type { TenantStatus } from '@/core/tenancy';
 import { Card, ErrorState, PageHeader, Spinner } from '@/core/ui';
 
+import { BillingManage } from './BillingManage';
 import { BillingPlans } from './BillingPlans';
 import { planLabel } from './plan-label';
 
@@ -131,13 +132,16 @@ function BillingContent({
           {t('app.billing.managedOnWeb')}
         </p>
       ) : (
-        <BillingPlans
-          prices={overview.prices}
-          currentPlan={overview.plan}
-          currentInterval={overview.billing_interval}
-          seatsUsed={overview.seats.used}
-          onPlanUpdated={onPlanUpdated}
-        />
+        <>
+          <BillingPlans
+            prices={overview.prices}
+            currentPlan={overview.plan}
+            currentInterval={overview.billing_interval}
+            seatsUsed={overview.seats.used}
+            onPlanUpdated={onPlanUpdated}
+          />
+          {overview.status !== 'none' ? <BillingManage /> : null}
+        </>
       )}
     </>
   );

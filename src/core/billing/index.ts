@@ -32,5 +32,15 @@ export {
 } from './checkout';
 export type { CheckoutFailure, CheckoutResult } from './checkout';
 export { useStartCheckout } from './useStartCheckout';
+export { openBillingPortal, fetchInvoices } from './api/portal-api';
+export {
+  PORTAL_FAILURES,
+  invoiceSchema,
+  parseInvoices,
+  parsePortalFailure,
+  parsePortalResponse,
+} from './portal';
+export type { Invoice, PortalFailure, PortalResult } from './portal';
+export { useInvoices, useOpenBillingPortal } from './useBillingPortal';
 export { billingOverviewQueryKey, useBillingOverview } from './useBillingOverview';
 export type { SeatCount, SeatUsage } from './seats';

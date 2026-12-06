@@ -1640,6 +1640,7 @@ export type Database = {
         Args: { p_price_id: string; p_tenant_id: string };
         Returns: Json;
       };
+      billing_customer_context: { Args: { p_tenant_id: string }; Returns: Json };
       can_manage_logo: { Args: { p_object_name: string }; Returns: boolean };
       cancel_next_program: {
         Args: { p_program: string; p_tenant: string; p_today: string };

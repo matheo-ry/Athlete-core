@@ -123,7 +123,8 @@ export function layoutShareCard(content: ShareCardContent, brand: ShareCardBrand
   text(content.value, 1340, 220, 'bold');
   if (content.detail !== null) text(content.detail, 1450, 64);
   if (content.date !== null) text(content.date, 1580, 48);
-  if (brand.handle !== null) text(`@${brand.handle.replace(/^@+/u, '')}`, 1780, 52, 'bold');
+  const handle = brand.handle?.trim().replace(/^@+/u, '').trim() ?? '';
+  if (handle !== '') text(`@${handle}`, 1780, 52, 'bold');
 
   return { width: CARD_WIDTH, height: CARD_HEIGHT, elements };
 }

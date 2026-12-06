@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { BillingOverview, CheckoutResult } from '@/core/billing';
+import type { BillingOverview, CheckoutResult, Invoice, PortalResult } from '@/core/billing';
 import type { FlagsSource } from '@/core/flags';
 import { MEMBERSHIPS_QUERY_KEY } from '@/core/tenancy';
 import type { Membership, TenantStatus } from '@/core/tenancy';
@@ -22,6 +22,12 @@ const checkoutApi = vi.hoisted(() => ({
   startCheckout: vi.fn<(tenantId: string, priceId: string) => Promise<CheckoutResult>>(),
 }));
 vi.mock('@/core/billing/api/checkout-api', () => checkoutApi);
+
+const portalApi = vi.hoisted(() => ({
+  openBillingPortal: vi.fn<(tenantId: string) => Promise<PortalResult>>(),
+  fetchInvoices: vi.fn<(tenantId: string) => Promise<Invoice[]>>(),
+}));
+vi.mock('@/core/billing/api/portal-api', () => portalApi);
 
 const native = vi.hoisted(() => ({ isNative: false }));
 vi.mock('@/core/native', async (importOriginal) => ({
@@ -201,6 +207,132 @@ describe('"Plan y facturación" (PR 5.9)', () => {
 
       expect(await screen.findByRole('button', { name: 'Choose Starter monthly' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Choose Starter yearly' })).toBeEnabled();
+    });
+  });
+
+  describe('portal y facturas (PR 5.16)', () => {
+    const assign = vi.fn<(url: string) => void>();
+    const SUBSCRIBED: BillingOverview = {
+      ...OVERVIEW,
+      plan: 'starter',
+      status: 'active',
+      billing_interval: 'month',
+    };
+    beforeEach(() => {
+      assign.mockClear();
+      vi.stubGlobal('location', { ...window.location, assign });
+      api.fetchBillingOverview.mockResolvedValue(SUBSCRIBED);
+      portalApi.fetchInvoices.mockResolvedValue([
+        {
+          id: 'in_1',
+          number: 'ATH-0001',
+          created: 1_800_000_000,
+          totalCents: 2299,
+          currency: 'EUR',
+          status: 'paid',
+          hostedUrl: 'https://invoice.stripe.com/i/x',
+        },
+      ]);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('con una suscripción y el flag encendido, enseña las facturas y abre el portal', async () => {
+      portalApi.openBillingPortal.mockResolvedValue({
+        status: 'ok',
+        url: 'https://billing.stripe.com/p/session/x',
+      });
+      const { user } = await renderAs(
+        'coach@example.test',
+        space('owner', 'active'),
+        '/coach/billing',
+        true,
+      );
+
+      const list = await screen.findByTestId('invoice-list');
+      expect(within(list).getByText('ATH-0001')).toBeVisible();
+      expect(within(list).getByText('€22.99')).toBeVisible();
+      expect(within(list).getByRole('link', { name: 'View invoice' })).toHaveAttribute(
+        'href',
+        'https://invoice.stripe.com/i/x',
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Manage my subscription' }));
+      expect(portalApi.openBillingPortal).toHaveBeenCalledWith(TEST_TENANTS.iron.id);
+      expect(assign).toHaveBeenCalledWith('https://billing.stripe.com/p/session/x');
+    });
+
+    it('si el portal falla, lo dice y no sale de la web', async () => {
+      portalApi.openBillingPortal.mockResolvedValue({ status: 'error', reason: 'no_customer' });
+      const { user } = await renderAs(
+        'coach@example.test',
+        space('owner', 'active'),
+        '/coach/billing',
+        true,
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Manage my subscription' }));
+
+      expect(await screen.findByText(/have a subscription to manage yet/)).toBeVisible();
+      expect(assign).not.toHaveBeenCalled();
+    });
+
+    it.each(['past_due', 'canceled'] as const)(
+      'suspendido y con la suscripción en %s, el dueño sigue viendo "Gestionar" para regularizar el pago',
+      async (subscriptionStatus) => {
+        api.fetchBillingOverview.mockResolvedValue({ ...SUBSCRIBED, status: subscriptionStatus });
+        await renderAs('coach@example.test', space('owner', 'suspended'), '/coach/billing', true);
+
+        expect(await screen.findByTestId('tenant-status-notice')).toBeVisible();
+        expect(await screen.findByTestId('billing-manage')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Manage my subscription' })).toBeEnabled();
+      },
+    );
+
+    it('sin facturas, lo dice (estado vacío)', async () => {
+      portalApi.fetchInvoices.mockResolvedValue([]);
+      await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing', true);
+
+      expect(await screen.findByText('No invoices yet.')).toBeVisible();
+      expect(screen.queryByTestId('invoice-list')).toBeNull();
+    });
+
+    it('si las facturas fallan, lo dice y "Try again" las vuelve a pedir (estado de error)', async () => {
+      portalApi.fetchInvoices.mockRejectedValueOnce(new Error('boom'));
+      const { user } = await renderAs(
+        'coach@example.test',
+        space('owner', 'active'),
+        '/coach/billing',
+        true,
+      );
+
+      const manage = await screen.findByTestId('billing-manage');
+      await user.click(await within(manage).findByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByTestId('invoice-list')).toBeVisible();
+      expect(portalApi.fetchInvoices).toHaveBeenCalledTimes(2);
+    });
+
+    it('con el flag apagado, o sin suscripción, no sale nada de esto y no se piden facturas', async () => {
+      await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing');
+      await screen.findByTestId('billing-plans');
+      expect(screen.queryByTestId('billing-manage')).toBeNull();
+
+      api.fetchBillingOverview.mockResolvedValue(OVERVIEW);
+      await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing', true);
+      await screen.findAllByTestId('billing-plans');
+      expect(screen.queryByTestId('billing-manage')).toBeNull();
+      expect(portalApi.fetchInvoices).not.toHaveBeenCalled();
+    });
+
+    it('en la app del móvil no hay portal ni facturas (D-fase5-5)', async () => {
+      native.isNative = true;
+      await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing', true);
+
+      expect(await screen.findByTestId('billing-managed-on-web')).toBeVisible();
+      expect(screen.queryByTestId('billing-manage')).toBeNull();
+      expect(portalApi.fetchInvoices).not.toHaveBeenCalled();
     });
   });
 

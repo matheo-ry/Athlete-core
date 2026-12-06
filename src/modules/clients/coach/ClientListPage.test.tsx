@@ -46,7 +46,7 @@ describe('módulo clients: lista y código de invitación (PR 1.10)', () => {
   it('con plazas libres no hay aviso', async () => {
     await renderAppAs('norte-coach@example.test', '/coach/clients');
 
-    expect(await screen.findByText('2 of 10 spots')).toBeVisible();
+    expect(await screen.findByText('2 of 15 spots')).toBeVisible();
     expect(screen.queryByText(/reached your plan's limit/)).toBeNull();
   });
 
@@ -136,7 +136,7 @@ describe('módulo clients: lista y código de invitación (PR 1.10)', () => {
     expect(await screen.findByText("You don't have any clients yet")).toBeVisible();
     expect(screen.getByText('Share your code so they can join.')).toBeVisible();
     expect(screen.getByTestId('invite-code')).toBeVisible();
-    expect(await screen.findByText('0 of 10 spots')).toBeVisible();
+    expect(await screen.findByText('0 of 15 spots')).toBeVisible();
   });
 
   it('sin clientes dados de baja, su pestaña lo dice', async () => {

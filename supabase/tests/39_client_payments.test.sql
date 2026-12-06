@@ -12,7 +12,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(61);
+select plan(73);
 
 -- Cuántas filas cambia un UPDATE (con la política de quien llama).
 create function pg_temp.upd(p_sql text) returns int language plpgsql as $fn$
@@ -167,6 +167,16 @@ select set_config('request.jwt.claims', current_setting('t.c1'), true);
 select is(public.is_member(current_setting('t.pro')::uuid, array['client']), true,
   'al volver a active, entra otra vez');
 select is((select count(*)::int from public.programs), 1, 'y recupera sus datos');
+-- Pase de amigo (6.5) encendido en Pro: C1, al día, crea el suyo.
+set local role postgres;
+select private.set_trial_purge(true);
+insert into public.tenant_features (tenant_id, feature_key, enabled)
+values (current_setting('t.pro')::uuid, 'friend_pass', true);
+update public.tenants set friend_pass_enabled = true where id = current_setting('t.pro')::uuid;
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.c1'), true);
+select set_config('t.pass', public.create_friend_pass(current_setting('t.pro')::uuid), true);
+select is(char_length(current_setting('t.pass')), 8, 'al día, C1 crea su pase de amigo');
 set local role postgres;
 select is(private.apply_client_payment_change('e1', 'acct_pro', 'sub_1', 'cus_1', 'unpaid', null, now()),
   'duplicate', 'el mismo aviso otra vez no cambia nada');
@@ -187,6 +197,25 @@ select throws_ok($$ select private.apply_client_payment_change('e5', 'acct_pro',
   'P0001', 'invalid_status', 'un estado raro falla');
 select is(private.apply_client_payment_change('e6', 'acct_pro', 'sub_1', 'cus_1', 'unpaid', null, now()),
   'applied', 'otro aviso nuevo: unpaid');
+
+-- Bloqueado, tampoco crea pases ni vale el que tenía; al pagar, vuelve a valer.
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.c1'), true);
+select throws_ok($$ select public.create_friend_pass(current_setting('t.pro')::uuid) $$,
+  'P0001', 'not_allowed', 'un unpaid bloqueado no puede crear pases');
+select is(public.preview_invite(current_setting('t.pass')) ->> 'status', 'invalid_code',
+  'y su pase vigente ya no se canjea');
+set local role postgres;
+-- p_event_at nulo: se toma la hora actual, no se rompe.
+select is(private.apply_client_payment_change('e7', 'acct_pro', 'sub_1', 'cus_1', 'active', null, null),
+  'applied', 'un aviso sin hora se aplica con la actual');
+select is(public.preview_invite(current_setting('t.pass')) ->> 'trial_days', '7',
+  'al volver a active, su pase vuelve a valer');
+select is(private.apply_client_payment_change('e8', 'acct_pro', 'sub_1', 'cus_1', 'unpaid', null, now()),
+  'applied', 'y otra vez unpaid para lo que sigue');
+select throws_ok($$ insert into public.client_subscriptions (tenant_id, client_id, provider_subscription_id)
+                    values (current_setting('t.pro')::uuid, gen_random_uuid(), 'sub_x') $$,
+  '23514', null, 'una suscripción del proveedor sin cuenta conectada no se guarda');
 
 -- ----- 4. El bloqueado puede salir, ver su estado y borrar su cuenta -----
 set local role authenticated;
@@ -233,6 +262,25 @@ select is((select reason from private.provider_cancellations where provider_subs
 select is((select count(*)::int from private.provider_cancellations
            where to_jsonb(provider_cancellations)::text ~ (current_setting('t.u4') || '|' || current_setting('t.u5'))), 0,
   'la cola no lleva datos personales');
+
+-- ----- 4b. Otro negocio vivo no ve ni toca nada de Pro -----
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.n'), true);
+select is((select count(*)::int from public.client_fees where tenant_id = current_setting('t.pro')::uuid), 0,
+  'la coach de otro negocio no lee las cuotas de Pro');
+select is((select count(*)::int from public.client_subscriptions
+           where tenant_id = current_setting('t.pro')::uuid), 0, 'ni sus estados de pago');
+select throws_ok($$ insert into public.client_fees (tenant_id, name, amount_cents, currency)
+                    values (current_setting('t.pro')::uuid, 'Ajena', 100, 'EUR') $$,
+  '42501', null, 'ni crea cuotas en Pro');
+select throws_ok($$ select public.assign_client_fee(current_setting('t.pro')::uuid, current_setting('t.u3')::uuid,
+                                                    current_setting('t.fee')::uuid) $$,
+  'P0001', 'not_allowed', 'ni asigna cuotas de Pro');
+select set_config('request.jwt.claims', current_setting('t.d'), true);
+select is((select count(*)::int from public.client_fees where tenant_id = current_setting('t.pro')::uuid), 0,
+  'un cliente de otro negocio no lee las cuotas de Pro');
+select is((select count(*)::int from public.client_subscriptions
+           where tenant_id = current_setting('t.pro')::uuid), 0, 'ni sus estados de pago');
 
 -- ----- 5. Dar de baja (coach) y purgar -----
 set local role authenticated;
@@ -312,8 +360,6 @@ set local role postgres;
 update public.tenant_features set enabled = true
 where tenant_id = current_setting('t.pro')::uuid and feature_key = 'client_payments';
 set local role authenticated;
-select set_config('request.jwt.claims', current_setting('t.d'), true);
-select is((select count(*)::int from public.client_subscriptions), 0, 'otro negocio no lee nada');
 
 -- ----- 7. assign_client_fee -----
 select set_config('request.jwt.claims', current_setting('t.p'), true);

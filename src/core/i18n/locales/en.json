@@ -604,7 +604,6 @@
       "taxExclusive": "Prices exclude taxes, which are added at checkout.",
       "changePlan": "Change plan",
       "comingSoon": "Coming soon",
-      "checkoutPending": "Coming soon: payments aren’t connected yet.",
       "pastDueBanner": "A payment is pending. Everything keeps working; check it in <link>Plan and billing</link>.",
       "notice": {
         "past_due": "A payment is pending. Everything keeps working while it’s resolved.",
@@ -617,6 +616,23 @@
         "pro": "Pro",
         "studio": "Studio",
         "max": "Max"
+      },
+      "choose": {
+        "month": "Choose {{plan}} monthly",
+        "year": "Choose {{plan}} yearly"
+      },
+      "notEnoughSeats_one": "You have 1 client: this plan has fewer spots.",
+      "notEnoughSeats_other": "You have {{count}} clients: this plan has fewer spots.",
+      "planUpdated": "Done. Your plan will update in a few seconds.",
+      "returnSuccess": "Thanks! Your payment is being confirmed: your plan will update in a few seconds.",
+      "returnCancel": "You left before paying. Nothing was charged.",
+      "errors": {
+        "notAllowed": "Only the business owner can change the plan.",
+        "disabled": "Changing plan isn’t available yet.",
+        "notEnoughSeats": "That plan has fewer spots than clients you have.",
+        "alreadyOnPlan": "You already have that plan.",
+        "priceNotFound": "That price is no longer available. Reload the page.",
+        "priceNotLinked": "Payments for that plan aren’t ready yet."
       }
     },
     "paused": {

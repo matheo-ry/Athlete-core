@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 
 import { seatUsage, useBillingOverview } from '@/core/billing';
 import type { BillingOverview } from '@/core/billing';
@@ -22,10 +23,27 @@ export function BillingPage() {
   const { role } = useTenancy();
   const status = useActiveTenantStatus();
   const overview = useBillingOverview();
+  const [params] = useSearchParams();
+  const returned = params.get('billing');
+  // El aviso del proveedor tarda unos segundos: se vuelve a pedir el resumen entonces.
+  const refetch = overview.refetch;
+  const onPlanUpdated = () => {
+    window.setTimeout(() => void refetch(), 4000);
+  };
 
   return (
     <section className="flex max-w-3xl flex-col gap-5">
       <PageHeader title={t('app.billing.title')} description={t('app.billing.description')} />
+      {returned === 'success' ? (
+        <p role="status" className="bg-accent-soft rounded-xl px-3 py-2.5 text-sm">
+          {t('app.billing.returnSuccess')}
+        </p>
+      ) : null}
+      {returned === 'cancel' ? (
+        <p role="status" className="text-muted text-sm">
+          {t('app.billing.returnCancel')}
+        </p>
+      ) : null}
       {/* Solo el dueño: el staff no ve nada de pagos (D-fase5-8). */}
       {role === 'owner' ? <TenantStatusNotice status={status} /> : null}
       {role !== 'owner' ? <p className="text-muted">{t('app.billing.ownerOnly')}</p> : null}
@@ -33,7 +51,9 @@ export function BillingPage() {
       {role === 'owner' && overview.isError ? (
         <ErrorState onRetry={() => void overview.refetch()} />
       ) : null}
-      {overview.data !== undefined ? <BillingContent overview={overview.data} /> : null}
+      {overview.data !== undefined ? (
+        <BillingContent overview={overview.data} onPlanUpdated={onPlanUpdated} />
+      ) : null}
     </section>
   );
 }
@@ -55,7 +75,13 @@ function TenantStatusNotice({ status }: { status: TenantStatus | null }) {
   );
 }
 
-function BillingContent({ overview }: { overview: BillingOverview }) {
+function BillingContent({
+  overview,
+  onPlanUpdated,
+}: {
+  overview: BillingOverview;
+  onPlanUpdated: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const usage = seatUsage({ active: overview.seats.used, max: overview.seats.max });
   const share = usage.max === null || usage.max === 0 ? 1 : Math.min(1, usage.used / usage.max);
@@ -105,7 +131,13 @@ function BillingContent({ overview }: { overview: BillingOverview }) {
           {t('app.billing.managedOnWeb')}
         </p>
       ) : (
-        <BillingPlans prices={overview.prices} currentPlan={overview.plan} />
+        <BillingPlans
+          prices={overview.prices}
+          currentPlan={overview.plan}
+          currentInterval={overview.billing_interval}
+          seatsUsed={overview.seats.used}
+          onPlanUpdated={onPlanUpdated}
+        />
       )}
     </>
   );

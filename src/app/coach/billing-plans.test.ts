@@ -11,6 +11,7 @@ function price(
   currency = 'EUR',
 ): PlanPrice {
   return {
+    id: `00000000-0000-4000-8000-${plan === 'starter' ? '1' : '2'}${billing_interval === 'month' ? '1' : '2'}0000000000`,
     plan,
     max_clients: plan === 'starter' ? 10 : null,
     billing_interval,
@@ -36,6 +37,10 @@ describe('planOffers (PR 5.9)', () => {
         annual: { amountCents: 19000, currency: 'EUR' },
         annualSaving: { amountCents: 3800, currency: 'EUR' },
         taxExclusive: true,
+        priceIds: {
+          month: '00000000-0000-4000-8000-110000000000',
+          year: '00000000-0000-4000-8000-120000000000',
+        },
       },
       {
         plan: 'studio',
@@ -44,6 +49,7 @@ describe('planOffers (PR 5.9)', () => {
         annual: null,
         annualSaving: null,
         taxExclusive: true,
+        priceIds: { month: '00000000-0000-4000-8000-210000000000', year: null },
       },
     ]);
   });

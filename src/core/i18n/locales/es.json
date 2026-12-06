@@ -604,7 +604,6 @@
       "taxExclusive": "Precios sin impuestos: se suman al pagar.",
       "changePlan": "Cambiar de plan",
       "comingSoon": "Muy pronto",
-      "checkoutPending": "Muy pronto: los pagos todavía no están conectados.",
       "pastDueBanner": "Hay un pago pendiente. Todo sigue funcionando; revísalo en <link>Plan y facturación</link>.",
       "notice": {
         "past_due": "Hay un pago pendiente. Todo sigue funcionando mientras se resuelve.",
@@ -617,6 +616,23 @@
         "pro": "Pro",
         "studio": "Studio",
         "max": "Max"
+      },
+      "choose": {
+        "month": "Elegir {{plan}} mensual",
+        "year": "Elegir {{plan}} anual"
+      },
+      "notEnoughSeats_one": "Tienes 1 cliente: este plan tiene menos plazas.",
+      "notEnoughSeats_other": "Tienes {{count}} clientes: este plan tiene menos plazas.",
+      "planUpdated": "Hecho. Tu plan se actualizará en unos segundos.",
+      "returnSuccess": "Gracias. Estamos confirmando tu pago: tu plan se actualizará en unos segundos.",
+      "returnCancel": "Saliste antes de pagar. No se ha cobrado nada.",
+      "errors": {
+        "notAllowed": "Solo el dueño del negocio puede cambiar el plan.",
+        "disabled": "Cambiar de plan todavía no está disponible.",
+        "notEnoughSeats": "Ese plan tiene menos plazas que clientes tienes.",
+        "alreadyOnPlan": "Ya tienes ese plan.",
+        "priceNotFound": "Ese precio ya no está disponible. Recarga la página.",
+        "priceNotLinked": "Los pagos de ese plan todavía no están listos."
       }
     },
     "paused": {

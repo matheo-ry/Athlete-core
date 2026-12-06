@@ -1618,6 +1618,25 @@ export type Database = {
         };
         Returns: Json;
       };
+      billing_apply_event: {
+        Args: {
+          p_cancel_at_period_end: boolean;
+          p_current_period_end: number;
+          p_customer_id: string;
+          p_event_created: number;
+          p_event_id: string;
+          p_event_type: string;
+          p_price_id: string;
+          p_status: string;
+          p_subscription_id: string;
+          p_tenant_id: string;
+        };
+        Returns: string;
+      };
+      billing_checkout_context: {
+        Args: { p_price_id: string; p_tenant_id: string };
+        Returns: Json;
+      };
       can_manage_logo: { Args: { p_object_name: string }; Returns: boolean };
       cancel_next_program: {
         Args: { p_program: string; p_tenant: string; p_today: string };

@@ -46,7 +46,10 @@ alter table public.tenant_invites
   add constraint tenant_invites_invited_by_fk
     foreign key (tenant_id, invited_by)
     references public.tenant_members (tenant_id, user_id)
-    on delete set null (invited_by);
+    on delete set null (invited_by),
+  -- Un pase siempre lleva su prueba: nunca puede tratarse como código normal.
+  add constraint tenant_invites_pass_has_trial_chk
+    check (not is_friend_pass or trial_days is not null);
 -- Un pase activo por cliente en cada negocio.
 create unique index tenant_invites_one_active_pass_uniq
   on public.tenant_invites (tenant_id, invited_by)

@@ -13,7 +13,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(72);
+select plan(76);
 
 -- Cuántas filas cambia un UPDATE (con la política de quien llama).
 create function pg_temp.upd(p_sql text) returns int language plpgsql as $fn$
@@ -376,6 +376,27 @@ select is(pg_temp.upd($q$update public.tenants set instagram_handle = 'otro' whe
 select set_config('request.jwt.claims', current_setting('t.n'), true);
 select is((select count(*)::int from public.tenants where id = current_setting('t.iron')::uuid), 0,
   'otro negocio no lo lee');
+
+-- El coach de otro negocio no ve pases ni quién invitó.
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.n'), true);
+select is((select count(*)::int from public.tenant_invites
+  where tenant_id = current_setting('t.iron')::uuid), 0,
+  'el coach de otro negocio no lee invitaciones de Iron');
+select is((select count(*)::int from public.tenant_invites
+  where is_friend_pass or invited_by is not null), 0,
+  'el coach de otro negocio no ve pases ni invited_by');
+select is((select count(*)::int from public.tenant_members
+  where tenant_id = current_setting('t.iron')::uuid), 0,
+  'el coach de otro negocio no lee miembros de Iron');
+
+-- Un pase sin días de prueba no existe.
+set local role postgres;
+select throws_ok(
+  format($$ insert into public.tenant_invites (code, tenant_id, created_by, is_friend_pass)
+            values ('PASEMALO', %L, '00000000-0000-4000-8000-0000000000a1', true) $$,
+         current_setting('t.iron')),
+  '23514', null, 'un pase sin trial_days no se puede guardar');
 
 select * from finish();
 rollback;

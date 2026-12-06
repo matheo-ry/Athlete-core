@@ -92,7 +92,8 @@
       "emptyDescription": "Cuando tu coach te asigne una rutina, aparecerá aquí.",
       "trialDaysLeft_one": "Prueba con {{coach}} · queda 1 día",
       "trialDaysLeft_other": "Prueba con {{coach}} · quedan {{count}} días",
-      "trialLastDay": "Prueba con {{coach}} · último día"
+      "trialLastDay": "Prueba con {{coach}} · último día",
+      "paymentPastDue": "Tu cuota con {{coach}} va con retraso. Todo sigue funcionando: habla con tu coach para arreglarlo."
     },
     "welcome": {
       "title": "Te damos la bienvenida",
@@ -654,6 +655,59 @@
     "paused": {
       "title": "{{coach}} tiene la cuenta en pausa",
       "description": "Ahora no puedes entrar. Puedes unirte a otro coach con su código, crear tu propio negocio o cerrar sesión.",
+      "account": "Mi cuenta y mis datos"
+    },
+    "clientFees": {
+      "title": "Cuotas de clientes",
+      "description": "Las cuotas mensuales de tus clientes y quién va al día.",
+      "connect": {
+        "title": "Cobra a tus clientes",
+        "description": "Conecta tu cuenta de cobro para que tus clientes te paguen directamente. La plataforma no se queda comisión.",
+        "button": "Muy pronto"
+      },
+      "fees": {
+        "title": "Tus cuotas",
+        "empty": "Todavía no tienes cuotas. Crea la primera aquí abajo.",
+        "perMonth": "{{amount}} / mes",
+        "inactive": "Apagada",
+        "deactivate": "Apagar",
+        "activate": "Encender"
+      },
+      "form": {
+        "name": "Nombre de la cuota",
+        "amount": "Importe mensual (€)",
+        "amountHint": "Por ejemplo 40 o 39,50",
+        "submit": "Crear cuota",
+        "invalid": "Escribe un nombre y un importe mayor que 0."
+      },
+      "clients": {
+        "title": "Tus clientes",
+        "emptyTitle": "Sin clientes activos",
+        "emptyDescription": "Cuando tengas clientes, podrás darle una cuota a cada uno aquí.",
+        "noFee": "Sin cuota",
+        "feeFor": "Cuota de {{name}}"
+      },
+      "status": {
+        "none": "Sin pagar aún",
+        "active": "Al día",
+        "past_due": "Pago atrasado",
+        "unpaid": "Sin pagar"
+      },
+      "needsAttention": "Necesita tu atención",
+      "block": {
+        "title": "Si un cliente no paga",
+        "label": "Bloquear a los clientes que no han pagado",
+        "hint": "Apagado por defecto. Con él encendido, un cliente con la cuota sin pagar no entra en tu negocio hasta que pague; no se borra nada. Quien no tiene cuota nunca se bloquea."
+      },
+      "errors": {
+        "notAllowed": "Solo el dueño puede hacer esto.",
+        "disabled": "Las cuotas de clientes aún no están disponibles para tu negocio.",
+        "invalid": "Eso no parece correcto. Revísalo e inténtalo de nuevo."
+      }
+    },
+    "paymentBlocked": {
+      "title": "{{coach}} espera tu pago",
+      "description": "Tu cuota no está al día y por ahora no puedes entrar. Habla con tu coach. No se ha borrado nada: volverás a entrar en cuanto se arregle.",
       "account": "Mi cuenta y mis datos"
     }
   }

@@ -110,3 +110,46 @@ export function addWorkoutExerciseToProgram(tenantId: string, userId: string): v
      where ex.tenant_id = '${tenant}' and ex.name = 'Sentadilla E2E'`,
   );
 }
+
+/** Enciende el flag `client_payments` en un negocio (PR 6.9). */
+export function enableClientPayments(tenantId: string): void {
+  runLocalSql(
+    `insert into public.tenant_features (tenant_id, feature_key, enabled)
+     values ('${checkUuid(tenantId)}', 'client_payments', true)
+     on conflict (tenant_id, feature_key) do update set enabled = true`,
+  );
+}
+
+/** Enciende o apaga "bloquear a quien no paga" del negocio (PR 6.9). */
+export function setBlockUnpaid(tenantId: string, value: boolean): void {
+  runLocalSql(
+    `update public.tenants set client_payments_block_unpaid = ${value ? 'true' : 'false'}
+     where id = '${checkUuid(tenantId)}'`,
+  );
+}
+
+/**
+ * Le pone una cuota inventada a un cliente y su estado de pago, como lo dejaría el
+ * proveedor (PR 6.9). La primera vez crea la cuota del negocio.
+ */
+export function setClientPayment(
+  tenantId: string,
+  clientId: string,
+  status: 'none' | 'active' | 'past_due' | 'unpaid',
+): void {
+  const tenant = checkUuid(tenantId);
+  const client = checkUuid(clientId);
+  runLocalSql(
+    `with fee as (
+       insert into public.client_fees (tenant_id, name, amount_cents, currency)
+       select '${tenant}', 'Mensual E2E', 4000, 'EUR'
+       where not exists (select 1 from public.client_fees where tenant_id = '${tenant}')
+       returning id
+     ), any_fee as (
+       select id from fee union all select id from public.client_fees where tenant_id = '${tenant}'
+     )
+     insert into public.client_subscriptions (tenant_id, client_id, fee_id, status)
+     select '${tenant}', '${client}', (select id from any_fee limit 1), '${status}'
+     on conflict (tenant_id, client_id) do update set status = excluded.status`,
+  );
+}

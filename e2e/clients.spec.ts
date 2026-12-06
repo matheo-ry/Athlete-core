@@ -30,12 +30,12 @@ test('la coach de Iron Lab ve a sus 3 clientes, en orden, y el aviso de plan lle
   await expect(page.getByText(/@example\.com/)).toHaveCount(0);
 });
 
-test('Norte Strength: plan de 10, dados de baja, buscador y su código', async ({ page }) => {
+test('Norte Strength: plan de 15, dados de baja, buscador y su código', async ({ page }) => {
   await signIn(page, 'coach.norte@example.com');
   await expect(page).toHaveURL(/\/coach$/);
   await page.goto('/coach/clients');
 
-  await expect(page.getByText(/^\d+ of 10 spots$/)).toBeVisible();
+  await expect(page.getByText(/^\d+ of 15 spots$/)).toBeVisible();
   const list = page.getByRole('list');
   await expect(list.getByText('Diego Ficticio')).toBeVisible();
   await expect(list.getByText('Elena Inventada')).toBeVisible();

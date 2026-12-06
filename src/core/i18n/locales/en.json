@@ -633,6 +633,22 @@
         "alreadyOnPlan": "You already have that plan.",
         "priceNotFound": "That price is no longer available. Reload the page.",
         "priceNotLinked": "Payments for that plan aren’t ready yet."
+      },
+      "manage": {
+        "title": "Manage my subscription",
+        "description": "Change your card, see your invoices or cancel at the end of the period.",
+        "open": "Manage my subscription",
+        "invoices": "Invoices",
+        "noInvoices": "No invoices yet.",
+        "viewInvoice": "View invoice",
+        "noCustomer": "You don’t have a subscription to manage yet.",
+        "invoiceStatus": {
+          "paid": "Paid",
+          "open": "Pending",
+          "draft": "Draft",
+          "void": "Void",
+          "uncollectible": "Uncollectible"
+        }
       }
     },
     "paused": {

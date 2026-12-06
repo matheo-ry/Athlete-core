@@ -156,3 +156,69 @@ export async function changeSubscriptionPrice(
     proration_behavior: 'create_prorations',
   });
 }
+
+/** Portal del cliente (PR 5.16): cambiar la tarjeta, ver facturas y cancelar. */
+export async function createPortalSession(
+  client: StripeClient,
+  customerId: string,
+  returnUrl: string,
+): Promise<{ url: string }> {
+  const session = await request(client, 'POST', '/billing_portal/sessions', {
+    customer: customerId,
+    return_url: returnUrl,
+  });
+  const url = session['url'];
+  if (typeof url !== 'string' || !url.startsWith('https://')) {
+    throw new StripeError(502, 'no_portal_url');
+  }
+  return { url };
+}
+
+export interface InvoiceSummary {
+  id: string;
+  number: string | null;
+  created: number;
+  totalCents: number;
+  currency: string;
+  status: string;
+  hostedUrl: string | null;
+}
+
+/** Las últimas facturas del cliente (PR 5.16). Solo lo que se enseña. */
+export async function listInvoices(
+  client: StripeClient,
+  customerId: string,
+): Promise<InvoiceSummary[]> {
+  const result = await request(client, 'GET', '/invoices', { customer: customerId, limit: 24 });
+  const data = result['data'];
+  if (!Array.isArray(data)) {
+    return [];
+  }
+  const invoices: InvoiceSummary[] = [];
+  for (const raw of data as unknown[]) {
+    if (typeof raw !== 'object' || raw === null) {
+      continue;
+    }
+    const item = raw as Record<string, unknown>;
+    const hosted = item['hosted_invoice_url'];
+    if (
+      typeof item['id'] !== 'string' ||
+      typeof item['created'] !== 'number' ||
+      typeof item['total'] !== 'number' ||
+      typeof item['currency'] !== 'string' ||
+      typeof item['status'] !== 'string'
+    ) {
+      continue;
+    }
+    invoices.push({
+      id: item['id'],
+      number: typeof item['number'] === 'string' ? item['number'] : null,
+      created: item['created'],
+      totalCents: item['total'],
+      currency: item['currency'].toUpperCase(),
+      status: item['status'],
+      hostedUrl: typeof hosted === 'string' && hosted.startsWith('https://') ? hosted : null,
+    });
+  }
+  return invoices;
+}

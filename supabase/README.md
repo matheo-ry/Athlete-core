@@ -24,7 +24,11 @@ La base de datos del proyecto (ARQUITECTURA §8). Supabase en local necesita Doc
   - `08_logos`: el espacio de logos; que una coach no pueda subir, cambiar ni ver archivos en la carpeta de otro negocio, ni una clienta en la de su coach; `set_logo` y `remove_logo`.
 - `seed.sql`: 2 coaches y 6 clientes inventados. La contraseña de todos es `password123` (solo en local). Sus datos van en la cuenta, como si se hubieran registrado desde la app. Iron Lab tiene el plan lleno; la coach de Iron Lab es además clienta de Norte Strength; `fran@example.com` está dado de baja.
 - **Emails en local:** no salen de tu ordenador. Se ven en la bandeja de pruebas, `http://127.0.0.1:54324`.
-- `functions/`: Edge Functions (código de servidor). Vacía por ahora.
+- `functions/`: Edge Functions (código de servidor, Deno). Sin librerías: la API de Stripe se llama con `fetch` y la firma del webhook se comprueba con Web Crypto. Las claves, solo en los **secretos de Supabase** (`supabase secrets set`), nunca en el repositorio.
+  - `_shared/`: la lógica, como funciones puras que reciben sus dependencias (firma, traducir avisos, llamadas a Stripe y a PostgREST, manejadores). Las prueba Vitest (`npm run test`, proyecto `functions`), sin Deno ni red.
+  - `billing-webhook/`: recibe los avisos de Stripe (PR 5.15). `verify_jwt = false` en `config.toml`: la protege la firma. Usa la clave de servicio que Supabase da a la función.
+  - `billing-checkout/`: el dueño paga o cambia de plan (PR 5.15), con su sesión.
+  - Secretos que espera: `STRIPE_WEBHOOK_SECRET`, `STRIPE_SECRET_KEY` y `APP_URL` (la web, sin barra final; también la única que puede llamar desde un navegador).
 - **Qué no va aquí:** datos reales, copias de la base de datos ni claves.
 - La estructura solo cambia con migraciones, nunca a mano desde el panel de Supabase.
 - Ningún agente enlaza esta carpeta con el proyecto de producción (AGENTS.md, regla 12).

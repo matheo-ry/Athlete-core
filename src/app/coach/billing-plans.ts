@@ -13,6 +13,8 @@ export interface PlanOffer {
   annualSaving: Money | null;
   /** Los precios no llevan impuestos: se suman al pagar. */
   taxExclusive: boolean;
+  /** El id de cada precio (lo que se manda a billing-checkout, PR 5.15). */
+  priceIds: { month: string | null; year: string | null };
 }
 
 const toMoney = (price: PlanPrice): Money => ({
@@ -38,11 +40,14 @@ export function planOffers(prices: readonly PlanPrice[]): PlanOffer[] {
       annual: null,
       annualSaving: null,
       taxExclusive: price.tax_behavior === 'exclusive',
+      priceIds: { month: null, year: null },
     };
     if (price.billing_interval === 'month') {
       offer.monthly = toMoney(price);
+      offer.priceIds.month = price.id;
     } else {
       offer.annual = toMoney(price);
+      offer.priceIds.year = price.id;
     }
     offers.set(price.plan, offer);
   }

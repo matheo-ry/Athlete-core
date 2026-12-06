@@ -16,6 +16,8 @@ export const billingIntervalSchema = z.enum(BILLING_INTERVALS);
 const maxClientsSchema = z.number().int().nonnegative().nullable();
 
 export const planPriceSchema = z.object({
+  /** El id del precio: lo que se manda a billing-checkout (PR 5.15). */
+  id: z.uuid(),
   plan: z.string().min(1),
   /** Plazas del plan; null = sin límite. */
   max_clients: maxClientsSchema,

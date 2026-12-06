@@ -64,6 +64,16 @@ export default defineConfig({
         },
       },
       {
+        // Las Edge Functions (supabase/functions/_shared): lógica pura con
+        // `fetch` y Web Crypto, sin Deno ni red. Se ejecutan en Node (PR 5.15).
+        extends: true,
+        test: {
+          name: 'functions',
+          environment: 'node',
+          include: ['supabase/functions/**/*.test.ts'],
+        },
+      },
+      {
         // Las herramientas del repositorio (por ejemplo, el test de las
         // fronteras de arquitectura): se ejecutan en Node, sin navegador.
         extends: true,

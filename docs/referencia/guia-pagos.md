@@ -128,7 +128,7 @@ El webhook es el aviso que manda Stripe cuando algo cambia (un pago, una cancela
 5. En Supabase de staging → **Edge Functions** → **Secrets** → **Add new secret**: **Name** `STRIPE_WEBHOOK_SECRET` · **Value** el secreto que copiaste.
 6. Dile al agente: "He guardado `STRIPE_WEBHOOK_SECRET`". Solo el nombre.
 
-Los nombres de los secretos (`STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`) son una propuesta; si el agente del 5.15 usa otros, manda lo que diga su PR.
+Los nombres de los secretos del 5.15 son `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `APP_URL` (la dirección de la web de staging, sin barra final: `supabase secrets set APP_URL=https://…`). Las funciones `billing-webhook` y `billing-checkout` están en `supabase/functions/`. La función solo atiende `customer.subscription.created`, `updated` y `deleted`; los otros eventos de la lista del paso 9 se contestan 200 y se ignoran, así que no hace falta quitarlos.
 
 ## 10. Comprobar que todo funciona (con el 5.15 en staging)
 

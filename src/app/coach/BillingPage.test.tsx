@@ -1,11 +1,12 @@
 import { screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { BillingOverview } from '@/core/billing';
+import type { BillingOverview, CheckoutResult } from '@/core/billing';
 import type { FlagsSource } from '@/core/flags';
 import { MEMBERSHIPS_QUERY_KEY } from '@/core/tenancy';
 import type { Membership, TenantStatus } from '@/core/tenancy';
 import { createFakeAuthService } from '@/test/fake-auth-service';
+import { createFakeFlagsSource } from '@/test/fake-flags-source';
 import { PRODUCT_FEATURES } from '@/test/fake-flags-source';
 import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
 import { renderApp } from '@/test/render-app';
@@ -16,6 +17,11 @@ const api = vi.hoisted(() => ({
   fetchBillingOverview: vi.fn<(tenantId: string) => Promise<BillingOverview>>(),
 }));
 vi.mock('@/core/billing/api/billing-api', () => api);
+
+const checkoutApi = vi.hoisted(() => ({
+  startCheckout: vi.fn<(tenantId: string, priceId: string) => Promise<CheckoutResult>>(),
+}));
+vi.mock('@/core/billing/api/checkout-api', () => checkoutApi);
 
 const native = vi.hoisted(() => ({ isNative: false }));
 vi.mock('@/core/native', async (importOriginal) => ({
@@ -34,6 +40,7 @@ const OVERVIEW: BillingOverview = {
   seats: { used: 1, max: 3 },
   prices: [
     {
+      id: '33333333-3333-4333-8333-333333333331',
       plan: 'starter',
       max_clients: 10,
       billing_interval: 'month',
@@ -42,6 +49,7 @@ const OVERVIEW: BillingOverview = {
       tax_behavior: 'exclusive',
     },
     {
+      id: '33333333-3333-4333-8333-333333333332',
       plan: 'starter',
       max_clients: 10,
       billing_interval: 'year',
@@ -64,13 +72,19 @@ function space(role: Membership['role'], tenantStatus: TenantStatus): Membership
   };
 }
 
-function renderAs(email: string, membership: Membership, path: string) {
+function renderAs(email: string, membership: Membership, path: string, withCheckout = false) {
   const auth = createFakeAuthService({ signedInAs: email });
   const tenancy = createFakeTenancySource({
     currentEmail: () => auth.currentUser?.email ?? null,
     memberships: { [email]: [membership] },
   });
-  return renderApp(path, { auth, tenancy });
+  // El flag billing_checkout está apagado por defecto (release); aquí se enciende a propósito.
+  const flags = createFakeFlagsSource({
+    [TEST_TENANTS.iron.id]: withCheckout
+      ? [...PRODUCT_FEATURES, 'billing_checkout']
+      : PRODUCT_FEATURES,
+  });
+  return renderApp(path, { auth, tenancy, flags });
 }
 
 describe('"Plan y facturación" (PR 5.9)', () => {
@@ -92,6 +106,102 @@ describe('"Plan y facturación" (PR 5.9)', () => {
     // "Cambiar de plan" existe, pero apagado (flag billing_checkout).
     expect(screen.getByRole('button', { name: 'Change plan' })).toBeDisabled();
     expect(screen.getByText('Coming soon')).toBeVisible();
+  });
+
+  it('con el flag apagado no hay botones para elegir plan', async () => {
+    await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing');
+
+    await screen.findByTestId('billing-plans');
+    expect(screen.queryByRole('button', { name: /Choose/ })).toBeNull();
+    expect(checkoutApi.startCheckout).not.toHaveBeenCalled();
+  });
+
+  describe('con billing_checkout encendido (PR 5.15)', () => {
+    const assign = vi.fn<(url: string) => void>();
+    beforeEach(() => {
+      assign.mockClear();
+      vi.stubGlobal('location', { ...window.location, assign });
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('elegir un plan abre el pago del proveedor con el id del precio', async () => {
+      checkoutApi.startCheckout.mockResolvedValue({
+        status: 'checkout',
+        url: 'https://checkout.stripe.com/c/pay/cs_test_1',
+      });
+      const { user } = await renderAs(
+        'coach@example.test',
+        space('owner', 'active'),
+        '/coach/billing',
+        true,
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Choose Starter monthly' }));
+
+      expect(checkoutApi.startCheckout).toHaveBeenCalledWith(
+        TEST_TENANTS.iron.id,
+        '33333333-3333-4333-8333-333333333331',
+      );
+      expect(assign).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/cs_test_1');
+      expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull();
+    });
+
+    it('cambiar con una suscripción en marcha lo dice y no sale de la web', async () => {
+      checkoutApi.startCheckout.mockResolvedValue({ status: 'updated' });
+      const { user } = await renderAs(
+        'coach@example.test',
+        space('owner', 'active'),
+        '/coach/billing',
+        true,
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Choose Starter yearly' }));
+
+      expect(
+        await screen.findByText('Done. Your plan will update in a few seconds.'),
+      ).toBeVisible();
+      expect(assign).not.toHaveBeenCalled();
+    });
+
+    it('si la función lo rechaza, lo explica', async () => {
+      checkoutApi.startCheckout.mockResolvedValue({ status: 'error', reason: 'not_enough_seats' });
+      const { user } = await renderAs(
+        'coach@example.test',
+        space('owner', 'active'),
+        '/coach/billing',
+        true,
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Choose Starter monthly' }));
+
+      expect(
+        await screen.findByText('That plan has fewer spots than clients you have.'),
+      ).toBeVisible();
+      expect(assign).not.toHaveBeenCalled();
+    });
+
+    it('un plan con menos plazas que clientes no se puede elegir (D-fase5-10)', async () => {
+      api.fetchBillingOverview.mockResolvedValue({ ...OVERVIEW, seats: { used: 12, max: 30 } });
+      await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing', true);
+
+      expect(await screen.findByRole('button', { name: 'Choose Starter monthly' })).toBeDisabled();
+      expect(screen.getByText('You have 12 clients: this plan has fewer spots.')).toBeVisible();
+    });
+
+    it('el plan e intervalo que ya tiene no se pueden elegir otra vez', async () => {
+      api.fetchBillingOverview.mockResolvedValue({
+        ...OVERVIEW,
+        plan: 'starter',
+        status: 'active',
+        billing_interval: 'month',
+      });
+      await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing', true);
+
+      expect(await screen.findByRole('button', { name: 'Choose Starter monthly' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Choose Starter yearly' })).toBeEnabled();
+    });
   });
 
   it('en la app del móvil no sale ningún precio ni botón de pago (D-fase5-5)', async () => {

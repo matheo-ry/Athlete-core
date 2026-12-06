@@ -22,6 +22,15 @@ export {
 } from './money';
 export type { CurrencyCode, Money } from './money';
 export { canAddClient, canReactivateClient, seatUsage } from './seats';
+export { startCheckout } from './api/checkout-api';
 export { fetchBillingOverview } from './api/billing-api';
+export {
+  CHECKOUT_FAILURES,
+  isSafeProviderUrl,
+  parseCheckoutFailure,
+  parseCheckoutResponse,
+} from './checkout';
+export type { CheckoutFailure, CheckoutResult } from './checkout';
+export { useStartCheckout } from './useStartCheckout';
 export { billingOverviewQueryKey, useBillingOverview } from './useBillingOverview';
 export type { SeatCount, SeatUsage } from './seats';

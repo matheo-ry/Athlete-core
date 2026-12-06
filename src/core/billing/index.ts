@@ -44,3 +44,28 @@ export type { Invoice, PortalFailure, PortalResult } from './portal';
 export { useInvoices, useOpenBillingPortal } from './useBillingPortal';
 export { billingOverviewQueryKey, useBillingOverview } from './useBillingOverview';
 export type { SeatCount, SeatUsage } from './seats';
+export {
+  CLIENT_PAYMENT_STATUSES,
+  clientFeeFailure,
+  feeFormSchema,
+  needsAttention,
+  parseAmountToCents,
+  parseClientFees,
+  parseClientSubscriptions,
+} from './client-fees-schema';
+export type {
+  ClientFee,
+  ClientFeeResult,
+  ClientPaymentStatus,
+  ClientSubscription,
+  FeeInput,
+} from './client-fees-schema';
+export {
+  useAssignClientFee,
+  useBlockUnpaid,
+  useClientFees,
+  useClientSubscriptions,
+  useCreateClientFee,
+  useSaveBlockUnpaid,
+  useSetClientFeeActive,
+} from './useClientFees';

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate } from '@/core/lib';
 import {
   isTenantInactive,
+  useActiveClientPayment,
   useActiveTenantStatus,
   useActiveTrial,
   useHealthConsent,
@@ -26,7 +27,9 @@ export function HealthDataSection() {
   // serviría de nada (PR 5.8).
   // Lo mismo con el negocio en pausa (PR 5.9).
   const paused = isTenantInactive(useActiveTenantStatus());
-  const canGive = useActiveTrial().kind !== 'ended' && !paused;
+  // Y con la cuota sin pagar y el acceso bloqueado (PR 6.9): retirarlo sí puede, darlo no.
+  const blocked = useActiveClientPayment().blocked;
+  const canGive = useActiveTrial().kind !== 'ended' && !paused && !blocked;
 
   return (
     <Card>

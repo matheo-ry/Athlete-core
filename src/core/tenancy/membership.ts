@@ -34,7 +34,22 @@ export interface Membership {
    * datos deja fuera a clientes y staff; el dueño sigue entrando (D-fase5-8).
    */
   tenantStatus?: TenantStatus | null;
+  /**
+   * Cómo va su cuota con el coach (PR 6.8, D-fase6-12): 'none', 'active', 'past_due' o
+   * 'unpaid'. `null` si no tiene cuota o la función está apagada.
+   */
+  paymentStatus?: PaymentStatus | null;
+  /**
+   * El coach bloquea a quien no paga y este cliente no ha pagado: la base de datos ya no
+   * le deja leer nada del negocio (is_member). Sale de `my_spaces` para no pedirlo a una
+   * consulta que él no puede hacer (D-fase6-17).
+   */
+  accessBlocked?: boolean;
 }
+
+export const PAYMENT_STATUSES = ['none', 'active', 'past_due', 'unpaid'] as const;
+
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const TENANT_STATUSES = ['active', 'past_due', 'suspended', 'canceled'] as const;
 
@@ -159,6 +174,9 @@ const spaceRowSchema = z.object({
   trial_ends_at: z.iso.datetime({ offset: true }).nullable().optional(),
   // PR 5.2. Solo de los espacios activos.
   tenant_status: z.enum(TENANT_STATUSES).nullable().optional(),
+  // PR 6.8. En una base sin esa migración no llegan.
+  payment_status: z.enum(PAYMENT_STATUSES).nullable().optional(),
+  access_blocked: z.boolean().nullable().optional(),
 });
 
 export function parseMemberships(rows: unknown): Membership[] {
@@ -177,6 +195,8 @@ export function parseMemberships(rows: unknown): Membership[] {
           : null,
       trialEndsAt: row.trial_ends_at ?? null,
       tenantStatus: row.tenant_status ?? null,
+      paymentStatus: row.payment_status ?? null,
+      accessBlocked: row.access_blocked ?? false,
     }));
 }
 

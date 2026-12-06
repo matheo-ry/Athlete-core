@@ -92,7 +92,8 @@
       "emptyDescription": "When your coach assigns you a program, it will show up here.",
       "trialDaysLeft_one": "Trial with {{coach}} · 1 day left",
       "trialDaysLeft_other": "Trial with {{coach}} · {{count}} days left",
-      "trialLastDay": "Trial with {{coach}} · last day"
+      "trialLastDay": "Trial with {{coach}} · last day",
+      "paymentPastDue": "Your fee with {{coach}} is late. Everything still works: get in touch with them to sort it out."
     },
     "welcome": {
       "title": "Welcome",
@@ -654,6 +655,59 @@
     "paused": {
       "title": "{{coach}} has their account paused",
       "description": "You can’t get in right now. You can join another coach with their code, create your own business or sign out.",
+      "account": "My account and my data"
+    },
+    "clientFees": {
+      "title": "Client fees",
+      "description": "Monthly fees for your clients and who is up to date.",
+      "connect": {
+        "title": "Charge your clients",
+        "description": "Connect your payment account so your clients can pay you directly. The platform takes no commission.",
+        "button": "Coming soon"
+      },
+      "fees": {
+        "title": "Your fees",
+        "empty": "You have no fees yet. Create the first one below.",
+        "perMonth": "{{amount}} / month",
+        "inactive": "Off",
+        "deactivate": "Turn off",
+        "activate": "Turn on"
+      },
+      "form": {
+        "name": "Fee name",
+        "amount": "Monthly amount (€)",
+        "amountHint": "For example 40 or 39.50",
+        "submit": "Create fee",
+        "invalid": "Write a name and an amount greater than 0."
+      },
+      "clients": {
+        "title": "Your clients",
+        "emptyTitle": "No active clients",
+        "emptyDescription": "When you have clients you can give each one a fee here.",
+        "noFee": "No fee",
+        "feeFor": "Fee for {{name}}"
+      },
+      "status": {
+        "none": "No payment recorded",
+        "active": "Up to date",
+        "past_due": "Payment late",
+        "unpaid": "Unpaid"
+      },
+      "needsAttention": "Needs your attention",
+      "block": {
+        "title": "If a client doesn't pay",
+        "label": "Block clients who haven't paid",
+        "hint": "Off by default. With it on, a client with an unpaid fee can't get into your business until they pay; nothing is deleted. Clients without a fee are never blocked."
+      },
+      "errors": {
+        "notAllowed": "Only the owner can do this.",
+        "disabled": "Client fees aren't available for your business yet.",
+        "invalid": "That doesn't look right. Check it and try again."
+      }
+    },
+    "paymentBlocked": {
+      "title": "Your access with {{coach}} is on hold",
+      "description": "You can't get in right now. Talk to your coach to pick it back up. Nothing has been deleted: you'll be back in as soon as it's sorted.",
       "account": "My account and my data"
     }
   }

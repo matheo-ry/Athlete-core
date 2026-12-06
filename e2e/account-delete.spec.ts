@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { chooseSpace, signIn } from './helpers';
+import { chooseSpace, expectNotice, signIn } from './helpers';
 import { E2E_PASSWORD, createJoinedClient, createTestBusiness } from './supabase-helpers';
 
 // "Descargar mis datos" (D-fase4-10) y "Borrar mi cuenta" (D-fase4-9), contra
@@ -30,7 +30,7 @@ test('Ana descarga un JSON con sus entrenos y sin nada de Bruno', async ({ page 
   expect(data.workouts.length).toBeGreaterThan(0);
   expect(text).toContain('ana@example.com');
   expect(text.toLowerCase()).not.toContain('bruno');
-  await expect(page.getByRole('status')).toHaveText('Your data is ready.');
+  await expectNotice(page, 'Your data is ready.');
 });
 
 test('el cliente borra su cuenta: con la contraseña mala no pasa nada; con la buena llega a /start y ya no puede entrar', async ({
@@ -55,7 +55,7 @@ test('el cliente borra su cuenta: con la contraseña mala no pasa nada; con la b
   await again.getByRole('button', { name: 'Delete my account for good' }).click();
 
   await expect(page).toHaveURL(/\/start$/);
-  await expect(page.getByRole('status')).toHaveText('Your account has been deleted.');
+  await expectNotice(page, 'Your account has been deleted.');
 
   // Volver a entrar con ese email falla: la cuenta ya no existe.
   await page.goto('/login');

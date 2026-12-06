@@ -648,6 +648,8 @@
         "disabled": "Changing plan isn’t available yet.",
         "notEnoughSeats": "That plan has fewer spots than clients you have.",
         "alreadyOnPlan": "You already have that plan.",
+        "currencyNotSupported": "That price is not available in your currency yet.",
+        "tenantSuspended": "Your account is paused. Use \"Manage my subscription\" to update your payment method.",
         "priceNotFound": "That price is no longer available. Reload the page.",
         "priceNotLinked": "Payments for that plan aren’t ready yet."
       },
@@ -658,7 +660,11 @@
         "invoices": "Invoices",
         "noInvoices": "No invoices yet.",
         "viewInvoice": "View invoice",
-        "noCustomer": "You don’t have a subscription to manage yet.",
+        "errors": {
+          "notAllowed": "Only the business owner can manage the subscription.",
+          "disabled": "Subscription management isn’t available right now.",
+          "noCustomer": "You don’t have a subscription to manage yet."
+        },
         "invoiceStatus": {
           "paid": "Paid",
           "open": "Pending",

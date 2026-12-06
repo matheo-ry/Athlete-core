@@ -10,6 +10,8 @@ export const CHECKOUT_FAILURES = [
   'already_on_plan',
   'price_not_found',
   'price_not_linked',
+  'currency_not_supported',
+  'tenant_suspended',
   'offline',
   'error',
 ] as const;

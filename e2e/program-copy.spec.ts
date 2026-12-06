@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { expectNotice } from './helpers';
 
 import { addExercise, items, openPruebaMonday } from './program-helpers';
 
@@ -10,7 +11,7 @@ const days = (page: Page) =>
 
 async function save(page: Page) {
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
 }
 
 /** "Prueba" con el lunes "Torso", en casa, y un ejercicio de 3 series de 10. */
@@ -65,7 +66,7 @@ test('duplica un ejercicio y un día, pega el día en otra rutina y duplica la p
   // Criterio 5: duplicar la plantilla crea "Copy of Prueba" con los mismos días.
   await page.getByRole('link', { name: '← Programs' }).click();
   await page.getByRole('button', { name: 'Duplicate: Prueba' }).click();
-  await expect(page.getByRole('status')).toHaveText('“Copy of Prueba” created.');
+  await expectNotice(page, '“Copy of Prueba” created.');
   await page.getByRole('link', { name: 'Copy of Prueba' }).click();
   await expect(days(page).nth(0)).toContainText('MondayTorso · Casa · 2 exercises · 6 sets');
   await expect(days(page).nth(3)).toContainText('ThursdayTorso · Casa · 2 exercises · 6 sets');

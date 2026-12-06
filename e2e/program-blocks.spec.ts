@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { chooseSpace, signIn } from './helpers';
+import { chooseSpace, expectNotice, signIn } from './helpers';
 import { addExercise, openPruebaMonday } from './program-helpers';
 import {
   E2E_PASSWORD,
@@ -40,7 +40,7 @@ async function expectSelectedBlock(page: Page, number: number) {
 
 async function save(page: Page) {
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
 }
 
 test('"Casa + Gym", con un solo bloque, no enseña la fila de bloques', async ({ page }) => {
@@ -172,7 +172,7 @@ test('con dos bloques: "Bloque 1 de 2" en Asignadas, el cliente ve solo el suyo,
   await page.getByRole('button', { name: 'Restart from a date' }).click();
   await page.getByLabel('From block').selectOption({ label: 'Block 2' });
   await page.getByRole('button', { name: 'Restart', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Program restarted.');
+  await expectNotice(page, 'Program restarted.');
 
   await clientPage.reload();
   await expect(clientPage.getByRole('link', { name: 'Day 1 · Fase B' })).toBeVisible();

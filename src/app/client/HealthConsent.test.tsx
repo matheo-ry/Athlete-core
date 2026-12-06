@@ -1,5 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { logger } from '@/core/lib';
 
 import type { HealthConsentState } from '@/core/tenancy';
 import { createFakeAuthService } from '@/test/fake-auth-service';
@@ -163,5 +165,18 @@ describe('Perfil → Datos de salud (D-126)', () => {
 
     expect(await screen.findByText('Something went wrong. Please try again.')).toBeVisible();
     expect(screen.getByTestId('health-consent-status')).toHaveTextContent('Permission given on');
+  });
+
+  it('si retirar lanza un error inesperado, avisa y lo registra', async () => {
+    const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const { user, tenancy } = await renderAs('client@example.test', '/client/profile', GRANTED);
+    tenancy.withdrawHealthConsent = () => Promise.reject(new Error('boom'));
+
+    await user.click(await screen.findByRole('button', { name: 'Withdraw permission' }));
+    await user.click(screen.getByRole('button', { name: 'Withdraw and delete' }));
+
+    expect(await screen.findByText('Something went wrong. Please try again.')).toBeVisible();
+    expect(error).toHaveBeenCalledWith('Could not withdraw health consent', { reason: 'boom' });
+    error.mockRestore();
   });
 });

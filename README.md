@@ -6,7 +6,8 @@ App para coaches de gimnasio y sus clientes. Una sola app (web, iOS y Android): 
 
 | Si eres… | Lee |
 |---|---|
-| Nuevo en el proyecto | `EMPEZAR-AQUI.md` |
+| Nuevo en el proyecto | `EMPEZAR-AQUI.md` (qué instalar y cómo se trabaja) y `CONTEXTO.md` (en qué punto está) |
+| El propietario | `docs/PANEL-PROPIETARIO.md`: lo que solo puedes hacer tú, en una página |
 | Alguien que empieza un chat nuevo con una IA | `CONTEXTO.md` |
 | Un agente de IA | `CONTEXTO.md` y `AGENTS.md` |
 | Alguien que va a hacer un cambio | `docs/GUIA-GIT.md` |
@@ -21,10 +22,12 @@ App para coaches de gimnasio y sus clientes. Una sola app (web, iOS y Android): 
 | `docs/ARQUITECTURA.md` | Carpetas, módulos, perfiles, base de datos |
 | `docs/GUIA-GIT.md` | Cómo se hace un cambio, paso a paso |
 | `docs/ESTADO.md` | Qué está hecho, qué está en curso y qué toca |
+| `docs/PANEL-PROPIETARIO.md` | Las tareas del propietario (cuentas, claves, OK, revisiones), en lenguaje llano |
 | `docs/DECISIONES.md` | Decisiones tomadas hasta D-153 y su porqué (histórico) |
 | `docs/cambios/` | Un archivo por tarea: qué cambió, decisiones nuevas, deuda (D-153) |
 | `docs/PROMPTS.md` | Plantillas de prompt para los agentes |
-| `docs/referencia/` | SQL de partida para la base de datos |
+| `docs/referencia/` | Guías (pagos, pilotos, tiendas, Cloudflare), textos para el abogado (`paquete-abogado.md`) y SQL de partida |
+| `docs/cambios/staging-al-dia.md` | Cómo poner el staging al día, paso a paso |
 
 ## Cómo arrancar el proyecto
 

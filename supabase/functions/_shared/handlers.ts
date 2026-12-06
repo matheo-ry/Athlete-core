@@ -43,6 +43,8 @@ const FINAL_RESULTS = new Set([
   'ignored',
   'other_subscription',
   'tenant_not_found',
+  // El aviso no cuadra con lo guardado: se apunta en la base de datos y no se reintenta.
+  'tenant_mismatch',
 ]);
 
 export async function handleWebhook(request: Request, deps: WebhookDeps): Promise<Response> {
@@ -54,9 +56,10 @@ export async function handleWebhook(request: Request, deps: WebhookDeps): Promis
     deps.log('billing-webhook: secret not configured', {});
     return json(500, { error: 'not_configured' });
   }
-  const body = await request.text();
+  // Los bytes exactos: la firma se calcula sobre ellos, no sobre un texto re-codificado.
+  const raw = new Uint8Array(await request.arrayBuffer());
   const valid = await verifyStripeSignature(
-    body,
+    raw,
     request.headers.get('stripe-signature'),
     deps.webhookSecret,
     deps.nowSeconds(),
@@ -67,7 +70,7 @@ export async function handleWebhook(request: Request, deps: WebhookDeps): Promis
 
   let event: unknown;
   try {
-    event = JSON.parse(body);
+    event = JSON.parse(new TextDecoder().decode(raw));
   } catch {
     return json(400, { error: 'invalid_json' });
   }
@@ -107,9 +110,18 @@ export interface CorsConfig {
   appUrl: string | undefined;
 }
 
+/** `APP_URL` sin barras finales: el origen CORS y las direcciones de vuelta salen de aquí. */
+export function normalizeAppUrl(value: string | undefined): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const trimmed = value.trim().replace(/\/+$/, '');
+  return trimmed === '' ? undefined : trimmed;
+}
+
 function corsHeaders(config: CorsConfig): Record<string, string> {
   return {
-    'Access-Control-Allow-Origin': config.appUrl ?? 'null',
+    'Access-Control-Allow-Origin': normalizeAppUrl(config.appUrl) ?? 'null',
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     Vary: 'Origin',
@@ -124,6 +136,8 @@ const DB_ERROR_STATUS: Record<string, number> = {
   not_enough_seats: 409,
   already_on_plan: 409,
   no_customer: 409,
+  currency_not_supported: 409,
+  tenant_suspended: 409,
 };
 
 function failure(error: unknown, cors: Record<string, string>): Response {
@@ -169,7 +183,7 @@ async function prepare(
   if (!deps.hasSession) {
     return { response: json(401, { error: 'unauthorized' }, cors) };
   }
-  if (deps.stripe === null || deps.appUrl === undefined || deps.appUrl === '') {
+  if (deps.stripe === null || normalizeAppUrl(deps.appUrl) === undefined) {
     return { response: json(500, { error: 'not_configured' }, cors) };
   }
   const body = parseBody(await request.json().catch(() => null));
@@ -218,7 +232,7 @@ export async function handleCheckout(request: Request, deps: WebRouteDeps): Prom
     return json(400, { error: 'invalid_body' }, cors);
   }
   const stripe = deps.stripe as StripeClient;
-  const appUrl = deps.appUrl as string;
+  const appUrl = normalizeAppUrl(deps.appUrl) as string;
 
   try {
     const context = await deps.rpcAsUser('billing_checkout_context', {
@@ -281,7 +295,7 @@ export async function handlePortal(request: Request, deps: WebRouteDeps): Promis
     const session = await createPortalSession(
       deps.stripe as StripeClient,
       customerId,
-      `${deps.appUrl as string}/coach/billing`,
+      `${normalizeAppUrl(deps.appUrl) as string}/coach/billing`,
     );
     return json(200, { url: session.url }, cors);
   } catch (error) {

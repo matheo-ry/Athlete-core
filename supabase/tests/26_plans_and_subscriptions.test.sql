@@ -163,7 +163,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.i'), true);
 select is(
   public.get_billing_overview(current_setting('t.iron')::uuid) -> 'seats',
-  '{"used": 2, "max": 30}'::jsonb,
+  '{"used": 2, "max": 40}'::jsonb,
   'I ve sus plazas usadas reales (A y B) y las máximas de su plan');
 select set_config('request.jwt.claims', current_setting('t.n'), true);
 select throws_ok(

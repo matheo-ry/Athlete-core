@@ -1,10 +1,24 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+// La versión que se publica, para que Sentry agrupe los errores por versión:
+// "athlete-core@0.1.0+abc1234". El commit lo da el CI o Cloudflare; en local,
+// "dev". Es solo un texto: no cambia nada más del build.
+const packageVersion = (
+  JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  }
+).version;
+const commit = (process.env.GITHUB_SHA || process.env.CF_PAGES_COMMIT_SHA || 'dev').slice(0, 7);
+
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_APP_RELEASE': JSON.stringify(`athlete-core@${packageVersion}+${commit}`),
+  },
   plugins: [react(), tailwindcss()],
   resolve: {
     // Una sola copia de React: sin esto, el optimizador de Vite empaqueta dos al

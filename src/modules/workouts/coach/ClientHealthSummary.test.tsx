@@ -46,7 +46,14 @@ describe('ClientHealthSummary: las medidas en la unidad del cliente', () => {
     expect(screen.getByText('100 cm')).toBeVisible();
   });
 
-  it('en lb, pulgadas con el formato del idioma', () => {
+  it('en lb y en español, pulgadas con coma decimal (formato del idioma)', async () => {
+    await i18n.changeLanguage('es');
+    profile.weightUnit = 'lb';
+    renderSummary();
+    expect(screen.getByText('39,4 in')).toBeVisible();
+  });
+
+  it('en lb y en inglés, pulgadas (caracterización: el código anterior daba lo mismo)', () => {
     profile.weightUnit = 'lb';
     renderSummary();
     expect(screen.getByText('39.4 in')).toBeVisible();

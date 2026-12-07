@@ -6,7 +6,7 @@
 
 ## Qué cambió
 
-- `ClientHealthSummary` usa `formatLength` (que ya existía en `core/lib/units`) en vez de dividir entre 2,54 a mano: mismo formato que el resto de pantallas. Test nuevo.
+- `ClientHealthSummary` usa `formatLength` (que ya existía en `core/lib/units`) en vez de dividir entre 2,54 a mano: mismo formato que el resto de pantallas. Tests nuevos: el caso en español (`39,4 in`) es el que falla si se revierte; el de inglés es de caracterización (el cálculo anterior daba lo mismo).
 - `app-links.ts` (enlaces `athletecore://join?code=…`) usa `parseInviteCodeParam` de `core/tenancy/invite-code` en vez de su propia expresión regular. Una sola regla: 6 a 10 letras y números, sin importar mayúsculas, espacios ni guiones. Efecto: un enlace con `k7m4-9xq2` ya vale igual que escribirlo en /join (también un código con espacio, `IRON%20LAB`, que antes se ignoraba; el código sigue validándose entero). Tests nuevos.
 
 ## Decisiones

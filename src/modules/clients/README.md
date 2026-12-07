@@ -7,4 +7,5 @@
 - **Flag:** `clients` (tipo core, activo para todos), añadido en la migración `20261114140000_clients_feature.sql`.
 - **Ficha del cliente** (`/coach/clients/:clientId`, PR 1.11): nombre, fecha de alta, estado y, solo para el dueño, "Dar de baja" (con una confirmación que explica qué pasa) o "Reactivar" (con el plan lleno, lo dice). Lo hacen las funciones `archive_client` y `reactivate_client` de la base de datos, que comprueban el plan (D-055).
 - **Borrar datos para siempre** (PR 4.4a, D-fase4-8): en la ficha de un cliente dado de baja, solo el dueño. Un diálogo lista lo que se borra y pide escribir `BORRAR` (`DELETE` en inglés); hasta entonces el botón está desactivado (`model/purge-confirm.ts`). Lo hace `purge_client_data`; al terminar se vuelve a la lista.
-- **Estado:** lista, código y ficha con bajas (PR 1.10 y 1.11). Las pestañas de rutinas y progreso de la ficha las aportarán esos módulos (Fases 2 y 3).
+- **Pruebas gratuitas** (PR 5.7, D-5.7): `coach/TrialCodeCard.tsx` crea el código de prueba (7 a 10 días, no gasta plaza) y la lista marca «En prueba»; el coach puede ver «Cómo contactarme». Las plazas salen de `SeatsSummary`.
+- **Estado:** completo. Las pestañas de la ficha (Rutina, Entrenos, Progreso) las aportan `programs`, `workouts` y `progress` por el manifest (`clientProfileTabs`, D-109).

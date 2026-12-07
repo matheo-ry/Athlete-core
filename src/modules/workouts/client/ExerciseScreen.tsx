@@ -6,7 +6,7 @@ import { useProfile } from '@/core/auth';
 import { cn } from '@/core/lib';
 import { useHealthConsent, useHealthConsentPrompt } from '@/core/tenancy';
 import { Icon, buttonClassName } from '@/core/ui';
-import { ExercisePicker, useExerciseOptions } from '@/modules/exercises';
+import { useExerciseOptions } from '@/modules/exercises';
 
 import { useSaveActiveWorkout } from '../api/useActiveWorkout';
 import { useExerciseSetups } from '../api/useExerciseSetups';
@@ -29,7 +29,7 @@ import {
   unmarkSet,
 } from '../model/active-workout';
 import type { ActiveWorkout, PreviousSetValues, Side } from '../model/active-workout';
-import { canSkip, replaceExercise, skipExercise, unskipExercise } from '../model/exercise-actions';
+import { canSkip, skipExercise, unskipExercise } from '../model/exercise-actions';
 import {
   ADVANCE_AFTER_COPY_MS,
   ADVANCE_DELAY_MS,
@@ -38,6 +38,7 @@ import {
   groupLabel,
 } from '../model/superset-rounds';
 import { ExerciseActions, SkippedNotice } from './ExerciseActions';
+import { ReplaceExercise } from './ReplaceExercise';
 import { SetEditor } from './SetEditor';
 import type { BySide } from './SetEditor';
 import { WarmupSection } from './WarmupSection';
@@ -148,26 +149,12 @@ export function ExerciseScreen({
 
   if (picking) {
     return (
-      <ExercisePicker
-        title={t('workouts.workout.replaceTitle', { name: nameOf(exercise.exerciseId) })}
+      <ReplaceExercise
+        workout={workout}
+        position={position}
+        currentName={nameOf(exercise.exerciseId)}
         measurement={exercise.measurement}
-        onCancel={() => {
-          setPicking(false);
-        }}
-        onPick={(picked) => {
-          save.mutate(
-            replaceExercise(
-              workout,
-              position,
-              {
-                exerciseId: picked.id,
-                measurement: picked.measurement,
-                isUnilateral: picked.isUnilateral,
-              },
-              now(),
-              () => crypto.randomUUID(),
-            ),
-          );
+        onClose={() => {
           setPicking(false);
         }}
       />

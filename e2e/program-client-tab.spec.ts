@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { chooseSpace, signIn } from './helpers';
+import { chooseSpace, expectNotice, signIn } from './helpers';
 import {
   E2E_PASSWORD,
   createJoinedClient,
@@ -75,7 +75,9 @@ test('editar la rutina de un cliente no cambia la plantilla', async ({ page }) =
       ],
     },
   })) as { id: string };
-  const today = new Date().toISOString().slice(0, 10);
+  // Fecha del día en el dispositivo (como `p_today` de la app), no en UTC.
+  const now = new Date();
+  const today = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   await rpc(business.coach, 'assign_program', {
     p_tenant: business.tenantId,
     p_template: saved.id,
@@ -101,7 +103,7 @@ test('editar la rutina de un cliente no cambia la plantilla', async ({ page }) =
     .getByRole('button', { name: /^Machine hip thrust/ })
     .click();
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
 
   await page.goto(`/coach/programs/${saved.id}`);
   await page.getByRole('list', { name: 'Days of the cycle' }).getByRole('button').first().click();
@@ -133,9 +135,7 @@ test('desde la ficha: crear desde cero, guardar como plantilla, terminar, asigna
   await page.getByRole('button', { name: 'Save as template' }).click();
   await page.getByLabel('Name of the new template').fill('Un día plantilla');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText(
-    '“Un día plantilla” saved as a template. You have it in Programs.',
-  );
+  await expectNotice(page, '“Un día plantilla” saved as a template. You have it in Programs.');
 
   // Criterio 6: "Terminar" la deja en Anteriores y sin rutina.
   await page.getByRole('button', { name: 'End', exact: true }).click();

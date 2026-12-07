@@ -110,3 +110,42 @@ export function addWorkoutExerciseToProgram(tenantId: string, userId: string): v
      where ex.tenant_id = '${tenant}' and ex.name = 'Sentadilla E2E'`,
   );
 }
+
+/** Enciende un flag para un negocio (como lo haría el propietario con `tenant_features`). */
+export function enableFeature(tenantId: string, featureKey: string): void {
+  if (!/^[a-z_]+$/.test(featureKey)) {
+    throw new Error(`Not a feature key: ${featureKey}`);
+  }
+  runLocalSql(
+    `insert into public.tenant_features (tenant_id, feature_key, enabled)
+     values ('${checkUuid(tenantId)}', '${featureKey}', true)
+     on conflict (tenant_id, feature_key) do update set enabled = true`,
+  );
+}
+
+/** Pasa un negocio al plan starter, de pago, sin proveedor (como el seed de Norte Strength). */
+export function makeTenantPaying(tenantId: string): void {
+  const tenant = checkUuid(tenantId);
+  runLocalSql(
+    `select private.apply_subscription_change(
+       p_event_id         => 'e2e-paying-${tenant}',
+       p_event_type       => 'manual.plan_changed',
+       p_tenant_id        => '${tenant}',
+       p_plan             => 'starter',
+       p_status           => 'active',
+       p_billing_interval => 'month',
+       p_currency         => 'EUR',
+       p_provider         => 'manual'
+     )`,
+  );
+}
+
+/** Pone un nombre inventado a una cuenta, para distinguirlas en las listas. */
+export function setDisplayName(userId: string, name: string): void {
+  if (!/^[A-Za-z ]{1,40}$/.test(name)) {
+    throw new Error(`Not a safe name: ${name}`);
+  }
+  runLocalSql(
+    `update public.profiles set display_name = '${name}' where user_id = '${checkUuid(userId)}'`,
+  );
+}

@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 
 import { AuthProvider } from '@/core/auth';
 import { i18n } from '@/core/i18n';
@@ -10,6 +10,7 @@ import { TenancyProvider } from '@/core/tenancy';
 import { createFakeAuthService } from '@/test/fake-auth-service';
 import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
 import { loadAllTranslations } from '@/test/load-translations';
+import { waitForQueriesSettled } from '@/test/query-settled';
 
 import type { RawWorkout } from '../model/exercise-history';
 import { StreakCard } from './StreakCard';
@@ -99,7 +100,7 @@ async function renderWithProviders(
     defaultOptions: { queries: { retry: false } },
   });
 
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <AuthProvider service={auth}>
@@ -110,11 +111,20 @@ async function renderWithProviders(
       </I18nextProvider>
     </QueryClientProvider>,
   );
+  return { ...view, queryClient };
 }
 
 describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
+    // Los datos de los tests son de noviembre de 2026: "hoy" se fija en esa semana
+    // (solo la fecha; los temporizadores siguen reales).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 27, 12, 0));
     healthApi.fetchClientHealthData.mockResolvedValue({
       hasConsent: true,
       weights: [],
@@ -153,11 +163,13 @@ describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
     it('AC4: si el coach apaga los logros, StreakCard no se renderiza', async () => {
       progressApi.fetchClientWorkouts.mockResolvedValue([mockWorkout('w-1', '2026-11-23')]);
 
-      await renderWithProviders(<StreakCard />, { achievementsEnabled: false });
-
-      await waitFor(() => {
-        expect(screen.queryByTestId('streak-card')).not.toBeInTheDocument();
+      const { queryClient } = await renderWithProviders(<StreakCard />, {
+        achievementsEnabled: false,
       });
+
+      // Primero llegan los ajustes del negocio (lo que decide); después, que no se pinta.
+      await waitForQueriesSettled(queryClient, ['tenancy', 'settings']);
+      expect(screen.queryByTestId('streak-card')).not.toBeInTheDocument();
     });
   });
 
@@ -187,7 +199,7 @@ describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
     });
 
     it('AC4: si el coach desactiva logros, ProgressView no enseña la pestaña de logros', async () => {
-      await renderWithProviders(
+      const { queryClient } = await renderWithProviders(
         <ProgressView
           clientId="client-1"
           groups={[]}
@@ -199,9 +211,8 @@ describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
         { achievementsEnabled: false },
       );
 
-      await waitFor(() => {
-        expect(screen.queryByTestId('tab-achievements')).not.toBeInTheDocument();
-      });
+      await waitForQueriesSettled(queryClient, ['tenancy', 'settings']);
+      expect(screen.queryByTestId('tab-achievements')).not.toBeInTheDocument();
     });
 
     it('si el coach tiene activados logros, ProgressView enseña la pestaña de logros', async () => {
@@ -242,7 +253,7 @@ describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
     });
 
     it('PR 6.2: con la motivación apagada, ?tab=achievements no enseña logros ni "Compartir"', async () => {
-      await renderWithProviders(
+      const { queryClient } = await renderWithProviders(
         <ProgressView
           clientId="client-1"
           groups={[]}
@@ -254,9 +265,8 @@ describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
         { achievementsEnabled: false, route: '/?tab=achievements' },
       );
 
-      await waitFor(() => {
-        expect(screen.queryByTestId('tab-achievements')).not.toBeInTheDocument();
-      });
+      await waitForQueriesSettled(queryClient, ['tenancy', 'settings']);
+      expect(screen.queryByTestId('tab-achievements')).not.toBeInTheDocument();
       expect(screen.queryByTestId('achievements-section')).not.toBeInTheDocument();
       expect(screen.queryByTestId('share-cards-section')).not.toBeInTheDocument();
     });

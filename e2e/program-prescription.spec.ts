@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { chooseSpace, signIn } from './helpers';
+import { chooseSpace, expectNotice, signIn } from './helpers';
 import { addExercise, items, openPruebaMonday } from './program-helpers';
 
 // Series y prescripción del editor (PR 2.10), contra Supabase local.
@@ -42,7 +42,7 @@ test('escribe 4 series de 10 con 1:30 de descanso, guarda, y después pone la ú
   await editor.getByLabel('Reps').fill('10');
   await editor.getByRole('button', { name: '1:30' }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
 
   await page.reload();
   await page.getByRole('list', { name: 'Days of the cycle' }).getByRole('button').first().click();
@@ -56,7 +56,7 @@ test('escribe 4 series de 10 con 1:30 de descanso, guarda, y después pone la ú
     .getByLabel('Intensity')
     .selectOption('To failure');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
   await expect(items(page).first()).toContainText('3 × 10 + 1 × 10 · To failure · 1:30');
 
   // Criterio 8: no hay forma de poner 11 series.
@@ -78,7 +78,7 @@ test('con el ajuste en RPE se ofrece RPE en lo nuevo, y lo escrito con RIR sigue
   const lat = page.getByRole('group', { name: 'What to do in “Lat pulldown”' });
   await lat.getByLabel('Intensity').selectOption('RIR 1');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
   const editorUrl = page.url();
 
   await page.goto('/coach/settings');

@@ -10,6 +10,7 @@ import type { HealthConsentState } from '@/core/tenancy';
 import { createFakeAuthService } from '@/test/fake-auth-service';
 import { createFakeTenancySource } from '@/test/fake-tenancy-source';
 import { loadAllTranslations } from '@/test/load-translations';
+import { waitForQueriesSettled } from '@/test/query-settled';
 
 import type { ClientHealthData } from '../api/workouts-coach-api';
 import { BallastTotal } from './BallastTotal';
@@ -53,10 +54,9 @@ async function renderBallast(options: {
     currentEmail: () => auth.currentUser?.email ?? null,
     initialHealthConsent: options.consent,
   });
-  return render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = render(
+    <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <AuthProvider service={auth}>
           <TenancyProvider source={tenancy}>
@@ -69,6 +69,7 @@ async function renderBallast(options: {
       </I18nextProvider>
     </QueryClientProvider>,
   );
+  return { ...view, queryClient };
 }
 
 beforeEach(() => {
@@ -99,21 +100,20 @@ describe('BallastTotal', () => {
   });
 
   it('sin consentimiento no suma el peso: solo queda el lastre del campo', async () => {
-    await renderBallast({ consent: { status: 'none' }, data: WITH_WEIGHT });
-    await waitFor(() => {
-      expect(remote.fetchClientHealthData).not.toHaveBeenCalled();
-    });
+    const { queryClient } = await renderBallast({ consent: { status: 'none' }, data: WITH_WEIGHT });
+    // Primero llega el consentimiento (lo que decide); después se comprueba que no se pidió el peso.
+    await waitForQueriesSettled(queryClient, ['tenancy', 'health-consent']);
+    expect(remote.fetchClientHealthData).not.toHaveBeenCalled();
     expect(screen.queryByTestId('ballast-total')).toBeNull();
   });
 
   it('con el consentimiento retirado, tampoco', async () => {
-    await renderBallast({
+    const { queryClient } = await renderBallast({
       consent: { status: 'withdrawn', withdrawnAt: '2026-11-17T10:00:00Z' },
       data: WITH_WEIGHT,
     });
-    await waitFor(() => {
-      expect(remote.fetchClientHealthData).not.toHaveBeenCalled();
-    });
+    await waitForQueriesSettled(queryClient, ['tenancy', 'health-consent']);
+    expect(remote.fetchClientHealthData).not.toHaveBeenCalled();
     expect(screen.queryByTestId('ballast-total')).toBeNull();
   });
 

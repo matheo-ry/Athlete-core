@@ -411,6 +411,23 @@
         "save": "Guardar contacto",
         "saving": "Guardando…",
         "saved": "Contacto guardado."
+      },
+      "sharing": {
+        "title": "Compartir",
+        "friendPassLabel": "Dejar que los clientes inviten a un amigo",
+        "friendPassHint": "Cada cliente puede dar a un amigo una prueba gratuita de 7 días, como mucho una vez cada 30 días. Los amigos no ocupan plaza mientras prueban.",
+        "friendPassNote": "Tus clientes verán la invitación cuando los pases para amigos estén activos en tu cuenta; encender esto puede no mostrárselo todavía.",
+        "friendPassSaved": "Guardado.",
+        "invitedTitle": "Quién invitó a quién",
+        "invitedEmpty": "Todavía nadie ha entrado con una invitación.",
+        "invitedRow": "{{guest}} entró con la invitación de {{host}}",
+        "unknownPerson": "Alguien",
+        "handleLabel": "Usuario de Instagram",
+        "handleHint": "Sale en las tarjetas que comparten tus clientes. Letras, números, puntos y guiones bajos. Déjalo vacío para no mostrarlo.",
+        "handleInvalid": "Usa solo letras, números, puntos y guiones bajos (hasta 30 caracteres).",
+        "handleSave": "Guardar usuario",
+        "handleSaving": "Guardando…",
+        "handleSaved": "Usuario guardado."
       }
     },
     "clientProfile": {
@@ -631,6 +648,8 @@
         "disabled": "Cambiar de plan todavía no está disponible.",
         "notEnoughSeats": "Ese plan tiene menos plazas que clientes tienes.",
         "alreadyOnPlan": "Ya tienes ese plan.",
+        "currencyNotSupported": "Ese precio aún no está disponible en tu moneda.",
+        "tenantSuspended": "Tu cuenta está en pausa. Usa \"Gestionar mi suscripción\" para actualizar tu método de pago.",
         "priceNotFound": "Ese precio ya no está disponible. Recarga la página.",
         "priceNotLinked": "Los pagos de ese plan todavía no están listos."
       },
@@ -641,7 +660,11 @@
         "invoices": "Facturas",
         "noInvoices": "Todavía no hay facturas.",
         "viewInvoice": "Ver factura",
-        "noCustomer": "Todavía no tienes una suscripción que gestionar.",
+        "errors": {
+          "notAllowed": "Solo la dueña o el dueño del negocio puede gestionar la suscripción.",
+          "disabled": "La gestión de la suscripción no está disponible ahora.",
+          "noCustomer": "Todavía no tienes una suscripción que gestionar."
+        },
         "invoiceStatus": {
           "paid": "Pagada",
           "open": "Pendiente",
@@ -655,6 +678,61 @@
       "title": "{{coach}} tiene la cuenta en pausa",
       "description": "Ahora no puedes entrar. Puedes unirte a otro coach con su código, crear tu propio negocio o cerrar sesión.",
       "account": "Mi cuenta y mis datos"
+    },
+    "friendPass": {
+      "title": "Invita a un amigo",
+      "description": "Dale a un amigo 7 días para probar {{coach}} gratis. Tu invitación sirve una vez.",
+      "create": "Crear invitación",
+      "creating": "Creando…",
+      "yourCode": "Tu código de invitación",
+      "copy": "Copiar código",
+      "copied": "Código copiado",
+      "share": "Compartir enlace",
+      "shared": "Invitación compartida",
+      "shareMessage": "Ven a probar {{coach}} 7 días",
+      "nextAvailable": "Podrás invitar a otro amigo el {{date}}.",
+      "errors": {
+        "not_allowed": "Ahora mismo no puedes invitar a amigos.",
+        "disabled": "Tu coach ha apagado las invitaciones a amigos.",
+        "already_active": "Ya tienes una invitación.",
+        "limit_reached": "Puedes traer a un amigo cada 30 días."
+      }
+    },
+    "referrals": {
+      "title": "Invita a otro coach",
+      "description": "Comparte tu código. Cuando un coach al que invitas empiece a pagar, ganas el 20 % de lo que pague durante sus 12 primeros meses, como saldo en tus facturas. Nunca se paga en efectivo.",
+      "descriptionNative": "Comparte tu código con otro coach.",
+      "codeLabel": "Tu código",
+      "noCode": "Tu código aparece cuando tu plan sea de pago.",
+      "copy": "Copiar código",
+      "copied": "Código copiado",
+      "invited_one": "{{count}} negocio ha entrado con tu código",
+      "invited_other": "{{count}} negocios han entrado con tu código",
+      "creditTitle": "Saldo",
+      "creditEmpty": "Todavía no tienes saldo.",
+      "reason": {
+        "referral_payment": "Pago de un negocio invitado",
+        "referral_refund": "Devolución de un negocio invitado",
+        "referral_dispute": "Disputa de un negocio invitado"
+      },
+      "claimTitle": "Código de otro coach",
+      "claimHint": "¿Te invitó otro coach? Escribe su código antes de tu primer pago.",
+      "claimLabel": "Código",
+      "claimApply": "Aplicar código",
+      "claimApplying": "Aplicando…",
+      "claimedTitle": "Entraste con el código de otro coach.",
+      "claim": {
+        "claimed": "Código aplicado.",
+        "rate_limited": "Demasiados intentos. Prueba de nuevo en unos minutos.",
+        "invalid_code": "Ese código no existe.",
+        "self_referral": "No puedes usar tu propio código.",
+        "inviter_is_member": "No puedes usar el código de un negocio al que perteneces.",
+        "already_claimed": "Ya aplicaste un código.",
+        "not_new_coach": "Los códigos son solo para coaches que crean su primer negocio.",
+        "window_expired": "Han pasado los 30 días para aplicar un código.",
+        "already_paid": "Los códigos se aplican antes del primer pago.",
+        "invalid_format": "Escribe el código que te dio el otro coach."
+      }
     }
   }
 }

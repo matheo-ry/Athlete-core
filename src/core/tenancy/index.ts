@@ -111,3 +111,27 @@ export type { Profile, Role, Tenancy, Tenant } from './tenancy-types';
 export { useLeaveCoach } from './useLeaveCoach';
 export { useTenancy, useTenancyContext } from './useTenancy';
 export { WhenTenancyReady } from './WhenTenancyReady';
+export { HANDLE_MAX, friendPassLink, parseHandleInput } from './friend-pass';
+export type {
+  CreateFriendPassResult,
+  FriendInvitation,
+  FriendPass,
+  SaveSharingResult,
+  SharingSettings,
+} from './friend-pass';
+export {
+  useCreateFriendPass,
+  useInvitations,
+  useMyFriendPass,
+  useSaveFriendPassEnabled,
+  useSaveInstagramHandle,
+  useSharingSettings,
+} from './useFriendPass';
+export type {
+  ClaimReferralResult,
+  ClaimStatus,
+  ReferralBalance,
+  ReferralEntry,
+  ReferralOverview,
+} from './referrals';
+export { useClaimReferral, useReferralOverview } from './useReferrals';

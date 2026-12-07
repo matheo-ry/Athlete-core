@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
@@ -12,6 +13,7 @@ import { Card, ErrorState, PageHeader, Spinner } from '@/core/ui';
 import { BillingManage } from './BillingManage';
 import { BillingPlans } from './BillingPlans';
 import { planLabel } from './plan-label';
+import { ReferralSection } from './ReferralSection';
 
 /**
  * Ajustes del coach → "Plan y facturación" (PR 5.9): plan, plazas, estado y fin
@@ -28,9 +30,23 @@ export function BillingPage() {
   const returned = params.get('billing');
   // El aviso del proveedor tarda unos segundos: se vuelve a pedir el resumen entonces.
   const refetch = overview.refetch;
+  const refetchTimer = useRef<number | null>(null);
   const onPlanUpdated = () => {
-    window.setTimeout(() => void refetch(), 4000);
+    if (refetchTimer.current !== null) {
+      window.clearTimeout(refetchTimer.current);
+    }
+    refetchTimer.current = window.setTimeout(() => void refetch(), 4000);
   };
+  // Al salir de la pantalla, el aviso pendiente se cancela: si no, volvería a pedir el
+  // resumen en una pantalla que ya no existe (y, en los tests, en otro test).
+  useEffect(
+    () => () => {
+      if (refetchTimer.current !== null) {
+        window.clearTimeout(refetchTimer.current);
+      }
+    },
+    [],
+  );
 
   return (
     <section className="flex max-w-3xl flex-col gap-5">
@@ -55,6 +71,8 @@ export function BillingPage() {
       {overview.data !== undefined ? (
         <BillingContent overview={overview.data} onPlanUpdated={onPlanUpdated} />
       ) : null}
+      {/* Embajadores (PR 6.7): el dueño y con el flag `coach_referrals`; sin importes en el móvil. */}
+      {role === 'owner' ? <ReferralSection /> : null}
     </section>
   );
 }

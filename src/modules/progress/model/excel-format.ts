@@ -147,20 +147,20 @@ export function formatWorkoutExerciseSets(
 /**
  * Limpia y recorta el nombre de una hoja para respetar los límites de Excel (máx 31 caracteres).
  */
-export function sanitizeSheetName(name: string): string {
+export function sanitizeSheetName(name: string, fallback: string): string {
   const clean = name.replace(/[\\/?*[\]:]/g, '-').trim();
-  return clean.slice(0, 31) || 'Rutina';
+  return clean.slice(0, 31) || fallback.slice(0, 31);
 }
 
 /**
  * Desambigua nombres de hoja para asegurar que sean únicos y no superen 31 caracteres.
  */
-export function deduplicateSheetNames(names: string[]): string[] {
+export function deduplicateSheetNames(names: string[], fallback: string): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
 
   for (const name of names) {
-    const clean = sanitizeSheetName(name);
+    const clean = sanitizeSheetName(name, fallback);
     let finalName = clean;
     let counter = 2;
     while (seen.has(finalName)) {

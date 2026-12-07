@@ -65,14 +65,21 @@ describe('useUnsavedChanges: que no se pierdan los cambios sin guardar (D-079)',
 
   it('"Recuperar" quita la oferta sin borrar el borrador', () => {
     writeProgramDraft('user-1', edited());
+    // Con los cambios recuperados (dirty=true) el efecto de guardado vuelve a
+    // escribir el borrador, así que lo que se comprueba es que "Recuperar" no
+    // llama a borrar: un borrado accidental se vería en removeItem.
     const { result } = renderHook(() => useUnsavedChanges(saved(), edited(), true, false));
+    expect(result.current.recovered).not.toBeNull();
+    const remove = vi.spyOn(Storage.prototype, 'removeItem');
 
     act(() => {
       result.current.resolveRecovery(false);
     });
 
     expect(result.current.recovered).toBeNull();
-    expect(readProgramDraft('user-1', saved())).not.toBeNull();
+    expect(remove).not.toHaveBeenCalled();
+    expect(readProgramDraft('user-1', saved())?.name).toBe('Casa + Gym (editada)');
+    remove.mockRestore();
   });
 
   it('forget borra el borrador (lo guardado ya está en la base de datos)', () => {

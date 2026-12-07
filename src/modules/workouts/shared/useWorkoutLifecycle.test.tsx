@@ -132,6 +132,15 @@ function wrapper({ children }: { children: ReactNode }) {
   return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
 }
 
+/** Deja pasar los `await` pendientes del hook antes de comprobar que algo NO ocurrió. */
+async function settle() {
+  await act(async () => {
+    for (let i = 0; i < 5; i += 1) {
+      await Promise.resolve();
+    }
+  });
+}
+
 function mount() {
   return renderHook(
     () => {
@@ -139,6 +148,13 @@ function mount() {
     },
     { wrapper },
   );
+}
+
+let onLine: { mockRestore: () => void } | null = null;
+
+function setOnLine(value: boolean) {
+  onLine?.mockRestore();
+  onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(value);
 }
 
 describe('useWorkoutLifecycle: lo que le pasa al entreno abierto (D-119, D-124, D-151, D-152)', () => {
@@ -159,6 +175,8 @@ describe('useWorkoutLifecycle: lo que le pasa al entreno abierto (D-119, D-124, 
 
   afterEach(() => {
     vi.useRealTimers();
+    onLine?.mockRestore();
+    onLine = null;
   });
 
   describe('recordatorio de las 6 horas', () => {
@@ -221,6 +239,34 @@ describe('useWorkoutLifecycle: lo que le pasa al entreno abierto (D-119, D-124, 
       expect(mocks.save).toHaveBeenCalledTimes(1);
     });
 
+    it('al desmontar se cancela el temporizador y ya no lo cierra', () => {
+      mocks.workout = workout(ago(TIMEOUT_AFTER_MS - 5_000), true);
+      const { unmount } = mount();
+      unmount();
+
+      act(() => {
+        vi.setSystemTime(NOW + 6_000);
+        vi.advanceTimersByTime(6_000);
+      });
+
+      expect(mocks.save).not.toHaveBeenCalled();
+    });
+
+    it('al volver a la app con las 12 horas vencidas, lo cierra', () => {
+      mocks.workout = workout(ago(TIMEOUT_AFTER_MS - 5_000), true);
+      mount();
+      expect(mocks.save).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.setSystemTime(NOW + 6_000);
+        mocks.resumeCallbacks.forEach((callback) => {
+          callback();
+        });
+      });
+
+      expect(mocks.save).toHaveBeenCalledTimes(1);
+    });
+
     it('si lo tiene otro móvil, este no lo cierra', () => {
       mocks.workout = workout(ago(TIMEOUT_AFTER_MS + 1000), true);
       mocks.ownership = { kind: 'taken' };
@@ -233,7 +279,7 @@ describe('useWorkoutLifecycle: lo que le pasa al entreno abierto (D-119, D-124, 
     function readyToForget() {
       mocks.workout = workout(ago(5 * 60_000));
       mocks.openIds = new Set<string>();
-      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+      setOnLine(true);
     }
 
     it('con la cola vacía y la nube diciendo que ya no está abierto, lo olvida', async () => {
@@ -259,26 +305,55 @@ describe('useWorkoutLifecycle: lo que le pasa al entreno abierto (D-119, D-124, 
       expect(mocks.forget).not.toHaveBeenCalled();
     });
 
-    it('si aún está en la cola de subida, no pregunta a la nube ni lo olvida', () => {
+    // Las guardas se comprueban con "la cola ni siquiera se consulta" (se consulta
+    // en cuanto una guarda deja pasar) y, tras dejar correr los await, con "la nube
+    // tampoco": un test síncrono daría verde aunque se quitara la guarda.
+    it('si aún está en la cola de subida, no consulta nada ni lo olvida', async () => {
       readyToForget();
       mocks.queue = [{ id: 'w-1' }];
       mount();
+      await settle();
+      expect(mocks.queueList).not.toHaveBeenCalled();
       expect(mocks.isWorkoutOpen).not.toHaveBeenCalled();
       expect(mocks.forget).not.toHaveBeenCalled();
     });
 
-    it('si es muy reciente, espera: aún puede no haber llegado a la cola', () => {
+    it('si es muy reciente, espera: aún puede no haber llegado a la cola', async () => {
       readyToForget();
       mocks.workout = workout(ago(5_000));
       mount();
+      await settle();
+      expect(mocks.queueList).not.toHaveBeenCalled();
       expect(mocks.isWorkoutOpen).not.toHaveBeenCalled();
+      expect(mocks.forget).not.toHaveBeenCalled();
     });
 
-    it('si no se sabe qué entrenos hay abiertos (sin leer), no hace nada', () => {
+    it('si no se sabe qué entrenos hay abiertos (sin leer), no hace nada', async () => {
       readyToForget();
       mocks.openIds = null;
       mount();
+      await settle();
+      expect(mocks.queueList).not.toHaveBeenCalled();
       expect(mocks.isWorkoutOpen).not.toHaveBeenCalled();
+    });
+
+    it('si el entreno sigue en la lista de abiertos de la nube, no pregunta', async () => {
+      readyToForget();
+      mocks.openIds = new Set(['w-1']);
+      mount();
+      await settle();
+      expect(mocks.queueList).not.toHaveBeenCalled();
+      expect(mocks.forget).not.toHaveBeenCalled();
+    });
+
+    it('sin conexión no pregunta a la nube ni lo olvida', async () => {
+      readyToForget();
+      setOnLine(false);
+      mount();
+      await settle();
+      expect(mocks.queueList).not.toHaveBeenCalled();
+      expect(mocks.isWorkoutOpen).not.toHaveBeenCalled();
+      expect(mocks.forget).not.toHaveBeenCalled();
     });
 
     it('si la cola de verdad lo tiene al confirmar, no lo olvida', async () => {

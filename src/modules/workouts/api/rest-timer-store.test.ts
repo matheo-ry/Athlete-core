@@ -96,6 +96,9 @@ describe('restTimerStore: el descanso de toda la app (D-123, D-135)', () => {
     expect(result.current?.endsAtMs).toBe(NOW + 120_000);
     expect(restTimerStore.manualSecondsFor('w-1')).toBe(120);
     expect(restTimerStore.manualSecondsFor('w-2')).toBeNull();
+    expect(native.scheduleLocalNotification).toHaveBeenLastCalledWith(
+      expect.objectContaining({ at: new Date(NOW + 120_000) }),
+    );
   });
 
   it('empezar otro descanso sustituye al anterior', () => {
@@ -105,5 +108,8 @@ describe('restTimerStore: el descanso de toda la app (D-123, D-135)', () => {
       restTimerStore.start('w-1', 30, TEXTS, NOW + 10_000);
     });
     expect(result.current?.endsAtMs).toBe(NOW + 10_000 + 30_000);
+    expect(native.scheduleLocalNotification).toHaveBeenLastCalledWith(
+      expect.objectContaining({ at: new Date(NOW + 10_000 + 30_000) }),
+    );
   });
 });

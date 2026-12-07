@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { FormEvent } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import type { ReactNode } from 'react';
@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TERMS_VERSION } from '@/core/auth';
 import { i18n } from '@/core/i18n';
+import { defaultWeightUnitFor } from '@/core/lib';
 import { loadAllTranslations } from '@/test/load-translations';
 
 import { useSignupForm } from './useSignupForm';
@@ -74,9 +75,8 @@ describe('useSignupForm (D-040, D-041, D-058, D-060)', () => {
     const { result } = renderHook(() => useSignupForm('', onCreated), { wrapper });
     fillValid(result);
 
-    await act(async () => {
+    act(() => {
       result.current.handleSubmit(submitEvent());
-      await Promise.resolve();
     });
 
     expect(signUp.mutateAsync).toHaveBeenCalledWith(
@@ -84,10 +84,14 @@ describe('useSignupForm (D-040, D-041, D-058, D-060)', () => {
         email: 'ana@example.test',
         displayName: 'Ana Cliente',
         locale: 'en',
+        password: 'una-clave-larga-1',
+        weightUnit: defaultWeightUnitFor(navigator.language),
         termsVersion: TERMS_VERSION,
       }),
     );
-    expect(onCreated).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(onCreated).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('si la cuenta no se crea, guarda el motivo y no avisa de que se creó', async () => {
@@ -96,12 +100,13 @@ describe('useSignupForm (D-040, D-041, D-058, D-060)', () => {
     const { result } = renderHook(() => useSignupForm('', onCreated), { wrapper });
     fillValid(result);
 
-    await act(async () => {
+    act(() => {
       result.current.handleSubmit(submitEvent());
-      await Promise.resolve();
     });
 
-    expect(result.current.failure).toBe('account_exists');
+    await waitFor(() => {
+      expect(result.current.failure).toBe('account_exists');
+    });
     expect(onCreated).not.toHaveBeenCalled();
   });
 

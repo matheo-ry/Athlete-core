@@ -20,4 +20,13 @@
 
 ## Deuda
 
-- Estos tests se escribieron contra el comportamiento actual; no se ha comprobado que cada uno falle si se rompe su línea concreta (son tests de caracterización).
+- Los de rest-timer-store y useSignupForm siguen siendo de caracterización (ver segunda ronda).
+
+## Segunda ronda (revisión del PR 187: mutantes)
+
+- Los tests de «olvidar» (`useWorkoutLifecycle`) comprobaban de forma síncrona y daban verde sin la guarda. Ahora esperan los `await` pendientes y comprueban que ni la cola ni la nube se consultan; se añadieron los casos «sigue abierto en la nube» y «sin conexión», y `navigator.onLine` se restaura.
+- Nuevos: desmontar cancela el temporizador de las 12 horas; al volver a la app con el plazo vencido se cierra.
+- `useUnsavedChanges`: «Recuperar» se prueba con `dirty=false` para que solo un borrado accidental lo haga fallar.
+- `rest-timer-store`: se comprueba el aviso programado en atajos y al sustituir un descanso. `useSignupForm`: contraseña y unidad de peso en la llamada, y `waitFor` en lugar de `await Promise.resolve()`.
+- **Comprobado con mutantes** (quitar cada guarda, una a una; cada una hace fallar un test distinto): `!known`, `queued`, `isOpenThere`, `!navigator.onLine`, margen de 60 s, `clearTimeout`, segunda lectura de la cola y borrado al «Recuperar».
+- Deuda: no se ha hecho el barrido de mutantes de `rest-timer-store` ni de `useSignupForm`.

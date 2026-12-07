@@ -17,7 +17,7 @@ Estado a 2026-12-07. **Nada se cobra ni se enciende con personas reales hasta qu
 
 Estas cosas no las ha decidido el propietario; las revisa al final de la Fase 6 (`docs/cambios/revision-delegadas-fases-5-y-6.md`):
 
-- Plazos de borrado de pruebas (7 días) y de negocios cancelados (90 días, aviso a los 60).
+- Plazos de borrado de pruebas (7 días) y de negocios cancelados (90 días). **El aviso previo (a los 60 días) NO está decidido:** es una propuesta pendiente del propietario (P5-D9, como en la hoja de decisiones y en el panel).
 - Planes y precios (provisionales), solo EUR y sin IVA, proveedor Stripe.
 - Embajadores: 20 % durante 12 meses, como saldo y nunca en efectivo.
 - Pase para un amigo: 7 días, un uso, uno cada 30 días.
@@ -36,7 +36,7 @@ La referencia entre paréntesis es de dónde viene: **v2** `legal-para-el-abogad
 4. **Base legal de los datos de salud** (consentimiento expreso por coach) y texto del consentimiento (v2-3).
 5. **Edades:** 14 España, 13 Reino Unido y EE. UU., 16 resto de Europa y nunca menos de 13; cómo se comprueba y el consentimiento de los padres (v2-2). **Y si cambia algo** para usar la IA o mandarle fotos (v3-10) o porque invite un cliente (F6-5).
 6. **Transferencias fuera de la UE** (Resend, Cloudflare, Google, Apple): mecanismo por proveedor y DPA (v2-5). Para Google como subencargado de la IA, qué comprobar (que no entrene, cuánto guarda, dónde) y si basta el aviso previo (v3-8).
-7. **Conservación:** plazos de la v2 y de los clientes dados de baja que el coach no borra (v2-6); **negocio cancelado 90 días con aviso a los 60** y si hay que avisar a los clientes (v3-4); **datos de facturación** (v3-5); qué conservar de los cobros si se borra la cuenta (F6-8).
+7. **Conservación:** plazos de la v2 y de los clientes dados de baja que el coach no borra (v2-6); **negocio cancelado 90 días (el aviso a los 60 días no está decidido)** y si hay que avisar a los clientes (v3-4); **datos de facturación** (v3-5); qué conservar de los cobros si se borra la cuenta (F6-8).
 8. **«Esta cuenta ya probó»** (`trial_usages`): base legal, responsable y plazo máximo (v3-6).
 9. **Cookies y almacenamiento:** ¿basta explicarlo en la política? (v2-11). **Autoridad de control** si hay usuarios de otros países (v2-12).
 10. **Quién invita a quién** (pase): base legal para guardar y enseñar al coach quién invitó a quién (F6-4).

@@ -7,6 +7,9 @@ import { expect } from 'vitest';
  * Sirve para los tests en negativo ("no sale X"): un `waitFor` que solo comprueba que algo
  * NO está se cumple al instante, antes de que la pantalla haya decidido nada, y no prueba
  * nada. Con esto se espera a que el dato que decide haya llegado y después se comprueba.
+ *
+ * Aviso: solo sirve para consultas de TanStack Query en el cliente (las que pasan por el
+ * `QueryClient` del test); no espera a nada que no esté en su caché.
  */
 export async function waitForQueriesSettled(
   queryClient: QueryClient,

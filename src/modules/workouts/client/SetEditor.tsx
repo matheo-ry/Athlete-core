@@ -105,7 +105,7 @@ export function SetEditor({
           {hasMiniAchievement ? (
             <span
               data-testid="minilogro-badge"
-              className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-500 animate-pulse"
+              className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-readable animate-pulse"
             >
               <Icon name="sparkles" className="size-3.5" />
               {t('workouts.set.miniAchievement')}

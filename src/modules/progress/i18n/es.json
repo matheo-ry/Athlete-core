@@ -53,7 +53,10 @@
     "showHistory": "Ver historial",
     "hideHistory": "Ocultar historial",
     "showAll": "Ver todo ({{count}})",
-    "dayLabel": "DIA {{number}}"
+    "dayLabel": "DIA {{number}}",
+    "sideRight": "D: ",
+    "sideLeft": "I: ",
+    "noRoutine": "Sin rutina"
   },
   "health": {
     "title": "Evolución de peso corporal y medidas",

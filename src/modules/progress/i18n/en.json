@@ -53,7 +53,10 @@
     "showHistory": "View history",
     "hideHistory": "Hide history",
     "showAll": "Show all ({{count}})",
-    "dayLabel": "DAY {{number}}"
+    "dayLabel": "DAY {{number}}",
+    "sideRight": "R: ",
+    "sideLeft": "L: ",
+    "noRoutine": "No routine"
   },
   "health": {
     "title": "Body weight and measurements evolution",

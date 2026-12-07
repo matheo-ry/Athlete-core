@@ -53,21 +53,35 @@ export interface ExerciseInfo {
   isUnilateral: boolean;
 }
 
+/** Prefijos de lado de las series unilaterales, ya traducidos (p. ej. "D: " e "I: "). */
+export interface SideLabels {
+  right: string;
+  left: string;
+}
+
+/** Textos visibles del historial: llegan traducidos de fuera, el modelo no los escribe. */
+export interface HistoryLabels {
+  dayLabel: (sessionNumber: number) => string;
+  sides: SideLabels;
+  /** Entrenos sin rutina asignada. */
+  noRoutine: string;
+}
+
 /** Formatea una sola serie en texto, ej. "45×8(1)", "D: 30×9(1)", "40s" */
 export function formatSetText(
   set: RawWorkoutSet,
   measurement: string,
   isUnilateral: boolean,
-  language: Language,
+  sides: SideLabels,
   unit: WeightUnit = 'kg',
 ): string {
   // Prefijo de lado en unilaterales
   let sidePrefix = '';
   if (isUnilateral) {
     if (set.side === 'right') {
-      sidePrefix = language === 'en' ? 'R: ' : 'D: ';
+      sidePrefix = sides.right;
     } else if (set.side === 'left') {
-      sidePrefix = language === 'en' ? 'L: ' : 'I: ';
+      sidePrefix = sides.left;
     }
   }
 
@@ -150,9 +164,9 @@ export function groupWorkoutsByProgram(
   currentProgramId: string | null,
   language: Language,
   unit: WeightUnit,
-  // El texto "DIA n" llega traducido de fuera: el modelo no escribe textos visibles.
-  dayLabel: (sessionNumber: number) => string,
+  labels: HistoryLabels,
 ): ProgramProgressGroup[] {
+  const { dayLabel } = labels;
   // 1. Filtrar entrenos ordenados cronológicamente (más antiguo a más nuevo para numerar DIA 1, DIA 2...)
   const sortedWorkouts = [...workouts].sort((a, b) => {
     const cmp = a.performed_on.localeCompare(b.performed_on);
@@ -176,7 +190,7 @@ export function groupWorkoutsByProgram(
 
   for (const w of sortedWorkouts) {
     const progId = w.program_id ?? 'unknown';
-    const progName = w.programs?.name ?? 'Sin rutina';
+    const progName = w.programs?.name ?? labels.noRoutine;
 
     let progEntry = programMap.get(progId);
     if (!progEntry) {
@@ -248,7 +262,7 @@ export function groupWorkoutsByProgram(
           });
 
         const setsText = doneSets
-          .map((s) => formatSetText(s, measurement, isUnilateral, language, unit))
+          .map((s) => formatSetText(s, measurement, isUnilateral, labels.sides, unit))
           .join(' / ');
 
         const sessionSetsForRecord = doneSets.map((s) => ({

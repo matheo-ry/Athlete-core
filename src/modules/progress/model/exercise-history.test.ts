@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { formatSetText, groupWorkoutsByProgram } from './exercise-history';
-import type { RawWorkout, RawWorkoutSet } from './exercise-history';
+import type { HistoryLabels, RawWorkout, RawWorkoutSet, SideLabels } from './exercise-history';
+
+const ES_SIDES: SideLabels = { right: 'D: ', left: 'I: ' };
+const EN_SIDES: SideLabels = { right: 'R: ', left: 'L: ' };
+const LABELS: HistoryLabels = {
+  dayLabel: (n) => `DIA ${String(n)}`,
+  sides: ES_SIDES,
+  noRoutine: 'Sin rutina',
+};
 
 describe('formatSetText (D-129)', () => {
   it('formatea peso × repeticiones con RIR: 45×8(1)', () => {
@@ -18,7 +26,7 @@ describe('formatSetText (D-129)', () => {
       is_done: true,
       recorded_at: '2026-11-17T18:00:00Z',
     };
-    expect(formatSetText(set, 'weight_reps', false, 'es', 'kg')).toBe('45×8(1)');
+    expect(formatSetText(set, 'weight_reps', false, ES_SIDES, 'kg')).toBe('45×8(1)');
   });
 
   it('formatea al fallo como (F)', () => {
@@ -35,7 +43,7 @@ describe('formatSetText (D-129)', () => {
       is_done: true,
       recorded_at: '2026-11-17T18:05:00Z',
     };
-    expect(formatSetText(set, 'weight_reps', false, 'es', 'kg')).toBe('45×6(F)');
+    expect(formatSetText(set, 'weight_reps', false, ES_SIDES, 'kg')).toBe('45×6(F)');
   });
 
   it('convierte RPE a RIR en el texto (RIR = 10 - RPE)', () => {
@@ -52,7 +60,7 @@ describe('formatSetText (D-129)', () => {
       is_done: true,
       recorded_at: '2026-11-17T18:00:00Z',
     };
-    expect(formatSetText(set, 'weight_reps', false, 'es', 'kg')).toBe('80×8(2)');
+    expect(formatSetText(set, 'weight_reps', false, ES_SIDES, 'kg')).toBe('80×8(2)');
   });
 
   it('añade prefijo D e I en unilaterales en español, y R / L en inglés', () => {
@@ -83,10 +91,10 @@ describe('formatSetText (D-129)', () => {
       recorded_at: '2026-11-17T18:03:00Z',
     };
 
-    expect(formatSetText(setR, 'weight_reps', true, 'es', 'kg')).toBe('D: 30×9(1)');
-    expect(formatSetText(setL, 'weight_reps', true, 'es', 'kg')).toBe('I: 30×8(1)');
-    expect(formatSetText(setR, 'weight_reps', true, 'en', 'kg')).toBe('R: 30×9(1)');
-    expect(formatSetText(setL, 'weight_reps', true, 'en', 'kg')).toBe('L: 30×8(1)');
+    expect(formatSetText(setR, 'weight_reps', true, ES_SIDES, 'kg')).toBe('D: 30×9(1)');
+    expect(formatSetText(setL, 'weight_reps', true, ES_SIDES, 'kg')).toBe('I: 30×8(1)');
+    expect(formatSetText(setR, 'weight_reps', true, EN_SIDES, 'kg')).toBe('R: 30×9(1)');
+    expect(formatSetText(setL, 'weight_reps', true, EN_SIDES, 'kg')).toBe('L: 30×8(1)');
   });
 
   it('formatea ejercicios de tiempo y de distancia', () => {
@@ -117,8 +125,8 @@ describe('formatSetText (D-129)', () => {
       recorded_at: '2026-11-17T18:00:00Z',
     };
 
-    expect(formatSetText(setTime, 'time', false, 'es', 'kg')).toBe('45s(1)');
-    expect(formatSetText(setDist, 'distance', false, 'es', 'kg')).toBe('400m');
+    expect(formatSetText(setTime, 'time', false, ES_SIDES, 'kg')).toBe('45s(1)');
+    expect(formatSetText(setDist, 'distance', false, ES_SIDES, 'kg')).toBe('400m');
   });
 });
 
@@ -267,7 +275,7 @@ describe('groupWorkoutsByProgram (Criterio 1)', () => {
       ],
     ]);
 
-    const groups = groupWorkoutsByProgram(workouts, exMap, 'prog-1', 'es', 'kg', (n) => `DIA ${n}`);
+    const groups = groupWorkoutsByProgram(workouts, exMap, 'prog-1', 'es', 'kg', LABELS);
 
     expect(groups).toHaveLength(1);
     const group = groups[0]!;
@@ -298,6 +306,25 @@ describe('groupWorkoutsByProgram (Criterio 1)', () => {
     expect(flexiones!.records.maxWeightKg).toBe(50);
     // 50 × 8 (RIR 1) -> 50 * (1 + 9/30) = 50 * 1.3 = 65 kg
     expect(flexiones!.records.maxRm).toBe(65);
+  });
+
+  it('un entreno sin rutina usa el texto "sin rutina" que llega traducido', () => {
+    const workout: RawWorkout = {
+      id: 'w-sin-rutina',
+      performed_on: '2026-10-06',
+      started_at: '2026-10-06T18:00:00Z',
+      closed_at: '2026-10-06T19:00:00Z',
+      day_number: 1,
+      program_id: null,
+      programs: null,
+      workout_exercises: [],
+    };
+    const groups = groupWorkoutsByProgram([workout], new Map(), null, 'en', 'kg', {
+      ...LABELS,
+      noRoutine: 'No routine',
+    });
+
+    expect(groups[0]?.programName).toBe('No routine');
   });
 
   it('agrupa por rutina incluyendo rutinas anteriores', () => {
@@ -379,14 +406,7 @@ describe('groupWorkoutsByProgram (Criterio 1)', () => {
       ],
     ]);
 
-    const groups = groupWorkoutsByProgram(
-      workouts,
-      exMap,
-      'prog-curr',
-      'es',
-      'kg',
-      (n) => `DIA ${n}`,
-    );
+    const groups = groupWorkoutsByProgram(workouts, exMap, 'prog-curr', 'es', 'kg', LABELS);
 
     expect(groups).toHaveLength(2);
     // Rutina actual va primero
@@ -459,14 +479,7 @@ describe('groupWorkoutsByProgram (Criterio 1)', () => {
       ],
     ]);
 
-    const groups = groupWorkoutsByProgram(
-      workouts,
-      exMap,
-      'prog-curr',
-      'es',
-      'kg',
-      (n) => `DIA ${n}`,
-    );
+    const groups = groupWorkoutsByProgram(workouts, exMap, 'prog-curr', 'es', 'kg', LABELS);
     const ex = groups[0]?.exercises[0];
     expect(ex?.history[0]?.fullText).toBe('DIA 1: 80×8(2)');
     expect(ex?.records.maxWeightKg).toBe(80);

@@ -13,6 +13,8 @@ Hay dos formas de hacer el piloto. Elige una según lo que ya esté hecho.
 | Dónde | Staging | Producción |
 | Hace falta antes | P4-2 (web publicada) y, para el móvil, P4-5 o P4-6 | **Todo lo de A**, más P4-7 (abogado), P4-4 (producción en la UE) y P4-11 (Resend) |
 
+**Cómo se pone en marcha producción (B):** `docs/referencia/guia-produccion.md`, solo para el propietario.
+
 **Por qué no se puede saltar al B:** ningún usuario real entra hasta que el abogado revise los textos legales (D-060, D-126). Mientras, la web y la app apuntan a staging (D-fase4-13), que tiene los datos inventados del seed y la contraseña `password123` a la vista en el repositorio. **Nunca metas datos de una persona real en staging.**
 
 **Comprueba también (B):**

@@ -224,9 +224,18 @@ describe('export-excel (D-131, D-150)', () => {
   describe('sanitizeSheetName y deduplicateSheetNames', () => {
     it('elimina caracteres ilegales en Excel y limita a 31 caracteres', () => {
       const raw = 'Pecho / Espalda y Brazo / Pierna extra larga que supera 31';
-      const clean = sanitizeSheetName(raw);
+      const clean = sanitizeSheetName(raw, esTranslations.routine);
       expect(clean).not.toContain('/');
       expect(clean.length).toBeLessThanOrEqual(31);
+    });
+
+    it('un nombre vacío o en blanco usa el texto traducido, no uno fijo', () => {
+      expect(sanitizeSheetName('', esTranslations.routine)).toBe('Rutina');
+      expect(sanitizeSheetName('   ', enTranslations.routine)).toBe('Routine');
+      expect(deduplicateSheetNames(['', ''], enTranslations.routine)).toEqual([
+        'Routine',
+        'Routine (2)',
+      ]);
     });
 
     it('desambigua nombres repetidos agregando sufijo numérico sin exceder 31 caracteres', () => {
@@ -235,7 +244,7 @@ describe('export-excel (D-131, D-150)', () => {
         'Rutina de Fuerza Máxima 2026 con Nombres Largos',
         'Rutina de Fuerza Máxima 2026 con Nombres Largos',
       ];
-      const deduped = deduplicateSheetNames(names);
+      const deduped = deduplicateSheetNames(names, esTranslations.routine);
       expect(deduped[0]).toHaveLength(31);
       expect(deduped[1]).toMatch(/\(2\)$/);
       expect(deduped[1]?.length).toBeLessThanOrEqual(31);

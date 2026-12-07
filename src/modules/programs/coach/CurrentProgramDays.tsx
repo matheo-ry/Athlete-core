@@ -1,4 +1,4 @@
-import { Spinner } from '@/core/ui';
+import { ErrorState, Spinner } from '@/core/ui';
 
 import { useProgram } from '../api/useProgram';
 import type { ClientProgram } from '../model/assignments';
@@ -33,6 +33,9 @@ export function CurrentProgramDays({ program, today }: CurrentProgramDaysProps) 
 
   if (document.isPending) {
     return <Spinner />;
+  }
+  if (document.isError) {
+    return <ErrorState onRetry={() => void document.refetch()} />;
   }
   if (block === undefined) {
     return null;

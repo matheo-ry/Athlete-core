@@ -97,6 +97,36 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
     expect(screen.getByText('Sep 1, 2026 – Nov 9, 2026')).toBeVisible();
   });
 
+  it('si no se cargan los días de la rutina actual, lo dice y deja reintentar', async () => {
+    const ana = await anaUserId();
+    api.fetchProgram.mockRejectedValue(new Error('boom'));
+    assignments.fetchProgramsOfClient.mockResolvedValue(
+      parseClientPrograms([row(PROGRAM_ID, ana, 'Casa + Gym', '2026-11-09', null)]),
+    );
+    await renderAppAs('coach@example.test', `/coach/clients/${ana}`);
+
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
+    expect(screen.queryByRole('list', { name: 'Days of the current block' })).toBeNull();
+
+    api.fetchProgram.mockResolvedValue(document(ana));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('list', { name: 'Days of the current block' })).toBeVisible();
+  });
+
+  it('si no se cargan las plantillas al asignar, lo dice y deja reintentar', async () => {
+    const ana = await anaUserId();
+    api.fetchProgram.mockResolvedValue(document(ana));
+    assignments.fetchProgramsOfClient.mockResolvedValue([]);
+    api.fetchTemplates.mockRejectedValue(new Error('boom'));
+    await renderAppAs('coach@example.test', `/coach/clients/${ana}`);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Assign a template' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByRole('button', { name: 'Try again' })).toBeVisible();
+    expect(within(dialog).queryByText(/any active templates/i)).toBeNull();
+  });
+
   it('sin rutina lo dice', async () => {
     assignments.fetchProgramsOfClient.mockResolvedValue([]);
     await renderAppAs('coach@example.test', `/coach/clients/${await anaUserId()}`);

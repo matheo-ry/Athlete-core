@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLanguage } from '@/core/i18n';
-import { Spinner } from '@/core/ui';
+import { ErrorState, Spinner } from '@/core/ui';
 
 import { useTemplates } from '../api/useTemplates';
 import { visibleTemplates } from '../model/template-list';
@@ -35,6 +35,7 @@ export function AssignToClient({ clientId, clientName, onClose, onAssigned }: As
       onClose={onClose}
     >
       {templates.isPending ? <Spinner /> : null}
+      {templates.isError ? <ErrorState onRetry={() => void templates.refetch()} /> : null}
       {templates.isSuccess && template === undefined ? (
         <p className="text-muted">{t('programs.clientActions.noTemplates')}</p>
       ) : null}

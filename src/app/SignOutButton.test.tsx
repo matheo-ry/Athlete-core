@@ -70,6 +70,19 @@ describe('cerrar sesión con entrenos sin subir (D-118)', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
+  it('si el registro también falla, el aviso al usuario sale igualmente', async () => {
+    vi.spyOn(logger, 'error').mockImplementation(() => {
+      throw new Error('logger roto');
+    });
+    const auth = createFakeAuthService({ signedInAs: EMAIL });
+    auth.signOut = () => Promise.reject(new Error('boom'));
+    const { user } = await renderApp('/client/profile', { auth });
+
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('alert')).toBeVisible();
+  });
+
   it('si cerrar sesión falla, avisa y deja constancia en el registro', async () => {
     const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     const auth = createFakeAuthService({ signedInAs: EMAIL });

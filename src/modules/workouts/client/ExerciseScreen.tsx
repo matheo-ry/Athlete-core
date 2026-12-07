@@ -76,6 +76,7 @@ export function ExerciseScreen({
   const rest = useRestControls();
   const touchStart = useRef<number | null>(null);
   const [picking, setPicking] = useState(false);
+  const wasPicking = useRef(false);
   const [advance, setAdvance] = useState<PendingAdvance | null>(null);
   const exercise = workout.exercises[position - 1];
   const previous = usePreviousPerformance(exercise?.exerciseId ?? '', workout.dayNumber);
@@ -83,6 +84,15 @@ export function ExerciseScreen({
   const { isGranted } = useHealthConsent();
   const { setups, saveSetup } = useExerciseSetups();
   const warmupSetsEnabled = useProfile().data?.warmupSetsEnabled ?? false;
+
+  // Al cerrar el buscador de "Cambiar ejercicio" el botón que lo abrió vuelve a
+  // existir: el foco regresa a él en vez de caer en el <body>.
+  useEffect(() => {
+    if (wasPicking.current && !picking) {
+      document.querySelector<HTMLElement>('[data-replace-trigger]')?.focus();
+    }
+    wasPicking.current = picking;
+  }, [picking]);
 
   const instructions = options.byId.get(exercise?.exerciseId ?? '')?.instructions ?? null;
   const currentSetup = setups[exercise?.exerciseId ?? ''] ?? '';

@@ -105,7 +105,7 @@
     },
     "replace": "Change exercise",
     "replaceTitle": "Change “{{name}}” for…",
-    "replaceConfirm": "Changing this exercise will erase what you have logged for it, because it is measured or logged differently. Change it anyway?",
+    "replaceConfirm": "Changing “{{from}}” for “{{to}}” will erase what you have logged for it, because it is measured or logged differently. Change it anyway?",
     "replaceYes": "Change and erase",
     "replaceCancel": "Keep this exercise",
     "replaces": "Instead of {{name}}",

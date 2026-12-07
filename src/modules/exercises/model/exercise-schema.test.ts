@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseExercises } from './exercise-schema';
+import { parseExercise, parseExercises } from './exercise-schema';
 
 const ROW = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -66,5 +66,17 @@ describe('parseExercises', () => {
   it('rechaza un valor fuera de las listas cerradas (D-072)', () => {
     expect(() => parseExercises([{ ...ROW, muscle_group: 'neck' }])).toThrow();
     expect(() => parseExercises([{ ...ROW, measurement: 'calories' }])).toThrow();
+  });
+});
+
+describe('parseExercise', () => {
+  it('convierte una sola fila válida', () => {
+    expect(parseExercise(ROW).id).toBe(ROW.id);
+  });
+
+  it('rechaza una fila inválida y algo que no es una fila', () => {
+    expect(() => parseExercise({ ...ROW, id: 'no-es-uuid' })).toThrow();
+    expect(() => parseExercise({ ...ROW, measurement: 'calories' })).toThrow();
+    expect(() => parseExercise(null)).toThrow();
   });
 });

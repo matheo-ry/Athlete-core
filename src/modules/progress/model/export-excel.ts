@@ -118,13 +118,13 @@ export function buildRoutineSheets(
   }
 
   const rawSheetNames = Array.from(routineGroups.values()).map((g) => g.programName);
-  const deduplicatedNames = deduplicateSheetNames(rawSheetNames);
+  const deduplicatedNames = deduplicateSheetNames(rawSheetNames, translations.routine);
 
   const sheets: ExcelSheet[] = [];
   let nameIndex = 0;
 
   for (const { workouts: routineWorkouts } of routineGroups.values()) {
-    const sheetName = deduplicatedNames[nameIndex++] ?? 'Rutina';
+    const sheetName = deduplicatedNames[nameIndex++] ?? translations.routine;
 
     const headers: ExcelRow = [
       { value: translations.exercise, fontWeight: 'bold' as const },

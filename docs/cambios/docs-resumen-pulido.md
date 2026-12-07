@@ -9,4 +9,4 @@ Solo documentación (D-153): una línea en «Últimos cambios» de `CONTEXTO.md`
 
 ## Lo que debe saber el siguiente
 
-Este es el único PR del lote que toca CONTEXTO y ESTADO. El PR 195 (tests pendientes) estaba abierto al escribirlo y no se cuenta.
+Este es el único PR del lote que toca CONTEXTO y ESTADO. El PR 195 (tests pendientes) ya está fusionado y se cuenta.

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 
 import { AuthProvider } from '@/core/auth';
 import { i18n } from '@/core/i18n';
@@ -115,8 +115,16 @@ async function renderWithProviders(
 }
 
 describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
+    // Los datos de los tests son de noviembre de 2026: "hoy" se fija en esa semana
+    // (solo la fecha; los temporizadores siguen reales).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 27, 12, 0));
     healthApi.fetchClientHealthData.mockResolvedValue({
       hasConsent: true,
       weights: [],

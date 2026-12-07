@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { logger } from '@/core/lib';
 import { getUploadQueue } from '@/core/native';
 import { createFakeAuthService } from '@/test/fake-auth-service';
 import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
@@ -86,6 +87,29 @@ describe('dejar a un coach (D-fase4-7)', () => {
 
     const left = await queue.list('user-client@example.test');
     expect(left.map((item) => item.id)).toEqual(['w-norte']);
+  });
+
+  it('si falla la limpieza de la cola, igualmente sale del espacio y registra el error', async () => {
+    const queue = getUploadQueue();
+    const spy = vi.spyOn(queue, 'removeTenant').mockRejectedValue(new Error('storage down'));
+    const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    try {
+      const { user, router } = await renderAs('client@example.test');
+
+      await user.click(await screen.findByRole('button', { name: 'Leave this coach' }));
+      await user.click(screen.getByRole('button', { name: 'Yes, leave Iron Lab' }));
+
+      await screen.findByRole('heading', { name: 'You no longer have access to Iron Lab' });
+      expect(router.state.location.pathname).toBe('/welcome');
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        'Could not clear the upload queue after leaving a coach',
+        { message: 'storage down' },
+      );
+    } finally {
+      spy.mockRestore();
+      errorSpy.mockRestore();
+    }
   });
 
   it('el coach no ve "Dejar a este coach" en su propio negocio', async () => {

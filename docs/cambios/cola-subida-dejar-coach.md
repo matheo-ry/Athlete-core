@@ -11,16 +11,16 @@
 ## Decisiones
 
 - D-cola-subida-1: la limpieza va en `LeaveCoachList` (capa `app`, que ya conoce usuario y cola) y no en `useLeaveCoach`: `core/tenancy` no importa de `core/native` y no se crea esa dependencia. `useLeaveCoach` no cambia.
-- D-cola-subida-2: si falla la limpieza, igualmente se sale del espacio (`finally`): dejar al coach ya ocurrió en la base de datos.
+- D-cola-subida-2: si falla la limpieza, el error se registra con el logger (`catch`, sin datos personales) y se sale igualmente del espacio: dejar al coach ya ocurrió en la base de datos. Test: `removeTenant` rechaza → se navega y se registra, sin rechazo sin tratar.
 
 ## Para el siguiente
 
 - El aviso previo («si te vas, se perderán») ya existía (D-118); ahora es verdad que se pierden.
 
-## Arreglo añadido: test que dependía del día
+## Nota
 
-`MotivationUI.test` (AC2 de `StreakCard`) usaba entrenos fijos del 23 al 26 de nov. con el reloj real: desde el 7 de dic. la racha caía a 0 y el test fallaba siempre (en `main` también). Ahora fija solo `Date` en esa semana (`vi.useFakeTimers({ toFake: ['Date'] })`, restaurado en `finally`). Va en este PR porque rompe `npm run check` de cualquier rama.
+`MotivationUI.test` (AC2) dependía del reloj real y lo resolvió el PR 181; este PR ya no lo toca.
 
 ## Deuda
 
-- Otros tests con fechas fijas y reloj real pueden caducar igual; no se ha buscado más allá de este.
+- Ninguna.

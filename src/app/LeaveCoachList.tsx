@@ -6,6 +6,7 @@ import { useAuth } from '@/core/auth';
 import { getUploadQueue, useUploadQueue } from '@/core/native';
 import { activeMemberships, useLeaveCoach } from '@/core/tenancy';
 import type { LeaveCoachResult, Membership } from '@/core/tenancy';
+import { logger } from '@/core/lib';
 import { Button } from '@/core/ui';
 
 const FAILURE_KEYS: Record<Exclude<LeaveCoachResult, 'ok'>, string> = {
@@ -66,7 +67,14 @@ function LeaveCoachItem({ space }: { space: Membership }) {
           userId === undefined
             ? Promise.resolve()
             : getUploadQueue().removeTenant(userId, space.tenantId);
-        void forget.finally(() => void navigate('/', { replace: true }));
+        void forget
+          .catch((error: unknown) => {
+            // Si falla la limpieza igualmente se sale: dejar al coach ya ocurrió (D-cola-subida-2).
+            logger.error('Could not clear the upload queue after leaving a coach', {
+              message: error instanceof Error ? error.message : 'Unknown error',
+            });
+          })
+          .then(() => navigate('/', { replace: true }));
         return;
       }
       setError(t(FAILURE_KEYS[result]));

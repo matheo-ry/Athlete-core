@@ -45,6 +45,7 @@
 
 El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 
+- 2026-12-07 — Pulido tras la Fase 6 (`docs/cambios/pulido-*.md`): tests estables y reloj (#170, #173, #176, #179, #181, #186); producto (#172, #174, #175, #177, #180, #182, #184, #185, #187 a #193, #194); docs (#171, #178, #183). Deuda: lo protegido de `core/` (ítem 6, `HealthConsentPromptProvider`), `CurrentProgramView` y `ClientProgramTab` con el patrón `isError` antiguo, tests de `ExerciseNav`, `ExerciseStepper` y `ExerciseSets`, otros «hoy» en UTC dudosos y archivos largos (`active-workout.ts`, `calendar.ts`, `exercise-history.ts`). Siguen abiertos y apagados #159, #163, #164, #165, #166 y #168, esperando el OK escrito P6-3.
 - 2026-12-07 — Fase 6: 6.1 (#154), 6.2 (#156, pulido #161), 6.3 (#150), 6.4 (#151) y 6.12 (#167). Abiertos: 6.5, 6.6, 6.7, 6.8, 6.9.
 - 2026-12-06 — Fase 5: 5.5 (#149, deuda #157), 5.12 (#153), 5.14 (#152, fixtures #160), 5.15 (#155, endurecimiento #162) y 5.16 (#158). Abierto: 5.17 (#159).
 

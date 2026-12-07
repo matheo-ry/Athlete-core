@@ -1,8 +1,8 @@
 import { App } from '@capacitor/app';
-import { z } from 'zod';
-
 import { env } from '../config';
 import { logger } from '../lib';
+// Solo la parte pura: la regla del código es una sola (core/tenancy/invite-code).
+import { parseInviteCodeParam } from '../tenancy/invite-code';
 import { isNativeApp } from './platform';
 
 // Enlaces que abren la app instalada (D-051 y D-fase4-16):
@@ -12,12 +12,6 @@ import { isNativeApp } from './platform';
 // es un dato de fuera y no puede llevar a cualquier pantalla.
 
 export const APP_SCHEME = 'athletecore';
-
-/** El mismo formato que los códigos de invitación (core/tenancy): solo letras y números. */
-const codeSchema = z
-  .string()
-  .regex(/^[A-Za-z0-9]{6,10}$/)
-  .transform((code) => code.toUpperCase());
 
 /** Las rutas que un enlace puede abrir. Hoy, solo unirse con código. */
 const ALLOWED_PATHS: readonly string[] = ['/join'];
@@ -78,11 +72,11 @@ export function appLinkPath(raw: string, publicAppUrl: string | null): string | 
   if (link === null || !ALLOWED_PATHS.includes(link.path)) {
     return null;
   }
-  const code = codeSchema.safeParse(link.params.get('code'));
-  if (!code.success) {
+  const code = parseInviteCodeParam(link.params.get('code'));
+  if (code === '') {
     return null;
   }
-  return `/join?${new URLSearchParams({ code: code.data }).toString()}`;
+  return `/join?${new URLSearchParams({ code }).toString()}`;
 }
 
 /** El esquema del enlace, para el registro: nunca la URL entera (puede llevar el código). */

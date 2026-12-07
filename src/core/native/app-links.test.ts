@@ -51,6 +51,12 @@ describe('appLinkPath (D-fase4-16)', () => {
     expect(appLinkPath('athletecore://join/?code=ironlab1', null)).toBe('/join?code=IRONLAB1');
   });
 
+  it('usa la misma regla que /join: acepta guiones y espacios del código', () => {
+    expect(appLinkPath('athletecore://join?code=IRON%20LAB', null)).toBe('/join?code=IRONLAB');
+    expect(appLinkPath('athletecore://join?code=k7m4-9xq2', null)).toBe('/join?code=K7M49XQ2');
+    expect(appLinkPath('athletecore://join?code=ABC', null)).toBeNull();
+  });
+
   it('no depende de cómo parta la URL el WebView: lee el texto del enlace', () => {
     expect(appLinkPath('athletecore://join?code=IRONLAB1#x', null)).toBe('/join?code=IRONLAB1');
     expect(appLinkPath('ATHLETECORE://join?code=IRONLAB1', null)).toBe('/join?code=IRONLAB1');
@@ -65,7 +71,6 @@ describe('appLinkPath (D-fase4-16)', () => {
   it.each([
     'athletecore://coach/clients',
     'athletecore://join',
-    'athletecore://join?code=IRON%20LAB',
     'athletecore://join?code=IRONLAB1%3Cscript%3E',
     'athletecore://join?code=AB',
     'athletecore://join/../coach?code=IRONLAB1',

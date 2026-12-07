@@ -145,11 +145,18 @@ describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
         mockWorkout('w-4', '2026-11-26'),
       ]);
 
-      await renderWithProviders(<StreakCard />);
+      // Los entrenos son de la semana del 23 al 29 de nov.: se fija solo `Date` en esa semana
+      // (con el reloj real la racha se rompe al pasar una semana sin entrenar).
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-27T12:00:00') });
+      try {
+        await renderWithProviders(<StreakCard />);
 
-      await screen.findByTestId('week-tracker');
-      const count = screen.getByTestId('streak-count');
-      expect(count).toHaveTextContent('1');
+        await screen.findByTestId('week-tracker');
+        const count = screen.getByTestId('streak-count');
+        expect(count).toHaveTextContent('1');
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('AC4: si el coach apaga los logros, StreakCard no se renderiza', async () => {

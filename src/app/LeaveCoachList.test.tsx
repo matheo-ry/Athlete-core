@@ -65,6 +65,29 @@ describe('dejar a un coach (D-fase4-7)', () => {
     ).toBeVisible();
   });
 
+  it('al dejar al coach, se olvidan sus entrenos sin subir y no los de otro negocio', async () => {
+    const queue = getUploadQueue();
+    const base = { kind: 'workout', tenantName: 'x', payload: { sets: 3 } };
+    await queue.enqueue('user-client@example.test', {
+      ...base,
+      id: 'w-iron',
+      tenantId: TEST_TENANTS.iron.id,
+    });
+    await queue.enqueue('user-client@example.test', {
+      ...base,
+      id: 'w-norte',
+      tenantId: TEST_TENANTS.norte.id,
+    });
+    const { user } = await renderAs('client@example.test');
+
+    await user.click(await screen.findByRole('button', { name: 'Leave this coach' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, leave Iron Lab' }));
+    await screen.findByRole('heading', { name: 'You no longer have access to Iron Lab' });
+
+    const left = await queue.list('user-client@example.test');
+    expect(left.map((item) => item.id)).toEqual(['w-norte']);
+  });
+
   it('el coach no ve "Dejar a este coach" en su propio negocio', async () => {
     await renderAs('coach@example.test', '/coach/settings');
 

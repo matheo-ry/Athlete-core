@@ -35,7 +35,9 @@ export function AssignToClient({ clientId, clientName, onClose, onAssigned }: As
       onClose={onClose}
     >
       {templates.isPending ? <Spinner /> : null}
-      {templates.isError ? <ErrorState onRetry={() => void templates.refetch()} /> : null}
+      {templates.isError && templates.data === undefined ? (
+        <ErrorState onRetry={() => void templates.refetch()} />
+      ) : null}
       {templates.isSuccess && template === undefined ? (
         <p className="text-muted">{t('programs.clientActions.noTemplates')}</p>
       ) : null}

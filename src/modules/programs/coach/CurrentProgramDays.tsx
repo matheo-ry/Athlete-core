@@ -34,7 +34,8 @@ export function CurrentProgramDays({ program, today }: CurrentProgramDaysProps) 
   if (document.isPending) {
     return <Spinner />;
   }
-  if (document.isError) {
+  // Un refetch fallido con datos ya cargados no esconde lo que se está viendo.
+  if (document.isError && document.data === undefined) {
     return <ErrorState onRetry={() => void document.refetch()} />;
   }
   if (block === undefined) {

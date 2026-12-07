@@ -125,6 +125,11 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByRole('button', { name: 'Try again' })).toBeVisible();
     expect(within(dialog).queryByText(/any active templates/i)).toBeNull();
+
+    api.fetchTemplates.mockResolvedValue([]);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Try again' }));
+    expect(await within(dialog).findByText(/any active templates/i)).toBeVisible();
+    expect(within(dialog).queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
   it('sin rutina lo dice', async () => {

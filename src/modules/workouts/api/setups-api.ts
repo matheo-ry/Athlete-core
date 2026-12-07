@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { UploadItem, UploadResult } from '@/core/native';
+import { logger } from '@/core/lib';
 import { getDeviceStore, userKey } from '@/core/native';
 import { getSupabaseClient } from '@/core/supabase';
 
@@ -79,8 +80,17 @@ export async function saveClientSetup(
   }
 }
 
+const setupPayloadSchema = z.object({ exerciseId: z.string().min(1), setup: z.string() });
+
 export async function sendSetup(item: UploadItem): Promise<UploadResult> {
-  const { exerciseId, setup } = item.payload as { exerciseId: string; setup: string };
+  // El payload viene de la cola guardada en el teléfono: se valida. Uno mal formado
+  // no se arregla reintentando y, al ir en orden, bloquearía lo que hay detrás.
+  const payload = setupPayloadSchema.safeParse(item.payload);
+  if (!payload.success) {
+    logger.warn('Discarding a malformed setup upload', { kind: item.kind });
+    return 'invalid';
+  }
+  const { exerciseId, setup } = payload.data;
   try {
     const supabase = getSupabaseClient();
     const {
@@ -96,6 +106,8 @@ export async function sendSetup(item: UploadItem): Promise<UploadResult> {
     if (message.includes('permission') || message.includes('42501')) {
       return 'no_access';
     }
+    // Solo el código del error (sin el texto del set-up, que es del cliente).
+    logger.warn('Could not upload a setup, it will be retried', { reason: message });
     return 'retry';
   }
 }

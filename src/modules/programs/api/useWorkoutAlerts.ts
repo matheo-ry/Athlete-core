@@ -46,12 +46,16 @@ const exerciseRowSchema = z.object({
   exercise_library: libraryRelationSchema,
 });
 
-function daysAgo(dateStr: string, days: number): string {
-  const d = new Date(dateStr);
-  d.setDate(d.getDate() - days);
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${month}-${day}`;
+/**
+ * Resta días a una fecha YYYY-MM-DD. Con aritmética en UTC: `new Date('YYYY-MM-DD')`
+ * es la medianoche UTC y, leída en hora local, en América cae en el día anterior.
+ */
+export function daysAgo(dateStr: string, days: number): string {
+  const [year = 1970, month = 1, day = 1] = dateStr
+    .slice(0, 10)
+    .split('-')
+    .map((part) => Number(part));
+  return new Date(Date.UTC(year, month - 1, day - days)).toISOString().slice(0, 10);
 }
 
 export async function fetchWorkoutAlertData(

@@ -4,6 +4,7 @@ import type { WeightUnit } from '@/core/lib';
 import { fromKg } from '@/core/lib';
 
 import type { RawWorkoutExercise, RawWorkoutSet } from './exercise-history';
+import { localDateString } from './motivation';
 
 export type ExcelSheet = Sheet<Blob>;
 export type ExcelRow = Row;
@@ -193,7 +194,7 @@ export function sanitizeFileNameSlug(name: string): string {
 export function buildExcelFileName(
   clientName: string | undefined,
   translations: ExcelTranslations,
-  dateStr = new Date().toISOString().split('T')[0],
+  dateStr = localDateString(),
 ): string {
   const base = translations.fileName;
   const nameSlug = clientName ? `-${sanitizeFileNameSlug(clientName)}` : '';

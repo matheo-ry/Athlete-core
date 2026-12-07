@@ -118,4 +118,21 @@ describe('setups-api (PR 3.10, D-122)', () => {
     });
     expect(res).toBe('done');
   });
+
+  it('sendSetup rechaza un payload mal formado en vez de reintentarlo para siempre', async () => {
+    const item = {
+      id: 'item-2',
+      kind: 'setup',
+      tenantId,
+      tenantName: 'Iron Lab',
+      payload: { exerciseId: 7 },
+      revision: 1,
+      attempts: 0,
+      status: 'pending' as const,
+      rejection: null,
+    };
+
+    expect(await sendSetup(item)).toBe('invalid');
+    expect(getSupabaseClient).not.toHaveBeenCalled();
+  });
 });

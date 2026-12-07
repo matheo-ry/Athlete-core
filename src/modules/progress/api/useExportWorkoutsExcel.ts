@@ -51,8 +51,9 @@ export function useExportWorkoutsExcel() {
             staleTime: 5 * 60 * 1000,
           });
         } catch (healthError) {
+          // Solo el mensaje: el error de la base de datos puede traer valores de filas.
           logger.warn('No se pudieron obtener los datos de salud para el Excel', {
-            error: healthError,
+            message: healthError instanceof Error ? healthError.message : 'unknown',
           });
         }
       }
@@ -74,7 +75,9 @@ export function useExportWorkoutsExcel() {
     } catch (error) {
       const msg = t('progress.excel.error');
       setErrorMessage(msg);
-      logger.error('Error no controlado al exportar entrenos a Excel', { error });
+      logger.error('Error no controlado al exportar entrenos a Excel', {
+        message: error instanceof Error ? error.message : 'unknown',
+      });
     } finally {
       setIsExporting(false);
     }

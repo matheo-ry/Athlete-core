@@ -245,7 +245,7 @@ describe('PR 3.10 — Notas del día, set-up y "¿Seguro?" (D-120, D-122, D-126)
   it('Criterio 1: En "Remo Gironda agarre amplio" escribo el set-up "Asiento 2"; se guarda y persiste para el ejercicio', async () => {
     const { user } = await renderExerciseScreen();
 
-    const setupInput = screen.getByLabelText('Set-up');
+    const setupInput = screen.getByLabelText('Ajuste');
     expect(setupInput).toBeVisible();
 
     await user.type(setupInput, 'Asiento 2');
@@ -314,7 +314,7 @@ describe('PR 3.10 — Notas del día, set-up y "¿Seguro?" (D-120, D-122, D-126)
     // 1. Escribimos nota y set-up
     const { user, unmount } = await renderExerciseScreen();
 
-    const setupInput = screen.getByLabelText('Set-up');
+    const setupInput = screen.getByLabelText('Ajuste');
     await user.type(setupInput, 'Asiento 2 · Agarre 3');
     fireEvent.blur(setupInput);
 
@@ -342,7 +342,7 @@ describe('PR 3.10 — Notas del día, set-up y "¿Seguro?" (D-120, D-122, D-126)
     await renderExerciseScreen({ workout: reloadedWorkout });
     expect(screen.getByLabelText('Nota del día')).toHaveValue('Sensación de fuerza');
     await waitFor(() => {
-      expect(screen.getByLabelText('Set-up')).toHaveValue('Asiento 2 · Agarre 3');
+      expect(screen.getByLabelText('Ajuste')).toHaveValue('Asiento 2 · Agarre 3');
     });
   });
 

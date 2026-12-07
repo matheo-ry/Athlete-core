@@ -197,6 +197,8 @@ export function buildExcelFileName(
   dateStr = localDateString(),
 ): string {
   const base = translations.fileName;
-  const nameSlug = clientName ? `-${sanitizeFileNameSlug(clientName)}` : '';
+  // Un nombre sin letras latinas da un slug vacío: sin él no sobra el guion ("entrenos--fecha").
+  const slug = clientName ? sanitizeFileNameSlug(clientName) : '';
+  const nameSlug = slug === '' ? '' : `-${slug}`;
   return `${base}${nameSlug}-${dateStr}.xlsx`;
 }

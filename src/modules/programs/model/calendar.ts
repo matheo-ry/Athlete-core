@@ -155,20 +155,6 @@ function doesMissedDayShift(
   return false;
 }
 
-/** Cuenta cuántos días faltados causan un retraso en o antes de una fecha. */
-export function countShiftDays(
-  missedDays: readonly MissedDayRecord[] | undefined,
-  rules: readonly MissedDayRuleHistory[] | undefined,
-  beforeOrOnDate: string,
-): number {
-  if (!missedDays || missedDays.length === 0) {
-    return 0;
-  }
-  return missedDays.filter(
-    (m) => m.missedOn <= beforeOrOnDate && doesMissedDayShift(m.missedOn, rules, beforeOrOnDate),
-  ).length;
-}
-
 /**
  * En modo lista (D-125): el bloque avanza por entrenos hechos, no por fechas.
  * Un bloque de laps vueltas con T días de entreno dura laps * T entrenos.

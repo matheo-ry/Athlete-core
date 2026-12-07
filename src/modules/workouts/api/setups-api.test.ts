@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { logger } from '@/core/lib';
 import { getDeviceStore } from '@/core/native';
 import { getSupabaseClient } from '@/core/supabase';
 
@@ -117,6 +118,35 @@ describe('setups-api (PR 3.10, D-122)', () => {
       rejection: null,
     });
     expect(res).toBe('done');
+  });
+
+  it('sendSetup reintenta un fallo y registra solo el motivo, nunca el texto del set-up', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    vi.mocked(getSupabaseClient).mockReturnValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: userId } } }) },
+      from: vi.fn(() => ({
+        upsert: vi.fn().mockResolvedValue({ error: { code: '500' } }),
+      })),
+    } as unknown as ReturnType<typeof getSupabaseClient>);
+
+    const res = await sendSetup({
+      id: 'item-3',
+      kind: 'setup',
+      tenantId,
+      tenantName: 'Iron Lab',
+      payload: { exerciseId, setup: 'Asiento secreto 2' },
+      revision: 1,
+      attempts: 0,
+      status: 'pending',
+      rejection: null,
+    });
+
+    expect(res).toBe('retry');
+    expect(warn).toHaveBeenCalledWith('Could not upload a setup, it will be retried', {
+      reason: 'Could not save setup: 500',
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('Asiento secreto');
+    warn.mockRestore();
   });
 
   it('sendSetup rechaza un payload mal formado en vez de reintentarlo para siempre', async () => {

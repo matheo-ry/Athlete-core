@@ -42,7 +42,7 @@ export function LegalPage({ document }: LegalPageProps) {
             {document === 'privacy' && section.key === DELETE_ACCOUNT_SECTION && (
               <Link
                 to="/legal/delete-account"
-                className="text-primary-readable inline-flex min-h-11 items-center underline"
+                className="focus-ring text-primary-readable inline-flex min-h-11 items-center rounded-md underline"
               >
                 {t('app.legal.deleteAccountLink')}
               </Link>

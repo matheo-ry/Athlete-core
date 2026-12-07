@@ -9,7 +9,7 @@ import { readEmailState } from './auth-navigation';
 import { FailureMessage } from './FailureMessage';
 import { useSignupForm } from './useSignupForm';
 
-const legalLinkClass = 'text-primary-readable font-medium underline';
+const legalLinkClass = 'focus-ring text-primary-readable rounded-md font-medium underline';
 
 /**
  * Crear una cuenta (D-040, D-041 y D-060). Si el email ya tiene cuenta, lo dice

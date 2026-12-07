@@ -52,11 +52,17 @@ export function AccountSection() {
 
         <DownloadMyDataButton />
 
-        <nav aria-label={t('app.account.legalTitle')} className="flex flex-wrap gap-4 text-sm">
-          <Link to="/legal/terms" className="text-primary-readable underline">
+        <nav aria-label={t('app.account.legalTitle')} className="flex flex-wrap gap-x-4 text-sm">
+          <Link
+            to="/legal/terms"
+            className="focus-ring text-primary-readable inline-flex min-h-11 items-center rounded-md underline"
+          >
             {t('app.account.terms')}
           </Link>
-          <Link to="/legal/privacy" className="text-primary-readable underline">
+          <Link
+            to="/legal/privacy"
+            className="focus-ring text-primary-readable inline-flex min-h-11 items-center rounded-md underline"
+          >
             {t('app.account.privacy')}
           </Link>
         </nav>

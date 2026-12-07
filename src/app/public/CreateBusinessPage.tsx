@@ -109,7 +109,7 @@ export function CreateBusinessPage() {
                     href="/legal/coach-terms"
                     target="_blank"
                     rel="noopener"
-                    className="text-primary-readable font-medium underline"
+                    className="focus-ring text-primary-readable rounded-md font-medium underline"
                   />
                 ),
               }}

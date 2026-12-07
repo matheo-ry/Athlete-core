@@ -147,7 +147,7 @@ export function ExerciseForm({ exercise, initialValues, onSaved, onCancel }: Exe
           href={exercise.videoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary-readable min-h-11 self-start py-2 text-sm font-semibold underline"
+          className="focus-ring text-primary-readable min-h-11 self-start rounded-md py-2 text-sm font-semibold underline"
         >
           {t('exercises.form.watchVideo')}
         </a>

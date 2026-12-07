@@ -31,6 +31,8 @@ export async function fetchTrialInvite(tenantId: string): Promise<TrialInvite | 
     .eq('tenant_id', tenantId)
     .eq('is_active', true)
     .not('trial_days', 'is', null)
+    // Los pases de los clientes (PR 6.5) no son el código de prueba del coach.
+    .eq('is_friend_pass', false)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();

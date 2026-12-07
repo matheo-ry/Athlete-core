@@ -202,7 +202,7 @@ describe('módulo programs: que no se pierdan los cambios sin guardar (PR 2.8b)'
     await screen.findByRole('heading', { name: 'Casa + Gym', level: 1 });
     await user.click(screen.getAllByRole('link', { name: 'Programs' })[0] as HTMLElement);
 
-    expect(router.state.location.pathname).toBe('/coach/programs');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/coach/programs'));
   });
 
   it('si se cierra con cambios, al volver se ofrece "Recuperar" o "Descartar"', async () => {

@@ -111,7 +111,8 @@
     "weekProgress": "{{done}} de {{target}} días completados",
     "viewAchievements": "Ver logros y nivel",
     "levelTitle": "Nivel {{level}}: {{name}}",
-    "levelWorkouts": "{{count}} entrenos completados",
+    "levelWorkouts_one": "{{count}} entreno completado",
+    "levelWorkouts_other": "{{count}} entrenos completados",
     "levelProgress": "{{done}} / {{target}} entrenos para Nivel {{next}}",
     "maxLevel": "¡Nivel máximo alcanzado!",
     "levels": {

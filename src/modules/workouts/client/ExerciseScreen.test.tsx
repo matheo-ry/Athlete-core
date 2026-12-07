@@ -393,4 +393,37 @@ describe('PR 3.10 — Notas del día, set-up y "¿Seguro?" (D-120, D-122, D-126)
     expect(screen.getByRole('button', { name: 'Cambiar ejercicio' })).toHaveFocus();
     expect(screen.queryByTestId('replace-confirm')).toBeNull();
   });
+
+  it('Cambiar ejercicio y cancelar sin que el campo pierda el foco (iOS): la nota y el set-up escritos siguen ahí', async () => {
+    const base = makeWorkout();
+    const first = base.exercises[0]!;
+    const workout = makeWorkout({
+      exercises: [
+        {
+          ...first,
+          sets: [
+            {
+              ...first.sets[0]!,
+              weightKg: 60,
+              reps: 8,
+              isDone: true,
+              recordedAt: '2026-11-20T10:05:00.000Z',
+            },
+          ],
+        },
+      ],
+    });
+    const { user } = await renderExerciseScreen({ workout });
+
+    await user.type(screen.getByLabelText('Nota del día'), 'Dolor de hombro');
+    await user.type(screen.getByLabelText('Ajuste'), 'Asiento 4');
+    // fireEvent no mueve el foco: así se imita un botón que en iOS Safari no
+    // hace blur y, por tanto, no guarda lo escrito.
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar ejercicio' }));
+    await user.click(await screen.findByRole('button', { name: 'elegir Dominadas' }));
+    await user.click(screen.getByRole('button', { name: 'Mantener este ejercicio' }));
+
+    expect(await screen.findByLabelText('Nota del día')).toHaveValue('Dolor de hombro');
+    expect(screen.getByLabelText('Ajuste')).toHaveValue('Asiento 4');
+  });
 });

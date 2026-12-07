@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { previousFor, previousPerformances } from './offline-snapshot';
+import { previousFor, previousPerformances, programExerciseIds } from './offline-snapshot';
 import type { OfflineSnapshot, PerformedExercise } from './offline-snapshot';
 
 const SQUAT = 'squat';
@@ -95,5 +95,23 @@ describe('previousFor (D-120)', () => {
     );
 
     expect(previous).toEqual([]);
+  });
+});
+
+describe('programExerciseIds', () => {
+  const day = (ids: string[]) => ({ exercises: ids.map((exerciseId) => ({ exerciseId })) });
+
+  it('sin rutina vigente, ningún ejercicio', () => {
+    expect(programExerciseIds({ current: null }).size).toBe(0);
+  });
+
+  it('junta los de todos los bloques y días, sin repetir, y los días de descanso no suman', () => {
+    const current = {
+      document: {
+        blocks: [{ days: [day([SQUAT, BENCH]), day([])] }, { days: [day([SQUAT]), day([])] }],
+      },
+    } as unknown as OfflineSnapshot['current'];
+
+    expect(programExerciseIds({ current })).toEqual(new Set([SQUAT, BENCH]));
   });
 });

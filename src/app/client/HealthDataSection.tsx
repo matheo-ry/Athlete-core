@@ -82,7 +82,9 @@ function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsPro
       })
       .finally(() => {
         setIsPending(false);
-      });
+      })
+      // Si hasta el registro falla, el aviso ya salió: no debe escalar a un error sin capturar.
+      .catch(() => undefined);
   };
 
   return (

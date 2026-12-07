@@ -40,23 +40,36 @@ export function ReplaceExercise({
     onClose();
   };
 
-  // El foco va al botón que no pierde nada, y Escape es lo mismo que "Mantener".
   const isConfirming = pending !== null;
+  // El padre pasa una flecha nueva en cada render: se guarda en una ref para que
+  // ni el foco ni el Escape se reinicien con cada render.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  // El foco va al botón que no pierde nada, solo cuando aparece la confirmación.
+  useEffect(() => {
+    if (isConfirming) {
+      actions.current?.querySelector<HTMLButtonElement>('button[data-keep]')?.focus();
+    }
+  }, [isConfirming]);
+
+  // Escape es lo mismo que "Mantener este ejercicio".
   useEffect(() => {
     if (!isConfirming) {
       return;
     }
-    actions.current?.querySelector<HTMLButtonElement>('button[data-keep]')?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
     };
-  }, [isConfirming, onClose]);
+  }, [isConfirming]);
 
   if (pending !== null) {
     return (

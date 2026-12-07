@@ -19,3 +19,9 @@
 ## Deuda
 
 - `scrubText` (`core/lib/error-reporting`) no se exporta desde `core/lib`: no se usa para el `message` del error. Sentry ya limpia emails y tokens de todos los textos (`scrubEvent`), pero exportarlo permitiría limpiar antes del registro. Requiere tocar `src/core/lib/index.ts`.
+
+## Segunda ronda (revisión del PR 180)
+
+- `ReplaceExercise`: el foco y el Escape son dos efectos con `[isConfirming]`; `onClose` va en una ref, así un re-render con otra flecha no devuelve el foco a «Mantener». Test: re-render con otro `onClose` (falla sin el arreglo).
+- Al cerrar el buscador el foco vuelve al botón «Cambiar ejercicio» (`data-replace-trigger` en `ExerciseActions`; efecto en `ExerciseScreen`). Test en `ExerciseScreen.test.tsx`.
+- `SignOutButton` y `HealthDataSection`: tests donde `logger.error` lanza y el aviso sale igualmente. Para que un logger roto no acabe en un rechazo sin capturar, la cadena termina en un `.catch(() => undefined)` comentado: no hay dónde más dejar constancia (D-pulido-ejercicio-3, decidida por Claude por delegación).

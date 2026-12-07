@@ -389,6 +389,8 @@ describe('PR 3.10 — Notas del día, set-up y "¿Seguro?" (D-120, D-122, D-126)
     expect(
       await screen.findByRole('heading', { name: 'Remo Gironda agarre amplio' }),
     ).toBeVisible();
+    // El foco vuelve al botón que abrió el buscador.
+    expect(screen.getByRole('button', { name: 'Cambiar ejercicio' })).toHaveFocus();
     expect(screen.queryByTestId('replace-confirm')).toBeNull();
   });
 });

@@ -110,8 +110,8 @@ function makeWorkout(isDone: boolean): ActiveWorkout {
   };
 }
 
-function renderReplace(isDone: boolean, onClose = vi.fn()) {
-  render(
+function replaceTree(isDone: boolean, onClose: () => void) {
+  return (
     <I18nextProvider i18n={i18n}>
       <ReplaceExercise
         workout={makeWorkout(isDone)}
@@ -120,8 +120,12 @@ function renderReplace(isDone: boolean, onClose = vi.fn()) {
         measurement="weight_reps"
         onClose={onClose}
       />
-    </I18nextProvider>,
+    </I18nextProvider>
   );
+}
+
+function renderReplace(isDone: boolean, onClose = vi.fn()) {
+  render(replaceTree(isDone, onClose));
   return onClose;
 }
 
@@ -175,6 +179,24 @@ describe('ReplaceExercise: cambiar de ejercicio sin perder lo apuntado sin avisa
 
     expect(onClose).toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('un re-render con otro onClose no devuelve el foco a "Mantener"', () => {
+    const first = vi.fn();
+    const { rerender } = render(replaceTree(true, first));
+    fireEvent.click(screen.getByRole('button', { name: 'otra forma' }));
+    const keep = screen.getByRole('button', { name: 'Mantener este ejercicio' });
+    expect(keep).toHaveFocus();
+
+    screen.getByRole('button', { name: 'Cambiar y borrar' }).focus();
+    const second = vi.fn();
+    rerender(replaceTree(true, second));
+
+    expect(screen.getByRole('button', { name: 'Cambiar y borrar' })).toHaveFocus();
+    // Escape usa el onClose más reciente.
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(second).toHaveBeenCalled();
+    expect(first).not.toHaveBeenCalled();
   });
 
   it('si se arrepiente, mantiene el ejercicio y no guarda nada', () => {

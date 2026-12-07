@@ -48,7 +48,10 @@ export function SignOutButton({ className }: SignOutButtonProps) {
       .finally(() => {
         setIsPending(false);
         setIsAsking(false);
-      });
+      })
+      // Si hasta el registro falla, no hay dónde más dejar constancia ni nada que
+      // el usuario pueda hacer: el aviso ya salió y no debe escalar a un error sin capturar.
+      .catch(() => undefined);
   };
 
   return (

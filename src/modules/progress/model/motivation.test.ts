@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   addDaysToDateStr,
   calculateLevel,
   calculateMotivation,
   calculateStreakAndTracker,
+  localDateString,
   getMondayOfIsoWeek,
 } from './motivation';
 import type { RawWorkout } from './exercise-history';
@@ -126,6 +127,22 @@ describe('motivation model (PR 3.17, D-130)', () => {
   });
 
   describe('calculateStreakAndTracker', () => {
+    it('"hoy" es la fecha local del cliente, no la de UTC', () => {
+      // Domingo 29 de noviembre a las 23:30 en Los Ángeles ya es lunes 30 en UTC.
+      vi.stubEnv('TZ', 'America/Los_Angeles');
+      vi.useFakeTimers({ toFake: ['Date'] });
+      try {
+        vi.setSystemTime(new Date('2026-11-30T07:30:00Z'));
+        expect(localDateString()).toBe('2026-11-29');
+        const res = calculateStreakAndTracker([], 4);
+        // Sigue en la semana que empezó el lunes 23, no en la del 30.
+        expect(res.weekTracker.days[0]?.date).toBe('2026-11-23');
+      } finally {
+        vi.useRealTimers();
+        vi.stubEnv('TZ', 'Europe/Madrid');
+      }
+    });
+
     it('returns empty tracker when no workouts', () => {
       const res = calculateStreakAndTracker([], 4, '2026-11-24');
       expect(res.currentStreak).toBe(0);

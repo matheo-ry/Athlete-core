@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { readClipboard, writeClipboard } from './program-clipboard';
+import type { ProgramClipboard } from './program-clipboard';
 
 function memoryStorage(initial: Record<string, string> = {}): Storage {
   const data = new Map(Object.entries(initial));
@@ -49,11 +50,24 @@ describe('program-clipboard (PR 2.11, D-080)', () => {
     expect(() => writeClipboard('u', 't', { kind: 'unknown' } as never, throwing)).not.toThrow();
   });
 
-  it('cada usuario y negocio tiene su propio portapapeles', () => {
+  it('un día válido se lee de vuelta, y solo por su usuario y su negocio', () => {
     const storage = memoryStorage();
-    writeClipboard('u1', 't', { kind: 'unknown' } as never, storage);
+    const day: ProgramClipboard = {
+      kind: 'day',
+      day: {
+        id: null,
+        dayNumber: 1,
+        kind: 'rest',
+        name: null,
+        subtitle: null,
+        place: null,
+        exercises: [],
+      },
+    };
+    writeClipboard('u1', 't1', day, storage);
 
-    expect(storage.length).toBe(1);
-    expect(readClipboard('u2', 't', storage)).toBeNull();
+    expect(readClipboard('u1', 't1', storage)).toEqual(day);
+    expect(readClipboard('u2', 't1', storage)).toBeNull();
+    expect(readClipboard('u1', 't2', storage)).toBeNull();
   });
 });

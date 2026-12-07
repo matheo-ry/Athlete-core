@@ -45,7 +45,13 @@
 
 El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 
-- 2026-12-07 — Pulido tras la Fase 6 (`docs/cambios/pulido-*.md`): tests estables y reloj (#170, #173, #176, #179, #181, #186); producto (#172, #174, #175, #177, #180, #182, #184, #185, #187 a #193, #194, #195); docs (#171, #178, #183). Deuda: lo protegido de `core/` (ítem 6, `HealthConsentPromptProvider`), `CurrentProgramView` y `ClientProgramTab` con el patrón `isError` antiguo, tests de `ExerciseNav`, `ExerciseStepper` y `ExerciseSets`, otros «hoy» en UTC dudosos y el Excel (sin test de `buildRoutineSheets` con programa sin nombre en inglés; el nombre de respaldo no se sanea; `deduplicateSheetNames` no distingue mayúsculas ni cuenta las hojas fijas «Día a día» y «Peso corporal»: un programa llamado «Daily» da dos hojas iguales) y archivos largos (`active-workout.ts`, `calendar.ts`, `exercise-history.ts`). Siguen abiertos y apagados #159, #163, #164, #165, #166 y #168, esperando el OK escrito P6-3.
+- 2026-12-07 — Lote de pulido tras la Fase 6, fusionado el 7 de diciembre (hora de Madrid). Detalle en `docs/cambios/` (`pulido-*.md`, `tests-*.md`, `docs-resumen-pulido.md`):
+  - Tests y estabilidad: #173, #176, #179, #187, #194, #195.
+  - Fechas y zona horaria (el «hoy» del móvil): #181, #186.
+  - Arreglos de producto: #170, #172, #175, #180, #182, #184, #185, #188, #193.
+  - Textos, accesibilidad y aspecto: #174, #177, #189, #191, #192. Estructura de código: #190. Documentación: #171, #178, #183.
+  - Deuda anotada: archivos de la app base protegidos (`core/`), algunas pantallas de rutina sin el aviso de error nuevo, tests de los botones de ejercicio, algún «hoy» dudoso, archivos muy largos y detalles de la exportación a Excel (en `docs/cambios/pulido-tests-pendientes.md`).
+  - Siguen abiertos y apagados: #163, #164, #165 y #168 esperan el OK escrito **P6-3**; el #166 se fusiona después de ellos; el #159 (borrar negocios cancelados) tiene su **propio OK** y antes hay que decidir el aviso por email a los 60 días. P6-3 no cubre el #159.
 - 2026-12-07 — Fase 6: 6.1 (#154), 6.2 (#156, pulido #161), 6.3 (#150), 6.4 (#151) y 6.12 (#167). Abiertos: 6.5, 6.6, 6.7, 6.8, 6.9.
 - 2026-12-06 — Fase 5: 5.5 (#149, deuda #157), 5.12 (#153), 5.14 (#152, fixtures #160), 5.15 (#155, endurecimiento #162) y 5.16 (#158). Abierto: 5.17 (#159).
 

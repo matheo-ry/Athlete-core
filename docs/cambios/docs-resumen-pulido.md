@@ -5,7 +5,7 @@
 
 ## Qué cambió
 
-Solo documentación (D-153): una línea en «Últimos cambios» de `CONTEXTO.md` y otra en el registro de `docs/ESTADO.md` con lo fusionado el 2026-12-07 (PR 170 a 194, comprobados con `gh pr view`), la deuda que queda y los PR críticos que siguen abiertos. «En curso» de ESTADO sustituye a la tarea 6.13. No se añade nada más.
+Solo documentación (D-153): una entrada corta, en viñetas, en «Últimos cambios» de `CONTEXTO.md` y otra igual en el registro de `docs/ESTADO.md` con lo fusionado el 2026-12-07 (PR 170 a 195, comprobados con `gh pr view`), la deuda que queda y los PR críticos que siguen abiertos. «En curso» de ESTADO sustituye a la tarea 6.13. No se añade nada más.
 
 ## Lo que debe saber el siguiente
 

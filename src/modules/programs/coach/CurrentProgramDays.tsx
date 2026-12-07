@@ -1,4 +1,4 @@
-import { Spinner } from '@/core/ui';
+import { ErrorState, Spinner } from '@/core/ui';
 
 import { useProgram } from '../api/useProgram';
 import type { ClientProgram } from '../model/assignments';
@@ -33,6 +33,10 @@ export function CurrentProgramDays({ program, today }: CurrentProgramDaysProps) 
 
   if (document.isPending) {
     return <Spinner />;
+  }
+  // Un refetch fallido con datos ya cargados no esconde lo que se está viendo.
+  if (document.isError && document.data === undefined) {
+    return <ErrorState onRetry={() => void document.refetch()} />;
   }
   if (block === undefined) {
     return null;

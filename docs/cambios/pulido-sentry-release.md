@@ -24,3 +24,10 @@
 ## Deuda
 
 - Las compilaciones del móvil (Android/iOS) no definen `GITHUB_SHA` si se hacen en local: salen como `+dev`.
+
+## Segunda ronda (revisión del PR 188)
+
+- `vite.config.ts` usa `||` para que un `GITHUB_SHA` vacío caiga a `CF_PAGES_COMMIT_SHA` o `dev` (antes habría salido `athlete-core@0.1.0+`).
+- Tests de `sentry.ts`: con release / sin release separados; sin release se cubre `null`, `undefined` y cadena vacía (fallan si la condición pasa a `!== null`).
+- READMEs de `core/lib` y `core/config`: `release` y que `VITE_APP_RELEASE` la fija el build (no tiene efecto ponerla en `.env.local` o en Cloudflare).
+- Deuda: `GITHUB_SHA` en el CI de un PR es el commit de fusión temporal; los builds locales salen como `+dev`; no hay test del cableado vite→main (un test que lea el `define` de `vite.config.ts` lo cubriría).

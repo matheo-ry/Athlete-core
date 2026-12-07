@@ -13,7 +13,7 @@ const packageVersion = (
     version: string;
   }
 ).version;
-const commit = (process.env.GITHUB_SHA ?? process.env.CF_PAGES_COMMIT_SHA ?? 'dev').slice(0, 7);
+const commit = (process.env.GITHUB_SHA || process.env.CF_PAGES_COMMIT_SHA || 'dev').slice(0, 7);
 
 export default defineConfig({
   define: {

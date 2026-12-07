@@ -256,6 +256,17 @@ describe('export-excel (D-131, D-150)', () => {
       expect(fileName).toBe('entrenos-jose-maria-2026-10-06.xlsx');
     });
 
+    it('sin fecha, el nombre lleva el día local y no el de UTC', () => {
+      vi.stubEnv('TZ', 'America/New_York');
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-08T02:30:00Z') });
+      try {
+        expect(buildExcelFileName(undefined, enTranslations)).toBe('workouts-2026-12-07.xlsx');
+      } finally {
+        vi.useRealTimers();
+        vi.stubEnv('TZ', 'Europe/Madrid');
+      }
+    });
+
     it('construye el nombre de archivo sin cliente si no se proporciona', () => {
       const fileName = buildExcelFileName(undefined, enTranslations, '2026-10-06');
       expect(fileName).toBe('workouts-2026-10-06.xlsx');

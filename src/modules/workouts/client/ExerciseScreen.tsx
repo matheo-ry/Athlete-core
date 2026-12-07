@@ -3,8 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 
 import { useProfile } from '@/core/auth';
-import { cn } from '@/core/lib';
-import { useHealthConsent, useHealthConsentPrompt } from '@/core/tenancy';
 import { Icon, buttonClassName } from '@/core/ui';
 import { useExerciseOptions } from '@/modules/exercises';
 
@@ -13,22 +11,16 @@ import { useExerciseSetups } from '../api/useExerciseSetups';
 import { useRestControls } from '../api/useRestControls';
 import { usePreviousPerformance } from '../api/usePreviousPerformance';
 import {
-  MAX_SETS,
   addSet,
   addWarmupSet,
   changeSet,
   changeWarmupSet,
   copySides,
-  copySource,
-  previousSet,
   removeWarmupSet,
-  setCounts,
   setDayNote,
-  setNumbers,
-  sidesOf,
   unmarkSet,
 } from '../model/active-workout';
-import type { ActiveWorkout, PreviousSetValues, Side } from '../model/active-workout';
+import type { ActiveWorkout } from '../model/active-workout';
 import { canSkip, skipExercise, unskipExercise } from '../model/exercise-actions';
 import {
   ADVANCE_AFTER_COPY_MS,
@@ -37,10 +29,14 @@ import {
   completesRound,
   groupLabel,
 } from '../model/superset-rounds';
+import { DayNoteField } from './DayNoteField';
 import { ExerciseActions, SkippedNotice } from './ExerciseActions';
+import { ExerciseHeader } from './ExerciseHeader';
+import { ExerciseNav } from './ExerciseNav';
+import { ExerciseSets } from './ExerciseSets';
+import { ExerciseStepper } from './ExerciseStepper';
 import { ReplaceExercise } from './ReplaceExercise';
-import { SetEditor } from './SetEditor';
-import type { BySide } from './SetEditor';
+import { SetupField } from './SetupField';
 import { WarmupSection } from './WarmupSection';
 
 /** Lo que hay que deslizar, en píxeles, para pasar de ejercicio. */
@@ -80,8 +76,6 @@ export function ExerciseScreen({
   const [advance, setAdvance] = useState<PendingAdvance | null>(null);
   const exercise = workout.exercises[position - 1];
   const previous = usePreviousPerformance(exercise?.exerciseId ?? '', workout.dayNumber);
-  const { ensure } = useHealthConsentPrompt();
-  const { isGranted } = useHealthConsent();
   const { setups, saveSetup } = useExerciseSetups();
   const warmupSetsEnabled = useProfile().data?.warmupSetsEnabled ?? false;
 
@@ -96,21 +90,6 @@ export function ExerciseScreen({
 
   const instructions = options.byId.get(exercise?.exerciseId ?? '')?.instructions ?? null;
   const currentSetup = setups[exercise?.exerciseId ?? ''] ?? '';
-  const [setupDraft, setSetupDraft] = useState(currentSetup);
-  const [prevSetup, setPrevSetup] = useState(currentSetup);
-  if (currentSetup !== prevSetup) {
-    setPrevSetup(currentSetup);
-    setSetupDraft(currentSetup);
-  }
-
-  const [noteDraft, setNoteDraft] = useState(exercise?.dayNote ?? '');
-  const [prevExerciseId, setPrevExerciseId] = useState(exercise?.id);
-  const [prevDayNote, setPrevDayNote] = useState(exercise?.dayNote);
-  if (exercise?.id !== prevExerciseId || exercise?.dayNote !== prevDayNote) {
-    setPrevExerciseId(exercise?.id);
-    setPrevDayNote(exercise?.dayNote);
-    setNoteDraft(exercise?.dayNote ?? '');
-  }
 
   const now = () => new Date().toISOString();
 
@@ -193,100 +172,24 @@ export function ExerciseScreen({
         </Link>
         <p className="eyebrow">{t('workouts.workout.exerciseOf', { number: position, count })}</p>
       </div>
-      <nav
-        aria-label={t('workouts.workout.exercisesLabel')}
-        className="-my-2 grid grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))] gap-x-1"
+      <ExerciseNav workout={workout} position={position} />
+      <ExerciseHeader
+        exercise={exercise}
+        name={nameOf(exercise.exerciseId)}
+        replacesName={
+          exercise.replacesExerciseId === null ? null : nameOf(exercise.replacesExerciseId)
+        }
+        group={group}
+        instructions={instructions}
       >
-        {workout.exercises.map((item) => {
-          const counts = setCounts([item]);
-          const isCurrent = item.position === position;
-          const isDone = item.isSkipped || (counts.total > 0 && counts.done >= counts.total);
-          return (
-            <Link
-              key={item.id}
-              to={`?exercise=${String(item.position)}`}
-              replace
-              aria-label={t('workouts.workout.goTo', { number: item.position })}
-              aria-current={isCurrent ? 'step' : undefined}
-              className="focus-ring flex h-11 items-center rounded-md"
-            >
-              <span
-                className={cn(
-                  'h-1.5 w-full rounded-full transition-colors duration-300',
-                  isCurrent
-                    ? 'bg-primary shadow-[0_0_12px_var(--color-primary-glow)]'
-                    : isDone
-                      ? 'bg-primary/45'
-                      : 'bg-foreground/12',
-                )}
-              />
-            </Link>
-          );
-        })}
-      </nav>
-      <header className="flex flex-col gap-3">
-        {group === null ? null : (
-          <p className="eyebrow text-primary-readable" data-testid="group-label">
-            {t(`workouts.workout.group.${group.kind}`, {
-              position: group.position,
-              size: group.size,
-            })}
-          </p>
-        )}
-        <h1 className="text-3xl leading-[1.08] font-semibold">{nameOf(exercise.exerciseId)}</h1>
-        {exercise.replacesExerciseId === null ? null : (
-          <p className="text-muted text-sm">
-            {t('workouts.workout.replaces', { name: nameOf(exercise.replacesExerciseId) })}
-          </p>
-        )}
-        {exercise.coachNote === null ? null : (
-          <p
-            className="border-accent text-muted border-l-2 pl-3 text-sm leading-6"
-            data-testid="coach-note"
-          >
-            {exercise.coachNote}
-          </p>
-        )}
-        {instructions !== null && instructions !== '' ? (
-          <div
-            className="border-border/60 bg-foreground/5 rounded-2xl p-3 text-sm leading-relaxed text-muted"
-            data-testid="exercise-instructions"
-          >
-            <p className="eyebrow text-xs text-muted/80 mb-1">
-              {t('workouts.exercise.instructions')}
-            </p>
-            <p>{instructions}</p>
-          </div>
-        ) : null}
-        <div
-          className="flex flex-col gap-1.5 rounded-2xl bg-foreground/5 p-3"
-          data-testid="exercise-setup"
-        >
-          <label htmlFor={`setup-${exercise.id}`} className="eyebrow text-xs">
-            {t('workouts.exercise.setup')}
-          </label>
-          <input
-            id={`setup-${exercise.id}`}
-            type="text"
-            maxLength={500}
-            placeholder={t('workouts.exercise.setupPlaceholder')}
-            className="focus-ring border-border bg-background/80 text-foreground min-h-11 w-full rounded-xl border px-3 text-base outline-none"
-            value={setupDraft}
-            onChange={(e) => setSetupDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.currentTarget.blur();
-              }
-            }}
-            onBlur={() => {
-              if (setupDraft.trim() !== currentSetup.trim()) {
-                void saveSetup(exercise.exerciseId, setupDraft);
-              }
-            }}
-          />
-          <span className="text-muted/60 text-xs">{t('workouts.exercise.setupHelp')}</span>
-        </div>
-      </header>
+        <SetupField
+          exerciseRowId={exercise.id}
+          currentSetup={currentSetup}
+          onSave={(setup) => {
+            void saveSetup(exercise.exerciseId, setup);
+          }}
+        />
+      </ExerciseHeader>
       {exercise.isSkipped ? (
         <SkippedNotice
           onUndo={() => {
@@ -325,56 +228,32 @@ export function ExerciseScreen({
               save.mutate(removeWarmupSet(workout, position, setNumber, now()));
             }}
           />
-          <ol className="flex flex-col gap-3">
-            {setNumbers(exercise).map((number) => {
-              const sets = exercise.sets.filter((set) => !set.isWarmup && set.setNumber === number);
-              const sides = sidesOf(exercise.isUnilateral);
-              const before: BySide<PreviousSetValues> = {};
-              const source: BySide<PreviousSetValues> = {};
-              for (const side of sides) {
-                before[side] = previousSet(previous, number, side);
-                source[side] = copySource(rest.sameButton, exercise, number, before[side], side);
-              }
-              return (
-                <SetEditor
-                  key={number}
-                  exercise={exercise}
-                  sets={sets}
-                  previous={before}
-                  copySource={source}
-                  onCopy={() => {
-                    apply(
-                      copySides(workout, position, number, source, now()),
-                      number,
-                      ADVANCE_AFTER_COPY_MS,
-                    );
-                  }}
-                  onUnmark={() => {
-                    setAdvance(null);
-                    save.mutate(unmarkSet(workout, position, number, now()));
-                  }}
-                  onChange={(side: Side, patch) => {
-                    apply(
-                      changeSet(workout, position, number, patch, now(), side),
-                      number,
-                      ADVANCE_DELAY_MS,
-                    );
-                  }}
-                />
+          <ExerciseSets
+            exercise={exercise}
+            previous={previous}
+            sameButton={rest.sameButton}
+            onCopy={(number, source) => {
+              apply(
+                copySides(workout, position, number, source, now()),
+                number,
+                ADVANCE_AFTER_COPY_MS,
               );
-            })}
-          </ol>
-          {setNumbers(exercise).length >= MAX_SETS ? null : (
-            <button
-              type="button"
-              className="focus-ring border-border-strong text-muted hover:text-foreground hover:bg-foreground/5 min-h-14 w-full rounded-3xl border border-dashed text-sm font-semibold transition-colors"
-              onClick={() => {
-                save.mutate(addSet(workout, position, now(), () => crypto.randomUUID()));
-              }}
-            >
-              {t('workouts.set.add')}
-            </button>
-          )}
+            }}
+            onUnmark={(number) => {
+              setAdvance(null);
+              save.mutate(unmarkSet(workout, position, number, now()));
+            }}
+            onChange={(number, side, patch) => {
+              apply(
+                changeSet(workout, position, number, patch, now(), side),
+                number,
+                ADVANCE_DELAY_MS,
+              );
+            }}
+            onAdd={() => {
+              save.mutate(addSet(workout, position, now(), () => crypto.randomUUID()));
+            }}
+          />
           <ExerciseActions
             canSkip={canSkip(exercise)}
             onReplace={() => {
@@ -386,82 +265,14 @@ export function ExerciseScreen({
           />
         </>
       )}
-      <div
-        className="flex flex-col gap-2 rounded-2xl border border-border bg-background/50 p-3.5"
-        data-testid="day-note-section"
-      >
-        <div className="flex items-center justify-between">
-          <label htmlFor={`day-note-${exercise.id}`} className="eyebrow text-xs font-semibold">
-            {t('workouts.exercise.dayNote')}
-          </label>
-          <span className="text-muted text-xs">
-            {t('workouts.exercise.dayNoteLimit', { count: noteDraft.length })}
-          </span>
-        </div>
-        <textarea
-          id={`day-note-${exercise.id}`}
-          rows={2}
-          maxLength={500}
-          placeholder={t('workouts.exercise.dayNotePlaceholder')}
-          className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
-          value={noteDraft}
-          onFocus={(event) => {
-            // Sin permiso de salud (D-126) se pide; si no lo da, se suelta el campo.
-            const field = event.currentTarget;
-            if (!isGranted) {
-              void ensure().then((ok) => {
-                if (!ok) {
-                  field.blur();
-                }
-              });
-            }
-          }}
-          onChange={(e) => {
-            setNoteDraft(e.target.value);
-          }}
-          onBlur={() => {
-            void (async () => {
-              if (!isGranted) {
-                const ok = await ensure();
-                if (!ok) {
-                  setNoteDraft(exercise.dayNote ?? '');
-                  return;
-                }
-              }
-              if (noteDraft.trim() !== (exercise.dayNote ?? '').trim()) {
-                save.mutate(setDayNote(workout, position, noteDraft, now()));
-              }
-            })();
-          }}
-        />
-        {!isGranted && (
-          <p className="text-muted text-xs">{t('workouts.exercise.dayNoteNoConsent')}</p>
-        )}
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          className={buttonClassName('secondary', undefined, 'lg')}
-          disabled={position === 1}
-          onClick={() => {
-            go(position - 1);
-          }}
-        >
-          <Icon name="chevronLeft" className="size-5" />
-          {t('workouts.workout.previous')}
-        </button>
-        <button
-          type="button"
-          className={buttonClassName('secondary', undefined, 'lg')}
-          disabled={position === count}
-          onClick={() => {
-            go(position + 1);
-          }}
-        >
-          {t('workouts.workout.next')}
-          <Icon name="chevronRight" className="size-5" />
-        </button>
-      </div>
+      <DayNoteField
+        exerciseRowId={exercise.id}
+        savedNote={exercise.dayNote}
+        onSave={(note) => {
+          save.mutate(setDayNote(workout, position, note, now()));
+        }}
+      />
+      <ExerciseStepper position={position} count={count} onGo={go} />
     </div>
   );
 }

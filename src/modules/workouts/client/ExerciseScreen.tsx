@@ -37,6 +37,7 @@ import { ExerciseSets } from './ExerciseSets';
 import { ExerciseStepper } from './ExerciseStepper';
 import { ReplaceExercise } from './ReplaceExercise';
 import { SetupField } from './SetupField';
+import { useExerciseDrafts } from './useExerciseDrafts';
 import { WarmupSection } from './WarmupSection';
 
 /** Lo que hay que deslizar, en píxeles, para pasar de ejercicio. */
@@ -90,6 +91,10 @@ export function ExerciseScreen({
 
   const instructions = options.byId.get(exercise?.exerciseId ?? '')?.instructions ?? null;
   const currentSetup = setups[exercise?.exerciseId ?? ''] ?? '';
+  const { setupDraft, setSetupDraft, noteDraft, setNoteDraft } = useExerciseDrafts(
+    exercise,
+    currentSetup,
+  );
 
   const now = () => new Date().toISOString();
 
@@ -185,6 +190,8 @@ export function ExerciseScreen({
         <SetupField
           exerciseRowId={exercise.id}
           currentSetup={currentSetup}
+          draft={setupDraft}
+          onDraftChange={setSetupDraft}
           onSave={(setup) => {
             void saveSetup(exercise.exerciseId, setup);
           }}
@@ -268,6 +275,8 @@ export function ExerciseScreen({
       <DayNoteField
         exerciseRowId={exercise.id}
         savedNote={exercise.dayNote}
+        draft={noteDraft}
+        onDraftChange={setNoteDraft}
         onSave={(note) => {
           save.mutate(setDayNote(workout, position, note, now()));
         }}

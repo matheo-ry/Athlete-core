@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useHealthConsent, useHealthConsentPrompt } from '@/core/tenancy';
@@ -10,25 +9,22 @@ import { useHealthConsent, useHealthConsentPrompt } from '@/core/tenancy';
 export function DayNoteField({
   exerciseRowId,
   savedNote,
+  draft,
+  onDraftChange,
   onSave,
 }: {
-  /** Para enlazar la etiqueta con el campo y reiniciar el borrador al cambiar de ejercicio. */
+  /** Para enlazar la etiqueta con el campo. */
   exerciseRowId: string;
   /** La nota guardada (`null` si no hay). */
   savedNote: string | null;
+  /** Lo escrito sin guardar: lo guarda la pantalla para que no se pierda al cambiar de vista. */
+  draft: string;
+  onDraftChange: (value: string) => void;
   onSave: (note: string) => void;
 }) {
   const { t } = useTranslation();
   const { ensure } = useHealthConsentPrompt();
   const { isGranted } = useHealthConsent();
-  const [draft, setDraft] = useState(savedNote ?? '');
-  const [prevRowId, setPrevRowId] = useState(exerciseRowId);
-  const [prevNote, setPrevNote] = useState(savedNote);
-  if (exerciseRowId !== prevRowId || savedNote !== prevNote) {
-    setPrevRowId(exerciseRowId);
-    setPrevNote(savedNote);
-    setDraft(savedNote ?? '');
-  }
 
   return (
     <div
@@ -62,14 +58,14 @@ export function DayNoteField({
           }
         }}
         onChange={(e) => {
-          setDraft(e.target.value);
+          onDraftChange(e.target.value);
         }}
         onBlur={() => {
           void (async () => {
             if (!isGranted) {
               const ok = await ensure();
               if (!ok) {
-                setDraft(savedNote ?? '');
+                onDraftChange(savedNote ?? '');
                 return;
               }
             }

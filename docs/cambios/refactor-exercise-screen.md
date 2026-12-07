@@ -17,7 +17,7 @@
 | `DayNoteField.tsx` | La nota del día (con el permiso de salud, D-126). |
 | `ExerciseStepper.tsx` | «Anterior» y «Siguiente». |
 
-El estado de los borradores del set-up y de la nota pasa a vivir en su campo, con la misma regla de reinicio que antes (cambia el valor guardado o el ejercicio). Los textos, claves, `data-testid` y orden de la pantalla son los mismos. `ExerciseScreen` conserva lo que coordina: guardar, descanso, avance automático, deslizar y cambiar de ejercicio.
+Los borradores del set-up y de la nota viven en `useExerciseDrafts`, dentro de la pantalla (no en cada campo, que son controlados), con la misma regla de reinicio que antes (cambia el valor guardado o el ejercicio). Así sobreviven a "Cambiar ejercicio": el buscador sustituye a los campos mientras está abierto, y si se cancela sin que hubiera blur (iOS Safari) lo escrito sigue ahí. Los textos, claves, `data-testid` y orden de la pantalla son los mismos. `ExerciseScreen` conserva lo que coordina: guardar, descanso, avance automático, deslizar y cambiar de ejercicio.
 
 ## Decisiones
 
@@ -29,4 +29,4 @@ El estado de los borradores del set-up y de la nota pasa a vivir en su campo, co
 ## Deuda
 
 - `ExerciseScreen.tsx` sigue algo por encima de 250 líneas (la sección de calentamiento y los atajos de `apply` siguen dentro).
-- Las piezas nuevas se prueban a través de `ExerciseScreen.test.tsx` y los e2e; no tienen test propio.
+- Las piezas nuevas se prueban a través de `ExerciseScreen.test.tsx` y los e2e. Test nuevo: escribir nota y set-up sin blur, abrir "Cambiar ejercicio" y cancelar (falla con los borradores dentro de los campos).

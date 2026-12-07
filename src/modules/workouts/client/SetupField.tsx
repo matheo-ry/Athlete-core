@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -8,21 +7,20 @@ import { useTranslation } from 'react-i18next';
 export function SetupField({
   exerciseRowId,
   currentSetup,
+  draft,
+  onDraftChange,
   onSave,
 }: {
   /** Para enlazar la etiqueta con el campo. */
   exerciseRowId: string;
-  /** Lo guardado ahora; si cambia desde fuera, el borrador se pone al día. */
+  /** Lo guardado ahora. */
   currentSetup: string;
+  /** Lo escrito sin guardar: lo guarda la pantalla para que no se pierda al cambiar de vista. */
+  draft: string;
+  onDraftChange: (value: string) => void;
   onSave: (setup: string) => void;
 }) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState(currentSetup);
-  const [prevSetup, setPrevSetup] = useState(currentSetup);
-  if (currentSetup !== prevSetup) {
-    setPrevSetup(currentSetup);
-    setDraft(currentSetup);
-  }
 
   return (
     <div
@@ -40,7 +38,7 @@ export function SetupField({
         className="focus-ring border-border bg-background/80 text-foreground min-h-11 w-full rounded-xl border px-3 text-base outline-none"
         value={draft}
         onChange={(e) => {
-          setDraft(e.target.value);
+          onDraftChange(e.target.value);
         }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {

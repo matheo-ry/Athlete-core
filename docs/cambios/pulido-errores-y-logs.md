@@ -12,6 +12,10 @@
 - **Ítem 31:** `SignOutButton` (PR 175 y 180) y `HealthDataSection` ya registran el error. Queda `core/tenancy/HealthConsentPromptProvider.tsx` (línea ~77, `.catch(() => setFailure('error'))`): es zona protegida (`src/core/`), anotado como deuda.
 - **Ítem 32:** `useExerciseSetups` ya registra ambos `catch` con `logger.warn`.
 
+## Claves del historial (PR 191)
+
+`progress/i18n/plurals.test.ts` fija los valores reales de `progress.history.sideRight`, `sideLeft` y `noRoutine` en ambos idiomas y comprueba que `useClientProgress` las pide, para que una errata no deje la app enseñando la clave cruda con la suite en verde.
+
 ## Deuda
 
 - `HealthConsentPromptProvider`: registrar el error al dar el consentimiento de salud (protegido).

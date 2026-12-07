@@ -11,7 +11,7 @@ import { editCycle } from '../model/cycle-editor';
 import { newTemplate } from '../model/program-document';
 import { CurrentProgramDays } from './CurrentProgramDays';
 
-const query = vi.hoisted(() => ({ current: null }));
+const query = vi.hoisted((): { current: object | null } => ({ current: null }));
 vi.mock('../api/useProgram', () => ({ useProgram: () => query.current }));
 
 const PROGRAM_ID = '00000000-0000-4000-8000-000000000001';

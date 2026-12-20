@@ -7,6 +7,7 @@ import { useActiveClientPayment, useActiveTrial, useTenancy } from '@/core/tenan
 import { EmptyState, PageHeader } from '@/core/ui';
 
 import { useActiveModules } from '../useActiveModules';
+import { FriendPassCard } from './FriendPassCard';
 
 /** Retraso de entrada de cada bloque: la pantalla se va "montando" de arriba abajo. */
 function riseDelay(index: number): CSSProperties {
@@ -42,6 +43,7 @@ export function ClientHomePage() {
               })}
         </p>
       ) : null}
+      <FriendPassCard />
       {payment.status === 'past_due' ? (
         // Todo sigue funcionando; solo un aviso, sin importe ni enlace (D-fase6-3 y 12).
         <p

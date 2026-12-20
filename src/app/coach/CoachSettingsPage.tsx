@@ -10,6 +10,7 @@ import { AccountSection } from '../AccountSection';
 import { MySpacesSection } from '../MySpacesSection';
 import { BrandSection } from './BrandSection';
 import { ContactSection } from './ContactSection';
+import { SharingSection } from './SharingSection';
 import { TrainingSection } from './TrainingSection';
 
 /**
@@ -69,6 +70,7 @@ export function CoachSettingsPage() {
         <TrainingSection key={`training-${tenant.id}`} />
       ) : null}
       {tenant !== null && role === 'owner' ? <ContactSection key={`contact-${tenant.id}`} /> : null}
+      {tenant !== null && role === 'owner' ? <SharingSection key={`sharing-${tenant.id}`} /> : null}
       <MySpacesSection />
       <AccountSection />
     </section>

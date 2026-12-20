@@ -138,7 +138,12 @@ describe('pantallas del módulo programs: error de carga solo sin datos', () => 
       set(stale(dataFor(name)));
       renderScreen(ui);
       expect(screen.getByText(text)).toBeVisible();
-      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+      // El editor avisa con un aviso pequeño (con reintento) sin esconder la rutina.
+      if (name === 'ProgramEditorPage') {
+        expect(screen.getByText('Could not update the program.')).toBeVisible();
+      } else {
+        expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+      }
     },
   );
 

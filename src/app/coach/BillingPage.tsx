@@ -122,7 +122,7 @@ function BillingContent({
         <div className="flex flex-col gap-2">
           <p className="numeric font-medium">
             {usage.max === null
-              ? t('app.billing.seatsUnlimited', { used: usage.used })
+              ? t('app.billing.seatsUnlimited', { count: usage.used })
               : t('app.billing.seats', { used: usage.used, max: usage.max })}
           </p>
           {usage.max !== null ? (

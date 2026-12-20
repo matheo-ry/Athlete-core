@@ -1,9 +1,9 @@
 import { Directory } from '@capacitor/filesystem';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../lib';
 import * as platform from './platform';
-import { shareOrDownloadFile } from './share';
+import { copyText, shareOrDownloadFile } from './share';
 
 const writeFileMock = vi.fn<(...args: unknown[]) => Promise<{ uri: string }>>();
 vi.mock('@capacitor/filesystem', () => ({
@@ -140,5 +140,23 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
         message: 'ObjectURL failed',
       });
     });
+  });
+});
+
+describe('copyText', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('si el navegador no deja copiar, devuelve false y lo registra sin el texto', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('NotAllowedError')) },
+    });
+
+    expect(await copyText('https://example.test/join/SECRETO')).toBe(false);
+    expect(warn).toHaveBeenCalledWith('Copy to clipboard failed', { message: 'NotAllowedError' });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('SECRETO');
   });
 });

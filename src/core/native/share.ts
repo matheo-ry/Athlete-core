@@ -32,7 +32,12 @@ export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
-  } catch {
+  } catch (error) {
+    // `warn`: que el navegador no deje copiar es una limitación suya, no un fallo
+    // de la app (D-pulido-core-1). Sin el texto: puede ser un enlace con un código.
+    logger.warn('Copy to clipboard failed', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
     return false;
   }
 }

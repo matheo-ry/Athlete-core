@@ -1,7 +1,7 @@
 # Pulido — deuda de la auditoría en `src/core/`
 
 - **Fecha:** 2026-12-20
-- **PR:** #N (rama `fix/deuda-core-auditoria`)
+- **PR:** #203 (rama `fix/deuda-core-auditoria`)
 
 ## Qué cambió
 
@@ -11,7 +11,7 @@ Arreglos pequeños de `src/core/` que dejó la auditoría, cada uno con un test 
 - **Plurales:** `app.billing.seatsUnlimited` y `clients.seats.unlimited` pasan a `_one` / `_other` en `en` y `es`, con `count` (antes "1 clients · no limit").
 - **`Checkbox`:** la fila de 44 px es ahora un `<label>` entero, como decía su comentario; antes solo el texto marcaba la casilla.
 - **`device-store`:** `safely()` (el `localStorage` del navegador) registra el fallo con `logger.warn` (acción y mensaje del error, sin clave ni valor).
-- **`share.ts`:** los fallos de Filesystem/Share en la app y de la descarga en la web se registran con `logger.error` (sin el nombre del archivo). Cancelar no se registra.
+- **`share.ts`:** los fallos de Filesystem/Share en la app y de la descarga en la web se registran con `logger.error` (sin el nombre del archivo). Cancelar no se registra. `copyText` registra con `logger.warn` cuando el navegador no deja copiar (sin el texto copiado).
 - **`HealthConsentPromptProvider`:** el `catch` de `grant()` registra el error antes de mostrar el fallo.
 - **Tests nuevos:** `logger.test.ts`, `error-reporting.test.ts`, `cn.test.ts`, `Checkbox.test.tsx`, `HealthConsentPromptProvider.test.tsx`, `SeatsSummary.test.tsx`, y casos nuevos en `device-store`, `share` y `BillingPage`.
 
@@ -33,4 +33,4 @@ Arreglos pequeños de `src/core/` que dejó la auditoría, cada uno con un test 
 
 ## Deuda
 
-- `copyText` en `share.ts` sigue devolviendo `false` sin registrar: es el caso normal de "el navegador no deja copiar" y no tocaba.
+Ninguna.

@@ -1,7 +1,7 @@
 # Refactor — trocear `active-workout.ts`
 
 - **Fecha:** 2026-12-20
-- **PR:** #N (rama `refactor/trocear-active-workout`)
+- **PR:** #202 (rama `refactor/trocear-active-workout`)
 
 ## Qué cambió
 

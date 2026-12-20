@@ -1,7 +1,7 @@
 # ESTADO DEL PROYECTO
 
-**Última actualización:** 2026-12-07
-**Fase actual:** 6 — Crecimiento (`docs/PROMPTS.md` §10, `docs/cambios/fase-6-diseno.md`, D-fase6-1 a 18). La **Fase 5 está cerrada en lo que podían hacer los agentes**; solo queda abierto el 5.17 (PR 159), esperando el OK escrito del propietario. En la Fase 6 está fusionado todo lo que no toca pagos ni permisos (6.1 a 6.4 y 6.12); los PR críticos 6.5, 6.6, 6.8 y 6.9, con el 6.7 apilado, **están abiertos y apagados esperando el OK P6-3**. Bloqueados: Modo Alumni (6.10, 6.11, 6.15, por P6-2) y 6.14 y 6.16 (cuenta del proveedor). Las Fases 0 a 3 están terminadas; de la Fase 4 solo quedan los bloqueados (4.12 y 4.13) y las tareas del propietario.
+**Última actualización:** 2026-12-20
+**Fase actual:** 6 — Crecimiento (`docs/PROMPTS.md` §10, `docs/cambios/fase-6-diseno.md`, D-fase6-1 a 18). La **Fase 5 está cerrada** (el 5.17, #159, se fusionó el 2026-12-20). En la Fase 6 está fusionado todo lo que podían hacer los agentes: 6.1 a 6.9 y 6.12; los PR críticos 6.5, 6.6, 6.8 y 6.9 y el 6.7 se fusionaron el 2026-12-20 con el OK escrito del propietario, **todo apagado**. Bloqueados: Modo Alumni (6.10, 6.11, 6.15, por P6-2) y 6.14 y 6.16 (cuenta del proveedor). Las Fases 0 a 3 están terminadas; de la Fase 4 solo quedan los bloqueados (4.12 y 4.13) y las tareas del propietario.
 
 Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade su archivo en `docs/cambios/`, y un solo PR de Claude lo resume aquí y en `CONTEXTO.md` al cerrar cada lote. Una tarea está hecha si su archivo está en `main`. Lo anterior al 2026-11-18 está completo aquí.
 
@@ -13,8 +13,8 @@ Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade 
 
 Ninguna tarea de agentes está lista para lanzar: todo espera al propietario. La lista completa, con los pasos, está en **«Qué tiene que decidir o hacer el propietario»** (más abajo). En orden de urgencia:
 
-1. **Dar el OK escrito** a los PR críticos abiertos (D-148): 5.17 (PR 159) y, con P6-3, 6.5 (163), 6.6 (164), 6.8 (165) y 6.9 (168); el 6.7 (166) se fusiona después de ellos.
-2. **Staging** (P4-4 y P5-5): ponerlo al día con **una sola guía**, `docs/cambios/staging-al-dia.md` (15 migraciones, 35 archivos de tests).
+1. **Staging:** poner al día la base de datos de staging con la contraseña (punto siguiente). Ya no queda ningún PR crítico abierto.
+2. **Staging** (P4-4 y P5-5): ponerlo al día con **una sola guía**, `docs/cambios/staging-al-dia.md` (19 migraciones, 39 archivos de tests).
 3. **Revisar al final de la Fase 6** lo decidido por delegación.
 4. **Cuentas y claves:** Stripe en modo de prueba (P5-3) y Connect (P6-1), abogado (P5-4, P6-2), tiendas, dominio, Sentry y Cloudflare.
 
@@ -226,7 +226,7 @@ Diseñada en `docs/PROMPTS.md` §9 y `docs/cambios/fase-5-diseno.md` (#127, D-fa
 - [x] 5.14 — Planes y precios (`free` 3, `starter` 15, `pro` 40, `studio` 100, `max` 500; 19, 39, 79 y 199 € al mes), migración en `supabase/migrations/` (#152, D-5.14-1; fixtures #160, D-5.14b-1). Decididos por delegación (P5-D1 a P5-D4), provisionales y editables.
 - [x] 5.15 — Cobro con el proveedor: `billing-checkout` y `billing-webhook` (#155, D-5.15-1 a 8). El plan solo cambia con el aviso del proveedor. Endurecimiento tras la revisión (#162, D-5.15b-1 a 3). Sin cuentas ni claves: flag `billing_checkout` apagado.
 - [x] 5.16 — Portal de facturación y facturas: `billing-portal` y `billing-invoices` (#158, D-5.16-1 a 3)
-- [ ] 5.17 — Borrar un negocio cancelado hace más de 90 días, **a mano** (crítico, borra datos, D-148). **PR 159 abierto, sin fusionar hasta el OK escrito del propietario.** No se programa con `pg_cron`: falta el aviso al dueño a los 60 días y quitar los logos de Storage.
+- [x] 5.17 — Borrar un negocio cancelado hace más de 90 días, **a mano** (#159, D-5.17-1 a 4, fusionado el 2026-12-20). No se programa con `pg_cron` ni avisa por email (D-5.17-4): el propietario avisa al coach antes. Falta quitar los logos de Storage.
 - [ ] Tareas del propietario P5-1 a P5-8 (P5-D1 a P5-D10 las decidió Claude por delegación y las revisa el propietario)
 - [ ] Cobros del coach a sus clientes: a la Fase 6 si el propietario acepta P5-D8
 - [ ] Plan de gimnasio (D-ideas-15) y su saldo a favor para el gimnasio (D-ideas-18): después de la Fase 5, según su propio diseño
@@ -240,13 +240,13 @@ Diseñada en `docs/PROMPTS.md` §10 y `docs/cambios/fase-6-diseno.md` (#148, D-f
 - [x] 6.2 — Tarjetas de récords: dibujar y compartir, en la pestaña de logros (#156, D-6.2-1 a 6) y pulido (#161, D-6.2p-1)
 - [x] 6.3 — Textos para el abogado y normas de las tiendas (#150, D-6.3-1 y 2). Revisarlos es P6-2.
 - [x] 6.4 — Guía de cobros del coach a sus clientes (#151, D-6.4-1). Seguirla es P6-1.
-- [ ] 6.5 — BD: pase para un amigo (7 días) y @usuario del coach (**PR 163, abierto**, flag `friend_pass`)
-- [ ] 6.6 — BD: libro de saldo y coaches embajadores (**PR 164, abierto**, apilado sobre 6.5, flag `coach_referrals`)
-- [ ] 6.7 — Pantallas del pase, el @usuario y embajadores (**PR 166, abierto**, apilado sobre 6.5 y 6.6; no es crítico, pero se fusiona después de ellos)
-- [ ] 6.8 — BD: cuotas de los clientes y estado de pago (**PR 165, abierto**, apilado sobre 6.6, flag `client_payments`)
-- [ ] 6.9 — Pantallas de cuotas de los clientes (**PR 168, abierto**, apilado sobre 6.8)
+- [x] 6.5 — BD: pase para un amigo (7 días) y @usuario del coach (#163, fusionado, flag `friend_pass`)
+- [ ] 6.6 — BD: libro de saldo y coaches embajadores (#164, fusionado, flag `coach_referrals`)
+- [x] 6.7 — Pantallas del pase, el @usuario y embajadores (#166, fusionado después del 6.5 y el 6.6)
+- [x] 6.8 — BD: cuotas de los clientes y estado de pago (#165, fusionado, flag `client_payments`)
+- [x] 6.9 — Pantallas de cuotas de los clientes (#168, fusionado)
 - [x] 6.12 — Staging: migraciones de la Fase 6 y del 5.17, **solo el documento** (#167, `docs/cambios/staging-fase-6.md`)
-- [ ] 6.13 — Este resumen
+- [x] 6.13 — Resumen de la Fase 6
 - [ ] 6.10 y 6.11 — Modo Alumni (base de datos y pantallas): **bloqueados** por P6-2 (abogado y normas de Apple y Google, D-fase6-13). 6.15, compra del Modo Alumni: bloqueado por P6-2 y 6.10
 - [ ] 6.14 — Funciones del proveedor para los cobros del coach: **bloqueado** (P6-1, P6-2, 5.15 y 6.8). 6.16 — Aplicar el saldo a las facturas: **bloqueado** (5.15 y la cuenta del proveedor)
 - [ ] Directorio público de coaches: solo cuando haya decenas de coaches (D-053). Plan de gimnasio (D-ideas-15 y 18): con su propio diseño
@@ -260,15 +260,15 @@ Todo lo que los agentes no pueden ni deben hacer. Está en tres grupos: OK escri
 
 ### 1. OK escrito para fusionar (D-148)
 
-Cada PR queda abierto y apagado. El OK va escrito en el prompt del chat de fusión; una delegación general no vale.
+**Ya no queda ninguno abierto:** el propietario dio el OK escrito el 2026-12-20 y se fusionaron los de abajo, todos apagados. Sirve de registro; un PR crítico nuevo volvería a pedirlo en el prompt del chat de fusión.
 
 | PR | Qué toca | OK |
 |---|---|---|
-| **5.17 · PR 159** | Borra un negocio cancelado hace más de 90 días, a mano y sin deshacer | OK propio. Antes, decidir el aviso por email a los 60 días y cómo quitar los logos de Storage (`docs/cambios/5.17-negocio-cancelado.md`) |
-| **6.5 · PR 163**, **6.6 · PR 164**, **6.8 · PR 165**, **6.9 · PR 168** | Acceso a un negocio, libro de saldo, pagos de clientes y sus pantallas | **P6-3**: «Tienes mi OK para fusionar el PR 6.x: toca pagos o permisos, queda apagado.» Darlo tras leer cada PR |
-| **6.7 · PR 166** | Pantallas del pase y embajadores | No es crítico: se fusiona después del 6.5 y el 6.6 |
+| **5.17 · PR 159** | Borra un negocio cancelado hace más de 90 días, a mano y sin deshacer | Fusionado. Sin aviso por email (D-5.17-4): avisa tú al coach antes de ejecutarlo; los logos de Storage se quitan aparte (`docs/cambios/5.17-negocio-cancelado.md`) |
+| **6.5 · PR 163**, **6.6 · PR 164**, **6.8 · PR 165**, **6.9 · PR 168** | Acceso a un negocio, libro de saldo, pagos de clientes y sus pantallas | Fusionados con el OK P6-3 |
+| **6.7 · PR 166** | Pantallas del pase y embajadores | Fusionado después del 6.5 y el 6.6 |
 
-Antes de fusionar cada uno se actualiza desde `main` y se reescriben las funciones redefinidas (D-fase6-4, ver `staging-fase-6.md`). El 6.6 pide además aceptar la excepción de ARQUITECTURA §8 (tablas en `private`, sin `tenant_id`).
+Cada uno se actualizó desde `main` y se reescribieron las funciones redefinidas antes de fusionar (D-fase6-4). El 6.6 queda con la excepción de ARQUITECTURA §8 (tablas en `private`, sin `tenant_id`).
 
 ### 2. Decisiones de Claude por delegación, para revisar al final de la Fase 6
 
@@ -287,7 +287,7 @@ Su palabra: «al final de la fase 6 revisaré ya la fase 5 también e iremos cor
 
 | Tarea | Qué es | Desbloquea |
 |---|---|---|
-| **P4-4 y P5-5 · Staging** | Seguir `docs/cambios/staging-al-dia.md` con la contraseña de la base de datos de staging. Sin `--include-seed`. Lo de la Fase 6 solo tras el OK P6-3 | Todo lo nuevo en staging |
+| **P4-4 y P5-5 · Staging** | Seguir `docs/cambios/staging-al-dia.md` con la contraseña de la base de datos de staging. Sin `--include-seed`. Incluye la Fase 6 y el 5.17, ya fusionados | Todo lo nuevo en staging |
 | **P5-3 · Stripe en modo de prueba** | Seguir `docs/referencia/guia-pagos.md`: cuenta, productos, precios, portal y webhook; claves de prueba en los secretos de Supabase de staging | Probar 5.15 y 5.16 |
 | **P5-4 y P6-2 · Abogado y tiendas** | `docs/referencia/legal-v3/` y los textos del 6.3; normas de pago de Apple y Google para Alumni | Cobrar, Alumni (6.10, 6.11, 6.15) y encender cualquier flag |
 | **P6-1 · Connect** | Cuenta con cobros a terceros en modo de prueba, con la guía del 6.4 | 6.14 |
@@ -309,7 +309,7 @@ Su palabra: «al final de la fase 6 revisaré ya la fase 5 también e iremos cor
 - El proyecto de staging está conectado al repositorio de GitHub (comprobación "Supabase Preview", siempre omitida). No se sabe si fue a propósito; no hace nada. Se quita en el panel de Supabase, Settings → Integrations.
 - En local, repetir muchas veces seguidas los tests de extremo a extremo agota los topes de intentos y de emails por hora, y fallan con "Demasiados intentos". Se arregla con `npm run db:reset` (D-065).
 - Los textos legales son borradores (versión 2 en el 4.8): ningún usuario real puede registrarse hasta que los revise el abogado (D-060, P4-7).
-- Staging está en la migración 22 de 37 (P4-4 y P5-5). Todo lo que falta, con las cifras de hoy, está en `docs/cambios/staging-al-dia.md`; lo de la Fase 6 se añade cuando se fusione (`staging-fase-6.md`).
+- Staging está en la migración 22 de 41 (P4-4 y P5-5). Todo lo que falta, con las cifras de hoy, está en `docs/cambios/staging-al-dia.md` y `staging-fase-6.md`.
 - **Pruebas gratuitas y borrado:** el 5.5 está hecho pero **nace apagado** en cada base de datos. Hasta encenderlo, una prueba caducada no se borra y `purge_at` es null. **No usar códigos de prueba con pilotos reales hasta encenderlo** (P6-4); en producción necesita un OK nuevo del propietario.
 - **P-05 (pagos):** por delegación se eligió Stripe (P5-D5) y se contrata solo en la web (P5-D6); el propietario lo revisa al final de la Fase 6. Sigue sin haber cuenta ni claves (P5-3): el 5.15 está construido pero sin probar con el proveedor.
 - Los agentes no pueden fusionar, instalar dependencias ni enlazar la CLI de Supabase con un proyecto en la nube: lo bloquea el clasificador de permisos. Por eso el carril A de la Fase 4 va apilado.
@@ -395,14 +395,16 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
 
+- 2026-12-20 — Fase 6 y 5.17 fusionados, todo apagado. PR críticos: 5.17 (#159), 6.5 (#163), 6.6 (#164), 6.8 (#165) y 6.9 (#168), y el 6.7 (#166), con el OK escrito del propietario del 2026-12-20. Ningún flag encendido, sin cuentas ni pagos reales, producción sin tocar. Ahora hay 41 migraciones y 39 archivos de tests de base de datos.
+  - Fusionado también desde el lote de pulido: #197 a #210 (estructura de archivos largos: #197, #198, #202, #204, #208, #209, #210; error de carga solo sin datos: #199, #205, #206; tests: #200; Excel: #201; deuda de la base app: #203, #207).
+  - El 5.17 no avisa por email a los 60 días (no hay proveedor de email): el borrado es a mano y el propietario avisa al coach antes (D-5.17-4).
 - 2026-12-07 — Lote de pulido tras la Fase 6, fusionado el 7 de diciembre (hora de Madrid). Detalle en `docs/cambios/` (`pulido-*.md`, `tests-*.md`, `docs-resumen-pulido.md`):
   - Tests y estabilidad: #173, #176, #179, #187, #194, #195.
   - Fechas y zona horaria (el «hoy» del móvil): #181, #186.
   - Arreglos de producto: #170, #172, #175, #180, #182, #184, #185, #188, #193.
   - Textos, accesibilidad y aspecto: #174, #177, #189, #191, #192. Estructura de código: #190. Documentación: #171, #178, #183.
   - Deuda anotada: archivos de la app base protegidos (`core/`), algunas pantallas de rutina sin el aviso de error nuevo, tests de los botones de ejercicio, algún «hoy» dudoso, archivos muy largos y detalles de la exportación a Excel (en `docs/cambios/pulido-tests-pendientes.md`).
-  - Siguen abiertos y apagados: #163, #164, #165 y #168 esperan el OK escrito **P6-3**; el #166 se fusiona después de ellos; el #159 (borrar negocios cancelados) tiene su **propio OK** y antes hay que decidir el aviso por email a los 60 días. P6-3 no cubre el #159.
-- 2026-12-07 — Resumen de la Fase 6 (6.13, `docs/cambios/6.13-resumen-fase-6.md`): fusionados 6.1 (#154), 6.2 (#156, pulido #161), 6.3 (#150), 6.4 (#151) y 6.12 (#167); abiertos y apagados 6.5 (PR 163), 6.6 (164), 6.8 (165), 6.9 (168) y 6.7 (166); bloqueados Alumni (6.10, 6.11, 6.15), 6.14 y 6.16. Cierre de lo que podían hacer los agentes en la Fase 5: 5.5 (#149, #157), 5.12 (#153), 5.14 (#152, #160), 5.15 (#155, #162) y 5.16 (#158); 5.17 abierto (PR 159).
+- 2026-12-07 — Resumen de la Fase 6 (6.13, `docs/cambios/6.13-resumen-fase-6.md`): fusionados 6.1 (#154), 6.2 (#156, pulido #161), 6.3 (#150), 6.4 (#151) y 6.12 (#167); abiertos entonces (fusionados el 2026-12-20) 6.5 (#163), 6.6 (#164), 6.8 (#165), 6.9 (#168) y 6.7 (#166); bloqueados Alumni (6.10, 6.11, 6.15), 6.14 y 6.16. Cierre de lo que podían hacer los agentes en la Fase 5: 5.5 (#149, #157), 5.12 (#153), 5.14 (#152, #160), 5.15 (#155, #162) y 5.16 (#158); 5.17 (#159, fusionado el 2026-12-20).
 - 2026-11-30 — Resumen de la Fase 5 (5.13, `docs/cambios/5.13-resumen-fase-5.md`): fusionados 5.1 (#137), 5.2 (#139), 5.3 (#138), 5.4 (#142), 5.6 (#140), 5.7 (#144), 5.8 (#145), 5.9 (#146), 5.10 (#141) y 5.11 (#143), con las migraciones 28 a 31; 5.5 sin hacer (P5-D9 y P5-D10) y 5.12 (P5-D9); 5.14 a 5.17, bloqueados. Remate de iOS del 4.7 (#134) y arreglo del test de fechas (#135).
 - 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.1 a 4.10 y los arreglos de la revisión (#130, #131 y #132, este con la migración 27); 4.12 y 4.13, bloqueados; staging sin aplicar (P4-4). Diseño de la Fase 5 (#127) y CI más barato: los cambios solo de documentación se saltan la base de datos y los e2e (#123, `docs/cambios/ci-ahorrar-minutos.md`).
 - 2026-11-29 — Diseño de la Fase 4 (#112). PR 3.10b (#110) y 3.19 (#111) fusionados: la Fase 3 queda cerrada.

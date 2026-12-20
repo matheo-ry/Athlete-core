@@ -83,7 +83,7 @@ Si sale **vacío**, no lo arregles a mano: avisa a un agente. Significa que `pg_
 
 ## Después, cuando se fusionen los PR abiertos de la Fase 6
 
-Con el OK P6-3 y el 5.17, la lista crece en cuatro migraciones (5.17 `…150000`, 6.5 `…7100000`, 6.6 `…7110000`, 6.8 `…7120000`) y los tests en cuatro archivos (34, 37, 38 y 39: **39 archivos** en total). Los pasos son los mismos; si staging ya tenía la 37, el paso 3 y el 4 llevan `--include-all` porque el 5.17 es anterior en fecha. Detalle y flags: `docs/cambios/staging-fase-6.md`.
+Con el OK P6-3 y el 5.17, la lista crece en cuatro migraciones (5.17 `20261207130000`, 6.5 `…7100000`, 6.6 `…7110000`, 6.8 `…7120000`) y los tests en cuatro archivos (34, 37, 38 y 39: **39 archivos** en total). Los pasos son los mismos; si staging ya tenía la 37, el paso 3 y el 4 llevan `--include-all` porque el 5.17 es anterior en fecha. Detalle y flags: `docs/cambios/staging-fase-6.md`.
 
 ## Qué cambia en staging al terminar
 

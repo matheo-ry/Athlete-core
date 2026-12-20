@@ -5,3 +5,4 @@ Carcasa del perfil **coach** (`/coach/...`): layout con menú lateral en escrito
 - **Qué va aquí:** solo el marco. El menú se construye con los manifests de los módulos.
 - **Qué no va aquí:** las pantallas de cada función. Van en `src/modules/<función>/coach/`.
 - No importa nada de `src/app/client/` (lo comprueba ESLint). Lo común a las dos carcasas vive en la raíz de `src/app/`.
+- **Cuotas de clientes** (PR 6.9): `ClientFeesPage` (`/coach/client-fees`, enlazada desde Ajustes): cuotas mensuales, qué cuota tiene cada cliente y su estado de pago, y el bloqueo de quien no paga. Solo el dueño, solo en la web y con el flag `client_payments`; en la app del móvil ni el enlace ni la pantalla. "Conectar la cuenta" sale desactivado hasta el 6.14.

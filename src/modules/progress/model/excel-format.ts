@@ -144,32 +144,45 @@ export function formatWorkoutExerciseSets(
     .join(' / ');
 }
 
+const ILLEGAL_SHEET_CHARS = /[\\/?*[\]:]/g;
+
 /**
  * Limpia y recorta el nombre de una hoja para respetar los límites de Excel (máx 31 caracteres).
+ * El nombre de respaldo (texto traducido) se limpia igual: si trajera un carácter
+ * ilegal, Excel rechazaría el archivo entero.
  */
 export function sanitizeSheetName(name: string, fallback: string): string {
-  const clean = name.replace(/[\\/?*[\]:]/g, '-').trim();
-  return clean.slice(0, 31) || fallback.slice(0, 31);
+  const clean = name.replace(ILLEGAL_SHEET_CHARS, '-').trim().slice(0, 31).trim();
+  if (clean !== '') {
+    return clean;
+  }
+  return fallback.replace(ILLEGAL_SHEET_CHARS, '-').trim().slice(0, 31).trim() || 'Sheet';
 }
 
 /**
  * Desambigua nombres de hoja para asegurar que sean únicos y no superen 31 caracteres.
+ * Excel no distingue mayúsculas en los nombres de hoja, y `reserved` son los nombres
+ * de las hojas fijas ("Día a día", "Peso corporal") que ninguna rutina puede ocupar.
  */
-export function deduplicateSheetNames(names: string[], fallback: string): string[] {
-  const seen = new Set<string>();
+export function deduplicateSheetNames(
+  names: string[],
+  fallback: string,
+  reserved: readonly string[] = [],
+): string[] {
+  const seen = new Set(reserved.map((name) => sanitizeSheetName(name, fallback).toLowerCase()));
   const result: string[] = [];
 
   for (const name of names) {
     const clean = sanitizeSheetName(name, fallback);
     let finalName = clean;
     let counter = 2;
-    while (seen.has(finalName)) {
+    while (seen.has(finalName.toLowerCase())) {
       const suffix = ` (${counter})`;
       const maxBaseLen = 31 - suffix.length;
       finalName = `${clean.slice(0, maxBaseLen).trim()}${suffix}`;
       counter++;
     }
-    seen.add(finalName);
+    seen.add(finalName.toLowerCase());
     result.push(finalName);
   }
 

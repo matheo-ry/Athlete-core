@@ -40,7 +40,7 @@ select is(
 -- clientes (PR 6.8, D-fase6-11), apagado.
 select is(
   array(select key from public.features order by key),
-  array['billing_checkout', 'client_payments', 'clients', 'coach_referrals', 'exercises', 'friend_pass', 'programs', 'progress', 'workouts'],
+  array['billing_checkout', 'client_payments', 'clients', 'coach_referrals', 'exercises', 'friend_pass', 'insights', 'programs', 'progress', 'workouts'],
   'el catálogo de flags tiene uno por módulo del producto, billing_checkout, friend_pass, coach_referrals y client_payments (ARQUITECTURA §15)'
 );
 

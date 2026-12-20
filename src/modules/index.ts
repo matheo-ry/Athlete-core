@@ -2,6 +2,7 @@ import type { ModuleManifest } from '@/core/modules';
 
 import { clientsModule } from './clients';
 import { exercisesModule } from './exercises';
+import { insightsModule } from './insights';
 import { programsModule } from './programs';
 import { progressModule } from './progress';
 import { workoutsModule } from './workouts';
@@ -11,6 +12,8 @@ import { workoutsModule } from './workouts';
 // `productModules` (ARQUITECTURA §15).
 
 const productModules: readonly ModuleManifest[] = [
+  // El primero: así su pestaña será la primera de la ficha del cliente (D-fase7-10).
+  insightsModule,
   clientsModule,
   exercisesModule,
   programsModule,

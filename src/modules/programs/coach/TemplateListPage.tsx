@@ -92,7 +92,7 @@ export function TemplateListPage() {
           >
             {t(`programs.list.tabs.${option}`)}
             {/* El espacio separa el número del nombre para los lectores de pantalla. */}{' '}
-            {templates.isSuccess && option !== 'assigned' ? (
+            {templates.data !== undefined && option !== 'assigned' ? (
               <span className="font-semibold tabular-nums">{counts[option]}</span>
             ) : null}
           </button>
@@ -113,8 +113,11 @@ export function TemplateListPage() {
 
           <Card>
             {templates.isPending ? <SkeletonList rows={2} /> : null}
-            {templates.isError ? <ErrorState onRetry={() => void templates.refetch()} /> : null}
-            {templates.isSuccess && counts[templateTab] === 0 ? (
+            {/* Un refetch fallido con datos ya cargados no esconde lo que se está viendo. */}
+            {templates.isError && templates.data === undefined ? (
+              <ErrorState onRetry={() => void templates.refetch()} />
+            ) : null}
+            {templates.data !== undefined && counts[templateTab] === 0 ? (
               <EmptyState
                 title={t(`programs.list.${tab === 'active' ? 'empty' : 'emptyArchived'}.title`)}
                 description={t(
@@ -122,7 +125,7 @@ export function TemplateListPage() {
                 )}
               />
             ) : null}
-            {templates.isSuccess && counts[templateTab] > 0 && visible.length === 0 ? (
+            {templates.data !== undefined && counts[templateTab] > 0 && visible.length === 0 ? (
               <EmptyState
                 title={t('programs.list.noResults.title')}
                 description={t('programs.list.noResults.description')}

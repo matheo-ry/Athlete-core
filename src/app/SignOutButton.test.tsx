@@ -92,7 +92,7 @@ describe('cerrar sesión con entrenos sin subir (D-118)', () => {
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
 
     expect(await screen.findByRole('alert')).toBeVisible();
-    expect(error).toHaveBeenCalledWith('Could not sign out', { reason: 'boom' });
+    expect(error).toHaveBeenCalledWith('Could not sign out', { errorName: 'Error' });
     error.mockRestore();
   });
 });

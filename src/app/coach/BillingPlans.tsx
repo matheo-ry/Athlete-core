@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatMoney, useStartCheckout } from '@/core/billing';
 import type { BillingInterval, CheckoutFailure, Money, PlanPrice } from '@/core/billing';
 import { useFeature } from '@/core/flags';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { Button, Card, Pill } from '@/core/ui';
 
 import { planOffers } from './billing-plans';
@@ -65,7 +65,7 @@ export function BillingPlans({
       })
       .catch((error: unknown) => {
         logger.error('Billing: could not start checkout', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setMessage({ text: t('core.errors.unexpected'), isError: true });
       });

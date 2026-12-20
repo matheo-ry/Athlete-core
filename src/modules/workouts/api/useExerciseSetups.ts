@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/core/auth';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { getUploadQueue } from '@/core/native';
 import { useTenancy } from '@/core/tenancy';
 
@@ -45,7 +45,7 @@ export function useExerciseSetups() {
         } catch (error: unknown) {
           // Sin red o con el servidor caído se usa lo guardado en el dispositivo.
           logger.warn('Could not load exercise setups, using the device copy', {
-            reason: error instanceof Error ? error.message : 'unknown',
+            errorName: errorName(error),
           });
           return cached;
         }
@@ -87,7 +87,7 @@ export function useExerciseSetups() {
         } catch (error: unknown) {
           // La cola de subida se encargará; se deja constancia del fallo.
           logger.warn('Could not upload the exercise setup now, the queue will retry', {
-            reason: error instanceof Error ? error.message : 'unknown',
+            errorName: errorName(error),
           });
         }
       }

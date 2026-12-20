@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { useLanguage } from '@/core/i18n';
-import { formatDate, logger } from '@/core/lib';
+import { formatDate, logger, errorName } from '@/core/lib';
 import { Button, Icon, Input } from '@/core/ui';
 
 import { useTemplateAction } from '../api/useTemplates';
@@ -60,7 +60,7 @@ export function TemplateRow({ template, onDone }: TemplateRowProps) {
       })
       .catch((error: unknown) => {
         logger.error('Template action failed', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });

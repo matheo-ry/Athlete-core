@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { Button, Card } from '@/core/ui';
 
 import type { ClientProgramAction } from '../api/client-program-api';
@@ -86,7 +86,7 @@ export function ClientProgramActions({
       })
       .catch((error: unknown) => {
         logger.error('Client program action failed', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });

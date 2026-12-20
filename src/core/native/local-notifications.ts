@@ -1,6 +1,6 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { isNativeApp } from './platform';
 
 // Avisos que programa el propio móvil, sin servidor y sin cobertura (D-135).
@@ -17,7 +17,7 @@ export interface LocalNotificationInput {
 function logNativeError(action: string, error: unknown): void {
   logger.error('Native call failed', {
     action,
-    message: error instanceof Error ? error.message : 'Unknown error',
+    errorName: errorName(error),
   });
 }
 

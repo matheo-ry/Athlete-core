@@ -6,7 +6,7 @@ import { createAppQueryClient } from '@/app/query-client';
 import { AppRouter } from '@/app/router';
 import { env } from '@/core/config';
 import { initI18n, loadModuleTranslations } from '@/core/i18n';
-import { initErrorReporting, logger } from '@/core/lib';
+import { initErrorReporting, logger, errorName } from '@/core/lib';
 import { startNativeShell } from '@/core/native';
 import { registeredModules } from '@/modules';
 
@@ -47,6 +47,6 @@ async function bootstrap(): Promise<void> {
 
 bootstrap().catch((error: unknown) => {
   logger.error('App failed to start', {
-    message: error instanceof Error ? error.message : 'Unknown error',
+    errorName: errorName(error),
   });
 });

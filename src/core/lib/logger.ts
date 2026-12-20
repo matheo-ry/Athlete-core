@@ -41,6 +41,18 @@ export function errorName(error: unknown): string {
   return 'Unknown';
 }
 
+/**
+ * El nombre de una regla de la base de datos (`program_conflict`) para el contexto
+ * de un registro. Solo se devuelve si el mensaje ES un nombre de regla (minúsculas
+ * y guiones bajos); cualquier otro texto de Postgres (`invalid input syntax for
+ * type uuid: "…"`) puede llevar el dato que falló, y se descarta.
+ */
+export function ruleName(message: string | null | undefined): string | undefined {
+  return typeof message === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(message)
+    ? message
+    : undefined;
+}
+
 export const logger = {
   debug: (message: string, context?: LogContext) => write('debug', message, context),
   info: (message: string, context?: LogContext) => write('info', message, context),

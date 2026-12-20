@@ -143,7 +143,7 @@ describe('setups-api (PR 3.10, D-122)', () => {
 
     expect(res).toBe('retry');
     expect(warn).toHaveBeenCalledWith('Could not upload a setup, it will be retried', {
-      reason: 'Could not save setup: 500',
+      errorName: 'Error',
     });
     expect(JSON.stringify(warn.mock.calls)).not.toContain('Asiento secreto');
     warn.mockRestore();

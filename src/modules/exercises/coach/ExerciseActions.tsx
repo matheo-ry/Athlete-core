@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLanguage } from '@/core/i18n';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { Button } from '@/core/ui';
 
 import { useSaveExercise } from '../api/useSaveExercise';
@@ -56,7 +56,7 @@ export function ExerciseActions({ exercise, onDone, onDuplicated }: ExerciseActi
       })
       .catch((error: unknown) => {
         logger.error('Exercise action failed', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });

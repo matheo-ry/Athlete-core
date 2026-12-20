@@ -1,7 +1,7 @@
 import { App } from '@capacitor/app';
 import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { isNativeApp } from './platform';
 
 // Lo que necesita la app instalada para comportarse como el resto de apps del
@@ -62,7 +62,7 @@ function logNativeError(action: string): (error: unknown) => void {
   return (error) => {
     logger.error('Native call failed', {
       action,
-      message: error instanceof Error ? error.message : 'Unknown error',
+      errorName: errorName(error),
     });
   };
 }

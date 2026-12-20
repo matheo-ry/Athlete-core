@@ -189,7 +189,7 @@ describe('Perfil → Datos de salud (D-126)', () => {
     await user.click(screen.getByRole('button', { name: 'Withdraw and delete' }));
 
     expect(await screen.findByText('Something went wrong. Please try again.')).toBeVisible();
-    expect(error).toHaveBeenCalledWith('Could not withdraw health consent', { reason: 'boom' });
+    expect(error).toHaveBeenCalledWith('Could not withdraw health consent', { errorName: 'Error' });
     error.mockRestore();
   });
 });

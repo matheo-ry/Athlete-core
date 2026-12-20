@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { UploadItem, UploadResult } from '@/core/native';
-import { logger } from '@/core/lib';
+import { errorName, logger } from '@/core/lib';
 import { getDeviceStore, userKey } from '@/core/native';
 import { getSupabaseClient } from '@/core/supabase';
 
@@ -107,7 +107,7 @@ export async function sendSetup(item: UploadItem): Promise<UploadResult> {
       return 'no_access';
     }
     // Solo el código del error (sin el texto del set-up, que es del cliente).
-    logger.warn('Could not upload a setup, it will be retried', { reason: message });
+    logger.warn('Could not upload a setup, it will be retried', { errorName: errorName(error) });
     return 'retry';
   }
 }

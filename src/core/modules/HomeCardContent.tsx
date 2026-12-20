@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { SkeletonCard } from '../ui';
 
 import type { HomeCard } from './module-manifest';
@@ -27,7 +27,7 @@ export function HomeCardContent({ card }: { card: HomeCard }) {
       .catch((error: unknown) => {
         logger.error('Could not load a home card', {
           card: card.key,
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         if (isCurrent) {
           setFailed(card);

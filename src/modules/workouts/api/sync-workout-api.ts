@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { logger } from '@/core/lib';
+import { logger, ruleName } from '@/core/lib';
 import type { UploadItem, UploadResult } from '@/core/native';
 import { getSupabaseClient } from '@/core/supabase';
 
@@ -47,7 +47,7 @@ export async function sendWorkout(item: UploadItem): Promise<UploadResult> {
   const result = uploadResultFor(error);
   if (result === 'no_access' || result === 'invalid') {
     // Sin el entreno ni el negocio: solo el nombre de la regla y su código.
-    logger.error('Workout upload rejected', { code: error?.code, rule: error?.message });
+    logger.error('Workout upload rejected', { code: error?.code, rule: ruleName(error?.message) });
   }
   return result;
 }

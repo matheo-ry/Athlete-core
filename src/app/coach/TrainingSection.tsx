@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { INTENSITY_SCALES, useSaveTenantSettings, useTenantSettings } from '@/core/tenancy';
 import type { IntensityScale } from '@/core/tenancy';
 import { Card, Checkbox, segmentClassName, SEGMENTED_GROUP_CLASS } from '@/core/ui';
@@ -28,7 +28,7 @@ export function TrainingSection() {
       })
       .catch((error: unknown) => {
         logger.error('Could not save tenant settings', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });
@@ -45,7 +45,7 @@ export function TrainingSection() {
       })
       .catch((error: unknown) => {
         logger.error('Could not save tenant settings', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });

@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { useAuth } from '@/core/auth';
 import { useBrandPreview } from '@/core/branding';
-import { logger } from '@/core/lib';
+import { errorName, logger } from '@/core/lib';
 import {
   clearPendingInvite,
   rememberPendingInvite,
@@ -54,7 +54,7 @@ export function JoinCodeView({ code, onOtherCode }: JoinCodeViewProps) {
     requestPreview(code, {
       onError: (error) =>
         logger.error('Could not preview invite code', {
-          message: error.message,
+          errorName: errorName(error),
         }),
     });
   }, [code, requestPreview]);
@@ -79,7 +79,7 @@ export function JoinCodeView({ code, onOtherCode }: JoinCodeViewProps) {
         // Un fallo inesperado (no una respuesta de D-054): sin esto, el botón
         // volvía a "Unirme" sin decir nada.
         logger.error('Could not join with code', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setJoinFailure('unknown');
       });

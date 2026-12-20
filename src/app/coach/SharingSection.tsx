@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useFeature } from '@/core/flags';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import {
   HANDLE_MAX,
   parseHandleInput,
@@ -82,7 +82,7 @@ function HandleForm({ initial }: { initial: string }) {
       })
       .catch((failure: unknown) => {
         logger.error('Could not save instagram handle', {
-          message: failure instanceof Error ? failure.message : 'unknown',
+          errorName: errorName(failure),
         });
         setError(t('core.errors.unexpected'));
       });

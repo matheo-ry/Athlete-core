@@ -4,7 +4,7 @@ import type { FocusEvent, KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useProfile } from '@/core/auth';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { useHealthConsent, useHealthConsentPrompt, useTenantSettings } from '@/core/tenancy';
 import { Button, FIELD_LABEL_CLASS, fieldClassName } from '@/core/ui';
 import { useExerciseOptions } from '@/modules/exercises';
@@ -116,7 +116,7 @@ function CorrectionDialogContent({
       .then(onClose)
       .catch((error: unknown) => {
         logger.error('Could not save the workout correction', {
-          message: error instanceof Error ? error.message : String(error),
+          errorName: errorName(error),
         });
         setSaveFailed(true);
         setIsSaving(false);

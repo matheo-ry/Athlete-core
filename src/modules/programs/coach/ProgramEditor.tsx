@@ -2,7 +2,7 @@ import { useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
-import { cn, logger } from '@/core/lib';
+import { cn, logger, errorName } from '@/core/lib';
 import { Button, Card } from '@/core/ui';
 
 import { useSaveProgram } from '../api/useProgram';
@@ -88,7 +88,7 @@ export function ProgramEditor({ saved, justSaved, onSaved, onReload }: ProgramEd
       })
       .catch((error: unknown) => {
         logger.error('Could not save program', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });

@@ -12,6 +12,7 @@
 //   `setErrorReporter`.
 
 import type * as SentryModule from '@sentry/react';
+import { errorName } from './logger';
 
 import { scrubEvent, setErrorReporter } from './error-reporting';
 import { logger } from './logger';
@@ -62,7 +63,7 @@ export async function initErrorReporting(
     sentry = await load();
   } catch (error: unknown) {
     logger.warn('Error reporting could not be loaded', {
-      message: error instanceof Error ? error.message : 'Unknown error',
+      errorName: errorName(error),
     });
     return false;
   }

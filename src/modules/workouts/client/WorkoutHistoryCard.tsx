@@ -6,6 +6,7 @@ import { Card, buttonClassName } from '@/core/ui';
 
 import type { ClientWorkoutRecord } from '../model/workout-correction';
 import { formatDurationBetween } from '../model/workout-format';
+import type { SetFormat } from '../model/workout-format';
 import { WorkoutHistoryDetail } from './WorkoutHistoryDetail';
 
 /** Tarjeta de un entreno en "Mis entrenos": resumen, marcas y detalle desplegable. */
@@ -15,6 +16,8 @@ export function WorkoutHistoryCard({
   isPendingUpload,
   allowCorrection,
   isExpanded,
+  exercisesById,
+  setFormat,
   onToggle,
   onCorrect,
 }: {
@@ -24,6 +27,8 @@ export function WorkoutHistoryCard({
   isPendingUpload: boolean;
   allowCorrection: boolean;
   isExpanded: boolean;
+  exercisesById: ReadonlyMap<string, { name: string }>;
+  setFormat: SetFormat;
   onToggle: () => void;
   onCorrect: () => void;
 }) {
@@ -113,7 +118,13 @@ export function WorkoutHistoryCard({
         </div>
       </div>
 
-      {isExpanded ? <WorkoutHistoryDetail workout={workout} /> : null}
+      {isExpanded ? (
+        <WorkoutHistoryDetail
+          workout={workout}
+          exercisesById={exercisesById}
+          setFormat={setFormat}
+        />
+      ) : null}
     </Card>
   );
 }

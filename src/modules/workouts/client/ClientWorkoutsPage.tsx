@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { canLogWorkouts } from '@/core/native';
 import { Card, EmptyState, ErrorState, PageHeader, Spinner } from '@/core/ui';
+import { useExerciseOptions } from '@/modules/exercises';
 
 import { useClientHistory, useCorrectWorkout } from '../api/useClientHistory';
 import {
@@ -10,6 +11,7 @@ import {
   isPreviousRoutine,
   type ClientWorkoutRecord,
 } from '../model/workout-correction';
+import { useSetFormat } from '../shared/useSetFormat';
 import { WorkoutCorrectionDialog } from './WorkoutCorrectionDialog';
 import { WorkoutHistoryCard } from './WorkoutHistoryCard';
 
@@ -28,6 +30,9 @@ export function ClientWorkoutsPage() {
 
   const history = useClientHistory();
   const correctMutation = useCorrectWorkout();
+  // Se piden aquí y no en el detalle: la consulta arranca al abrir la página, no al desplegar.
+  const exerciseOptions = useExerciseOptions();
+  const setFormat = useSetFormat();
 
   const [expandedWorkouts, setExpandedWorkouts] = useState<Set<string>>(() => new Set());
   const [correctingWorkout, setCorrectingWorkout] = useState<ClientWorkoutRecord | null>(null);
@@ -72,6 +77,8 @@ export function ClientWorkoutsPage() {
               isPendingUpload={history.pendingUploadIds.has(workout.id)}
               allowCorrection={canCorrectWorkout(workout, isMobile)}
               isExpanded={expandedWorkouts.has(workout.id)}
+              exercisesById={exerciseOptions.byId}
+              setFormat={setFormat}
               onToggle={() => toggleExpand(workout.id)}
               onCorrect={() => setCorrectingWorkout(workout)}
             />

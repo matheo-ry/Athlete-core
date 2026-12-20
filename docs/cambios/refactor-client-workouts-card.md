@@ -13,6 +13,8 @@
 | `WorkoutHistoryCard.tsx` | La tarjeta de un entreno: día, marcas (rutina anterior, editado, pendiente de subir), fecha, series, duración y botones. |
 | `WorkoutHistoryDetail.tsx` | El detalle desplegado: nota del entreno, ejercicios, series y notas. |
 
+`useExerciseOptions` y `useSetFormat` se quedan en `ClientWorkoutsPage` (siempre montada) y llegan al detalle como props `exercisesById` y `setFormat`: si vivieran en el detalle, la consulta de ejercicios solo arrancaría al desplegar y el detalle pintaría "Ejercicio desconocido" hasta que llegara. Test nuevo: la consulta se pide al abrir la página con todo plegado (falla con los hooks en el detalle).
+
 Textos, claves i18n, `data-testid` y orden son los mismos; los tests de `ClientWorkoutsPage.test.tsx` pasan sin tocarlos.
 
 ## Decisiones

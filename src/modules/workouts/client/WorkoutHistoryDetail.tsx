@@ -1,16 +1,24 @@
 import { useTranslation } from 'react-i18next';
 
-import { useExerciseOptions } from '@/modules/exercises';
-
 import type { ClientWorkoutRecord } from '../model/workout-correction';
 import { formatExerciseSetsExcel } from '../model/workout-format';
-import { useSetFormat } from '../shared/useSetFormat';
+import type { SetFormat } from '../model/workout-format';
 
-/** Detalle desplegado de un entreno del historial: nota, ejercicios y sus series. */
-export function WorkoutHistoryDetail({ workout }: { workout: ClientWorkoutRecord }) {
+/**
+ * Detalle desplegado de un entreno del historial: nota, ejercicios y sus series.
+ * Los nombres de ejercicio y el formato de las series llegan de la página, que los
+ * pide al abrirse: así no empiezan a cargar solo al desplegar.
+ */
+export function WorkoutHistoryDetail({
+  workout,
+  exercisesById,
+  setFormat,
+}: {
+  workout: ClientWorkoutRecord;
+  exercisesById: ReadonlyMap<string, { name: string }>;
+  setFormat: SetFormat;
+}) {
   const { t } = useTranslation();
-  const exerciseOptions = useExerciseOptions();
-  const setFormat = useSetFormat();
 
   return (
     <div className="flex flex-col gap-3 pt-3 border-t border-border">
@@ -23,10 +31,10 @@ export function WorkoutHistoryDetail({ workout }: { workout: ClientWorkoutRecord
         </p>
       ) : null}
       {workout.workout_exercises.map((we) => {
-        const opt = exerciseOptions.byId.get(we.exercise_id);
+        const opt = exercisesById.get(we.exercise_id);
         const exName = opt?.name ?? t('workouts.coachTab.unknownExercise');
         const replacedOpt = we.replaces_exercise_id
-          ? exerciseOptions.byId.get(we.replaces_exercise_id)
+          ? exercisesById.get(we.replaces_exercise_id)
           : null;
         const setsNotation = formatExerciseSetsExcel(we.workout_sets, setFormat);
 

@@ -1,0 +1,59 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { setErrorReporter } from './error-reporting';
+import { logger } from './logger';
+
+afterEach(() => {
+  setErrorReporter(null);
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
+
+describe('logger', () => {
+  it('escribe en la consola del mismo nivel, con o sin contexto', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    logger.warn('aviso');
+    logger.warn('aviso', { id: 'x' });
+
+    expect(warn).toHaveBeenNthCalledWith(1, 'aviso');
+    expect(warn).toHaveBeenNthCalledWith(2, 'aviso', { id: 'x' });
+  });
+
+  it('solo los errores van al servicio de avisos', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const reporter = vi.fn();
+    setErrorReporter(reporter);
+
+    logger.warn('aviso');
+    logger.error('fallo', { id: 'x' });
+
+    expect(reporter).toHaveBeenCalledTimes(1);
+    expect(reporter).toHaveBeenCalledWith('fallo', { id: 'x' });
+  });
+
+  it('fuera de desarrollo no escribe debug ni info', () => {
+    vi.stubEnv('DEV', false);
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    logger.debug('d');
+    logger.info('i');
+    logger.warn('w');
+
+    expect(debug).not.toHaveBeenCalled();
+    expect(info).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith('w');
+  });
+
+  it('en desarrollo sí escribe debug e info', () => {
+    vi.stubEnv('DEV', true);
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
+    logger.info('i');
+
+    expect(info).toHaveBeenCalledWith('i');
+  });
+});

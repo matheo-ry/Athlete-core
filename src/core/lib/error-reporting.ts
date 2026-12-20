@@ -30,23 +30,32 @@ export function scrubText(text: string): string {
   return text.replace(EMAIL_PATTERN, '[email]').replace(TOKEN_PATTERN, '$1[redacted]');
 }
 
-function scrubValue(value: unknown, seen: WeakSet<object>): unknown {
+// `copies` guarda la copia limpia de cada objeto ya visto. Un objeto que aparece
+// dos veces (compartido o en un ciclo) recibe la misma copia limpia: devolver el
+// original dejaría pasar sus emails y tokens sin limpiar.
+function scrubValue(value: unknown, copies: WeakMap<object, unknown>): unknown {
   if (typeof value === 'string') {
     return scrubText(value);
   }
   if (typeof value !== 'object' || value === null) {
     return value;
   }
-  if (seen.has(value)) {
-    return value;
+  const known = copies.get(value);
+  if (known !== undefined) {
+    return known;
   }
-  seen.add(value);
   if (Array.isArray(value)) {
-    return value.map((item) => scrubValue(item, seen));
+    const items: unknown[] = [];
+    copies.set(value, items);
+    for (const item of value as unknown[]) {
+      items.push(scrubValue(item, copies));
+    }
+    return items;
   }
   const result: Record<string, unknown> = {};
+  copies.set(value, result);
   for (const [key, item] of Object.entries(value)) {
-    result[key] = scrubValue(item, seen);
+    result[key] = scrubValue(item, copies);
   }
   return result;
 }
@@ -57,7 +66,7 @@ function scrubValue(value: unknown, seen: WeakSet<object>): unknown {
  * ni quién es ni de qué negocio (D-fase4-12).
  */
 export function scrubEvent<T extends object>(event: T): T {
-  const cleaned = scrubValue(event, new WeakSet()) as T & { user?: unknown };
+  const cleaned = scrubValue(event, new WeakMap()) as T & { user?: unknown };
   delete cleaned.user;
   return cleaned;
 }

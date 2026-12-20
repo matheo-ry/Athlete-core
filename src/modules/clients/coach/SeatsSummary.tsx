@@ -19,7 +19,7 @@ export function SeatsSummary({ members }: SeatsSummaryProps) {
     return null;
   }
   if (limit.maxClients === null) {
-    return <p className="text-muted text-sm">{t('clients.seats.unlimited', { used })}</p>;
+    return <p className="text-muted text-sm">{t('clients.seats.unlimited', { count: used })}</p>;
   }
   const isFull = used >= limit.maxClients;
   const share = limit.maxClients === 0 ? 1 : Math.min(1, used / limit.maxClients);

@@ -114,6 +114,14 @@ describe('"Plan y facturación" (PR 5.9)', () => {
     expect(screen.getByText('Coming soon')).toBeVisible();
   });
 
+  it('sin límite de plazas, el número de clientes concuerda en singular y plural', async () => {
+    api.fetchBillingOverview.mockResolvedValue({ ...OVERVIEW, seats: { used: 1, max: null } });
+    await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing');
+
+    const summary = await screen.findByTestId('billing-summary');
+    expect(within(summary).getByText('1 client · no limit')).toBeVisible();
+  });
+
   it('con el flag apagado no hay botones para elegir plan', async () => {
     await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing');
 

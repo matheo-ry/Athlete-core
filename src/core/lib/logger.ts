@@ -25,6 +25,22 @@ function write(level: LogLevel, message: string, context?: LogContext): void {
   console[level](message, context);
 }
 
+/**
+ * El tipo de un error (`QuotaExceededError`, `TypeError`…) para el contexto de un
+ * registro, nunca su texto: el `message` de un error del navegador o de Capacitor
+ * puede llevar una ruta con el nombre del cliente o una clave con el id del
+ * usuario, y los registros acaban en Sentry (como error o como miga de pan).
+ */
+export function errorName(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'name' in error) {
+    const { name } = error;
+    if (typeof name === 'string' && name !== '') {
+      return name;
+    }
+  }
+  return 'Unknown';
+}
+
 export const logger = {
   debug: (message: string, context?: LogContext) => write('debug', message, context),
   info: (message: string, context?: LogContext) => write('info', message, context),

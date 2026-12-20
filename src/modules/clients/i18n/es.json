@@ -25,7 +25,8 @@
   },
   "seats": {
     "used": "{{used}} de {{max}} plazas",
-    "unlimited": "{{used}} clientes · sin límite",
+    "unlimited_one": "1 cliente · sin límite",
+    "unlimited_other": "{{count}} clientes · sin límite",
     "full": "Has llegado al límite de tu plan. Quien use tu código no podrá entrar.",
     "overLimit_one": "Tienes 1 cliente más de los que permite tu plan. No se da de baja a nadie, pero no puedes añadir ni reactivar clientes hasta que quede una plaza libre.",
     "overLimit_other": "Tienes {{count}} clientes más de los que permite tu plan. No se da de baja a nadie, pero no puedes añadir ni reactivar clientes hasta que quede una plaza libre."

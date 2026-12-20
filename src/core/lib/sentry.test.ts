@@ -33,6 +33,27 @@ describe('initErrorReporting', () => {
     expect(sdk.init).not.toHaveBeenCalled();
   });
 
+  it('con versión, la pasa a Sentry como release', async () => {
+    const { sdk, load } = fakeSentry();
+    await initErrorReporting(
+      { dsn: TEST_DSN, environment: 'staging', release: 'athlete-core@0.1.0+abc1234' },
+      load,
+    );
+    expect(sdk.init).toHaveBeenCalledWith(
+      expect.objectContaining({ release: 'athlete-core@0.1.0+abc1234' }),
+    );
+  });
+
+  it.each([
+    ['null', null],
+    ['undefined', undefined],
+    ['una cadena vacía', ''],
+  ])('sin versión (%s), no manda release', async (_label, release) => {
+    const { sdk, load } = fakeSentry();
+    await initErrorReporting({ dsn: TEST_DSN, environment: 'staging', release }, load);
+    expect(sdk.init.mock.calls[0]?.[0]).not.toHaveProperty('release');
+  });
+
   it('con DSN arranca Sentry solo para errores y sin datos personales', async () => {
     const { sdk, load } = fakeSentry();
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/core/ui';
@@ -29,7 +29,8 @@ export function ReplaceExercise({
 }) {
   const { t } = useTranslation();
   const save = useSaveActiveWorkout();
-  const [pending, setPending] = useState<ReplacementExercise | null>(null);
+  const [pending, setPending] = useState<{ to: ReplacementExercise; name: string } | null>(null);
+  const actions = useRef<HTMLDivElement>(null);
   const exercise = workout.exercises[position - 1];
 
   const apply = (to: ReplacementExercise) => {
@@ -39,6 +40,37 @@ export function ReplaceExercise({
     onClose();
   };
 
+  const isConfirming = pending !== null;
+  // El padre pasa una flecha nueva en cada render: se guarda en una ref para que
+  // ni el foco ni el Escape se reinicien con cada render.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  // El foco va al botón que no pierde nada, solo cuando aparece la confirmación.
+  useEffect(() => {
+    if (isConfirming) {
+      actions.current?.querySelector<HTMLButtonElement>('button[data-keep]')?.focus();
+    }
+  }, [isConfirming]);
+
+  // Escape es lo mismo que "Mantener este ejercicio".
+  useEffect(() => {
+    if (!isConfirming) {
+      return;
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseRef.current();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isConfirming]);
+
   if (pending !== null) {
     return (
       <div
@@ -46,17 +78,19 @@ export function ReplaceExercise({
         className="border-danger/40 bg-danger-soft animate-rise flex flex-col gap-3 rounded-3xl border p-4"
         data-testid="replace-confirm"
       >
-        <p className="text-sm leading-6">{t('workouts.workout.replaceConfirm')}</p>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-sm leading-6">
+          {t('workouts.workout.replaceConfirm', { from: currentName, to: pending.name })}
+        </p>
+        <div ref={actions} className="flex flex-wrap gap-2">
           <Button
             variant="danger"
             onClick={() => {
-              apply(pending);
+              apply(pending.to);
             }}
           >
             {t('workouts.workout.replaceYes')}
           </Button>
-          <Button variant="ghost" onClick={onClose}>
+          <Button data-keep="" variant="ghost" onClick={onClose}>
             {t('workouts.workout.replaceCancel')}
           </Button>
         </div>
@@ -76,7 +110,7 @@ export function ReplaceExercise({
           isUnilateral: picked.isUnilateral,
         };
         if (exercise !== undefined && replaceLosesEntries(exercise, to)) {
-          setPending(to);
+          setPending({ to, name: picked.name });
         } else {
           apply(to);
         }

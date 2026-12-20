@@ -23,7 +23,8 @@ export function CurrentProgramView({ program, today }: CurrentProgramViewProps) 
   if (document.isPending) {
     return <SkeletonCard />;
   }
-  if (document.isError) {
+  // Un refetch fallido con datos ya cargados no esconde lo que se está viendo.
+  if (document.isError && document.data === undefined) {
     return <ErrorState onRetry={() => void document.refetch()} />;
   }
   if (Number.isInteger(dayNumber) && dayNumber > 0) {

@@ -122,7 +122,8 @@ export async function fetchCoachActivityWorkouts(
       clientId: row.client_id,
       performedOn: row.performed_on,
       dayNumber: row.day_number,
-      dayName: dayName || (cycleDays === 7 ? null : `Día ${row.day_number}`),
+      dayName: dayName || null,
+      cycleDays,
       exercises,
     };
   });

@@ -196,6 +196,24 @@ describe('upload queue', () => {
   });
 });
 
+describe('removeTenant', () => {
+  it('quita lo de ese negocio (pendiente o rechazado) y deja lo de los demás', async () => {
+    const { queue } = setup();
+    const listener = vi.fn();
+    await queue.enqueue(USER, { ...workout('a', 1), tenantId: 'tenant-a' });
+    await queue.enqueue(USER, { ...workout('b', 2), tenantId: 'tenant-b' });
+    await queue.enqueue(USER, { ...workout('c', 3), tenantId: 'tenant-a' });
+    await queue.process(USER, { workout: () => Promise.resolve('no_access') });
+    queue.subscribe(listener);
+
+    await queue.removeTenant(USER, 'tenant-a');
+
+    const left = await queue.list(USER);
+    expect(left.map((item) => item.id)).toEqual(['b']);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('retryDelayMs', () => {
   it('espera cada vez el doble, hasta 5 minutos', () => {
     expect(retryDelayMs(1)).toBe(5_000);

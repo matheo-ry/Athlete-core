@@ -175,24 +175,27 @@ describe('"Plan y facturación" (PR 5.9)', () => {
       checkoutApi.startCheckout.mockResolvedValue({ status: 'updated' });
       const setSpy = vi.spyOn(window, 'setTimeout');
       const clearSpy = vi.spyOn(window, 'clearTimeout');
-      const { user, unmount } = await renderAs(
-        'coach@example.test',
-        space('owner', 'active'),
-        '/coach/billing',
-        true,
-      );
+      try {
+        const { user, unmount } = await renderAs(
+          'coach@example.test',
+          space('owner', 'active'),
+          '/coach/billing',
+          true,
+        );
 
-      await user.click(await screen.findByRole('button', { name: 'Choose Starter yearly' }));
-      await screen.findByText('Done. Your plan will update in a few seconds.');
-      const call = setSpy.mock.calls.findIndex(([, delay]) => delay === 4000);
-      expect(call).toBeGreaterThanOrEqual(0);
-      const timerId: unknown = setSpy.mock.results[call]?.value;
+        await user.click(await screen.findByRole('button', { name: 'Choose Starter yearly' }));
+        await screen.findByText('Done. Your plan will update in a few seconds.');
+        const call = setSpy.mock.calls.findIndex(([, delay]) => delay === 4000);
+        expect(call).toBeGreaterThanOrEqual(0);
+        const timerId: unknown = setSpy.mock.results[call]?.value;
 
-      unmount();
+        unmount();
 
-      expect(clearSpy).toHaveBeenCalledWith(timerId);
-      setSpy.mockRestore();
-      clearSpy.mockRestore();
+        expect(clearSpy).toHaveBeenCalledWith(timerId);
+      } finally {
+        setSpy.mockRestore();
+        clearSpy.mockRestore();
+      }
     });
 
     it('si la función lo rechaza, lo explica', async () => {

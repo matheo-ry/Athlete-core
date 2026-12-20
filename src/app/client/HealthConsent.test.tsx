@@ -167,6 +167,19 @@ describe('Perfil → Datos de salud (D-126)', () => {
     expect(screen.getByTestId('health-consent-status')).toHaveTextContent('Permission given on');
   });
 
+  it('si el registro también falla, el aviso de retirar sale igualmente', async () => {
+    vi.spyOn(logger, 'error').mockImplementation(() => {
+      throw new Error('logger roto');
+    });
+    const { user, tenancy } = await renderAs('client@example.test', '/client/profile', GRANTED);
+    tenancy.withdrawHealthConsent = () => Promise.reject(new Error('boom'));
+
+    await user.click(await screen.findByRole('button', { name: 'Withdraw permission' }));
+    await user.click(screen.getByRole('button', { name: 'Withdraw and delete' }));
+
+    expect(await screen.findByText('Something went wrong. Please try again.')).toBeVisible();
+  });
+
   it('si retirar lanza un error inesperado, avisa y lo registra', async () => {
     const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
     const { user, tenancy } = await renderAs('client@example.test', '/client/profile', GRANTED);

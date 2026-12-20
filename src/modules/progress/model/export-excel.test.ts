@@ -224,9 +224,40 @@ describe('export-excel (D-131, D-150)', () => {
   describe('sanitizeSheetName y deduplicateSheetNames', () => {
     it('elimina caracteres ilegales en Excel y limita a 31 caracteres', () => {
       const raw = 'Pecho / Espalda y Brazo / Pierna extra larga que supera 31';
-      const clean = sanitizeSheetName(raw);
+      const clean = sanitizeSheetName(raw, esTranslations.routine);
       expect(clean).not.toContain('/');
       expect(clean.length).toBeLessThanOrEqual(31);
+    });
+
+    it('un nombre vacío o en blanco usa el texto traducido, no uno fijo', () => {
+      expect(sanitizeSheetName('', esTranslations.routine)).toBe('Rutina');
+      expect(sanitizeSheetName('   ', enTranslations.routine)).toBe('Routine');
+      expect(deduplicateSheetNames(['', ''], enTranslations.routine)).toEqual([
+        'Routine',
+        'Routine (2)',
+      ]);
+    });
+
+    it('el nombre de respaldo también se limpia de caracteres ilegales y se recorta', () => {
+      expect(sanitizeSheetName('', 'Rutina/Plan: [x]')).toBe('Rutina-Plan- -x-');
+      expect(sanitizeSheetName('', 'R'.repeat(40))).toHaveLength(31);
+      expect(sanitizeSheetName(' ', '  ')).toBe('Sheet');
+    });
+
+    it('ninguna rutina ocupa el nombre de una hoja fija, sin distinguir mayúsculas', () => {
+      expect(
+        deduplicateSheetNames(['Day by day', 'BODY WEIGHT', 'Strength'], enTranslations.routine, [
+          enTranslations.daily,
+          enTranslations.bodyWeight,
+        ]),
+      ).toEqual(['Day by day (2)', 'BODY WEIGHT (2)', 'Strength']);
+    });
+
+    it('dos rutinas que solo se distinguen por mayúsculas se desambiguan', () => {
+      expect(deduplicateSheetNames(['Fuerza', 'FUERZA'], esTranslations.routine)).toEqual([
+        'Fuerza',
+        'FUERZA (2)',
+      ]);
     });
 
     it('desambigua nombres repetidos agregando sufijo numérico sin exceder 31 caracteres', () => {
@@ -235,7 +266,7 @@ describe('export-excel (D-131, D-150)', () => {
         'Rutina de Fuerza Máxima 2026 con Nombres Largos',
         'Rutina de Fuerza Máxima 2026 con Nombres Largos',
       ];
-      const deduped = deduplicateSheetNames(names);
+      const deduped = deduplicateSheetNames(names, esTranslations.routine);
       expect(deduped[0]).toHaveLength(31);
       expect(deduped[1]).toMatch(/\(2\)$/);
       expect(deduped[1]?.length).toBeLessThanOrEqual(31);
@@ -254,6 +285,17 @@ describe('export-excel (D-131, D-150)', () => {
     it('construye el nombre de archivo con slug del cliente y fecha', () => {
       const fileName = buildExcelFileName('José María', esTranslations, '2026-10-06');
       expect(fileName).toBe('entrenos-jose-maria-2026-10-06.xlsx');
+    });
+
+    it('sin fecha, el nombre lleva el día local y no el de UTC', () => {
+      vi.stubEnv('TZ', 'America/New_York');
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-08T02:30:00Z') });
+      try {
+        expect(buildExcelFileName(undefined, enTranslations)).toBe('workouts-2026-12-07.xlsx');
+      } finally {
+        vi.useRealTimers();
+        vi.stubEnv('TZ', 'Europe/Madrid');
+      }
     });
 
     it('construye el nombre de archivo sin cliente si no se proporciona', () => {
@@ -356,6 +398,42 @@ describe('export-excel (D-131, D-150)', () => {
       expect(sheet.data[2]![0]).toEqual(expect.objectContaining({ value: '2026-10-06' }));
       expect(sheet.data[2]![2]).toEqual(expect.objectContaining({ value: 'Día 1' }));
       expect(sheet.data[2]![4]).toEqual(expect.objectContaining({ value: '45X8(1)' }));
+    });
+
+    it('buildRoutineSheets: una rutina sin nombre sale con el texto traducido ("Routine" en inglés)', () => {
+      const unnamed: RawWorkout = {
+        id: 'w-1',
+        performed_on: '2026-10-06',
+        started_at: '2026-10-06T18:00:00Z',
+        closed_at: '2026-10-06T19:00:00Z',
+        day_number: 1,
+        program_id: 'prog-1',
+        programs: { id: 'prog-1', name: '' },
+        workout_exercises: [],
+      };
+      const sheets = buildRoutineSheets([unnamed], new Map(), enTranslations, 'kg');
+      expect(sheets.map((s) => s.sheet)).toEqual(['Routine']);
+    });
+
+    it('buildRoutineSheets: una rutina con el nombre de una hoja fija no la pisa', () => {
+      const base: RawWorkout = {
+        id: 'w-1',
+        performed_on: '2026-10-06',
+        started_at: '2026-10-06T18:00:00Z',
+        closed_at: '2026-10-06T19:00:00Z',
+        day_number: 1,
+        program_id: 'prog-1',
+        programs: { id: 'prog-1', name: 'day by day' },
+        workout_exercises: [],
+      };
+      const all = buildWorkoutSheets({
+        workouts: [base],
+        exerciseOptionsById: new Map(),
+        healthData: null,
+        translations: enTranslations,
+        unit: 'kg',
+      });
+      expect(all.map((s) => s.sheet)).toEqual(['Day by day', 'day by day (2)']);
     });
 
     it('buildRoutineSheets agrupa por rutina y contiene sus ejercicios', () => {

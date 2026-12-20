@@ -93,6 +93,7 @@ export function StreakCard() {
                 <div key={day.dayIndex} className="flex flex-col items-center gap-1">
                   <span className="text-muted text-xs font-semibold">{letter}</span>
                   <div
+                    role="img"
                     aria-label={`${letter}: ${statusText}`}
                     data-testid={`tracker-day-${String(day.dayIndex)}`}
                     data-done={day.isDone}

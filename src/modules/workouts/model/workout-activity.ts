@@ -30,6 +30,8 @@ export interface WorkoutActivityRecord {
   performedOn: string;
   dayNumber: number;
   dayName: string | null;
+  /** Días del ciclo del bloque: con 7 se nombra el día de la semana; con otro, "Día N". */
+  cycleDays?: number;
   exercises: readonly ActivityExercise[];
 }
 

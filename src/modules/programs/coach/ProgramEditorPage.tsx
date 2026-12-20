@@ -37,8 +37,11 @@ export function ProgramEditorPage() {
           : t('programs.editor.backToClient', { name: clientName })}
       </Link>
       {program.isPending ? <Spinner /> : null}
-      {program.isError ? <ErrorState onRetry={() => void program.refetch()} /> : null}
-      {program.isSuccess ? (
+      {/* Un refetch fallido con datos ya cargados no esconde lo que se está viendo. */}
+      {program.isError && program.data === undefined ? (
+        <ErrorState onRetry={() => void program.refetch()} />
+      ) : null}
+      {program.data !== undefined ? (
         <>
           <header>
             {clientName === null ? null : (

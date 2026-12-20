@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { useFeature } from '@/core/flags';
+import { isNativeApp } from '@/core/native';
 import { useTenancy } from '@/core/tenancy';
 import { Card, Icon } from '@/core/ui';
 
@@ -20,6 +22,9 @@ import { TrainingSection } from './TrainingSection';
 export function CoachSettingsPage() {
   const { t } = useTranslation();
   const { tenant, role } = useTenancy();
+  // Cuotas de clientes (PR 6.9): solo el dueño, solo en la web y con el flag encendido.
+  const clientPaymentsOn = useFeature('client_payments');
+  const showClientFees = role === 'owner' && clientPaymentsOn && !isNativeApp();
 
   return (
     <section className="flex max-w-3xl flex-col gap-5">
@@ -39,6 +44,20 @@ export function CoachSettingsPage() {
             <span className="flex flex-1 flex-col">
               <span className="font-semibold">{t('app.billing.title')}</span>
               <span className="text-muted text-sm">{t('app.billing.description')}</span>
+            </span>
+            <Icon name="chevronRight" className="text-muted size-5" />
+          </Link>
+        </Card>
+      ) : null}
+      {showClientFees ? (
+        <Card className="p-2 md:p-2">
+          <Link
+            to="/coach/client-fees"
+            className="focus-ring hover:bg-foreground/5 flex min-h-14 items-center gap-3 rounded-xl px-3"
+          >
+            <span className="flex flex-1 flex-col">
+              <span className="font-semibold">{t('app.clientFees.title')}</span>
+              <span className="text-muted text-sm">{t('app.clientFees.description')}</span>
             </span>
             <Icon name="chevronRight" className="text-muted size-5" />
           </Link>

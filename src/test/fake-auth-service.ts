@@ -11,32 +11,16 @@ import type {
   UserProfile,
 } from '@/core/auth';
 
+import { FAKE_ACCOUNTS, FAKE_CODE } from './fake-auth-data';
+import type { FakeAccount, FakeCodeKind } from './fake-auth-data';
+
+// Reexporta los datos para que quien importe de este archivo no cambie.
+export { FAKE_ACCOUNTS, FAKE_CODE, FAKE_PASSWORD } from './fake-auth-data';
+export type { FakeAccount, FakeCodeKind } from './fake-auth-data';
+
 // Un AuthService en memoria para los tests: sin Supabase ni red. Imita lo que
 // hace el real (mismos motivos de fallo, mismos avisos de cambio). El código que
 // "llega por email" es siempre FAKE_CODE.
-
-export interface FakeAccount {
-  email: string;
-  password: string;
-  confirmed?: boolean;
-}
-
-export const FAKE_PASSWORD = 'password123';
-export const FAKE_CODE = '123456';
-
-// Sus espacios están en `fake-tenancy-source.ts`. `nobody-yet@` no tiene ninguno.
-export const FAKE_ACCOUNTS: readonly FakeAccount[] = [
-  { email: 'coach@example.test', password: FAKE_PASSWORD },
-  { email: 'client@example.test', password: FAKE_PASSWORD },
-  { email: 'norte-client@example.test', password: FAKE_PASSWORD },
-  { email: 'dual@example.test', password: FAKE_PASSWORD },
-  { email: 'archived@example.test', password: FAKE_PASSWORD },
-  { email: 'norte-coach@example.test', password: FAKE_PASSWORD },
-  { email: 'nobody-yet@example.test', password: FAKE_PASSWORD },
-  { email: 'pending@example.test', password: FAKE_PASSWORD, confirmed: false },
-];
-
-export type FakeCodeKind = 'sign-in' | 'reset' | 'signup';
 
 interface FakeAuthOptions {
   accounts?: readonly FakeAccount[];

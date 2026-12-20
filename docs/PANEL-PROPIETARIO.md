@@ -58,13 +58,13 @@ Todo lo que solo puedes hacer tú, en una página y en lenguaje llano. Los agent
 
 ## 6. OK escritos para fusionar (los pides tú, por escrito)
 
-Estos cambios están hechos, abiertos y **apagados**. No se fusionan sin tu OK escrito en el chat de fusión (D-148). Léelos antes.
+Estos cambios se fusionaron el 2026-12-20 con tu OK escrito y están **apagados**. Ya no queda ninguno abierto; si aparece un PR crítico nuevo, se te pedirá el OK en el chat de fusión (D-148).
 
 | PR | Qué toca | Cómo se da el OK |
 |---|---|---|
-| 5.17 (PR 159) | Borra un negocio cancelado hace más de 90 días, a mano | OK de fusión dado el 2026-12-20. No hay aviso automático a los 60 días (D-5.17-4): antes de ejecutar el borrado, avisa tú al coach |
-| 6.5, 6.6, 6.8 y 6.9 (PR 163, 164, 165 y 168) | Pase para un amigo, embajadores, cuotas de los clientes y sus pantallas | **P6-3**: «Tienes mi OK para fusionar el PR 6.x: toca pagos o permisos, queda apagado.» |
-| 6.7 (PR 166) | Pantallas del pase y embajadores | Se fusiona después del 6.5 y el 6.6 |
+| 5.17 (PR 159) | Borra un negocio cancelado hace más de 90 días, a mano | Fusionado. No hay aviso automático a los 60 días (D-5.17-4): antes de ejecutar el borrado, avisa tú al coach |
+| 6.5, 6.6, 6.8 y 6.9 (PR 163, 164, 165 y 168) | Pase para un amigo, embajadores, cuotas de los clientes y sus pantallas | Fusionados con el OK P6-3 |
+| 6.7 (PR 166) | Pantallas del pase y embajadores | Fusionado después del 6.5 y el 6.6 |
 
 ## 7. Revisar lo que se decidió por ti
 

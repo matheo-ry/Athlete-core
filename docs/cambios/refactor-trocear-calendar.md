@@ -1,7 +1,7 @@
 # Refactor — trocear `calendar.ts`
 
 - **Fecha:** 2026-12-20
-- **PR:** rama `refactor/trocear-calendar`
+- **PR:** #204 (rama `refactor/trocear-calendar`)
 
 ## Qué cambió
 

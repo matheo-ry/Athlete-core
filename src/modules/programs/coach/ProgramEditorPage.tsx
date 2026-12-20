@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 
 import { useTenantMembers } from '@/core/tenancy';
-import { buttonClassName, ErrorState, Spinner } from '@/core/ui';
+import { Button, buttonClassName, ErrorState, Spinner } from '@/core/ui';
 
 import { useProgram } from '../api/useProgram';
 import { ProgramEditor } from './ProgramEditor';
@@ -54,6 +54,15 @@ export function ProgramEditorPage() {
             </h1>
             <p className="text-muted">{t('programs.editor.description')}</p>
           </header>
+          {/* Con la rutina ya cargada, un refetch fallido se avisa sin desmontar el editor. */}
+          {program.isError ? (
+            <div role="alert" className="flex flex-wrap items-center gap-3">
+              <p className="text-danger text-sm font-medium">{t('programs.editor.refreshError')}</p>
+              <Button variant="secondary" onClick={() => void program.refetch()}>
+                {t('core.ui.retry')}
+              </Button>
+            </div>
+          ) : null}
           <ProgramEditor
             key={program.data.updatedAt}
             saved={program.data}

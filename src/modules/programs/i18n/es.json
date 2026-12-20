@@ -72,6 +72,7 @@
     "unsaved": "Tienes cambios sin guardar.",
     "conflict": "Esta rutina se ha cambiado desde otro dispositivo. Vuelve a cargarla para ver la última versión: se perderán tus cambios de aquí.",
     "reload": "Volver a cargar",
+    "refreshError": "No se pudo actualizar la rutina.",
     "changeCycle": "Cambiar",
     "weeklyDescription": "Semanal: de lunes a domingo.",
     "shortenConfirm_one": "{{days}} tiene contenido. Si acortas el ciclo, se quitará.",

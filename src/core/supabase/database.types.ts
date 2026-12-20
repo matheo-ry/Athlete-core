@@ -1353,6 +1353,7 @@ export type Database = {
       tenants: {
         Row: {
           branding: NonNullable<Json>;
+          canceled_at: string | null;
           client_payments_block_unpaid: boolean;
           config_version: number;
           contact_link: string | null;
@@ -1369,6 +1370,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           branding?: NonNullable<Json>;
+          canceled_at?: string | null;
           client_payments_block_unpaid?: boolean;
           config_version?: number;
           contact_link?: string | null;
@@ -1384,6 +1386,7 @@ export type Database = {
         };
         Update: {
           branding?: NonNullable<Json>;
+          canceled_at?: string | null;
           client_payments_block_unpaid?: boolean;
           config_version?: number;
           contact_link?: string | null;

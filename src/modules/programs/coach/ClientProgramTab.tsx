@@ -30,7 +30,8 @@ export function ClientProgramTab({ clientId, clientName, isActive }: ClientProfi
   if (programs.isPending) {
     return <Spinner />;
   }
-  if (programs.isError) {
+  // Un refetch fallido con datos ya cargados no esconde lo que se está viendo.
+  if (programs.isError && programs.data === undefined) {
     return <ErrorState onRetry={() => void programs.refetch()} />;
   }
 

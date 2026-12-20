@@ -147,10 +147,10 @@ describe('peso corporal (D-127)', () => {
   });
 
   it('Criterio 1: con "Ahora no", al ir a apuntar el peso se vuelve a pedir el permiso', async () => {
-    const { user, container } = await openBody(NONE);
+    const { user } = await openBody(NONE);
     await user.click(await screen.findByRole('button', { name: 'Not now' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(container).toBeTruthy();
+    expect(screen.getByLabelText('Weight (kg)')).toBeVisible();
 
     await user.type(await screen.findByLabelText('Weight (kg)'), '85');
     await user.click(screen.getByRole('button', { name: 'Save' }));

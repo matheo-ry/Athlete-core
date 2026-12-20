@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { handleCheckout, handleInvoices, handlePortal, handleWebhook } from './handlers.ts';
+import {
+  handleCheckout,
+  handleInvoices,
+  handlePortal,
+  handleWebhook,
+  normalizeAppUrl,
+} from './handlers.ts';
 import type { WebhookDeps } from './handlers.ts';
 import { DbError } from './postgrest.ts';
 import type { FetchFn } from './stripe-api.ts';
@@ -122,11 +128,27 @@ describe('handleWebhook (PR 5.15)', () => {
   });
 
   it('los resultados finales de la base de datos (duplicado, atrasado…) se contestan 200', async () => {
-    for (const result of ['duplicate', 'stale', 'ignored', 'other_subscription', 'tenant_not_found']) {
+    for (const result of ['duplicate', 'stale', 'ignored', 'other_subscription', 'tenant_not_found', 'tenant_mismatch']) {
       const { deps } = webhookDeps({ applyEvent: () => Promise.resolve(result) });
       const response = await handleWebhook(await webhookRequest(JSON.stringify(EVENT)), deps);
       expect(response.status).toBe(200);
     }
+  });
+
+  it('con un cuerpo con caracteres no UTF-8 la firma sigue valiendo (bytes exactos)', async () => {
+    const bytes = new Uint8Array([...new TextEncoder().encode('{"id":"evt_x","n":"'), 0xff, 0x22, 0x7d]);
+    const header = `t=${String(NOW)},v1=${await signStripePayload(bytes, NOW, SECRET)}`;
+    const { deps } = webhookDeps();
+    const response = await handleWebhook(
+      new Request('https://x.test/billing-webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': header },
+        body: bytes,
+      }),
+      deps,
+    );
+    // Firma buena: no es invalid_signature (con `request.text()` lo sería) y el aviso, que no es de suscripción, se ignora.
+    expect(response.status).toBe(200);
   });
 
   it('un precio sin enlazar (unknown_price) se contesta 422: el proveedor reintenta', async () => {
@@ -237,6 +259,8 @@ describe('handleCheckout (PR 5.15)', () => {
       ['already_on_plan', 409],
       ['price_not_found', 404],
       ['price_not_linked', 409],
+      ['currency_not_supported', 409],
+      ['tenant_suspended', 409],
     ];
     for (const [code, status] of cases) {
       const { deps, calls } = checkoutDeps(() => Promise.reject(new DbError(400, code)));
@@ -256,6 +280,18 @@ describe('handleCheckout (PR 5.15)', () => {
     expect((await handleCheckout(checkoutRequest(body, 'GET'), deps)).status).toBe(405);
     expect((await handleCheckout(checkoutRequest({ tenantId: 'x', priceId: PRICE }), deps)).status).toBe(400);
     expect((await handleCheckout(checkoutRequest({ tenantId: TENANT }), deps)).status).toBe(400);
+  });
+
+  it('APP_URL con barra final no duplica la barra ni en el origen CORS ni en las vueltas', async () => {
+    const { deps, calls } = checkoutDeps(() => Promise.resolve(NEW_CONTEXT));
+    const withSlash = { ...deps, appUrl: 'https://app.test//' };
+    await handleCheckout(checkoutRequest({ tenantId: TENANT, priceId: PRICE }), withSlash);
+    const body = decodeURIComponent(calls[0]?.body ?? '');
+    expect(body).toContain('success_url=https://app.test/coach/billing?billing=success');
+    expect(body).not.toContain('app.test//');
+    const options = await handleCheckout(checkoutRequest({}, 'OPTIONS'), withSlash);
+    expect(options.headers.get('access-control-allow-origin')).toBe('https://app.test');
+    expect(normalizeAppUrl('  ')).toBeUndefined();
   });
 
   it('solo la web configurada puede llamar desde un navegador (CORS)', async () => {

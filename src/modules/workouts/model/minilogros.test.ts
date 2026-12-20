@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { isMiniAchievement } from './minilogros';
+import type { ActiveWorkout } from './active-workout';
+import { countWorkoutMiniAchievements, isMiniAchievement } from './minilogros';
+import type { OfflineSnapshot } from './offline-snapshot';
 
 describe('isMiniAchievement (D-130)', () => {
   it('returns false when there is no previous set', () => {
@@ -74,5 +76,69 @@ describe('isMiniAchievement (D-130)', () => {
         { weightKg: null, reps: null, distanceMeters: 400 },
       ),
     ).toBe(false);
+  });
+});
+
+describe('countWorkoutMiniAchievements (D-130)', () => {
+  const EX = 'ex-1';
+  const snapshot = {
+    previous: [
+      {
+        exerciseId: EX,
+        dayNumber: 1,
+        sets: [
+          { setNumber: 1, side: 'none', weightKg: 80, reps: 10, isWarmup: false },
+          { setNumber: 2, side: 'none', weightKg: 80, reps: 10, isWarmup: false },
+        ],
+      },
+    ],
+  } as unknown as OfflineSnapshot;
+
+  function workout(sets: object[], options: { isSkipped?: boolean } = {}): ActiveWorkout {
+    return {
+      dayNumber: 1,
+      exercises: [{ exerciseId: EX, isSkipped: options.isSkipped ?? false, sets }],
+    } as unknown as ActiveWorkout;
+  }
+  const set = (n: number, weightKg: number, reps: number, extra: object = {}) => ({
+    setNumber: n,
+    side: 'none',
+    weightKg,
+    reps,
+    isDone: true,
+    isWarmup: false,
+    ...extra,
+  });
+
+  it('sin snapshot, 0', () => {
+    expect(countWorkoutMiniAchievements(workout([set(1, 90, 10)]), null)).toBe(0);
+  });
+
+  it('dos mejoras en un entreno cuentan 2', () => {
+    expect(countWorkoutMiniAchievements(workout([set(1, 85, 10), set(2, 80, 11)]), snapshot)).toBe(
+      2,
+    );
+  });
+
+  it('un ejercicio saltado no cuenta', () => {
+    expect(
+      countWorkoutMiniAchievements(workout([set(1, 90, 10)], { isSkipped: true }), snapshot),
+    ).toBe(0);
+  });
+
+  it('una serie no hecha no cuenta', () => {
+    expect(
+      countWorkoutMiniAchievements(workout([set(1, 90, 10, { isDone: false })]), snapshot),
+    ).toBe(0);
+  });
+
+  it('una serie de calentamiento no cuenta', () => {
+    expect(
+      countWorkoutMiniAchievements(workout([set(1, 90, 10, { isWarmup: true })]), snapshot),
+    ).toBe(0);
+  });
+
+  it('una serie sin la misma serie la vez anterior no cuenta', () => {
+    expect(countWorkoutMiniAchievements(workout([set(3, 90, 10)]), snapshot)).toBe(0);
   });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { ExerciseSessionHistory } from './exercise-history';
 import {
@@ -200,5 +200,19 @@ describe('progress-charts model (D-127, D-129)', () => {
       expect(filtered).toHaveLength(1);
       expect(filtered[0]!.id).toBe('w2');
     });
+  });
+});
+
+describe('getPeriodCutoffDate: "hoy" en la zona del dispositivo', () => {
+  it('sin fecha de referencia usa el día local, no el de UTC', () => {
+    vi.stubEnv('TZ', 'America/New_York');
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-08T02:30:00Z') });
+    try {
+      // En Nueva York aún es el 7 de diciembre (21:30).
+      expect(getPeriodCutoffDate('4w')).toBe('2026-11-09');
+    } finally {
+      vi.useRealTimers();
+      vi.stubEnv('TZ', 'Europe/Madrid');
+    }
   });
 });

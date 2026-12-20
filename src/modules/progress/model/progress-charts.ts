@@ -4,6 +4,7 @@ import { formatLength, formatWeight, fromCm, fromKg } from '@/core/lib';
 import type { ChartPoint } from '@/core/ui';
 
 import type { ExerciseSessionHistory } from './exercise-history';
+import { localDateString } from './motivation';
 
 export type ProgressPeriod = '4w' | '3m' | 'all';
 export type ExerciseChartMetric = 'estimated_rm' | 'max_weight' | 'volume' | 'reps';
@@ -17,7 +18,8 @@ export function getPeriodCutoffDate(period: ProgressPeriod, referenceDate?: stri
     return null;
   }
 
-  const baseDate = referenceDate ? new Date(`${referenceDate}T00:00:00Z`) : new Date();
+  // Sin fecha de referencia, "hoy" es el de la zona del dispositivo, no el de UTC.
+  const baseDate = new Date(`${referenceDate ?? localDateString()}T00:00:00Z`);
   const daysAgo = period === '4w' ? 28 : 90;
   const targetDate = new Date(baseDate.getTime() - daysAgo * 24 * 60 * 60 * 1000);
 

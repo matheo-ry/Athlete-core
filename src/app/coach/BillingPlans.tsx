@@ -171,6 +171,8 @@ const FAILURE_KEYS: Record<CheckoutFailure, string> = {
   already_on_plan: 'app.billing.errors.alreadyOnPlan',
   price_not_found: 'app.billing.errors.priceNotFound',
   price_not_linked: 'app.billing.errors.priceNotLinked',
+  currency_not_supported: 'app.billing.errors.currencyNotSupported',
+  tenant_suspended: 'app.billing.errors.tenantSuspended',
   offline: 'core.errors.offline',
   error: 'core.errors.unexpected',
 };

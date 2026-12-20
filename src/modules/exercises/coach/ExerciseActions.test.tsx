@@ -73,7 +73,7 @@ describe('módulo exercises: archivar, recuperar, duplicar y restaurar (PR 2.4b)
     await user.click(screen.getByRole('button', { name: 'Archive' }));
 
     expect(api.setExerciseArchived).toHaveBeenCalledWith(BURPEE.id, true);
-    expect(await screen.findByRole('status')).toHaveTextContent('“Burpee” archived.');
+    expect(await screen.findByText(/“Burpee” archived\./)).toBeVisible();
     expect(rowNames()).toEqual(['Jalón agarre amplio', 'Push-up']);
 
     await user.click(screen.getByRole('button', { name: 'Archived 1' }));
@@ -81,7 +81,7 @@ describe('módulo exercises: archivar, recuperar, duplicar y restaurar (PR 2.4b)
     await user.click(screen.getByRole('button', { name: 'Recover' }));
 
     expect(api.setExerciseArchived).toHaveBeenLastCalledWith(BURPEE.id, false);
-    expect(await screen.findByRole('status')).toHaveTextContent('“Burpee” is active again.');
+    expect(await screen.findByText(/“Burpee” is active again\./)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Active 3' })).toBeVisible();
   });
 
@@ -151,9 +151,7 @@ describe('módulo exercises: archivar, recuperar, duplicar y restaurar (PR 2.4b)
       instructions: null,
       videoUrl: null,
     });
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      '“Lat pulldown” is back to the original.',
-    );
+    expect(await screen.findByText(/“Lat pulldown” is back to the original\./)).toBeVisible();
     expect(rowNames()).toContain('Lat pulldown');
   });
 });

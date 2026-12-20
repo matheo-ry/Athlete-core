@@ -11,3 +11,5 @@ Desde la Fase 1, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` son oblig
 `VITE_ALLOW_WEB_WORKOUTS` es opcional (`true` o `false`, por defecto `false`): deja registrar entrenos en el navegador **solo en desarrollo y en los tests** (DECISIONES D-116). En cualquier `vite build` (`PROD`) se ignora, así que nunca llega a la web publicada. Quien pregunta si se puede registrar un entreno es `canLogWorkouts()` de `core/native`.
 
 `VITE_SENTRY_DSN` es opcional: el DSN de Sentry para los avisos de errores (D-fase4-3). Vacía, Sentry queda apagado y su paquete ni se descarga. El DSN no es secreto (va en la web publicada), pero tampoco se sube a Git: va en `.env.local` y en las variables del entorno de publicación.
+
+`VITE_APP_RELEASE` **no es una variable que se configure**: la fija el build con `define` desde `vite.config.ts` (`athlete-core@<versión>+<commit>`). Ponerla en `.env.local` o en Cloudflare no tiene efecto.

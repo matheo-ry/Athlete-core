@@ -170,12 +170,23 @@ function isWorkoutDone(w: RawWorkout): boolean {
 }
 
 /**
+ * "Hoy" como YYYY-MM-DD en la zona horaria del dispositivo. La semana del
+ * cliente empieza el lunes de SU calendario: con UTC, quien entrena de noche en
+ * América vería su racha cambiar de semana horas antes de tiempo.
+ */
+export function localDateString(date: Date = new Date()): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${String(date.getFullYear())}-${month}-${day}`;
+}
+
+/**
  * Calcula la racha semanal (semanas completas seguidas) y el estado de la semana actual.
  */
 export function calculateStreakAndTracker(
   workouts: readonly RawWorkout[],
   targetDaysPerWeek = 4,
-  nowStr = new Date().toISOString().slice(0, 10),
+  nowStr = localDateString(),
 ): {
   currentStreak: number;
   maxStreak: number;
@@ -503,7 +514,7 @@ export function calculateMotivation(input: MotivationInput): MotivationState {
   const completedWorkouts = input.rawWorkouts.filter(isWorkoutDone);
   const totalWorkouts = completedWorkouts.length;
   const targetDays = input.targetDaysPerWeek ?? 4;
-  const nowStr = input.now ?? new Date().toISOString();
+  const nowStr = input.now ?? localDateString();
 
   const { currentStreak, maxStreak, completedWeeksCount, weekTracker } = calculateStreakAndTracker(
     completedWorkouts,

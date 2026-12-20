@@ -59,6 +59,25 @@ describe('device store', () => {
     await expect(store.remove('item')).resolves.toBeUndefined();
     await expect(store.removeUser('user-1')).resolves.toBeUndefined();
   });
+
+  it('al fallar el teléfono registra solo el tipo del error, no su texto con la clave', async () => {
+    const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const store = createDeviceStore({
+      get: () => Promise.resolve(null),
+      set: (key) => Promise.reject(new TypeError(`cannot write ${key}`)),
+      remove: () => Promise.resolve(),
+      keys: () => Promise.resolve([]),
+    });
+
+    await store.write(userKey('user-1', 'snapshot'), { name: 'x' });
+
+    expect(error).toHaveBeenCalledWith('Device store failed', {
+      action: 'write',
+      errorName: 'TypeError',
+    });
+    expect(JSON.stringify(error.mock.calls)).not.toContain('user-1');
+    error.mockRestore();
+  });
 });
 
 describe('userKey y removeUser', () => {
@@ -83,26 +102,30 @@ describe('almacén del navegador', () => {
     vi.restoreAllMocks();
   });
 
-  it('si localStorage falla, actúa como vacío y lo registra sin la clave ni el valor', async () => {
+  it('si localStorage falla, actúa como vacío y registra solo el tipo del error', async () => {
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('SecurityError');
+    // Como Chrome: el texto del error lleva la clave, con el id del usuario.
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key) => {
+      throw new DOMException(`Access denied reading '${key}'`, 'SecurityError');
     });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('QuotaExceededError');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation((key) => {
+      throw new DOMException(
+        `Setting the value of '${key}' exceeded the quota.`,
+        'QuotaExceededError',
+      );
     });
 
     const store = getDeviceStore();
     expect(await store.write(userKey('user-1', 'secret'), { name: 'Ana' })).toBe(true);
-    expect(await store.read('item', schema)).toBeNull();
+    expect(await store.read(userKey('user-1', 'other'), schema)).toBeNull();
 
     expect(warn).toHaveBeenCalledWith('Device store: browser storage unavailable', {
       action: 'set',
-      message: 'QuotaExceededError',
+      errorName: 'QuotaExceededError',
     });
     expect(warn).toHaveBeenCalledWith('Device store: browser storage unavailable', {
       action: 'get',
-      message: 'SecurityError',
+      errorName: 'SecurityError',
     });
     expect(JSON.stringify(warn.mock.calls)).not.toContain('user-1');
     expect(JSON.stringify(warn.mock.calls)).not.toContain('Ana');

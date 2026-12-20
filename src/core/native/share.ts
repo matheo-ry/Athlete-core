@@ -5,7 +5,7 @@
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { isNativeApp } from './platform';
 
 export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
@@ -34,10 +34,8 @@ export async function copyText(text: string): Promise<boolean> {
     return true;
   } catch (error) {
     // `warn`: que el navegador no deje copiar es una limitación suya, no un fallo
-    // de la app (D-pulido-core-1). Sin el texto: puede ser un enlace con un código.
-    logger.warn('Copy to clipboard failed', {
-      message: error instanceof Error ? error.message : 'Unknown error',
-    });
+    // de la app (D-pulido-core-1). Solo el tipo del error (D-pulido-core-2).
+    logger.warn('Copy to clipboard failed', { errorName: errorName(error) });
     return false;
   }
 }
@@ -115,10 +113,8 @@ export async function shareOrDownloadFile(blob: Blob, fileName: string): Promise
   }
 }
 
-// Sin el nombre del archivo: puede llevar el nombre del cliente.
+// Solo el tipo del error, nunca su texto: el de Filesystem/Share lleva la ruta,
+// y el nombre del Excel lleva el del cliente (D-pulido-core-2).
 function logShareError(via: 'native' | 'download', error: unknown): void {
-  logger.error('Share file failed', {
-    via,
-    message: error instanceof Error ? error.message : 'Unknown error',
-  });
+  logger.error('Share file failed', { via, errorName: errorName(error) });
 }

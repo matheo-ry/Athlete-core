@@ -33,7 +33,7 @@ afterEach(() => {
 describe('HealthConsentPromptProvider', () => {
   it('si dar el consentimiento lanza un error, lo registra y muestra el fallo', async () => {
     const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
-    grant.mockRejectedValue(new Error('network down'));
+    grant.mockRejectedValue(new Error('network down for ana.prueba@example.com'));
     const { result } = renderHook(() => useHealthConsentPrompt(), { wrapper });
 
     await act(async () => {
@@ -43,6 +43,7 @@ describe('HealthConsentPromptProvider', () => {
 
     expect(result.current.dialog.failure).toBe('error');
     expect(result.current.dialog.isPending).toBe(false);
-    expect(error).toHaveBeenCalledWith('Health consent grant failed', { message: 'network down' });
+    expect(error).toHaveBeenCalledWith('Health consent grant failed', { errorName: 'Error' });
+    expect(JSON.stringify(error.mock.calls)).not.toContain('example.com');
   });
 });

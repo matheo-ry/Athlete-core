@@ -72,7 +72,10 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
     });
 
     it('devuelve failed si falla la escritura del archivo', async () => {
-      writeFileMock.mockRejectedValue(new Error('Disk full'));
+      // El texto del error de Capacitor lleva la ruta, con el nombre del cliente.
+      writeFileMock.mockRejectedValue(
+        new Error('Unable to write /data/cache/entrenos-ana-prueba.xlsx: disk full'),
+      );
 
       const blob = new Blob(['test']);
       const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
@@ -81,8 +84,9 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
       expect(outcome).toBe('failed');
       expect(error).toHaveBeenCalledWith('Share file failed', {
         via: 'native',
-        message: 'Disk full',
+        errorName: 'Error',
       });
+      expect(JSON.stringify(error.mock.calls)).not.toContain('ana-prueba');
     });
 
     it('cancelar no se registra como error', async () => {
@@ -127,7 +131,7 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
 
     it('devuelve failed si falla la creación del enlace o la descarga', async () => {
       globalThis.URL.createObjectURL = vi.fn().mockImplementation(() => {
-        throw new Error('ObjectURL failed');
+        throw new TypeError('ObjectURL failed for entrenos-ana-prueba.xlsx');
       });
 
       const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
@@ -137,8 +141,9 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
       expect(outcome).toBe('failed');
       expect(error).toHaveBeenCalledWith('Share file failed', {
         via: 'download',
-        message: 'ObjectURL failed',
+        errorName: 'TypeError',
       });
+      expect(JSON.stringify(error.mock.calls)).not.toContain('ana-prueba');
     });
   });
 });
@@ -152,11 +157,14 @@ describe('copyText', () => {
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { writeText: () => Promise.reject(new Error('NotAllowedError')) },
+      value: {
+        writeText: (text: string) =>
+          Promise.reject(new DOMException(`Cannot copy ${text}`, 'NotAllowedError')),
+      },
     });
 
     expect(await copyText('https://example.test/join/SECRETO')).toBe(false);
-    expect(warn).toHaveBeenCalledWith('Copy to clipboard failed', { message: 'NotAllowedError' });
+    expect(warn).toHaveBeenCalledWith('Copy to clipboard failed', { errorName: 'NotAllowedError' });
     expect(JSON.stringify(warn.mock.calls)).not.toContain('SECRETO');
   });
 });

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { setErrorReporter } from './error-reporting';
-import { logger } from './logger';
+import { errorName, logger } from './logger';
 
 afterEach(() => {
   setErrorReporter(null);
@@ -55,5 +55,20 @@ describe('logger', () => {
     logger.info('i');
 
     expect(info).toHaveBeenCalledWith('i');
+  });
+});
+
+describe('errorName', () => {
+  it('da el tipo del error y nunca su texto', () => {
+    expect(errorName(new TypeError('ruta /cache/ana.xlsx'))).toBe('TypeError');
+    expect(errorName(new DOMException('clave user.u-1.x', 'QuotaExceededError'))).toBe(
+      'QuotaExceededError',
+    );
+  });
+
+  it('con algo que no es un error, "Unknown"', () => {
+    expect(errorName('texto con ana@example.com')).toBe('Unknown');
+    expect(errorName(null)).toBe('Unknown');
+    expect(errorName({ name: '' })).toBe('Unknown');
   });
 });

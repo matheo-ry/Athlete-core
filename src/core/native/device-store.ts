@@ -1,7 +1,7 @@
 import { Preferences } from '@capacitor/preferences';
 import type { z } from 'zod';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { isNativeApp } from './platform';
 
 // El almacén del teléfono (DECISIONES D-118): lo que tiene que seguir ahí
@@ -49,15 +49,16 @@ const browserBackend: KeyValueBackend = {
 };
 
 // `warn` y no `error`: en modo privado falla en cada lectura y no es un fallo de
-// la app que haya que mandar a Sentry. Sin la clave ni el valor: pueden llevar
-// el id del usuario o sus datos.
+// la app que haya que mandar a Sentry. Solo el tipo del error: su texto (por
+// ejemplo, el de `QuotaExceededError`) puede llevar la clave, con el id del
+// usuario, y Sentry guarda los `warn` como migas de pan (D-pulido-core-2).
 function safely<T>(action: string, run: () => T, fallback: T): T {
   try {
     return run();
   } catch (error) {
     logger.warn('Device store: browser storage unavailable', {
       action,
-      message: error instanceof Error ? error.message : 'Unknown error',
+      errorName: errorName(error),
     });
     return fallback;
   }
@@ -140,10 +141,8 @@ function parseJson(raw: string): unknown {
 }
 
 function logStoreError(action: string, error: unknown): void {
-  logger.error('Device store failed', {
-    action,
-    message: error instanceof Error ? error.message : 'Unknown error',
-  });
+  // Solo el tipo del error, por lo mismo que en `safely` (D-pulido-core-2).
+  logger.error('Device store failed', { action, errorName: errorName(error) });
 }
 
 let store: DeviceStore | null = null;

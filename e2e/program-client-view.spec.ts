@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { signIn } from './helpers';
+import { expectNotice, signIn } from './helpers';
 import { E2E_PASSWORD, createJoinedClient, createTestBusiness, rpc } from './supabase-helpers';
 
 // Lo que ve el cliente de su rutina (PR 2.15), contra Supabase local y las
@@ -110,7 +110,7 @@ test('el coach asigna una plantilla y la clienta la ve al entrar', async ({ page
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('checkbox', { name: /E2E Test/ }).check();
   await dialog.getByRole('button', { name: 'Assign to 1 client' }).click();
-  await expect(page.getByRole('status')).toHaveText('“Mi primera rutina” assigned.');
+  await expectNotice(page, '“Mi primera rutina” assigned.');
 
   // La clienta entra en otro navegador y la ve.
   const context = await browser.newContext();

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
-import { chooseSpace, signIn } from './helpers';
+import { chooseSpace, expectNotice, signIn } from './helpers';
 import {
   E2E_PASSWORD,
   createJoinedClient,
@@ -95,7 +95,7 @@ test('asigna una plantilla, avisa de lo que se sustituye y deja la próxima para
   let dialog = await openAssign(page, 'Casa');
   await expect(dialog.getByText(/^Ends on /)).toBeVisible();
   await assign(page, dialog, ['Ana Asignar'], 'Assign to 1 client');
-  await expect(page.getByRole('status')).toHaveText('“Casa” assigned.');
+  await expectNotice(page, '“Casa” assigned.');
 
   // Criterio 4: a Ana y a Bruno a la vez; avisa de que Ana ya tiene "Casa".
   dialog = await openAssign(page, 'Prueba');
@@ -106,7 +106,7 @@ test('asigna una plantilla, avisa de lo que se sustituye y deja la próxima para
     'Ana Asignar already has “Casa”. It will move to Previous.',
   ]);
   await dialog.getByRole('button', { name: 'Assign to 2 clients' }).click();
-  await expect(page.getByRole('status')).toHaveText('“Prueba” assigned.');
+  await expectNotice(page, '“Prueba” assigned.');
 
   // Criterio 5: "Casa" para Ana dentro de 10 días: queda como próxima y su
   // rutina vigente sigue siendo "Prueba".
@@ -137,7 +137,7 @@ test('en el móvil la ventana de asignar ocupa la pantalla', async ({ page }) =>
   const box = await dialog.boundingBox();
   expect(box?.width).toBe(390);
   await assign(page, dialog, ['Carla Asignar'], 'Assign to 1 client');
-  await expect(page.getByRole('status')).toHaveText('“Casa” assigned.');
+  await expectNotice(page, '“Casa” assigned.');
 });
 
 /** La fila de un cliente en "Asignadas". */
@@ -201,7 +201,7 @@ test('después de asignar, cambiar la plantilla no cambia la rutina del cliente'
   await page.getByRole('button', { name: 'Rename: Casa' }).click();
   await page.getByLabel('New name for “Casa”').fill('Casa nueva');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Renamed to “Casa nueva”.');
+  await expectNotice(page, 'Renamed to “Casa nueva”.');
   await page.getByRole('button', { name: 'Assigned' }).click();
   // Empieza hoy: en lunes es la semana 1; otro día, la semana a medias (D-075).
   await expect(assignedRow(page, 'Carla Copia')).toContainText(

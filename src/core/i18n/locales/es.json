@@ -631,6 +631,8 @@
         "disabled": "Cambiar de plan todavía no está disponible.",
         "notEnoughSeats": "Ese plan tiene menos plazas que clientes tienes.",
         "alreadyOnPlan": "Ya tienes ese plan.",
+        "currencyNotSupported": "Ese precio aún no está disponible en tu moneda.",
+        "tenantSuspended": "Tu cuenta está en pausa. Usa \"Gestionar mi suscripción\" para actualizar tu método de pago.",
         "priceNotFound": "Ese precio ya no está disponible. Recarga la página.",
         "priceNotLinked": "Los pagos de ese plan todavía no están listos."
       },
@@ -641,7 +643,11 @@
         "invoices": "Facturas",
         "noInvoices": "Todavía no hay facturas.",
         "viewInvoice": "Ver factura",
-        "noCustomer": "Todavía no tienes una suscripción que gestionar.",
+        "errors": {
+          "notAllowed": "Solo la dueña o el dueño del negocio puede gestionar la suscripción.",
+          "disabled": "La gestión de la suscripción no está disponible ahora.",
+          "noCustomer": "Todavía no tienes una suscripción que gestionar."
+        },
         "invoiceStatus": {
           "paid": "Pagada",
           "open": "Pendiente",

@@ -47,6 +47,10 @@ describe('parseCheckoutResponse', () => {
 describe('parseCheckoutFailure', () => {
   it('reconoce los motivos de la función; lo demás, error', () => {
     expect(parseCheckoutFailure({ error: 'not_enough_seats' })).toBe('not_enough_seats');
+    expect(parseCheckoutFailure({ error: 'currency_not_supported' })).toBe(
+      'currency_not_supported',
+    );
+    expect(parseCheckoutFailure({ error: 'tenant_suspended' })).toBe('tenant_suspended');
     expect(parseCheckoutFailure({ error: 'raro' })).toBe('error');
     expect(parseCheckoutFailure(null)).toBe('error');
   });

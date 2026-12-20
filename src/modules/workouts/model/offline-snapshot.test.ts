@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { previousFor, previousPerformances } from './offline-snapshot';
+import { previousFor, previousPerformances, programExerciseIds } from './offline-snapshot';
 import type { OfflineSnapshot, PerformedExercise } from './offline-snapshot';
 
 const SQUAT = 'squat';
@@ -72,12 +72,19 @@ describe('previousFor (D-120)', () => {
   });
 
   it('el mismo día, gana el último cambio', () => {
+    const set = (weightKg: number) => ({
+      ...performed({}).sets[0]!,
+      weightKg,
+    });
     const snapshot = snapshotWith([
-      performed({ changedAt: '2026-11-02T09:00:00Z', sets: [] }),
-      performed({ changedAt: '2026-11-02T11:00:00Z' }),
+      performed({ changedAt: '2026-11-02T11:00:00Z', sets: [set(110)] }),
+      performed({ changedAt: '2026-11-02T09:00:00Z', sets: [set(90)] }),
     ]);
 
-    expect(previousFor(snapshot, SQUAT, 1)?.changedAt).toBe('2026-11-02T11:00:00Z');
+    const previous = previousFor(snapshot, SQUAT, 1);
+
+    expect(previous?.changedAt).toBe('2026-11-02T11:00:00Z');
+    expect(previous?.sets[0]?.weightKg).toBe(110);
   });
 
   it('si nunca lo ha hecho, o sin series hechas, no hay vez anterior', () => {
@@ -95,5 +102,23 @@ describe('previousFor (D-120)', () => {
     );
 
     expect(previous).toEqual([]);
+  });
+});
+
+describe('programExerciseIds', () => {
+  const day = (ids: string[]) => ({ exercises: ids.map((exerciseId) => ({ exerciseId })) });
+
+  it('sin rutina vigente, ningún ejercicio', () => {
+    expect(programExerciseIds({ current: null }).size).toBe(0);
+  });
+
+  it('junta los de todos los bloques y días, sin repetir, y los días de descanso no suman', () => {
+    const current = {
+      document: {
+        blocks: [{ days: [day([SQUAT, BENCH]), day([])] }, { days: [day([SQUAT]), day([])] }],
+      },
+    } as unknown as OfflineSnapshot['current'];
+
+    expect(programExerciseIds({ current })).toEqual(new Set([SQUAT, BENCH]));
   });
 });

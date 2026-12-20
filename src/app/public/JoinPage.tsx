@@ -39,7 +39,7 @@ export function JoinPage() {
         // Un enlace normal: si la app no está, el navegador no hace nada.
         <a
           href={appJoinLink(code)}
-          className="text-primary-readable min-h-11 py-3 text-center text-sm underline"
+          className="focus-ring text-primary-readable min-h-11 rounded-md py-3 text-center text-sm underline"
         >
           {t('app.join.openInApp')}
         </a>
@@ -47,7 +47,7 @@ export function JoinPage() {
       {status === 'signed-in' ? (
         <Link
           to="/"
-          className="text-primary-readable inline-flex min-h-11 items-center justify-center self-center text-sm underline"
+          className="focus-ring text-primary-readable inline-flex min-h-11 items-center justify-center self-center rounded-md text-sm underline"
         >
           {t('app.join.back')}
         </Link>

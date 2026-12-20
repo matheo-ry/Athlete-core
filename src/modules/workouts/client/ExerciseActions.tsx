@@ -19,7 +19,12 @@ export function ExerciseActions({
   const { t } = useTranslation();
   return (
     <div className="grid grid-cols-2 gap-3">
-      <button type="button" className={buttonClassName('ghost')} onClick={onReplace}>
+      <button
+        type="button"
+        data-replace-trigger=""
+        className={buttonClassName('ghost')}
+        onClick={onReplace}
+      >
         <Icon name="dumbbell" className="size-4" />
         {t('workouts.workout.replace')}
       </button>

@@ -35,13 +35,13 @@ export function StreakCard() {
     <Card className="flex flex-col gap-4" data-testid="streak-card">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-full bg-amber-500/15 text-amber-500">
+          <div className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-primary-readable">
             <Icon name="flame" className="size-5" />
           </div>
           <h2 className="eyebrow">{t('progress.motivation.streakTitle')}</h2>
         </div>
         <span
-          className="numeric flex items-center gap-1 text-base font-bold text-amber-500"
+          className="numeric flex items-center gap-1 text-base font-bold text-primary-readable"
           data-testid="streak-count"
         >
           {motivation.currentStreak}{' '}
@@ -93,6 +93,7 @@ export function StreakCard() {
                 <div key={day.dayIndex} className="flex flex-col items-center gap-1">
                   <span className="text-muted text-xs font-semibold">{letter}</span>
                   <div
+                    role="img"
                     aria-label={`${letter}: ${statusText}`}
                     data-testid={`tracker-day-${String(day.dayIndex)}`}
                     data-done={day.isDone}

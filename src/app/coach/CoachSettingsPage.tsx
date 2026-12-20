@@ -44,10 +44,12 @@ export function CoachSettingsPage() {
         </Card>
       ) : null}
       {tenant !== null && role === 'owner' ? (
-        <BrandSection key={tenant.id} tenant={tenant} />
+        <BrandSection key={`brand-${tenant.id}`} tenant={tenant} />
       ) : null}
-      {tenant !== null && role === 'owner' ? <TrainingSection key={tenant.id} /> : null}
-      {tenant !== null && role === 'owner' ? <ContactSection key={tenant.id} /> : null}
+      {tenant !== null && role === 'owner' ? (
+        <TrainingSection key={`training-${tenant.id}`} />
+      ) : null}
+      {tenant !== null && role === 'owner' ? <ContactSection key={`contact-${tenant.id}`} /> : null}
       <MySpacesSection />
       <AccountSection />
     </section>

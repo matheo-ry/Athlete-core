@@ -24,40 +24,44 @@ vi.mock('@/core/native', async (importOriginal) => {
   };
 });
 
+const exerciseQuery = vi.hoisted(() => ({ calls: 0 }));
 vi.mock('@/modules/exercises', async (importOriginal) => {
   const actual = await importOriginal<typeof exercisesModule>();
   return {
     ...actual,
-    useExerciseOptions: () => ({
-      byId: new Map([
-        [
-          'ex-bench',
-          {
-            id: 'ex-bench',
-            name: 'Press de banca',
-            measurement: 'reps_weight',
-            isUnilateral: false,
-            isArchived: false,
-            instructions: null,
-            videoUrl: null,
-          },
-        ],
-        [
-          'ex-squat',
-          {
-            id: 'ex-squat',
-            name: 'Sentadilla',
-            measurement: 'reps_weight',
-            isUnilateral: false,
-            isArchived: false,
-            instructions: null,
-            videoUrl: null,
-          },
-        ],
-      ]),
-      isPending: false,
-      isError: false,
-    }),
+    useExerciseOptions: () => {
+      exerciseQuery.calls += 1;
+      return {
+        byId: new Map([
+          [
+            'ex-bench',
+            {
+              id: 'ex-bench',
+              name: 'Press de banca',
+              measurement: 'reps_weight',
+              isUnilateral: false,
+              isArchived: false,
+              instructions: null,
+              videoUrl: null,
+            },
+          ],
+          [
+            'ex-squat',
+            {
+              id: 'ex-squat',
+              name: 'Sentadilla',
+              measurement: 'reps_weight',
+              isUnilateral: false,
+              isArchived: false,
+              instructions: null,
+              videoUrl: null,
+            },
+          ],
+        ]),
+        isPending: false,
+        isError: false,
+      };
+    },
   };
 });
 
@@ -239,6 +243,18 @@ describe('ClientWorkoutsPage', () => {
     expect(await screen.findByText(/Mis entrenos|My workouts/i)).toBeInTheDocument();
     expect(screen.getByText('Día 1 - Torso')).toBeInTheDocument();
     expect(screen.getByText('Día 2 - Pierna')).toBeInTheDocument();
+  });
+
+  it('pide los ejercicios al abrir la página, no al desplegar un entreno', async () => {
+    vi.mocked(nativeModule.canLogWorkouts).mockReturnValue(true);
+    exerciseQuery.calls = 0;
+
+    renderComponent();
+
+    await screen.findByText('Día 1 - Torso');
+    // Ningún entreno está desplegado y la consulta de ejercicios ya se ha pedido.
+    expect(screen.queryByTestId(/^exercise-sets-/)).not.toBeInTheDocument();
+    expect(exerciseQuery.calls).toBeGreaterThan(0);
   });
 
   it('shows routine name badge for previous routine', async () => {

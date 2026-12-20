@@ -2,14 +2,12 @@ import { DEFAULT_BRAND, checkLogoFile, logoPathFor } from '@/core/branding';
 import { normalizeInviteCode, parseContactLinkInput, parseTenantSettings } from '@/core/tenancy';
 import type {
   CreateBusinessResult,
-  HealthConsentChange,
   HealthConsentState,
   InvitePreview,
   JoinResult,
   LeaveCoachResult,
   MemberActionResult,
   Membership,
-  PlanLimit,
   PurgeClientResult,
   SaveLogoResult,
   TenancySource,
@@ -18,95 +16,24 @@ import type {
   TenantSettings,
 } from '@/core/tenancy';
 
+import { createFakeHealthConsent } from './fake-health-consent';
+import {
+  FAKE_MEMBERSHIPS,
+  FAKE_NAMES,
+  FAKE_PLANS,
+  TENANTS_BY_ID,
+  TEST_TENANTS,
+  member,
+  randomCode,
+  userIdFor,
+} from './fake-tenancy-data';
+
+// Reexporta los datos para que quien importe de este archivo no cambie.
+export { FAKE_MEMBERSHIPS, FAKE_NAMES, TEST_TENANTS } from './fake-tenancy-data';
+
 // Espacios falsos para los tests: los mismos dos negocios que el seed de la base
 // de datos (Iron Lab y Norte Strength), con su marca, y cuentas de cada caso.
 // Todo es inventado. La lógica imita a la base de datos (mismos resultados).
-
-export const TEST_TENANTS = {
-  iron: {
-    id: '11111111-1111-4111-8111-111111111111',
-    name: 'Iron Lab',
-    branding: {
-      appName: 'Iron Lab',
-      logoPath: null,
-      colors: { primary: '#DC2626', accent: '#F59E0B' },
-      mode: 'dark',
-    },
-  },
-  norte: {
-    id: '22222222-2222-4222-8222-222222222222',
-    name: 'Norte Strength',
-    branding: {
-      appName: 'Norte Strength',
-      logoPath: null,
-      colors: { primary: '#0F766E', accent: '#B45309' },
-      mode: 'light',
-    },
-  },
-} satisfies Record<string, Tenant>;
-
-function member(
-  tenant: Tenant,
-  role: Membership['role'],
-  overrides: Partial<Membership> = {},
-): Membership {
-  return {
-    tenantId: tenant.id,
-    role,
-    status: 'active',
-    joinedAt: '2026-11-01T10:00:00Z',
-    tenantName: tenant.name,
-    tenant,
-    ...overrides,
-  };
-}
-
-const TENANTS_BY_ID = new Map<string, Tenant>(
-  Object.values(TEST_TENANTS).map((tenant) => [tenant.id, tenant]),
-);
-
-/** Los espacios de cada cuenta de `fake-auth-service.ts`, por email. */
-export const FAKE_MEMBERSHIPS: Readonly<Record<string, Membership[]>> = {
-  'coach@example.test': [member(TEST_TENANTS.iron, 'owner')],
-  'client@example.test': [member(TEST_TENANTS.iron, 'client')],
-  'norte-client@example.test': [member(TEST_TENANTS.norte, 'client')],
-  // Dueña de Iron Lab y, a la vez, clienta de Norte Strength (D-048).
-  'dual@example.test': [
-    member(TEST_TENANTS.norte, 'client', { joinedAt: '2026-10-01T10:00:00Z' }),
-    member(TEST_TENANTS.iron, 'owner'),
-  ],
-  // Dado de baja de su único coach (D-055).
-  'archived@example.test': [
-    member(TEST_TENANTS.norte, 'client', { status: 'archived', tenant: null }),
-  ],
-  // Dueña de Norte Strength.
-  'norte-coach@example.test': [member(TEST_TENANTS.norte, 'owner')],
-};
-
-/** El nombre de cada cuenta falsa (el perfil). */
-export const FAKE_NAMES: Readonly<Record<string, string>> = {
-  'coach@example.test': 'Iris Coach',
-  'client@example.test': 'Ana Cliente',
-  'norte-client@example.test': 'Diego Norte',
-  'dual@example.test': 'Dana Dual',
-  'archived@example.test': 'Fran Baja',
-  'norte-coach@example.test': 'Nora Coach',
-};
-
-/** Planes falsos. Iron Lab tiene 1 plaza y ya está ocupada: su plan está lleno. */
-const FAKE_PLANS: Readonly<Record<string, PlanLimit>> = {
-  [TEST_TENANTS.iron.id]: { plan: 'free', maxClients: 1 },
-  [TEST_TENANTS.norte.id]: { plan: 'starter', maxClients: 15 },
-};
-
-const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-
-function randomCode(): string {
-  return Array.from(
-    { length: 8 },
-    () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)],
-  ).join('');
-}
 
 interface FakeTenancyOptions {
   memberships?: Readonly<Record<string, Membership[]>>;
@@ -136,8 +63,6 @@ export interface FakeTenancySource extends TenancySource {
   failNextHealthConsentChange(reason: 'offline' | 'error'): void;
 }
 
-const userIdFor = (email: string) => `user-${email}`;
-
 /** Los ids de usuario de la sesión falsa son `user-<email>`. */
 export function createFakeTenancySource({
   memberships = FAKE_MEMBERSHIPS,
@@ -156,16 +81,6 @@ export function createFakeTenancySource({
   const trialEnds = new Map(Object.entries(initialTrialEnds ?? {}));
   const trialCodes = new Map<string, { tenant: Tenant; days: number }>();
   const contactLinks = new Map<string, string | null>();
-  // Por usuario y negocio, como la tabla health_consents.
-  const consents = new Map<string, HealthConsentState>();
-  const consentCalls = { granted: 0, withdrawn: 0 };
-  let nextConsentFailure: 'offline' | 'error' | null = null;
-  const consentKey = (tenantId: string, userId: string) => `${tenantId}/${userId}`;
-  const takeConsentFailure = (): HealthConsentChange | null => {
-    const failure = nextConsentFailure;
-    nextConsentFailure = null;
-    return failure;
-  };
   const settings = new Map<string, Partial<TenantSettings>>(Object.entries(initialSettings ?? {}));
   // Copias propias: unirse o regenerar no tocan las listas compartidas.
   const store = new Map(Object.entries(memberships).map(([email, list]) => [email, [...list]]));
@@ -515,50 +430,8 @@ export function createFakeTenancySource({
 
     deletedLogoFiles,
 
-    getHealthConsent(tenantId, userId) {
-      if (fail) {
-        return Promise.reject(new Error('Could not load health consent: fake failure'));
-      }
-      return Promise.resolve(consents.get(consentKey(tenantId, userId)) ?? initialHealthConsent);
-    },
-
-    grantHealthConsent(tenantId) {
-      const failure = takeConsentFailure();
-      if (failure !== null) {
-        return Promise.resolve(failure);
-      }
-      consentCalls.granted += 1;
-      consents.set(consentKey(tenantId, currentUserId()), {
-        status: 'granted',
-        grantedAt: '2026-11-23T10:00:00Z',
-        textVersion: '2026-11-draft',
-      });
-      return Promise.resolve('ok');
-    },
-
-    withdrawHealthConsent(tenantId) {
-      const failure = takeConsentFailure();
-      if (failure !== null) {
-        return Promise.resolve(failure);
-      }
-      consentCalls.withdrawn += 1;
-      consents.set(consentKey(tenantId, currentUserId()), {
-        status: 'withdrawn',
-        withdrawnAt: '2026-11-23T11:00:00Z',
-      });
-      return Promise.resolve('ok');
-    },
-
-    healthConsentCalls: consentCalls,
-
-    failNextHealthConsentChange(reason) {
-      nextConsentFailure = reason;
-    },
+    ...createFakeHealthConsent({ fail, currentEmail, initialHealthConsent }),
   };
-
-  function currentUserId(): string {
-    return userIdFor(currentEmail() ?? '');
-  }
 
   function isOwnerOf(tenantId: string): boolean {
     return (store.get(currentEmail() ?? '') ?? []).some(

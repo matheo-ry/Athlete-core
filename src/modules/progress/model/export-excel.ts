@@ -118,7 +118,10 @@ export function buildRoutineSheets(
   }
 
   const rawSheetNames = Array.from(routineGroups.values()).map((g) => g.programName);
-  const deduplicatedNames = deduplicateSheetNames(rawSheetNames, translations.routine);
+  const deduplicatedNames = deduplicateSheetNames(rawSheetNames, translations.routine, [
+    translations.daily,
+    translations.bodyWeight,
+  ]);
 
   const sheets: ExcelSheet[] = [];
   let nameIndex = 0;

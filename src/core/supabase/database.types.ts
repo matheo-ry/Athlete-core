@@ -1675,6 +1675,7 @@ export type Database = {
         Args: { p_program: string; p_tenant: string; p_today: string };
         Returns: undefined;
       };
+      claim_referral: { Args: { p_code: string; p_tenant_id: string }; Returns: Json };
       copy_exercise_library_to_all_tenants: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
@@ -1705,6 +1706,7 @@ export type Database = {
       generate_invite_code: { Args: Record<PropertyKey, never>; Returns: string };
       get_billing_overview: { Args: { p_tenant_id: string }; Returns: Json };
       get_my_friend_pass: { Args: { p_tenant_id: string }; Returns: Json };
+      get_referral_overview: { Args: { p_tenant_id: string }; Returns: Json };
       get_trial_summary: { Args: { p_tenant_id: string }; Returns: Json };
       grant_health_consent: {
         Args: { p_tenant: string; p_text_version: string };

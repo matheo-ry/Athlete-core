@@ -69,7 +69,11 @@ export function AssignForm({ template, clientId, header, onCancel, onAssigned }:
   if (members.isPending || programs.isPending || document.isPending) {
     return <Spinner />;
   }
-  if (members.isError || programs.isError || document.isError) {
+  // Un refetch fallido con datos ya cargados no esconde lo que se está viendo.
+  const failed = [members, programs, document].some(
+    (query) => query.isError && query.data === undefined,
+  );
+  if (failed || document.data === undefined) {
     return (
       <ErrorState
         onRetry={() => {

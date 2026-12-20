@@ -29,7 +29,10 @@ export function CoachAlertsCard() {
   const programs = useClientPrograms();
   const workoutAlerts = useWorkoutAlerts(today);
 
-  const failed = [members, programs, workoutAlerts].filter((query) => query.isError);
+  // Un refetch fallido con datos ya cargados no esconde los avisos que ya se ven.
+  const failed = [members, programs, workoutAlerts].filter(
+    (query) => query.isError && query.data === undefined,
+  );
   if (failed.length > 0) {
     // Con un error, se dice y se puede reintentar: callar escondería los avisos.
     return (
@@ -48,7 +51,11 @@ export function CoachAlertsCard() {
       </Card>
     );
   }
-  if (!members.isSuccess || !programs.isSuccess || !workoutAlerts.isSuccess) {
+  if (
+    members.data === undefined ||
+    programs.data === undefined ||
+    workoutAlerts.data === undefined
+  ) {
     // Cargando: el inicio no se llena de avisos a medias.
     return null;
   }

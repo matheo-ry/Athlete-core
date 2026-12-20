@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import {
   CONTACT_LINK_MAX,
   parseContactLinkInput,
@@ -63,7 +63,7 @@ function ContactForm({ initial }: { initial: string }) {
       })
       .catch((failure: unknown) => {
         logger.error('Could not save contact link', {
-          message: failure instanceof Error ? failure.message : 'unknown',
+          errorName: errorName(failure),
         });
         setError(t('core.errors.unexpected'));
       });

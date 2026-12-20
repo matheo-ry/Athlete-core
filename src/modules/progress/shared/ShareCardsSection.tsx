@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { WeightUnit } from '@/core/lib';
-import { useTenantSettings } from '@/core/tenancy';
+import { useSharingSettings, useTenantSettings } from '@/core/tenancy';
 import { shareOrDownloadFile } from '@/core/native';
 import type { FileShareOutcome } from '@/core/native';
 import { Button, Card, EmptyState, ErrorState, Icon, SkeletonCard, Spinner } from '@/core/ui';
@@ -138,7 +138,9 @@ interface SharePreviewProps {
 function SharePreview({ card, textOptions, onClose }: SharePreviewProps) {
   const { t } = useTranslation();
   const content = useMemo(() => shareCardContent(card, textOptions), [card, textOptions]);
-  const image = useShareCardImage(content);
+  // El @usuario del coach (PR 6.5): sale en la tarjeta si lo ha puesto.
+  const sharing = useSharingSettings();
+  const image = useShareCardImage(content, sharing.data?.instagramHandle ?? null);
   const [outcome, setOutcome] = useState<FileShareOutcome | null>(null);
   const [isSharing, setIsSharing] = useState(false);
 

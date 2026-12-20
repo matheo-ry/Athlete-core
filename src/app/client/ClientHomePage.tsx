@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { formatDayLabel } from '@/core/lib';
 import { HomeCardContent, collectHomeCards } from '@/core/modules';
-import { useActiveTrial, useTenancy } from '@/core/tenancy';
+import { useActiveClientPayment, useActiveTrial, useTenancy } from '@/core/tenancy';
 import { EmptyState, PageHeader } from '@/core/ui';
 
 import { useActiveModules } from '../useActiveModules';
+import { FriendPassCard } from './FriendPassCard';
 
 /** Retraso de entrada de cada bloque: la pantalla se va "montando" de arriba abajo. */
 function riseDelay(index: number): CSSProperties {
@@ -22,6 +23,7 @@ export function ClientHomePage() {
   const cards = collectHomeCards(useActiveModules(), 'client');
   const trial = useActiveTrial();
   const { tenant } = useTenancy();
+  const payment = useActiveClientPayment();
 
   return (
     <section className="flex flex-col gap-5">
@@ -39,6 +41,17 @@ export function ClientHomePage() {
                 coach: tenant?.name ?? '',
                 count: trial.daysLeft,
               })}
+        </p>
+      ) : null}
+      <FriendPassCard />
+      {payment.status === 'past_due' ? (
+        // Todo sigue funcionando; solo un aviso, sin importe ni enlace (D-fase6-3 y 12).
+        <p
+          role="status"
+          className="bg-accent-soft rounded-xl px-3 py-2.5 text-sm"
+          data-testid="past-due-notice"
+        >
+          {t('app.clientHome.paymentPastDue', { coach: tenant?.name ?? '' })}
         </p>
       ) : null}
       {cards.length === 0 ? (

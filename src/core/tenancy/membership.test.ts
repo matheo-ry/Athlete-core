@@ -63,6 +63,25 @@ describe('parseMemberships', () => {
     expect(first?.tenantName).toBe('Norte Strength');
   });
 
+  it('lee el estado de pago y el bloqueo (PR 6.8), y sin ellos no hay ni uno ni otro', () => {
+    const row = {
+      tenant_id: 't1',
+      role: 'client',
+      status: 'active',
+      joined_at: '2026-11-01',
+      tenant_name: 'Norte Strength',
+      branding: null,
+    };
+    const [paid, old] = parseMemberships([
+      { ...row, payment_status: 'unpaid', access_blocked: true },
+      row,
+    ]);
+    expect(paid).toMatchObject({ paymentStatus: 'unpaid', accessBlocked: true });
+    // Una base sin la migración del 6.8 no manda esas columnas.
+    expect(old).toMatchObject({ paymentStatus: null, accessBlocked: false });
+    expect(() => parseMemberships([{ ...row, payment_status: 'canceled' }])).toThrow();
+  });
+
   it('falla si la fila no tiene la forma esperada', () => {
     expect(() => parseMemberships([{ tenant_id: 't1', role: 'admin' }])).toThrow();
   });

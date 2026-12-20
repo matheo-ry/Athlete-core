@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { useAuth } from '../auth';
+import { errorName, logger } from '../lib';
 import { shouldPromptOnEntry } from './health-consent';
 import { markHealthConsentAsked, useHealthConsentAsked } from './health-consent-asked';
 import { HealthConsentPromptContext } from './health-consent-prompt-context';
@@ -74,7 +75,8 @@ function PromptForSpace({ children, tenantId }: ProviderProps & { tenantId: stri
           setFailure(result);
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        logger.error('Health consent grant failed', { errorName: errorName(error) });
         setFailure('error');
       })
       .finally(() => {

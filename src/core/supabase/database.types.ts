@@ -220,6 +220,107 @@ export type Database = {
           },
         ];
       };
+      client_fees: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          tenant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          tenant_id: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_fees_tenant_id_fkey';
+            columns: ['tenant_id'];
+            isOneToOne: false;
+            referencedRelation: 'tenant_effective_features';
+            referencedColumns: ['tenant_id'];
+          },
+          {
+            foreignKeyName: 'client_fees_tenant_id_fkey';
+            columns: ['tenant_id'];
+            isOneToOne: false;
+            referencedRelation: 'tenants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      client_subscriptions: {
+        Row: {
+          client_id: string;
+          current_period_end: string | null;
+          fee_id: string | null;
+          last_event_at: string | null;
+          provider_account_id: string | null;
+          provider_customer_id: string | null;
+          provider_subscription_id: string | null;
+          status: string;
+          tenant_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_id: string;
+          current_period_end?: string | null;
+          fee_id?: string | null;
+          last_event_at?: string | null;
+          provider_account_id?: string | null;
+          provider_customer_id?: string | null;
+          provider_subscription_id?: string | null;
+          status?: string;
+          tenant_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          current_period_end?: string | null;
+          fee_id?: string | null;
+          last_event_at?: string | null;
+          provider_account_id?: string | null;
+          provider_customer_id?: string | null;
+          provider_subscription_id?: string | null;
+          status?: string;
+          tenant_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_subscriptions_tenant_id_client_id_fkey';
+            columns: ['tenant_id', 'client_id'];
+            isOneToOne: true;
+            referencedRelation: 'tenant_members';
+            referencedColumns: ['tenant_id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'client_subscriptions_tenant_id_fee_id_fkey';
+            columns: ['tenant_id', 'fee_id'];
+            isOneToOne: false;
+            referencedRelation: 'client_fees';
+            referencedColumns: ['tenant_id', 'id'];
+          },
+        ];
+      };
       exercise_library: {
         Row: {
           equipment: string;
@@ -1068,28 +1169,44 @@ export type Database = {
           code: string;
           created_at: string;
           created_by: string | null;
+          invited_by: string | null;
           is_active: boolean;
+          is_friend_pass: boolean;
           tenant_id: string;
           trial_days: number | null;
+          used_at: string | null;
         };
         ComputedFields: never;
         Insert: {
           code: string;
           created_at?: string;
           created_by?: string | null;
+          invited_by?: string | null;
           is_active?: boolean;
+          is_friend_pass?: boolean;
           tenant_id: string;
           trial_days?: number | null;
+          used_at?: string | null;
         };
         Update: {
           code?: string;
           created_at?: string;
           created_by?: string | null;
+          invited_by?: string | null;
           is_active?: boolean;
+          is_friend_pass?: boolean;
           tenant_id?: string;
           trial_days?: number | null;
+          used_at?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'tenant_invites_invited_by_fk';
+            columns: ['tenant_id', 'invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'tenant_members';
+            referencedColumns: ['tenant_id', 'user_id'];
+          },
           {
             foreignKeyName: 'tenant_invites_tenant_id_fkey';
             columns: ['tenant_id'];
@@ -1109,6 +1226,7 @@ export type Database = {
       tenant_members: {
         Row: {
           created_at: string;
+          invited_by: string | null;
           reactivated_at: string | null;
           role: string;
           status: string;
@@ -1119,6 +1237,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          invited_by?: string | null;
           reactivated_at?: string | null;
           role: string;
           status?: string;
@@ -1128,6 +1247,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          invited_by?: string | null;
           reactivated_at?: string | null;
           role?: string;
           status?: string;
@@ -1136,6 +1256,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'tenant_members_invited_by_fk';
+            columns: ['tenant_id', 'invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'tenant_members';
+            referencedColumns: ['tenant_id', 'user_id'];
+          },
           {
             foreignKeyName: 'tenant_members_tenant_id_fkey';
             columns: ['tenant_id'];
@@ -1227,10 +1354,13 @@ export type Database = {
         Row: {
           branding: NonNullable<Json>;
           canceled_at: string | null;
+          client_payments_block_unpaid: boolean;
           config_version: number;
           contact_link: string | null;
           created_at: string;
+          friend_pass_enabled: boolean;
           id: string;
+          instagram_handle: string | null;
           name: string;
           plan: string;
           resumed_at: string | null;
@@ -1241,10 +1371,13 @@ export type Database = {
         Insert: {
           branding?: NonNullable<Json>;
           canceled_at?: string | null;
+          client_payments_block_unpaid?: boolean;
           config_version?: number;
           contact_link?: string | null;
           created_at?: string;
+          friend_pass_enabled?: boolean;
           id?: string;
+          instagram_handle?: string | null;
           name: string;
           plan?: string;
           resumed_at?: string | null;
@@ -1254,10 +1387,13 @@ export type Database = {
         Update: {
           branding?: NonNullable<Json>;
           canceled_at?: string | null;
+          client_payments_block_unpaid?: boolean;
           config_version?: number;
           contact_link?: string | null;
           created_at?: string;
+          friend_pass_enabled?: boolean;
           id?: string;
+          instagram_handle?: string | null;
           name?: string;
           plan?: string;
           resumed_at?: string | null;
@@ -1610,6 +1746,10 @@ export type Database = {
       accept_terms: { Args: { p_version: string }; Returns: undefined };
       achievements_enabled: { Args: { p_tenant: string }; Returns: boolean };
       archive_client: { Args: { p_tenant: string; p_user: string }; Returns: undefined };
+      assign_client_fee: {
+        Args: { p_client_id: string; p_fee_id: string; p_tenant_id: string };
+        Returns: undefined;
+      };
       assign_program: {
         Args: {
           p_clients: string[];
@@ -1646,6 +1786,7 @@ export type Database = {
         Args: { p_program: string; p_tenant: string; p_today: string };
         Returns: undefined;
       };
+      claim_referral: { Args: { p_code: string; p_tenant_id: string }; Returns: Json };
       copy_exercise_library_to_all_tenants: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
@@ -1662,6 +1803,7 @@ export type Database = {
         };
         Returns: string;
       };
+      create_friend_pass: { Args: { p_tenant_id: string }; Returns: string };
       create_tenant: { Args: { p_coach_terms_version: string; p_name: string }; Returns: string };
       create_trial_invite: { Args: { p_days: number; p_tenant_id: string }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -1674,6 +1816,9 @@ export type Database = {
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       generate_invite_code: { Args: Record<PropertyKey, never>; Returns: string };
       get_billing_overview: { Args: { p_tenant_id: string }; Returns: Json };
+      get_my_client_payment: { Args: { p_tenant_id: string }; Returns: Json };
+      get_my_friend_pass: { Args: { p_tenant_id: string }; Returns: Json };
+      get_referral_overview: { Args: { p_tenant_id: string }; Returns: Json };
       get_trial_summary: { Args: { p_tenant_id: string }; Returns: Json };
       grant_health_consent: {
         Args: { p_tenant: string; p_text_version: string };
@@ -1692,8 +1837,10 @@ export type Database = {
       my_spaces: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          access_blocked: boolean;
           branding: Json;
           joined_at: string;
+          payment_status: string;
           role: string;
           status: string;
           tenant_id: string;

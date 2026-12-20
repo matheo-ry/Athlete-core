@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { getDeviceStore, userKey } from './device-store';
 import type { DeviceStore } from './device-store';
 
@@ -70,6 +70,8 @@ export interface UploadQueue {
   process(userId: string, senders: Readonly<Record<string, UploadSender>>): Promise<UploadRun>;
   /** El cliente ya leyó el aviso: se olvidan los rechazados. */
   dismissRejected(userId: string): Promise<void>;
+  /** Al dejar a un coach: se olvida todo lo de ese negocio (pendiente o rechazado), no lo de los demás. */
+  removeTenant(userId: string, tenantId: string): Promise<void>;
   /** Al cerrar sesión a propósito (D-118): lo que quedaba se pierde. */
   clear(userId: string): Promise<void>;
   /** Avisa de cualquier cambio en la cola, para las pantallas. */
@@ -179,6 +181,8 @@ export function createUploadQueue(store: DeviceStore): UploadQueue {
     },
     dismissRejected: (userId) =>
       update(userId, (items) => items.filter((item) => item.status !== 'rejected')),
+    removeTenant: (userId, tenantId) =>
+      update(userId, (items) => items.filter((item) => item.tenantId !== tenantId)),
     clear: (userId) => update(userId, () => []),
     subscribe: (listener) => {
       listeners.add(listener);
@@ -194,7 +198,7 @@ async function sendSafely(send: UploadSender, item: UploadItem): Promise<UploadR
     // Sin el contenido: lleva los datos del entreno.
     logger.error('Upload failed', {
       kind: item.kind,
-      message: error instanceof Error ? error.message : 'Unknown error',
+      errorName: errorName(error),
     });
     return 'retry';
   }

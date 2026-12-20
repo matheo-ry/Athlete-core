@@ -3402,6 +3402,8 @@ Pasos manuales que los agentes no pueden hacer (D-fase4-4). Cada una dice qué d
 
 ## 9. Fase 5 — Planes y pagos
 
+> **Estado a 2026-12-07:** todo lo de esta fase que podía hacer un agente está **hecho** (5.1 a 5.16, ver las marcas de la tabla) salvo el **5.17**, que es el PR 159, abierto y esperando el OK escrito del propietario. Las decisiones P5-D1 a P5-D10 las tomó Claude por delegación (`docs/cambios/revision-delegadas-fases-5-y-6.md`). Lo que sigue sin hacer es del propietario: `docs/PANEL-PROPIETARIO.md`.
+
 El diseño y sus decisiones están en `docs/cambios/fase-5-diseno.md` (D-fase5-1 a D-fase5-17). Son **13 PR listos para lanzar** (el 5.1, el 5.5 y el 5.12 esperan además un OK escrito del propietario), todos de **Claude**, y **4 bloqueados por decisiones o cuentas del propietario** (lista P5-x al final). La fase deja listos los planes, los límites, el estado del negocio y las pruebas gratuitas del coach; el proveedor de pagos se enchufa cuando exista la cuenta. Nada de esta fase toca producción ni cobra dinero de verdad.
 
 | Lote | PR | Qué hace | Rama | Quién | Base local | Carpetas que toca | Crítico D-148 |
@@ -3951,6 +3953,8 @@ Pasos manuales y decisiones que los agentes no pueden hacer (D-fase5-1). Las dec
 ---
 
 ## 10. Fase 6 — Crecimiento
+
+> **Estado a 2026-12-07:** hechos 6.1 a 6.4 y 6.12 (marcas de la tabla). **Abiertos y apagados** esperando el OK P6-3: 6.5 (PR 163), 6.6 (164), 6.8 (165), 6.9 (168) y el 6.7 (166, apilado). Bloqueados: Alumni (6.10, 6.11, 6.15), 6.14 y 6.16. Para ponerse al día en staging: `docs/cambios/staging-al-dia.md`. Tareas del propietario: `docs/PANEL-PROPIETARIO.md`.
 
 El diseño y sus decisiones están en `docs/cambios/fase-6-diseno.md` (D-fase6-1 a D-fase6-13 y 16 a 18). Son **11 PR de Claude** para lanzar y **5 bloqueados** (6.10, 6.11, 6.14, 6.15 y 6.16). Los números 6.10 y 6.11 se conservan para el Modo Alumni. Nada toca producción ni cobra dinero de verdad.
 

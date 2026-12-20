@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatDate } from '@/core/lib';
+import { formatDate, logger, errorName } from '@/core/lib';
 import {
   isTenantInactive,
+  useActiveClientPayment,
   useActiveTenantStatus,
   useActiveTrial,
   useHealthConsent,
@@ -26,7 +27,9 @@ export function HealthDataSection() {
   // serviría de nada (PR 5.8).
   // Lo mismo con el negocio en pausa (PR 5.9).
   const paused = isTenantInactive(useActiveTenantStatus());
-  const canGive = useActiveTrial().kind !== 'ended' && !paused;
+  // Y con la cuota sin pagar y el acceso bloqueado (PR 6.9): retirarlo sí puede, darlo no.
+  const blocked = useActiveClientPayment().blocked;
+  const canGive = useActiveTrial().kind !== 'ended' && !paused && !blocked;
 
   return (
     <Card>
@@ -73,12 +76,18 @@ function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsPro
           setFailure(result);
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        // Primero el aviso al usuario: si el registro fallara, no se pierde.
         setFailure('error');
+        logger.error('Could not withdraw health consent', {
+          errorName: errorName(error),
+        });
       })
       .finally(() => {
         setIsPending(false);
-      });
+      })
+      // Si hasta el registro falla, el aviso ya salió: no debe escalar a un error sin capturar.
+      .catch(() => undefined);
   };
 
   return (

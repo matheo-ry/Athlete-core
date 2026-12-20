@@ -7,14 +7,14 @@ Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade 
 
 ## En curso
 
-- **6.13** este resumen (`docs/cambios/6.13-resumen-fase-6.md`).
+- **Pulido tras la Fase 6** resumido aquí (ver el registro de 2026-12-07). Sin tareas de agentes lanzables: todo espera al propietario.
 
 ## Siguiente
 
 Ninguna tarea de agentes está lista para lanzar: todo espera al propietario. La lista completa, con los pasos, está en **«Qué tiene que decidir o hacer el propietario»** (más abajo). En orden de urgencia:
 
 1. **Dar el OK escrito** a los PR críticos abiertos (D-148): 5.17 (PR 159) y, con P6-3, 6.5 (163), 6.6 (164), 6.8 (165) y 6.9 (168); el 6.7 (166) se fusiona después de ellos.
-2. **Staging** (P4-4 y P5-5): aplicar de una vez las migraciones pendientes (`docs/cambios/staging-fase-5.md` y `staging-fase-6.md`) y pasar los tests.
+2. **Staging** (P4-4 y P5-5): ponerlo al día con **una sola guía**, `docs/cambios/staging-al-dia.md` (15 migraciones, 35 archivos de tests).
 3. **Revisar al final de la Fase 6** lo decidido por delegación.
 4. **Cuentas y claves:** Stripe en modo de prueba (P5-3) y Connect (P6-1), abogado (P5-4, P6-2), tiendas, dominio, Sentry y Cloudflare.
 
@@ -254,6 +254,8 @@ Diseñada en `docs/PROMPTS.md` §10 y `docs/cambios/fase-6-diseno.md` (#148, D-f
 
 ## Qué tiene que decidir o hacer el propietario
 
+> Esta sección es un resumen. La lista completa, en lenguaje llano y ordenada, está en **`docs/PANEL-PROPIETARIO.md`**; las decisiones por delegación, en `docs/cambios/revision-delegadas-fases-5-y-6.md`.
+
 Todo lo que los agentes no pueden ni deben hacer. Está en tres grupos: OK escritos, decisiones que Claude tomó por delegación para que las revises, y cuentas y claves. **Ningún agente toca producción** (regla 12).
 
 ### 1. OK escrito para fusionar (D-148)
@@ -285,7 +287,7 @@ Su palabra: «al final de la fase 6 revisaré ya la fase 5 también e iremos cor
 
 | Tarea | Qué es | Desbloquea |
 |---|---|---|
-| **P4-4 y P5-5 · Staging** | Con la contraseña de la base de datos de staging: `supabase db push --remote` y `supabase test db --remote`, con los comandos de `staging-fase-5.md` y `staging-fase-6.md`. Sin `--include-seed`. **Solo tras el OK P6-3** para lo de la Fase 6 | Todo lo nuevo en staging |
+| **P4-4 y P5-5 · Staging** | Seguir `docs/cambios/staging-al-dia.md` con la contraseña de la base de datos de staging. Sin `--include-seed`. Lo de la Fase 6 solo tras el OK P6-3 | Todo lo nuevo en staging |
 | **P5-3 · Stripe en modo de prueba** | Seguir `docs/referencia/guia-pagos.md`: cuenta, productos, precios, portal y webhook; claves de prueba en los secretos de Supabase de staging | Probar 5.15 y 5.16 |
 | **P5-4 y P6-2 · Abogado y tiendas** | `docs/referencia/legal-v3/` y los textos del 6.3; normas de pago de Apple y Google para Alumni | Cobrar, Alumni (6.10, 6.11, 6.15) y encender cualquier flag |
 | **P6-1 · Connect** | Cuenta con cobros a terceros en modo de prueba, con la guía del 6.4 | 6.14 |
@@ -307,7 +309,7 @@ Su palabra: «al final de la fase 6 revisaré ya la fase 5 también e iremos cor
 - El proyecto de staging está conectado al repositorio de GitHub (comprobación "Supabase Preview", siempre omitida). No se sabe si fue a propósito; no hace nada. Se quita en el panel de Supabase, Settings → Integrations.
 - En local, repetir muchas veces seguidas los tests de extremo a extremo agota los topes de intentos y de emails por hora, y fallan con "Demasiados intentos". Se arregla con `npm run db:reset` (D-065).
 - Los textos legales son borradores (versión 2 en el 4.8): ningún usuario real puede registrarse hasta que los revise el abogado (D-060, P4-7).
-- Staging no tiene las migraciones desde la 23 (P4-4 y P5-5): las de la Fase 4 (`docs/cambios/4.10-staging-fase-4.md` y #132), las de la Fase 5 (`docs/cambios/staging-fase-5.md`) y, cuando se fusionen, las de la Fase 6 y la del 5.17 (`docs/cambios/staging-fase-6.md`).
+- Staging está en la migración 22 de 37 (P4-4 y P5-5). Todo lo que falta, con las cifras de hoy, está en `docs/cambios/staging-al-dia.md`; lo de la Fase 6 se añade cuando se fusione (`staging-fase-6.md`).
 - **Pruebas gratuitas y borrado:** el 5.5 está hecho pero **nace apagado** en cada base de datos. Hasta encenderlo, una prueba caducada no se borra y `purge_at` es null. **No usar códigos de prueba con pilotos reales hasta encenderlo** (P6-4); en producción necesita un OK nuevo del propietario.
 - **P-05 (pagos):** por delegación se eligió Stripe (P5-D5) y se contrata solo en la web (P5-D6); el propietario lo revisa al final de la Fase 6. Sigue sin haber cuenta ni claves (P5-3): el 5.15 está construido pero sin probar con el proveedor.
 - Los agentes no pueden fusionar, instalar dependencias ni enlazar la CLI de Supabase con un proyecto en la nube: lo bloquea el clasificador de permisos. Por eso el carril A de la Fase 4 va apilado.
@@ -393,6 +395,13 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
 
+- 2026-12-07 — Lote de pulido tras la Fase 6, fusionado el 7 de diciembre (hora de Madrid). Detalle en `docs/cambios/` (`pulido-*.md`, `tests-*.md`, `docs-resumen-pulido.md`):
+  - Tests y estabilidad: #173, #176, #179, #187, #194, #195.
+  - Fechas y zona horaria (el «hoy» del móvil): #181, #186.
+  - Arreglos de producto: #170, #172, #175, #180, #182, #184, #185, #188, #193.
+  - Textos, accesibilidad y aspecto: #174, #177, #189, #191, #192. Estructura de código: #190. Documentación: #171, #178, #183.
+  - Deuda anotada: archivos de la app base protegidos (`core/`), algunas pantallas de rutina sin el aviso de error nuevo, tests de los botones de ejercicio, algún «hoy» dudoso, archivos muy largos y detalles de la exportación a Excel (en `docs/cambios/pulido-tests-pendientes.md`).
+  - Siguen abiertos y apagados: #163, #164, #165 y #168 esperan el OK escrito **P6-3**; el #166 se fusiona después de ellos; el #159 (borrar negocios cancelados) tiene su **propio OK** y antes hay que decidir el aviso por email a los 60 días. P6-3 no cubre el #159.
 - 2026-12-07 — Resumen de la Fase 6 (6.13, `docs/cambios/6.13-resumen-fase-6.md`): fusionados 6.1 (#154), 6.2 (#156, pulido #161), 6.3 (#150), 6.4 (#151) y 6.12 (#167); abiertos y apagados 6.5 (PR 163), 6.6 (164), 6.8 (165), 6.9 (168) y 6.7 (166); bloqueados Alumni (6.10, 6.11, 6.15), 6.14 y 6.16. Cierre de lo que podían hacer los agentes en la Fase 5: 5.5 (#149, #157), 5.12 (#153), 5.14 (#152, #160), 5.15 (#155, #162) y 5.16 (#158); 5.17 abierto (PR 159).
 - 2026-11-30 — Resumen de la Fase 5 (5.13, `docs/cambios/5.13-resumen-fase-5.md`): fusionados 5.1 (#137), 5.2 (#139), 5.3 (#138), 5.4 (#142), 5.6 (#140), 5.7 (#144), 5.8 (#145), 5.9 (#146), 5.10 (#141) y 5.11 (#143), con las migraciones 28 a 31; 5.5 sin hacer (P5-D9 y P5-D10) y 5.12 (P5-D9); 5.14 a 5.17, bloqueados. Remate de iOS del 4.7 (#134) y arreglo del test de fechas (#135).
 - 2026-11-30 — Resumen de la Fase 4 (4.11, `docs/cambios/4.11-resumen-fase-4.md`): fusionados 4.1 a 4.10 y los arreglos de la revisión (#130, #131 y #132, este con la migración 27); 4.12 y 4.13, bloqueados; staging sin aplicar (P4-4). Diseño de la Fase 5 (#127) y CI más barato: los cambios solo de documentación se saltan la base de datos y los e2e (#123, `docs/cambios/ci-ahorrar-minutos.md`).

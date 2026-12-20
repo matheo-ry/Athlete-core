@@ -167,9 +167,11 @@ describe('FinishedScreen · nota final del entreno (PR 3.10b)', () => {
     fireEvent.change(textarea, { target: { value: 'Nota sin permiso' } });
     fireEvent.click(screen.getByRole('button', { name: /guardar nota|save note/i }));
 
+    // Primero se pregunta el permiso otra vez (al guardar); solo entonces se comprueba que no se guardó.
     await waitFor(() => {
-      expect(mockMutateAsync).not.toHaveBeenCalled();
+      expect(mockEnsure).toHaveBeenCalledTimes(2);
     });
+    expect(mockMutateAsync).not.toHaveBeenCalled();
   });
 
   it('muestra un mensaje de error si falla al guardar la nota final', async () => {

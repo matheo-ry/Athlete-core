@@ -114,6 +114,14 @@ describe('"Plan y facturación" (PR 5.9)', () => {
     expect(screen.getByText('Coming soon')).toBeVisible();
   });
 
+  it('sin límite de plazas, el número de clientes concuerda en singular y plural', async () => {
+    api.fetchBillingOverview.mockResolvedValue({ ...OVERVIEW, seats: { used: 1, max: null } });
+    await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing');
+
+    const summary = await screen.findByTestId('billing-summary');
+    expect(within(summary).getByText('1 client · no limit')).toBeVisible();
+  });
+
   it('con el flag apagado no hay botones para elegir plan', async () => {
     await renderAs('coach@example.test', space('owner', 'active'), '/coach/billing');
 
@@ -169,6 +177,33 @@ describe('"Plan y facturación" (PR 5.9)', () => {
         await screen.findByText('Done. Your plan will update in a few seconds.'),
       ).toBeVisible();
       expect(assign).not.toHaveBeenCalled();
+    });
+
+    it('el nuevo repaso del resumen (4 s) se cancela al salir de la pantalla', async () => {
+      checkoutApi.startCheckout.mockResolvedValue({ status: 'updated' });
+      const setSpy = vi.spyOn(window, 'setTimeout');
+      const clearSpy = vi.spyOn(window, 'clearTimeout');
+      try {
+        const { user, unmount } = await renderAs(
+          'coach@example.test',
+          space('owner', 'active'),
+          '/coach/billing',
+          true,
+        );
+
+        await user.click(await screen.findByRole('button', { name: 'Choose Starter yearly' }));
+        await screen.findByText('Done. Your plan will update in a few seconds.');
+        const call = setSpy.mock.calls.findIndex(([, delay]) => delay === 4000);
+        expect(call).toBeGreaterThanOrEqual(0);
+        const timerId: unknown = setSpy.mock.results[call]?.value;
+
+        unmount();
+
+        expect(clearSpy).toHaveBeenCalledWith(timerId);
+      } finally {
+        setSpy.mockRestore();
+        clearSpy.mockRestore();
+      }
     });
 
     it('si la función lo rechaza, lo explica', async () => {

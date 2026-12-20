@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLanguage } from '@/core/i18n';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { Button, Checkbox, Input } from '@/core/ui';
 
 import { useExerciseInUse } from '../api/useExerciseInUse';
@@ -71,7 +71,7 @@ export function ExerciseForm({ exercise, initialValues, onSaved, onCancel }: Exe
       })
       .catch((error: unknown) => {
         logger.error('Could not save exercise', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });
@@ -147,7 +147,7 @@ export function ExerciseForm({ exercise, initialValues, onSaved, onCancel }: Exe
           href={exercise.videoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary-readable min-h-11 self-start py-2 text-sm font-semibold underline"
+          className="focus-ring text-primary-readable min-h-11 self-start rounded-md py-2 text-sm font-semibold underline"
         >
           {t('exercises.form.watchVideo')}
         </a>

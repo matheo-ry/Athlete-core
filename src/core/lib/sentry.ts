@@ -12,6 +12,7 @@
 //   `setErrorReporter`.
 
 import type * as SentryModule from '@sentry/react';
+import { errorName } from './logger';
 
 import { scrubEvent, setErrorReporter } from './error-reporting';
 import { logger } from './logger';
@@ -23,6 +24,11 @@ export interface ErrorReportingConfig {
   dsn: string | null;
   /** El entorno de la app (`VITE_APP_ENV`): local, staging o production. */
   environment: string;
+  /**
+   * La versión que está corriendo (`athlete-core@0.1.0+abc1234`). Con ella Sentry
+   * agrupa los errores por versión y se ve si un arreglo funcionó. Opcional.
+   */
+  release?: string | null;
 }
 
 // Nada de usuario, cookies, cabeceras, cuerpos de peticiones, parámetros de las
@@ -57,7 +63,7 @@ export async function initErrorReporting(
     sentry = await load();
   } catch (error: unknown) {
     logger.warn('Error reporting could not be loaded', {
-      message: error instanceof Error ? error.message : 'Unknown error',
+      errorName: errorName(error),
     });
     return false;
   }
@@ -65,6 +71,7 @@ export async function initErrorReporting(
   sentry.init({
     dsn: config.dsn,
     environment: config.environment,
+    ...(config.release ? { release: config.release } : {}),
     // Sentry 11 cambió `sendDefaultPii` por `dataCollection` (D-4.1-5): se apaga
     // todo lo que podría llevar datos personales.
     dataCollection: NO_PERSONAL_DATA,

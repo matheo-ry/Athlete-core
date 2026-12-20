@@ -164,6 +164,51 @@ describe('módulo programs: editor de los días del ciclo (PR 2.8)', () => {
   });
 });
 
+describe('módulo programs: aviso si la recarga de la rutina falla', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.fetchProgram.mockResolvedValue(casaGym());
+    api.fetchTemplates.mockResolvedValue([]);
+    api.saveProgram.mockResolvedValue({
+      status: 'saved',
+      id: ID,
+      updatedAt: '2026-11-15T11:00:00Z',
+    });
+  });
+
+  it('guardado correcto pero la recarga falla: avisa, deja el editor y permite reintentar', async () => {
+    const { user } = await renderAppAs('coach@example.test', `/coach/programs/${ID}`);
+    await user.click(await screen.findByRole('button', { name: /^Tuesday/ }));
+    await user.click(screen.getByRole('button', { name: 'Training' }));
+    api.fetchProgram.mockRejectedValue(new Error('sin red'));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('Could not update the program.')).toBeVisible();
+    // El editor sigue montado: no se pierde lo que se estaba viendo.
+    expect(screen.getByRole('list', { name: 'Days of the cycle' })).toBeVisible();
+
+    api.fetchProgram.mockResolvedValue(casaGym());
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => {
+      expect(screen.queryByText('Could not update the program.')).toBeNull();
+    });
+  });
+
+  it('"Reload" del aviso de conflicto falla: avisa en vez de quedarse mudo', async () => {
+    api.saveProgram.mockResolvedValue({ status: 'conflict' });
+    const { user } = await renderAppAs('coach@example.test', `/coach/programs/${ID}`);
+    await user.click(await screen.findByRole('button', { name: /^Tuesday/ }));
+    await user.click(screen.getByRole('button', { name: 'Training' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await screen.findByText(/changed from another device/);
+
+    api.fetchProgram.mockRejectedValue(new Error('sin red'));
+    await user.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(await screen.findByText('Could not update the program.')).toBeVisible();
+    expect(screen.getByRole('list', { name: 'Days of the cycle' })).toBeVisible();
+  });
+});
+
 describe('módulo programs: que no se pierdan los cambios sin guardar (PR 2.8b)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -202,7 +247,7 @@ describe('módulo programs: que no se pierdan los cambios sin guardar (PR 2.8b)'
     await screen.findByRole('heading', { name: 'Casa + Gym', level: 1 });
     await user.click(screen.getAllByRole('link', { name: 'Programs' })[0] as HTMLElement);
 
-    expect(router.state.location.pathname).toBe('/coach/programs');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/coach/programs'));
   });
 
   it('si se cierra con cambios, al volver se ofrece "Recuperar" o "Descartar"', async () => {

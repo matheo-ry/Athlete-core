@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useProfile } from '@/core/auth';
 import { useLanguage } from '@/core/i18n';
-import { formatDate, formatWeight } from '@/core/lib';
+import { formatDate, formatLength, formatWeight } from '@/core/lib';
 import { Card, ErrorState, Spinner } from '@/core/ui';
 
 import { useClientHealthData } from '../api/useClientWorkouts';
@@ -90,9 +90,7 @@ export function ClientHealthSummary({ clientId }: { clientId: string }) {
                       {m.side ? ` (${t(`workouts.measurements.${m.side}`, m.side)})` : ''}:
                     </span>
                     <span className="font-medium">
-                      {weightUnit === 'lb'
-                        ? `${Number((m.value_cm / 2.54).toFixed(1))} in`
-                        : `${m.value_cm} cm`}
+                      {formatLength(m.value_cm, weightUnit, language)}
                     </span>
                   </li>
                 ))}

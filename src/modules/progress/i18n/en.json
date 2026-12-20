@@ -53,7 +53,10 @@
     "showHistory": "View history",
     "hideHistory": "Hide history",
     "showAll": "Show all ({{count}})",
-    "dayLabel": "DAY {{number}}"
+    "dayLabel": "DAY {{number}}",
+    "sideRight": "R: ",
+    "sideLeft": "L: ",
+    "noRoutine": "No routine"
   },
   "health": {
     "title": "Body weight and measurements evolution",
@@ -111,7 +114,8 @@
     "weekProgress": "{{done}} of {{target}} days completed",
     "viewAchievements": "View achievements & levels",
     "levelTitle": "Level {{level}}: {{name}}",
-    "levelWorkouts": "{{count}} completed workouts",
+    "levelWorkouts_one": "{{count}} completed workout",
+    "levelWorkouts_other": "{{count}} completed workouts",
     "levelProgress": "{{done}} / {{target}} workouts to Level {{next}}",
     "maxLevel": "Max level reached!",
     "levels": {

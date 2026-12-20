@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatMoney, useInvoices, useOpenBillingPortal } from '@/core/billing';
 import type { PortalFailure } from '@/core/billing';
 import { useFeature } from '@/core/flags';
-import { formatDate, logger } from '@/core/lib';
+import { formatDate, logger, errorName } from '@/core/lib';
 import { Button, Card, ErrorState, Spinner } from '@/core/ui';
 
 const FAILURE_KEYS: Record<PortalFailure, string> = {
@@ -45,7 +45,7 @@ export function BillingManage() {
       })
       .catch((error: unknown) => {
         logger.error('Billing: could not open the portal', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });

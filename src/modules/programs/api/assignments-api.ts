@@ -1,4 +1,4 @@
-import { logger } from '@/core/lib';
+import { logger, ruleName } from '@/core/lib';
 import { getSupabaseClient } from '@/core/supabase';
 
 import { parseClientPrograms } from '../model/assignments';
@@ -87,8 +87,8 @@ export async function assignProgram(tenantId: string, input: AssignInput): Promi
   if (known !== undefined) {
     return { status: known };
   }
-  // El mensaje es el nombre de una regla, sin datos personales.
-  logger.error('Could not assign program', { code: error.code, rule: error.message });
+  // Solo se registra si el mensaje es el nombre de una regla (`ruleName`).
+  logger.error('Could not assign program', { code: error.code, rule: ruleName(error.message) });
   return { status: 'error' };
 }
 
@@ -131,7 +131,10 @@ export async function setMissedDayRule(
   if (match !== undefined) {
     return { status: match };
   }
-  logger.error('Could not set missed day rule', { code: error.code, rule: error.message });
+  logger.error('Could not set missed day rule', {
+    code: error.code,
+    rule: ruleName(error.message),
+  });
   return { status: 'error' };
 }
 
@@ -176,6 +179,6 @@ export async function recordMissedDays(
   if (match !== undefined) {
     return { status: match };
   }
-  logger.error('Could not record missed days', { code: error.code, rule: error.message });
+  logger.error('Could not record missed days', { code: error.code, rule: ruleName(error.message) });
   return { status: 'error' };
 }

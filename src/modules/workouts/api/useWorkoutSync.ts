@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useFeature } from '@/core/flags';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { getUploadQueue, onAppResume, retryDelayMs } from '@/core/native';
 import { useTenancy } from '@/core/tenancy';
 
@@ -96,7 +96,7 @@ export function useOfflineSnapshotRefresh(userId: string): () => void {
         // Se reintenta en la próxima vuelta a la app.
         lastRun.current = 0;
         logger.warn('Could not refresh the offline workout data', {
-          message: error instanceof Error ? error.message : 'Unknown error',
+          errorName: errorName(error),
         });
       });
     },

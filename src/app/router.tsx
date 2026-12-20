@@ -14,6 +14,7 @@ import { ClientProfilePage } from './client/ClientProfilePage';
 import { CoachHomePage } from './coach/CoachHomePage';
 import { CoachLayout } from './coach/CoachLayout';
 import { BillingPage } from './coach/BillingPage';
+import { ClientFeesPage } from './coach/ClientFeesPage';
 import { CoachSettingsPage } from './coach/CoachSettingsPage';
 import { ModuleGate } from './ModuleGate';
 import { CodeSignInPage } from './public/CodeSignInPage';
@@ -82,6 +83,7 @@ export function buildRoutes(modules: readonly ModuleManifest[]): RouteObject[] {
                         { index: true, element: <CoachHomePage /> },
                         { path: 'settings', element: <CoachSettingsPage /> },
                         { path: 'billing', element: <BillingPage /> },
+                        { path: 'client-fees', element: <ClientFeesPage /> },
                         ...moduleRoutes(modules, 'coach'),
                       ],
                     },

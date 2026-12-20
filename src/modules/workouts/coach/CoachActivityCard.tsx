@@ -21,18 +21,24 @@ import type { WorkoutActivityRecord } from '../model/workout-activity';
 
 const FIRST_MONDAY = Date.UTC(2024, 0, 1);
 
-function formatDayName(dayNumber: number, customName: string | null, language: Language): string {
+function formatDayName(
+  dayNumber: number,
+  cycleDays: number,
+  customName: string | null,
+  language: Language,
+  numberedDay: (number: number) => string,
+): string {
   if (customName !== null && customName.trim().length > 0) {
     return customName;
   }
-  if (dayNumber >= 1 && dayNumber <= 7) {
+  if (cycleDays === 7 && dayNumber >= 1 && dayNumber <= 7) {
     const name = new Intl.DateTimeFormat(language, {
       weekday: 'long',
       timeZone: 'UTC',
     }).format(FIRST_MONDAY + (dayNumber - 1) * 86_400_000);
     return name.charAt(0).toLocaleUpperCase(language) + name.slice(1);
   }
-  return `Día ${dayNumber}`;
+  return numberedDay(dayNumber);
 }
 
 /**
@@ -101,7 +107,13 @@ export function CoachActivityCard() {
     allWorkouts: readonly WorkoutActivityRecord[],
   ) => {
     const clientName = clientsById.get(workout.clientId) ?? '';
-    const dayName = formatDayName(workout.dayNumber, workout.dayName, language);
+    const dayName = formatDayName(
+      workout.dayNumber,
+      workout.cycleDays ?? 7,
+      workout.dayName,
+      language,
+      (number) => t('workouts.coachTab.day', { number }),
+    );
     const priorWorkouts = allWorkouts.filter(
       (w) =>
         w.clientId === workout.clientId &&

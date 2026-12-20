@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLanguage } from '@/core/i18n';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { useTenantMembers } from '@/core/tenancy';
 import { Button, ErrorState, Input, Spinner } from '@/core/ui';
 
@@ -69,7 +69,11 @@ export function AssignForm({ template, clientId, header, onCancel, onAssigned }:
   if (members.isPending || programs.isPending || document.isPending) {
     return <Spinner />;
   }
-  if (members.isError || programs.isError || document.isError) {
+  // Un refetch fallido con datos ya cargados no esconde lo que se está viendo.
+  const failed = [members, programs, document].some(
+    (query) => query.isError && query.data === undefined,
+  );
+  if (failed || document.data === undefined) {
     return (
       <ErrorState
         onRetry={() => {
@@ -111,7 +115,7 @@ export function AssignForm({ template, clientId, header, onCancel, onAssigned }:
       })
       .catch((error: unknown) => {
         logger.error('Assign failed', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setProblem(t('core.errors.unexpected'));
       });

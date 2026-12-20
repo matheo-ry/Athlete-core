@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { signIn } from './helpers';
+import { expectNotice, signIn } from './helpers';
 import { E2E_PASSWORD, createTestBusiness } from './supabase-helpers';
 
 // Módulo exercises (PR 2.3), contra Supabase local y los 120 ejercicios de la
@@ -77,7 +77,7 @@ test('el coach crea un ejercicio propio, también desde una búsqueda sin result
   await page.getByLabel('Video link (optional)').fill('https://youtu.be/abc');
   await page.getByRole('button', { name: 'Save' }).click();
 
-  await expect(page.getByRole('status')).toHaveText('“Flexiones con mochila” saved.');
+  await expectNotice(page, '“Flexiones con mochila” saved.');
   await expect(page.getByRole('button', { name: 'Active 121' })).toBeVisible();
   await page.getByLabel('Search by name').fill('mochila');
   await expect(page.getByRole('listitem')).toHaveCount(1);
@@ -106,7 +106,7 @@ test('el coach cambia el nombre de uno del catálogo y se queda así al recargar
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Lat pulldown');
   await page.getByLabel('Name', { exact: true }).fill('Jalón agarre amplio');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('status')).toHaveText('“Jalón agarre amplio” saved.');
+  await expectNotice(page, '“Jalón agarre amplio” saved.');
 
   await page.reload();
   await page.getByLabel('Search by name').fill('jalon agarre');
@@ -140,7 +140,7 @@ test('el coach restaura el original, archiva y recupera, y duplica', async ({ pa
   await page.getByRole('button', { name: /^Jalón agarre amplio/ }).click();
   await page.getByRole('button', { name: 'Restore original' }).click();
   await page.getByRole('button', { name: 'Yes, restore' }).click();
-  await expect(page.getByRole('status')).toHaveText('“Lat pulldown” is back to the original.');
+  await expectNotice(page, '“Lat pulldown” is back to the original.');
   await expect(page.getByRole('button', { name: /^Lat pulldown/ })).toBeVisible();
 
   // Archivar y recuperar.

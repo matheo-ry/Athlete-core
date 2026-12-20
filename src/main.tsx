@@ -6,7 +6,7 @@ import { createAppQueryClient } from '@/app/query-client';
 import { AppRouter } from '@/app/router';
 import { env } from '@/core/config';
 import { initI18n, loadModuleTranslations } from '@/core/i18n';
-import { initErrorReporting, logger } from '@/core/lib';
+import { initErrorReporting, logger, errorName } from '@/core/lib';
 import { startNativeShell } from '@/core/native';
 import { registeredModules } from '@/modules';
 
@@ -20,7 +20,12 @@ async function bootstrap(): Promise<void> {
 
   // Avisos de errores (D-fase4-3): lo primero, para no perder los fallos del
   // arranque. Sin DSN no hace nada ni descarga Sentry.
-  await initErrorReporting({ dsn: env.sentryDsn, environment: env.appEnv });
+  const release: unknown = import.meta.env.VITE_APP_RELEASE;
+  await initErrorReporting({
+    dsn: env.sentryDsn,
+    environment: env.appEnv,
+    release: typeof release === 'string' ? release : null,
+  });
 
   // En la app del móvil: botón "atrás" y barra de estado. En el navegador, nada.
   startNativeShell();
@@ -42,6 +47,6 @@ async function bootstrap(): Promise<void> {
 
 bootstrap().catch((error: unknown) => {
   logger.error('App failed to start', {
-    message: error instanceof Error ? error.message : 'Unknown error',
+    errorName: errorName(error),
   });
 });

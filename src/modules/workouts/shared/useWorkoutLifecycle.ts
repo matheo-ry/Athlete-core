@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import {
   cancelLocalNotification,
   getUploadQueue,
@@ -143,7 +143,7 @@ function useForgetWhenEndedElsewhere(userId: string): void {
     confirm().catch((error: unknown) => {
       // Se vuelve a mirar al volver a la app.
       logger.warn('Could not check the open workout', {
-        message: error instanceof Error ? error.message : 'Unknown error',
+        errorName: errorName(error),
       });
     });
     return () => {

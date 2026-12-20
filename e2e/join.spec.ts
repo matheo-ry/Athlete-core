@@ -16,6 +16,25 @@ import {
 // Los códigos equivocados se prueban CON sesión: sin sesión cuentan por
 // dirección IP y en local todos los tests comparten la misma.
 
+// Cuentas que han podido entrar en Norte Strength en el test en curso. Se dan de
+// baja en afterEach para que el plan no se llene aunque el test falle a medias.
+const joinedNorte: string[] = [];
+
+test.afterEach(async () => {
+  const testInfo = test.info();
+  for (const email of joinedNorte.splice(0)) {
+    try {
+      await archiveFromNorte(email);
+    } catch (error) {
+      // Si el test falló antes de unirse no hay nada que dar de baja: se anota, no se oculta.
+      testInfo.annotations.push({
+        type: 'cleanup',
+        description: `No se pudo dar de baja a ${email}: ${String(error)}`,
+      });
+    }
+  }
+});
+
 async function signInAs(page: Page, email: string, password = E2E_PASSWORD) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(email);
@@ -47,6 +66,7 @@ test('D-037: código, crear la cuenta con la marca del coach, confirmar y dentro
   page,
 }) => {
   const email = uniqueEmail('start');
+  joinedNorte.push(email);
 
   await page.goto('/start');
   await page.getByLabel("Your coach's code").fill('norte001');
@@ -70,8 +90,6 @@ test('D-037: código, crear la cuenta con la marca del coach, confirmar y dentro
   await expect(page).toHaveURL(/\/client$/);
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('style', /--brand-primary: #0f766e;/);
-
-  await archiveFromNorte(email);
 });
 
 test('el enlace /join?code=NORTE001 sin sesión enseña la misma vista previa', async ({ page }) => {
@@ -81,6 +99,7 @@ test('el enlace /join?code=NORTE001 sin sesión enseña la misma vista previa', 
 
 test('una cuenta nueva se une a Norte Strength y entra con su marca', async ({ page }) => {
   const email = await createConfirmedUser('join');
+  joinedNorte.push(email);
   await signInAs(page, email);
   await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
 
@@ -91,8 +110,6 @@ test('una cuenta nueva se une a Norte Strength y entra con su marca', async ({ p
   await expect(page).toHaveURL(/\/client$/);
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('style', /--brand-primary: #0f766e;/);
-
-  await archiveFromNorte(email);
 });
 
 test('código que no existe y plan lleno: cada uno con su mensaje', async ({ page }) => {

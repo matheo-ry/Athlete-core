@@ -23,7 +23,7 @@
 
 - **Fase 5 (planes y pagos): cerrada en lo que podían hacer los agentes.** Todo hecho salvo el **5.17** (borrar negocios cancelados a los 90 días): PR 159 **abierto** esperando el OK escrito del propietario. Sin cobrar todavía (D-fase5-1): el cobro con el proveedor existe (5.15, 5.16) pero sin cuentas ni claves.
 - **Fase 6 (crecimiento): hecho** lo que no tocaba pagos ni permisos: tarjetas de récords (6.1, 6.2), textos legales (6.3), guía de cobros del coach (6.4) y staging (6.12). **Abiertos, apilados y apagados, esperando el OK P6-3:** 6.5 (PR 163), 6.6 (164), 6.8 (165), 6.9 (168) y el 6.7 (166, pantallas, apilado sobre 6.5 y 6.6). **Bloqueados:** Modo Alumni 6.10, 6.11 y 6.15 (P6-2), 6.14 y 6.16 (cuenta del proveedor).
-- **Siguiente tarea:** ninguna de agentes lista para lanzar. Todo espera al propietario: lista en `docs/ESTADO.md`, «Qué tiene que decidir o hacer el propietario».
+- **Siguiente tarea:** ninguna de agentes lista para lanzar. Todo espera al propietario: `docs/PANEL-PROPIETARIO.md` (lista completa) y `docs/ESTADO.md`.
 - **Importante:** **no usar códigos de prueba con pilotos reales hasta encender el borrado de pruebas** en ese entorno (P6-4). El borrado nace apagado y el OK de P5-D9 solo cubre local y staging.
 
 ## Cómo es lo nuevo (Fases 5 y 6)
@@ -39,12 +39,19 @@
 
 - **Fases 1 a 4:** cuentas y espacios, ejercicios y rutinas, entreno sin conexión con progreso y logros, y lo de los pilotos (dejar a un coach, borrar y exportar datos, Sentry, web en Cloudflare, AAB de Android, TestFlight, enlaces `athletecore://`, textos legales v2).
 - **Base de datos local:** 37 migraciones en `supabase/migrations/`; 35 archivos pgTAP (`npm run db:test`); `supabase/seed.sql` con datos inventados (contraseña `password123`). Tests: `npm run check` y e2e (`npm run test:e2e`), también en el CI.
-- **Staging:** `athlete-core-staging`, datos inventados, **sin las migraciones desde la 23** (P4-4 y P5-5). Se aplican de una vez con `docs/cambios/staging-fase-5.md` y `staging-fase-6.md`. Se prueba con `npm run dev:staging`.
+- **Staging:** `athlete-core-staging`, datos inventados, **en la migración 22 de 37** (P4-4 y P5-5). Se pone al día con una sola guía: `docs/cambios/staging-al-dia.md`. Se prueba con `npm run dev:staging`.
 
 ## Últimos cambios
 
 El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 
+- 2026-12-07 — Lote de pulido tras la Fase 6, fusionado el 7 de diciembre (hora de Madrid). Detalle en `docs/cambios/` (`pulido-*.md`, `tests-*.md`, `docs-resumen-pulido.md`):
+  - Tests y estabilidad: #173, #176, #179, #187, #194, #195.
+  - Fechas y zona horaria (el «hoy» del móvil): #181, #186.
+  - Arreglos de producto: #170, #172, #175, #180, #182, #184, #185, #188, #193.
+  - Textos, accesibilidad y aspecto: #174, #177, #189, #191, #192. Estructura de código: #190. Documentación: #171, #178, #183.
+  - Deuda anotada: archivos de la app base protegidos (`core/`), algunas pantallas de rutina sin el aviso de error nuevo, tests de los botones de ejercicio, algún «hoy» dudoso, archivos muy largos y detalles de la exportación a Excel (en `docs/cambios/pulido-tests-pendientes.md`).
+  - Siguen abiertos y apagados: #163, #164, #165 y #168 esperan el OK escrito **P6-3**; el #166 se fusiona después de ellos; el #159 (borrar negocios cancelados) tiene su **propio OK** y antes hay que decidir el aviso por email a los 60 días. P6-3 no cubre el #159.
 - 2026-12-07 — Fase 6: 6.1 (#154), 6.2 (#156, pulido #161), 6.3 (#150), 6.4 (#151) y 6.12 (#167). Abiertos: 6.5, 6.6, 6.7, 6.8, 6.9.
 - 2026-12-06 — Fase 5: 5.5 (#149, deuda #157), 5.12 (#153), 5.14 (#152, fixtures #160), 5.15 (#155, endurecimiento #162) y 5.16 (#158). Abierto: 5.17 (#159).
 
@@ -64,5 +71,6 @@ El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 | Saber dónde va cada cosa | `docs/ARQUITECTURA.md` |
 | Hacer un cambio con Git | `docs/GUIA-GIT.md` |
 | El estado detallado y las fases | `docs/ESTADO.md` |
+| Lo que tiene que hacer el propietario | `docs/PANEL-PROPIETARIO.md` |
 | El porqué de una decisión | `docs/DECISIONES.md` (hasta D-153) y `docs/cambios/` (desde D-153) |
 | Una plantilla de prompt | `docs/PROMPTS.md` |

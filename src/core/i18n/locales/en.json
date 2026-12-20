@@ -92,7 +92,8 @@
       "emptyDescription": "When your coach assigns you a program, it will show up here.",
       "trialDaysLeft_one": "Trial with {{coach}} · 1 day left",
       "trialDaysLeft_other": "Trial with {{coach}} · {{count}} days left",
-      "trialLastDay": "Trial with {{coach}} · last day"
+      "trialLastDay": "Trial with {{coach}} · last day",
+      "paymentPastDue": "Your fee with {{coach}} is late. Everything still works: get in touch with them to sort it out."
     },
     "welcome": {
       "title": "Welcome",
@@ -411,6 +412,23 @@
         "save": "Save contact",
         "saving": "Saving…",
         "saved": "Contact saved."
+      },
+      "sharing": {
+        "title": "Sharing",
+        "friendPassLabel": "Let clients invite a friend",
+        "friendPassHint": "Each client can give one friend a 7-day free trial, at most once every 30 days. Friends do not take up a spot while they try.",
+        "friendPassNote": "Clients will see the invite option once friend passes are active for your account; turning this on may not show it to them yet.",
+        "friendPassSaved": "Saved.",
+        "invitedTitle": "Who invited whom",
+        "invitedEmpty": "Nobody has joined with an invite yet.",
+        "invitedRow": "{{guest}} joined with the invite from {{host}}",
+        "unknownPerson": "Someone",
+        "handleLabel": "Instagram username",
+        "handleHint": "Shown on the cards your clients share. Letters, numbers, dots and underscores. Leave it empty to hide it.",
+        "handleInvalid": "Use only letters, numbers, dots and underscores (up to 30 characters).",
+        "handleSave": "Save username",
+        "handleSaving": "Saving…",
+        "handleSaved": "Username saved."
       }
     },
     "clientProfile": {
@@ -589,7 +607,8 @@
       "renewsOn": "renews on {{date}}",
       "endsOn": "ends on {{date}}",
       "seats": "{{used}} of {{max}} spots used",
-      "seatsUnlimited": "{{used}} clients · no limit",
+      "seatsUnlimited_one": "1 client · no limit",
+      "seatsUnlimited_other": "{{count}} clients · no limit",
       "overLimit_one": "You have 1 client more than your plan allows. Nobody is removed, but you can’t add or reactivate clients.",
       "overLimit_other": "You have {{count}} clients more than your plan allows. Nobody is removed, but you can’t add or reactivate clients.",
       "managedOnWeb": "Your plan is managed from the website.",
@@ -661,6 +680,114 @@
       "title": "{{coach}} has their account paused",
       "description": "You can’t get in right now. You can join another coach with their code, create your own business or sign out.",
       "account": "My account and my data"
+    },
+    "clientFees": {
+      "title": "Client fees",
+      "description": "Monthly fees for your clients and who is up to date.",
+      "connect": {
+        "title": "Charge your clients",
+        "description": "Connect your payment account so your clients can pay you directly. The platform takes no commission.",
+        "button": "Coming soon"
+      },
+      "fees": {
+        "title": "Your fees",
+        "empty": "You have no fees yet. Create the first one below.",
+        "perMonth": "{{amount}} / month",
+        "inactive": "Off",
+        "deactivate": "Turn off",
+        "activate": "Turn on"
+      },
+      "form": {
+        "name": "Fee name",
+        "amount": "Monthly amount (€)",
+        "amountHint": "For example 40 or 39.50",
+        "submit": "Create fee",
+        "invalid": "Write a name and an amount greater than 0."
+      },
+      "clients": {
+        "title": "Your clients",
+        "emptyTitle": "No active clients",
+        "emptyDescription": "When you have clients you can give each one a fee here.",
+        "noFee": "No fee",
+        "feeFor": "Fee for {{name}}"
+      },
+      "status": {
+        "none": "No payment recorded",
+        "active": "Up to date",
+        "past_due": "Payment late",
+        "unpaid": "Unpaid"
+      },
+      "needsAttention": "Needs your attention",
+      "block": {
+        "title": "If a client doesn't pay",
+        "label": "Block clients who haven't paid",
+        "hint": "Off by default. With it on, a client with an unpaid fee can't get into your business until they pay; nothing is deleted. Clients without a fee are never blocked."
+      },
+      "errors": {
+        "notAllowed": "Only the owner can do this.",
+        "disabled": "Client fees aren't available for your business yet.",
+        "invalid": "That doesn't look right. Check it and try again."
+      }
+    },
+    "paymentBlocked": {
+      "title": "Your access with {{coach}} is on hold",
+      "description": "You can't get in right now. Talk to your coach to pick it back up. Nothing has been deleted: you'll be back in as soon as it's sorted.",
+      "account": "My account and my data"
+    },
+    "friendPass": {
+      "title": "Invite a friend",
+      "description": "Give a friend 7 days to try {{coach}} for free. Your invite works once.",
+      "create": "Create invite",
+      "creating": "Creating…",
+      "yourCode": "Your invite code",
+      "copy": "Copy code",
+      "copied": "Code copied",
+      "share": "Share link",
+      "shared": "Invite shared",
+      "shareMessage": "Come and try {{coach}} for 7 days",
+      "nextAvailable": "You can invite another friend on {{date}}.",
+      "errors": {
+        "not_allowed": "You cannot invite friends right now.",
+        "disabled": "Your coach has turned friend invites off.",
+        "already_active": "You already have an invite.",
+        "limit_reached": "You can bring one friend every 30 days."
+      }
+    },
+    "referrals": {
+      "title": "Invite another coach",
+      "description": "Share your code. When a coach you invite starts paying, you earn 20% of what they pay during their first 12 months, as credit on your invoices. It is never paid out as cash.",
+      "descriptionNative": "Share your code with another coach.",
+      "codeLabel": "Your code",
+      "noCode": "Your code appears once your plan is paid.",
+      "copy": "Copy code",
+      "copied": "Code copied",
+      "invited_one": "{{count}} business joined with your code",
+      "invited_other": "{{count}} businesses joined with your code",
+      "creditTitle": "Credit",
+      "creditEmpty": "No credit yet.",
+      "reason": {
+        "referral_payment": "Payment from an invited business",
+        "referral_refund": "Refund from an invited business",
+        "referral_dispute": "Dispute from an invited business"
+      },
+      "claimTitle": "Another coach’s code",
+      "claimHint": "Did another coach invite you? Enter their code before your first payment.",
+      "claimLabel": "Code",
+      "claimApply": "Apply code",
+      "claimApplying": "Applying…",
+      "claimedTitle": "You joined with another coach’s code.",
+      "claim": {
+        "claimed": "Code applied.",
+        "rate_limited": "Too many attempts. Try again in a few minutes.",
+        "invalid_code": "That code does not exist.",
+        "self_referral": "You cannot use your own code.",
+        "inviter_is_member": "You cannot use the code of a business you belong to.",
+        "already_claimed": "You already applied a code.",
+        "not_new_coach": "Codes are only for coaches who are creating their first business.",
+        "window_expired": "The 30 days to apply a code have passed.",
+        "already_paid": "Codes must be applied before the first payment.",
+        "invalid_format": "Write the code the other coach gave you."
+      }
     }
   }
 }

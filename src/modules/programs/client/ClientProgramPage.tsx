@@ -37,13 +37,16 @@ export function ClientProgramPage() {
         className={params.has('day') ? 'sr-only' : undefined}
       />
       {programs.isPending ? <SkeletonCard /> : null}
-      {programs.isError ? <ErrorState onRetry={() => void programs.refetch()} /> : null}
-      {programs.isSuccess && current === null && next === null ? (
+      {/* Un refetch fallido con datos ya cargados no esconde lo que se está viendo. */}
+      {programs.isError && programs.data === undefined ? (
+        <ErrorState onRetry={() => void programs.refetch()} />
+      ) : null}
+      {programs.data !== undefined && current === null && next === null ? (
         <Card>
           <EmptyState title={t('programs.client.noProgram')} />
         </Card>
       ) : null}
-      {programs.isSuccess && current === null && next !== null ? (
+      {programs.data !== undefined && current === null && next !== null ? (
         <Card>
           <EmptyState
             title={t('programs.client.startsOn', { date: shortDate(next.startsOn, language) })}

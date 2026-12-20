@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { Button, Card, Input } from '@/core/ui';
 
 import { useTemplateAction } from '../api/useTemplates';
@@ -52,7 +52,7 @@ export function NewTemplateForm({ onCreated, onCancel }: NewTemplateFormProps) {
       })
       .catch((error: unknown) => {
         logger.error('Could not create template', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setFailure(t('core.errors.unexpected'));
       });

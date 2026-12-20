@@ -1,7 +1,7 @@
 import { Preferences } from '@capacitor/preferences';
 import type { z } from 'zod';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { isNativeApp } from './platform';
 
 // El almacén del teléfono (DECISIONES D-118): lo que tiene que seguir ahí
@@ -31,14 +31,16 @@ const nativeBackend: KeyValueBackend = {
 };
 
 // En el navegador, en modo privado estricto, `localStorage` puede fallar: se
-// comporta como un almacén vacío que no guarda nada.
+// comporta como un almacén vacío que no guarda nada, y el fallo se registra.
 const browserBackend: KeyValueBackend = {
-  get: (key) => Promise.resolve(safely(() => localStorage.getItem(key), null)),
-  set: (key, value) => Promise.resolve(safely(() => localStorage.setItem(key, value), undefined)),
-  remove: (key) => Promise.resolve(safely(() => localStorage.removeItem(key), undefined)),
+  get: (key) => Promise.resolve(safely('get', () => localStorage.getItem(key), null)),
+  set: (key, value) =>
+    Promise.resolve(safely('set', () => localStorage.setItem(key, value), undefined)),
+  remove: (key) => Promise.resolve(safely('remove', () => localStorage.removeItem(key), undefined)),
   keys: () =>
     Promise.resolve(
       safely(
+        'keys',
         () =>
           Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index) ?? ''),
         [],
@@ -46,10 +48,18 @@ const browserBackend: KeyValueBackend = {
     ),
 };
 
-function safely<T>(action: () => T, fallback: T): T {
+// `warn` y no `error`: en modo privado falla en cada lectura y no es un fallo de
+// la app que haya que mandar a Sentry. Solo el tipo del error: su texto (por
+// ejemplo, el de `QuotaExceededError`) puede llevar la clave, con el id del
+// usuario, y Sentry guarda los `warn` como migas de pan (D-pulido-core-2).
+function safely<T>(action: string, run: () => T, fallback: T): T {
   try {
-    return action();
-  } catch {
+    return run();
+  } catch (error) {
+    logger.warn('Device store: browser storage unavailable', {
+      action,
+      errorName: errorName(error),
+    });
     return fallback;
   }
 }
@@ -131,10 +141,8 @@ function parseJson(raw: string): unknown {
 }
 
 function logStoreError(action: string, error: unknown): void {
-  logger.error('Device store failed', {
-    action,
-    message: error instanceof Error ? error.message : 'Unknown error',
-  });
+  // Solo el tipo del error, por lo mismo que en `safely` (D-pulido-core-2).
+  logger.error('Device store failed', { action, errorName: errorName(error) });
 }
 
 let store: DeviceStore | null = null;

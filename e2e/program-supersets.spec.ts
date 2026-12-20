@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { signIn } from './helpers';
+import { expectNotice, signIn } from './helpers';
 import { addExercise, items, openExercise, openPruebaMonday } from './program-helpers';
 import {
   E2E_PASSWORD,
@@ -29,7 +29,7 @@ test('agrupa dos ejercicios, un tercero lo hace circuito, y quitar o desagrupar 
   await expect(page.getByText('Superset · 1 of 2')).toBeVisible();
   await expect(items(page)).toHaveText([/Superset$/, /Superset$/, /^3\. Plank3 sets$/]);
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expectNotice(page, 'Changes saved.');
   await page.reload();
   await page.getByRole('list', { name: 'Days of the cycle' }).getByRole('button').first().click();
   await expect(items(page)).toHaveText([/Superset$/, /Superset$/, /^3\. Plank3 sets$/]);

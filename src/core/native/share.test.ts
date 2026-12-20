@@ -1,8 +1,9 @@
 import { Directory } from '@capacitor/filesystem';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { logger } from '../lib';
 import * as platform from './platform';
-import { shareOrDownloadFile } from './share';
+import { copyText, shareOrDownloadFile } from './share';
 
 const writeFileMock = vi.fn<(...args: unknown[]) => Promise<{ uri: string }>>();
 vi.mock('@capacitor/filesystem', () => ({
@@ -71,12 +72,31 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
     });
 
     it('devuelve failed si falla la escritura del archivo', async () => {
-      writeFileMock.mockRejectedValue(new Error('Disk full'));
+      // El texto del error de Capacitor lleva la ruta, con el nombre del cliente.
+      writeFileMock.mockRejectedValue(
+        new Error('Unable to write /data/cache/entrenos-ana-prueba.xlsx: disk full'),
+      );
 
       const blob = new Blob(['test']);
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
       const outcome = await shareOrDownloadFile(blob, 'entrenos.xlsx');
 
       expect(outcome).toBe('failed');
+      expect(error).toHaveBeenCalledWith('Share file failed', {
+        via: 'native',
+        errorName: 'Error',
+      });
+      expect(JSON.stringify(error.mock.calls)).not.toContain('ana-prueba');
+    });
+
+    it('cancelar no se registra como error', async () => {
+      writeFileMock.mockResolvedValue({ uri: 'file:///cache/entrenos.xlsx' });
+      shareMock.mockRejectedValueOnce(new Error('Share canceled'));
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+
+      await shareOrDownloadFile(new Blob(['test']), 'entrenos.xlsx');
+
+      expect(error).not.toHaveBeenCalled();
     });
   });
 
@@ -111,13 +131,40 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
 
     it('devuelve failed si falla la creación del enlace o la descarga', async () => {
       globalThis.URL.createObjectURL = vi.fn().mockImplementation(() => {
-        throw new Error('ObjectURL failed');
+        throw new TypeError('ObjectURL failed for entrenos-ana-prueba.xlsx');
       });
 
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
       const blob = new Blob(['test']);
       const outcome = await shareOrDownloadFile(blob, 'entrenos.xlsx');
 
       expect(outcome).toBe('failed');
+      expect(error).toHaveBeenCalledWith('Share file failed', {
+        via: 'download',
+        errorName: 'TypeError',
+      });
+      expect(JSON.stringify(error.mock.calls)).not.toContain('ana-prueba');
     });
+  });
+});
+
+describe('copyText', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('si el navegador no deja copiar, devuelve false y lo registra sin el texto', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (text: string) =>
+          Promise.reject(new DOMException(`Cannot copy ${text}`, 'NotAllowedError')),
+      },
+    });
+
+    expect(await copyText('https://example.test/join/SECRETO')).toBe(false);
+    expect(warn).toHaveBeenCalledWith('Copy to clipboard failed', { errorName: 'NotAllowedError' });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('SECRETO');
   });
 });

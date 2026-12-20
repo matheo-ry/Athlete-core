@@ -102,6 +102,7 @@ export function createSupabaseTenancySource(): TenancySource {
         .eq('tenant_id', tenantId)
         .eq('is_active', true)
         .is('trial_days', null)
+        .eq('is_friend_pass', false)
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();

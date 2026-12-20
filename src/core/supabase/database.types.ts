@@ -1068,28 +1068,44 @@ export type Database = {
           code: string;
           created_at: string;
           created_by: string | null;
+          invited_by: string | null;
           is_active: boolean;
+          is_friend_pass: boolean;
           tenant_id: string;
           trial_days: number | null;
+          used_at: string | null;
         };
         ComputedFields: never;
         Insert: {
           code: string;
           created_at?: string;
           created_by?: string | null;
+          invited_by?: string | null;
           is_active?: boolean;
+          is_friend_pass?: boolean;
           tenant_id: string;
           trial_days?: number | null;
+          used_at?: string | null;
         };
         Update: {
           code?: string;
           created_at?: string;
           created_by?: string | null;
+          invited_by?: string | null;
           is_active?: boolean;
+          is_friend_pass?: boolean;
           tenant_id?: string;
           trial_days?: number | null;
+          used_at?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'tenant_invites_invited_by_fk';
+            columns: ['tenant_id', 'invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'tenant_members';
+            referencedColumns: ['tenant_id', 'user_id'];
+          },
           {
             foreignKeyName: 'tenant_invites_tenant_id_fkey';
             columns: ['tenant_id'];
@@ -1109,6 +1125,7 @@ export type Database = {
       tenant_members: {
         Row: {
           created_at: string;
+          invited_by: string | null;
           reactivated_at: string | null;
           role: string;
           status: string;
@@ -1119,6 +1136,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          invited_by?: string | null;
           reactivated_at?: string | null;
           role: string;
           status?: string;
@@ -1128,6 +1146,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          invited_by?: string | null;
           reactivated_at?: string | null;
           role?: string;
           status?: string;
@@ -1136,6 +1155,13 @@ export type Database = {
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'tenant_members_invited_by_fk';
+            columns: ['tenant_id', 'invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'tenant_members';
+            referencedColumns: ['tenant_id', 'user_id'];
+          },
           {
             foreignKeyName: 'tenant_members_tenant_id_fkey';
             columns: ['tenant_id'];
@@ -1229,7 +1255,9 @@ export type Database = {
           config_version: number;
           contact_link: string | null;
           created_at: string;
+          friend_pass_enabled: boolean;
           id: string;
+          instagram_handle: string | null;
           name: string;
           plan: string;
           resumed_at: string | null;
@@ -1242,7 +1270,9 @@ export type Database = {
           config_version?: number;
           contact_link?: string | null;
           created_at?: string;
+          friend_pass_enabled?: boolean;
           id?: string;
+          instagram_handle?: string | null;
           name: string;
           plan?: string;
           resumed_at?: string | null;
@@ -1254,7 +1284,9 @@ export type Database = {
           config_version?: number;
           contact_link?: string | null;
           created_at?: string;
+          friend_pass_enabled?: boolean;
           id?: string;
+          instagram_handle?: string | null;
           name?: string;
           plan?: string;
           resumed_at?: string | null;
@@ -1659,6 +1691,7 @@ export type Database = {
         };
         Returns: string;
       };
+      create_friend_pass: { Args: { p_tenant_id: string }; Returns: string };
       create_tenant: { Args: { p_coach_terms_version: string; p_name: string }; Returns: string };
       create_trial_invite: { Args: { p_days: number; p_tenant_id: string }; Returns: string };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -1671,6 +1704,7 @@ export type Database = {
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
       generate_invite_code: { Args: Record<PropertyKey, never>; Returns: string };
       get_billing_overview: { Args: { p_tenant_id: string }; Returns: Json };
+      get_my_friend_pass: { Args: { p_tenant_id: string }; Returns: Json };
       get_trial_summary: { Args: { p_tenant_id: string }; Returns: Json };
       grant_health_consent: {
         Args: { p_tenant: string; p_text_version: string };

@@ -1,50 +1,21 @@
-import { z } from 'zod';
-
 import type { Language } from '@/core/i18n';
 import type { WeightUnit } from '@/core/lib';
-import { fromKg } from '@/core/lib';
 import { computeExerciseRecords } from '@/modules/workouts';
 import type { ExerciseRecords } from '@/modules/workouts';
 
-// Esquemas de lo que llega de Supabase: se valida en la frontera (AGENTS §4).
-export const rawWorkoutSetSchema = z.object({
-  id: z.string(),
-  set_number: z.number().int(),
-  side: z.string(),
-  weight_kg: z.number().nullable(),
-  reps: z.number().int().nullable(),
-  duration_seconds: z.number().int().nullable(),
-  distance_meters: z.number().nullable(),
-  intensity_type: z.string().nullable(),
-  intensity_value: z.number().nullable(),
-  is_warmup: z.boolean().optional(),
-  is_done: z.boolean(),
-  recorded_at: z.string(),
-});
-export type RawWorkoutSet = z.infer<typeof rawWorkoutSetSchema>;
+import type { RawWorkout, RawWorkoutExercise } from './raw-workout-schema';
+import { formatSetText } from './set-format';
+import type { SideLabels } from './set-format';
 
-export const rawWorkoutExerciseSchema = z.object({
-  id: z.string(),
-  exercise_id: z.string(),
-  replaces_exercise_id: z.string().nullable(),
-  day_note: z.string().nullable(),
-  is_skipped: z.boolean(),
-  position: z.number().int(),
-  workout_sets: z.array(rawWorkoutSetSchema),
-});
-export type RawWorkoutExercise = z.infer<typeof rawWorkoutExerciseSchema>;
-
-export const rawWorkoutSchema = z.object({
-  id: z.string(),
-  performed_on: z.string(),
-  started_at: z.string(),
-  closed_at: z.string().nullable(),
-  day_number: z.number().int(),
-  program_id: z.string().nullable(),
-  programs: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
-  workout_exercises: z.array(rawWorkoutExerciseSchema),
-});
-export type RawWorkout = z.infer<typeof rawWorkoutSchema>;
+// Se reexporta lo que vivía aquí: quien importe de `exercise-history` no cambia.
+export {
+  rawWorkoutExerciseSchema,
+  rawWorkoutSchema,
+  rawWorkoutSetSchema,
+} from './raw-workout-schema';
+export type { RawWorkout, RawWorkoutExercise, RawWorkoutSet } from './raw-workout-schema';
+export { formatSetText } from './set-format';
+export type { SideLabels } from './set-format';
 
 export interface ExerciseInfo {
   id: string;
@@ -53,72 +24,12 @@ export interface ExerciseInfo {
   isUnilateral: boolean;
 }
 
-/** Prefijos de lado de las series unilaterales, ya traducidos (p. ej. "D: " e "I: "). */
-export interface SideLabels {
-  right: string;
-  left: string;
-}
-
 /** Textos visibles del historial: llegan traducidos de fuera, el modelo no los escribe. */
 export interface HistoryLabels {
   dayLabel: (sessionNumber: number) => string;
   sides: SideLabels;
   /** Entrenos sin rutina asignada. */
   noRoutine: string;
-}
-
-/** Formatea una sola serie en texto, ej. "45×8(1)", "D: 30×9(1)", "40s" */
-export function formatSetText(
-  set: RawWorkoutSet,
-  measurement: string,
-  isUnilateral: boolean,
-  sides: SideLabels,
-  unit: WeightUnit = 'kg',
-): string {
-  // Prefijo de lado en unilaterales
-  let sidePrefix = '';
-  if (isUnilateral) {
-    if (set.side === 'right') {
-      sidePrefix = sides.right;
-    } else if (set.side === 'left') {
-      sidePrefix = sides.left;
-    }
-  }
-
-  // Intensidad en paréntesis: (1), (F), etc.
-  let intensityText = '';
-  if (set.intensity_type === 'failure') {
-    intensityText = '(F)';
-  } else if (set.intensity_type === 'rir' && set.intensity_value != null) {
-    intensityText = `(${set.intensity_value})`;
-  } else if (set.intensity_type === 'rpe' && set.intensity_value != null) {
-    const rir = Math.max(0, 10 - set.intensity_value);
-    intensityText = `(${rir})`;
-  } else if (set.intensity_value != null) {
-    intensityText = `(${set.intensity_value})`;
-  }
-
-  if (measurement === 'time') {
-    const dur = set.duration_seconds ?? 0;
-    return `${sidePrefix}${dur}s${intensityText}`;
-  }
-
-  if (measurement === 'distance') {
-    const dist = set.distance_meters ?? 0;
-    return `${sidePrefix}${dist}m${intensityText}`;
-  }
-
-  // weight_reps o bodyweight_reps
-  const rawWeight = set.weight_kg ?? 0;
-  const convertedWeight = fromKg(rawWeight, unit);
-  // Redondeo a 1 decimal si tiene decimales, o entero
-  const formattedWeight =
-    Math.round(convertedWeight * 10) / 10 === Math.round(convertedWeight)
-      ? Math.round(convertedWeight).toString()
-      : (Math.round(convertedWeight * 10) / 10).toString();
-
-  const reps = set.reps ?? 0;
-  return `${sidePrefix}${formattedWeight}×${reps}${intensityText}`;
 }
 
 export interface ExerciseSessionHistory {

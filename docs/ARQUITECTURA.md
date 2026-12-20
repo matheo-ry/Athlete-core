@@ -296,6 +296,25 @@ Una tabla de negocio es cualquiera que guarde datos de un coach o de sus cliente
 - `plan_prices`: los precios de cada plan, en céntimos y con su moneda. Otro catálogo de la plataforma, como `plans`, sin datos de ningún negocio; lo lee también `anon` (la página de precios es pública) y nadie lo escribe desde la app (D-fase5-3, P5-D11).
 - `exercise_library`: el catálogo de ejercicios de la plataforma, con el nombre en inglés y en español. Solo lectura. Cada negocio recibe su propia copia en `exercises`, que sí lleva `tenant_id` (DECISIONES, D-071).
 
+### Excepciones documentadas: el esquema `private` (Fases 4 a 6)
+
+Estas tablas viven en el esquema `private`, que la API no expone. Tienen RLS activado, `revoke all` para `anon` y `authenticated` y **ninguna política**: solo las leen y escriben funciones `security definer` y las funciones del servidor. Por eso no siguen la plantilla de tabla de negocio. Se anotan en tres grupos; el porqué va en una línea cada una.
+
+**Sin `tenant_id` (el dato no pertenece a un negocio o lo identifica otra columna):**
+
+- `private.rate_limit_hits`: intentos por usuario o IP para limitar abusos; el dato es de quien intenta, no de un negocio.
+- `private.trial_purge_settings`: el interruptor global (una sola fila) del borrado de pruebas gratuitas; es de la plataforma (D-5.5-1).
+- `private.billing_anomalies`: avisos del proveedor que no cuadran; guarda los dos negocios implicados (`tenant_in_event`, `tenant_found`) como datos, a veces ninguno, y lo consulta solo el propietario con SQL.
+- `private.purged_tenants_log`: dónde queda apuntado un negocio ya borrado, así que no puede tener clave foránea hacia `tenants`; solo ids y fechas.
+- `private.referral_events`, `private.referral_pending_refunds`, `private.client_payment_events` y `private.provider_cancellations`: registros de avisos y colas del proveedor, con clave en su propio id (para no aplicar dos veces el mismo aviso o para reintentar); no llevan datos de personas ni de tarjeta.
+
+**Con negocio, pero sin la plantilla (clave propia, sin RLS por rol, sin `unique (tenant_id, id)`):**
+
+- `private.billing_events`: los avisos de pago ya aplicados, con el id del evento como clave; `tenant_id` es opcional porque un aviso puede llegar antes de saber de qué negocio es.
+- `private.referral_codes`, `private.referrals`, `private.referral_charges`, `private.credit_entries`: el libro de los embajadores y su saldo. La clave es el propio negocio (o el invitado), no hay filas de varias personas por negocio y ningún coach las lee por tabla: pasan por funciones. `referral_charges.invitee_tenant_id` y `credit_entries.source_tenant_id` son `on delete set null` a propósito: el libro conserva importes, sin datos personales, para poder restar un reembolso posterior (D-fase6-10, D-5.17-3).
+- `private.connected_accounts`: la cuenta conectada del proveedor de cada negocio, con `tenant_id` como clave primaria; la escribe solo el servidor (6.14).
+
+**Regla para añadir otra:** una tabla nueva en `private` se justifica aquí, en una línea, en el mismo PR que la crea, con su test de que `authenticated` no puede leerla ni escribirla.
 ### Operaciones sensibles
 
 Crear un negocio, ver a qué coach pertenece un código, unirse con código, regenerar el código, y dar de baja o reactivar a un cliente se hacen con **funciones de la base de datos** (`create_tenant`, `preview_invite`, `join_tenant_with_code`, `regenerate_invite_code` y las de dar de baja y reactivar), no con inserciones ni cambios directos desde la app. Ahí se comprueban los límites del plan y el tope de intentos, y se deja constancia en `audit_log`. La vista previa de un código y la comprobación de si un email tiene cuenta son las únicas que se pueden llamar sin sesión: la primera solo devuelve el nombre y la marca del coach, y la segunda solo si el email tiene cuenta y si está confirmada.

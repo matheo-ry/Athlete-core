@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 vi.mock('@capacitor/preferences', () => ({ Preferences: {} }));
 
-const { createDeviceStore, userKey } = await import('./device-store');
+const { createDeviceStore, getDeviceStore, userKey } = await import('./device-store');
+const { logger } = await import('../lib');
 
 const schema = z.object({ name: z.string() });
 
@@ -74,5 +75,36 @@ describe('userKey y removeUser', () => {
     expect(await store.read(userKey('user-1', 'upload-queue'), schema)).toBeNull();
     expect(await store.read(userKey('user-10', 'upload-queue'), schema)).toEqual({ name: 'c' });
     expect(await store.read('query-cache', schema)).toEqual({ name: 'd' });
+  });
+});
+
+describe('almacén del navegador', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('si localStorage falla, actúa como vacío y lo registra sin la clave ni el valor', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+
+    const store = getDeviceStore();
+    expect(await store.write(userKey('user-1', 'secret'), { name: 'Ana' })).toBe(true);
+    expect(await store.read('item', schema)).toBeNull();
+
+    expect(warn).toHaveBeenCalledWith('Device store: browser storage unavailable', {
+      action: 'set',
+      message: 'QuotaExceededError',
+    });
+    expect(warn).toHaveBeenCalledWith('Device store: browser storage unavailable', {
+      action: 'get',
+      message: 'SecurityError',
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('user-1');
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('Ana');
   });
 });

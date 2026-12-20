@@ -31,14 +31,16 @@ const nativeBackend: KeyValueBackend = {
 };
 
 // En el navegador, en modo privado estricto, `localStorage` puede fallar: se
-// comporta como un almacén vacío que no guarda nada.
+// comporta como un almacén vacío que no guarda nada, y el fallo se registra.
 const browserBackend: KeyValueBackend = {
-  get: (key) => Promise.resolve(safely(() => localStorage.getItem(key), null)),
-  set: (key, value) => Promise.resolve(safely(() => localStorage.setItem(key, value), undefined)),
-  remove: (key) => Promise.resolve(safely(() => localStorage.removeItem(key), undefined)),
+  get: (key) => Promise.resolve(safely('get', () => localStorage.getItem(key), null)),
+  set: (key, value) =>
+    Promise.resolve(safely('set', () => localStorage.setItem(key, value), undefined)),
+  remove: (key) => Promise.resolve(safely('remove', () => localStorage.removeItem(key), undefined)),
   keys: () =>
     Promise.resolve(
       safely(
+        'keys',
         () =>
           Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index) ?? ''),
         [],
@@ -46,10 +48,17 @@ const browserBackend: KeyValueBackend = {
     ),
 };
 
-function safely<T>(action: () => T, fallback: T): T {
+// `warn` y no `error`: en modo privado falla en cada lectura y no es un fallo de
+// la app que haya que mandar a Sentry. Sin la clave ni el valor: pueden llevar
+// el id del usuario o sus datos.
+function safely<T>(action: string, run: () => T, fallback: T): T {
   try {
-    return action();
-  } catch {
+    return run();
+  } catch (error) {
+    logger.warn('Device store: browser storage unavailable', {
+      action,
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
     return fallback;
   }
 }

@@ -1,6 +1,7 @@
 import { Directory } from '@capacitor/filesystem';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { logger } from '../lib';
 import * as platform from './platform';
 import { shareOrDownloadFile } from './share';
 
@@ -74,9 +75,24 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
       writeFileMock.mockRejectedValue(new Error('Disk full'));
 
       const blob = new Blob(['test']);
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
       const outcome = await shareOrDownloadFile(blob, 'entrenos.xlsx');
 
       expect(outcome).toBe('failed');
+      expect(error).toHaveBeenCalledWith('Share file failed', {
+        via: 'native',
+        message: 'Disk full',
+      });
+    });
+
+    it('cancelar no se registra como error', async () => {
+      writeFileMock.mockResolvedValue({ uri: 'file:///cache/entrenos.xlsx' });
+      shareMock.mockRejectedValueOnce(new Error('Share canceled'));
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+
+      await shareOrDownloadFile(new Blob(['test']), 'entrenos.xlsx');
+
+      expect(error).not.toHaveBeenCalled();
     });
   });
 
@@ -114,10 +130,15 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
         throw new Error('ObjectURL failed');
       });
 
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
       const blob = new Blob(['test']);
       const outcome = await shareOrDownloadFile(blob, 'entrenos.xlsx');
 
       expect(outcome).toBe('failed');
+      expect(error).toHaveBeenCalledWith('Share file failed', {
+        via: 'download',
+        message: 'ObjectURL failed',
+      });
     });
   });
 });

@@ -5,6 +5,7 @@
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
+import { logger } from '../lib';
 import { isNativeApp } from './platform';
 
 export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
@@ -87,6 +88,7 @@ export async function shareOrDownloadFile(blob: Blob, fileName: string): Promise
       ) {
         return 'cancelled';
       }
+      logShareError('native', error);
       return 'failed';
     }
   }
@@ -102,7 +104,16 @@ export async function shareOrDownloadFile(blob: Blob, fileName: string): Promise
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     return 'downloaded';
-  } catch {
+  } catch (error) {
+    logShareError('download', error);
     return 'failed';
   }
+}
+
+// Sin el nombre del archivo: puede llevar el nombre del cliente.
+function logShareError(via: 'native' | 'download', error: unknown): void {
+  logger.error('Share file failed', {
+    via,
+    message: error instanceof Error ? error.message : 'Unknown error',
+  });
 }

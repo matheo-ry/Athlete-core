@@ -12,10 +12,9 @@
 //   `setErrorReporter`.
 
 import type * as SentryModule from '@sentry/react';
-import { errorName } from './logger';
 
 import { scrubEvent, setErrorReporter } from './error-reporting';
-import { logger } from './logger';
+import { errorName, logger } from './logger';
 
 export type SentrySdk = Pick<typeof SentryModule, 'init' | 'captureException'>;
 

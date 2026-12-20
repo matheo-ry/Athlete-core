@@ -62,7 +62,9 @@ create index referrals_inviter_idx on private.referrals (inviter_tenant_id);
 -- ha restado ya (el tope de los reembolsos).
 create table private.referral_charges (
   charge_id          text primary key check (char_length(charge_id) between 1 and 200),
-  invitee_tenant_id  uuid not null references public.tenants(id) on delete cascade,
+  -- Si el negocio invitado se borra, el cobro se queda (importes y moneda no
+  -- son datos personales): un reembolso posterior aún debe poder restarse.
+  invitee_tenant_id  uuid references public.tenants(id) on delete set null,
   inviter_tenant_id  uuid not null references public.tenants(id) on delete cascade,
   currency           char(3) not null check (currency ~ '^[A-Z]{3}$'),
   credited_cents     integer not null default 0 check (credited_cents >= 0),
@@ -501,6 +503,10 @@ begin
      or p_currency is null or upper(p_currency) !~ '^[A-Z]{3}$' then
     raise exception 'invalid_amount';
   end if;
+
+  -- Un cobro y su reembolso a la vez se atienden de uno en uno: si no, el
+  -- reembolso podría no ver el cobro y quedarse huérfano.
+  perform pg_advisory_xact_lock(hashtextextended(coalesce(p_charge_id, ''), 0));
 
   insert into private.referral_events (event_id, kind, outcome)
   values (p_event_id, p_kind, 'processing')

@@ -168,6 +168,27 @@ describe('módulo workouts: tarjeta de actividad del coach (PR 3.14)', () => {
     expect(opened.has('w-current')).toBe(true);
   });
 
+  it('un ciclo que no es de 7 días se llama "Day N" en inglés, no "Día N"', async () => {
+    const anaId = await anaUserId();
+    api.fetchCoachActivityWorkouts.mockResolvedValue([
+      {
+        id: 'w-cycle',
+        clientId: anaId,
+        performedOn: '2026-11-03',
+        dayNumber: 3,
+        dayName: null,
+        cycleDays: 10,
+        exercises: [],
+      },
+    ]);
+
+    await renderAppAs('coach@example.test', '/coach');
+
+    expect(await screen.findByText(/Day 3/)).toBeVisible();
+    expect(screen.queryByText(/Día 3/)).toBeNull();
+    expect(screen.queryByText(/Wednesday/)).toBeNull();
+  });
+
   it('si la actividad falla, lo dice y al reintentar la carga', async () => {
     api.fetchCoachActivityWorkouts.mockRejectedValueOnce(new Error('network down'));
     api.fetchCoachActivityWorkouts.mockResolvedValue([]);

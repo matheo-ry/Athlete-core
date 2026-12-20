@@ -12,7 +12,8 @@ const STEPS = ['step1', 'step2', 'step3'] as const;
 const DELETED = ['deleted1', 'deleted2', 'deleted3', 'deleted4'] as const;
 const KEPT = ['kept1', 'kept2'] as const;
 
-const linkClass = 'text-primary-readable inline-flex min-h-11 items-center underline';
+const linkClass =
+  'focus-ring text-primary-readable inline-flex min-h-11 items-center rounded-md underline';
 
 /**
  * Página pública "Borrar tu cuenta" (D-fase4-18). Google Play exige un enlace web

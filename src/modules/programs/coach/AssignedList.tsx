@@ -38,7 +38,10 @@ export function AssignedList() {
     client.displayName.toLocaleLowerCase().includes(search),
   );
   const isPending = members.isPending || programs.isPending;
-  const isError = members.isError || programs.isError;
+  // Un refetch fallido con datos ya cargados no esconde lo que se está viendo.
+  const isError =
+    (members.isError && members.data === undefined) ||
+    (programs.isError && programs.data === undefined);
 
   return (
     <>

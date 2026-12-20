@@ -166,7 +166,7 @@ set local role postgres;
 select set_eq(
   $$ select pg_temp.user_tables() $$,
   array['tenant_members', 'programs', 'workouts', 'health_consents', 'body_weights',
-        'body_measurements', 'client_exercise_setups'],
+        'body_measurements', 'client_exercise_setups', 'client_subscriptions'],
   'Una tabla nueva con datos de un usuario obliga a revisar private.purge_member_data'
 );
 select is(pg_temp.rows_of(current_setting('t.norte')::uuid, current_setting('t.fran')::uuid), 12,

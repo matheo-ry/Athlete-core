@@ -141,6 +141,10 @@ describe('Motivation & Achievements UI (PR 3.17, D-130)', () => {
 
       expect(await screen.findByTestId('week-tracker')).toBeInTheDocument();
       expect(screen.getByTestId('tracker-day-0')).toBeInTheDocument();
+      // El estado de cada día se anuncia: el aviso va en un elemento con rol.
+      expect(screen.getAllByRole('img', { name: /: (Day completed|Today|Pending)/ })).toHaveLength(
+        7,
+      );
       expect(screen.getByTestId('tracker-day-6')).toBeInTheDocument();
       expect(screen.getByTestId('view-achievements-link')).toBeInTheDocument();
     });

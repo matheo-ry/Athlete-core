@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import type { AuthResult, AuthService } from './auth-types';
 import { useAuth } from './useAuth';
 
@@ -23,7 +23,7 @@ export function useAuthAction<TInput>(
         return await run(service, input);
       } catch (error) {
         logger.error('Auth: unexpected error', {
-          message: error instanceof Error ? error.message : 'Unknown error',
+          errorName: errorName(error),
         });
         return { ok: false, reason: 'unknown' };
       }

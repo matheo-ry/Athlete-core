@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { setErrorReporter } from './error-reporting';
-import { errorName, logger } from './logger';
+import { errorName, logger, ruleName } from './logger';
 
 afterEach(() => {
   setErrorReporter(null);
@@ -70,5 +70,16 @@ describe('errorName', () => {
     expect(errorName('texto con ana@example.com')).toBe('Unknown');
     expect(errorName(null)).toBe('Unknown');
     expect(errorName({ name: '' })).toBe('Unknown');
+  });
+});
+
+describe('ruleName', () => {
+  it('deja pasar el nombre de una regla y descarta cualquier otro texto', () => {
+    expect(ruleName('program_conflict')).toBe('program_conflict');
+    expect(ruleName('invalid input syntax for type uuid: "ana@example.test"')).toBeUndefined();
+    expect(ruleName('Duplicate key user.u-1')).toBeUndefined();
+    expect(ruleName('')).toBeUndefined();
+    expect(ruleName(null)).toBeUndefined();
+    expect(ruleName(undefined)).toBeUndefined();
   });
 });

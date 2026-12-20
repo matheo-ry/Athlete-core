@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { Button } from '@/core/ui';
 
 import { useDiscardActiveWorkout } from '../api/useActiveWorkout';
@@ -47,7 +47,7 @@ export function DiscardWorkout({ workout }: { workout: ActiveWorkout }) {
               .then(() => navigate('/client', { replace: true }))
               .catch((error: unknown) => {
                 logger.error('Could not discard the workout', {
-                  message: error instanceof Error ? error.message : String(error),
+                  errorName: errorName(error),
                 });
                 setFailed(true);
               });

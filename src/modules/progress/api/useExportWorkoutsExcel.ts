@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { logger, type WeightUnit } from '@/core/lib';
+import { logger, type WeightUnit, errorName } from '@/core/lib';
 import { useTenancy } from '@/core/tenancy';
 import {
   clientHealthQueryKey,
@@ -53,7 +53,7 @@ export function useExportWorkoutsExcel() {
         } catch (healthError) {
           // Solo el mensaje: el error de la base de datos puede traer valores de filas.
           logger.warn('No se pudieron obtener los datos de salud para el Excel', {
-            message: healthError instanceof Error ? healthError.message : 'unknown',
+            errorName: errorName(healthError),
           });
         }
       }
@@ -76,7 +76,7 @@ export function useExportWorkoutsExcel() {
       const msg = t('progress.excel.error');
       setErrorMessage(msg);
       logger.error('Error no controlado al exportar entrenos a Excel', {
-        message: error instanceof Error ? error.message : 'unknown',
+        errorName: errorName(error),
       });
     } finally {
       setIsExporting(false);

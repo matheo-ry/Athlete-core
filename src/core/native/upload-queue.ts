@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { getDeviceStore, userKey } from './device-store';
 import type { DeviceStore } from './device-store';
 
@@ -198,7 +198,7 @@ async function sendSafely(send: UploadSender, item: UploadItem): Promise<UploadR
     // Sin el contenido: lleva los datos del entreno.
     logger.error('Upload failed', {
       kind: item.kind,
-      message: error instanceof Error ? error.message : 'Unknown error',
+      errorName: errorName(error),
     });
     return 'retry';
   }

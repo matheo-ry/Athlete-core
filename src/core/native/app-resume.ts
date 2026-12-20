@@ -1,6 +1,6 @@
 import { App } from '@capacitor/app';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { isNativeApp } from './platform';
 
 // Avisa cada vez que el usuario vuelve a la app (DECISIONES D-118): es cuando
@@ -36,7 +36,7 @@ export function onAppResume(listener: () => void): () => void {
     .catch((error: unknown) => {
       logger.error('Native call failed', {
         action: 'appStateChange',
-        message: error instanceof Error ? error.message : 'Unknown error',
+        errorName: errorName(error),
       });
     });
   return () => {

@@ -44,7 +44,7 @@ describe('useExerciseSetups: los fallos de red no se pierden en silencio', () =>
       expect(result.current.getSetup('ex-1')).toBe('banco 3');
     });
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('Could not load'), {
-      reason: 'offline',
+      errorName: 'Error',
     });
   });
 
@@ -62,7 +62,7 @@ describe('useExerciseSetups: los fallos de red no se pierden en silencio', () =>
 
     expect(api.writeOfflineSetups).toHaveBeenCalled();
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('Could not upload'), {
-      reason: 'timeout',
+      errorName: 'Error',
     });
   });
 });

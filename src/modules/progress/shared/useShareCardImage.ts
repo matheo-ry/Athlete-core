@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { logoUrl, pickReadableOn, useBrand } from '@/core/branding';
 import type { Brand } from '@/core/branding';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 
 import type { ShareCardContent } from '../model/share-card-layout';
 import { layoutShareCard } from '../model/share-card-layout';
@@ -62,7 +62,7 @@ export function useShareCardImage(
 
     run().catch((error: unknown) => {
       logger.error('share card render failed', {
-        reason: error instanceof Error ? error.message : 'unknown',
+        errorName: errorName(error),
       });
       if (!cancelled) setDrawn({ content, handle, brand, state: { status: 'error' } });
     });

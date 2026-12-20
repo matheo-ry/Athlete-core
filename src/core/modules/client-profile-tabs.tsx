@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 import { ErrorState, Spinner } from '../ui';
 
 import type { ClientProfileTab, ClientProfileTabProps } from './module-manifest';
@@ -50,7 +50,7 @@ export function ClientProfileTabContent({
       .catch((error: unknown) => {
         logger.error('Could not load a client profile tab', {
           tab: tab.key,
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         if (isCurrent) {
           setFailed(tab);

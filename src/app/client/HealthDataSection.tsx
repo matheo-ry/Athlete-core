@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatDate, logger } from '@/core/lib';
+import { formatDate, logger, errorName } from '@/core/lib';
 import {
   isTenantInactive,
   useActiveClientPayment,
@@ -80,7 +80,7 @@ function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsPro
         // Primero el aviso al usuario: si el registro fallara, no se pierde.
         setFailure('error');
         logger.error('Could not withdraw health consent', {
-          reason: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
       })
       .finally(() => {

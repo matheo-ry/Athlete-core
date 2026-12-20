@@ -167,7 +167,7 @@ describe('borrar mi cuenta (D-fase4-9)', () => {
 
     expect(await screen.findByText('Something went wrong. Please try again.')).toBeVisible();
     expect(logError).toHaveBeenCalledWith('Account: delete failed', {
-      message: 'Could not load members',
+      errorName: 'Error',
     });
     expect(auth.deletedAccounts).toEqual([]);
   });

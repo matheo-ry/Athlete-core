@@ -1,6 +1,6 @@
 import { App } from '@capacitor/app';
 import { env } from '../config';
-import { logger } from '../lib';
+import { errorName, logger } from '../lib';
 // Solo la parte pura: la regla del código es una sola (core/tenancy/invite-code).
 import { parseInviteCodeParam } from '../tenancy/invite-code';
 import { isNativeApp } from './platform';
@@ -152,7 +152,7 @@ function logNativeError(action: string): (error: unknown) => void {
   return (error) => {
     logger.error('Native call failed', {
       action,
-      message: error instanceof Error ? error.message : 'Unknown error',
+      errorName: errorName(error),
     });
   };
 }

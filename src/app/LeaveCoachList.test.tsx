@@ -104,7 +104,7 @@ describe('dejar a un coach (D-fase4-7)', () => {
       expect(spy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
         'Could not clear the upload queue after leaving a coach',
-        { message: 'storage down' },
+        { errorName: 'Error' },
       );
     } finally {
       spy.mockRestore();

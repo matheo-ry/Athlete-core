@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useRouteError } from 'react-router';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { ErrorState } from '@/core/ui';
 
 /**
@@ -15,7 +15,7 @@ export function RouteErrorPage() {
 
   useEffect(() => {
     logger.error('A screen failed to load or render', {
-      message: error instanceof Error ? error.message : 'Unknown error',
+      errorName: errorName(error),
     });
   }, [error]);
 

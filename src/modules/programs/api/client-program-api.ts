@@ -1,4 +1,4 @@
-import { logger } from '@/core/lib';
+import { logger, ruleName } from '@/core/lib';
 import { getSupabaseClient } from '@/core/supabase';
 
 import type { ProgramMode } from '../model/assignments';
@@ -90,11 +90,11 @@ export async function runClientProgramAction(
   if (known !== undefined) {
     return { status: known };
   }
-  // El mensaje es el nombre de una regla, sin datos personales.
+  // Solo se registra si el mensaje es el nombre de una regla (`ruleName`).
   logger.error('Client program action failed', {
     action: action.kind,
     code: error.code,
-    rule: error.message,
+    rule: ruleName(error.message),
   });
   return { status: 'error' };
 }

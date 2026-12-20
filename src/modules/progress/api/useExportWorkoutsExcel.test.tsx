@@ -50,7 +50,7 @@ describe('useExportWorkoutsExcel: registro de errores (AGENTS §4)', () => {
     });
 
     expect(warn).toHaveBeenCalledWith('No se pudieron obtener los datos de salud para el Excel', {
-      message: 'rls',
+      errorName: 'Error',
     });
     expect(model.exportWorkoutsToExcel).toHaveBeenCalledTimes(1);
   });
@@ -71,7 +71,7 @@ describe('useExportWorkoutsExcel: registro de errores (AGENTS §4)', () => {
     });
 
     expect(errorSpy).toHaveBeenCalledWith('Error no controlado al exportar entrenos a Excel', {
-      message: 'boom',
+      errorName: 'Error',
     });
   });
 });

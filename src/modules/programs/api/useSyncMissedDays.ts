@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { onAppResume } from '@/core/native';
 import { useTenancy } from '@/core/tenancy';
 
@@ -53,7 +53,7 @@ export function useSyncMissedDays(
         }
       } catch (error) {
         logger.error('Failed to sync missed days', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
       } finally {
         isSyncingRef.current = false;

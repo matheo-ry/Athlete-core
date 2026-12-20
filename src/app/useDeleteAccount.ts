@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { useAuth } from '@/core/auth';
 import type { AuthFailureReason } from '@/core/auth';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { activeMemberships, countClientsBlockingDeletion, useTenancyContext } from '@/core/tenancy';
 import type { Membership, TenancySource } from '@/core/tenancy';
 
@@ -37,7 +37,7 @@ async function removeLogos(source: TenancySource, owned: readonly Membership[]) 
       await source.deleteLogoFile(logoPath);
     } catch (error) {
       logger.error('Account: could not remove the logo before deleting', {
-        message: error instanceof Error ? error.message : 'Unknown error',
+        errorName: errorName(error),
       });
     }
   }
@@ -90,7 +90,7 @@ export function useDeleteAccount() {
     mutationFn: (password) =>
       run(password).catch((error: unknown) => {
         logger.error('Account: delete failed', {
-          message: error instanceof Error ? error.message : 'Unknown error',
+          errorName: errorName(error),
         });
         return 'error' as const;
       }),

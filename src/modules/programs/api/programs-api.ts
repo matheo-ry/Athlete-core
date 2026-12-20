@@ -1,4 +1,4 @@
-import { logger } from '@/core/lib';
+import { logger, ruleName } from '@/core/lib';
 import { getSupabaseClient } from '@/core/supabase';
 
 import { parseProgramDocument, toSavePayload } from '../model/program-document';
@@ -95,7 +95,7 @@ export async function saveProgram(
   if (error.message === 'exercise_archived') {
     return { status: 'archived_exercise' };
   }
-  logger.error('Could not save program', { code: error.code, rule: error.message });
+  logger.error('Could not save program', { code: error.code, rule: ruleName(error.message) });
   return { status: 'error' };
 }
 
@@ -118,6 +118,6 @@ export async function setTemplateArchived(
   if (error.message === 'template_limit_reached') {
     return { status: 'limit_reached' };
   }
-  logger.error('Could not archive template', { code: error.code, rule: error.message });
+  logger.error('Could not archive template', { code: error.code, rule: ruleName(error.message) });
   return { status: 'error' };
 }

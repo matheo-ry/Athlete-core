@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 
 import { useAuth } from '@/core/auth';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import type { ModuleService } from '@/core/modules';
 import { registeredModules } from '@/modules';
 
@@ -40,7 +40,7 @@ function ServiceContent({ service }: { service: ModuleService }) {
       .catch((error: unknown) => {
         logger.error('Could not load a module service', {
           service: service.key,
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
       });
     return () => {

@@ -26,7 +26,7 @@ describe('RouteErrorPage', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
     expect(screen.queryByText('Example failure')).not.toBeInTheDocument();
     expect(consoleError).toHaveBeenCalledWith('A screen failed to load or render', {
-      message: 'Example failure',
+      errorName: 'Error',
     });
   });
 });

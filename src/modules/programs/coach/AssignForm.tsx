@@ -3,7 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLanguage } from '@/core/i18n';
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import { useTenantMembers } from '@/core/tenancy';
 import { Button, ErrorState, Input, Spinner } from '@/core/ui';
 
@@ -115,7 +115,7 @@ export function AssignForm({ template, clientId, header, onCancel, onAssigned }:
       })
       .catch((error: unknown) => {
         logger.error('Assign failed', {
-          message: error instanceof Error ? error.message : 'unknown',
+          errorName: errorName(error),
         });
         setProblem(t('core.errors.unexpected'));
       });

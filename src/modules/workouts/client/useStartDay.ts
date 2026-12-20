@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { logger } from '@/core/lib';
+import { logger, errorName } from '@/core/lib';
 import type { ProgramBlock, ProgramDay } from '@/modules/programs';
 
 import { useStartWorkout } from '../api/useStartWorkout';
@@ -28,7 +28,7 @@ export function useStartDay({ replace }: { replace: boolean }) {
       })
       .catch((error: unknown) => {
         logger.error('Could not start the workout', {
-          message: error instanceof Error ? error.message : String(error),
+          errorName: errorName(error),
         });
         setFailed(true);
       });

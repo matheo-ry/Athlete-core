@@ -168,7 +168,7 @@ describe('primera pantalla y unirse con código (PR 1.9)', () => {
     );
     expect(screen.getByLabelText("Your coach's code")).toBeVisible();
     expect(logError).toHaveBeenCalledWith('Could not preview invite code', {
-      message: 'network down',
+      errorName: 'Error',
     });
     logError.mockRestore();
   });
@@ -188,7 +188,7 @@ describe('primera pantalla y unirse con código (PR 1.9)', () => {
       'Something went wrong. Please try again.',
     );
     expect(logError).toHaveBeenCalledWith('Could not join with code', {
-      message: 'network down',
+      errorName: 'Error',
     });
     logError.mockRestore();
   });

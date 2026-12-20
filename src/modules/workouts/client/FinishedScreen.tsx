@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { cn, logger } from '@/core/lib';
+import { cn, logger, errorName } from '@/core/lib';
 import { useHealthConsent, useHealthConsentPrompt, useTenantSettings } from '@/core/tenancy';
 import { Button, Card, Icon, StateOrbit, buttonClassName } from '@/core/ui';
 
@@ -197,7 +197,7 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
                 setEditing(false);
               } catch (err) {
                 logger.error('Failed to save final workout note', {
-                  message: err instanceof Error ? err.message : String(err),
+                  errorName: errorName(err),
                 });
                 setSaveError(true);
               }

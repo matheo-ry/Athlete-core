@@ -19,18 +19,6 @@ export const workoutSetSchema = z.object({
 
 export type WorkoutSetRecord = z.infer<typeof workoutSetSchema>;
 
-/** Filtra las series efectivas (excluye las de calentamiento, D-ideas-2). */
-export function effectiveWorkoutSets<T extends { is_warmup?: boolean }>(sets: readonly T[]): T[] {
-  return sets.filter((set) => !set.is_warmup);
-}
-
-/** Filtra las series de calentamiento ordenadas por número de serie (D-ideas-2). */
-export function warmupWorkoutSets<T extends { is_warmup?: boolean; set_number: number }>(
-  sets: readonly T[],
-): T[] {
-  return sets.filter((set) => Boolean(set.is_warmup)).sort((a, b) => a.set_number - b.set_number);
-}
-
 export const workoutExerciseSchema = z.object({
   id: z.string().uuid(),
   workout_id: z.string().uuid(),

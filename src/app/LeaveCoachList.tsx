@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { useAuth } from '@/core/auth';
-import { useUploadQueue } from '@/core/native';
+import { getUploadQueue, useUploadQueue } from '@/core/native';
 import { activeMemberships, useLeaveCoach } from '@/core/tenancy';
 import type { LeaveCoachResult, Membership } from '@/core/tenancy';
+import { logger } from '@/core/lib';
 import { Button } from '@/core/ui';
 
 const FAILURE_KEYS: Record<Exclude<LeaveCoachResult, 'ok'>, string> = {
@@ -59,7 +60,21 @@ function LeaveCoachItem({ space }: { space: Membership }) {
     setError(null);
     void leave.mutateAsync(space.tenantId).then((result) => {
       if (result === 'ok') {
-        void navigate('/', { replace: true });
+        // Ya no tiene acceso: lo que esperaba subir de ese coach nunca se aceptaría
+        // (D-118). Se olvida para que no se reintente ni avise después de irse.
+        const userId = user?.id;
+        const forget =
+          userId === undefined
+            ? Promise.resolve()
+            : getUploadQueue().removeTenant(userId, space.tenantId);
+        void forget
+          .catch((error: unknown) => {
+            // Si falla la limpieza igualmente se sale: dejar al coach ya ocurrió (D-cola-subida-2).
+            logger.error('Could not clear the upload queue after leaving a coach', {
+              message: error instanceof Error ? error.message : 'Unknown error',
+            });
+          })
+          .then(() => navigate('/', { replace: true }));
         return;
       }
       setError(t(FAILURE_KEYS[result]));

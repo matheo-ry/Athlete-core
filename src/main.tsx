@@ -20,7 +20,12 @@ async function bootstrap(): Promise<void> {
 
   // Avisos de errores (D-fase4-3): lo primero, para no perder los fallos del
   // arranque. Sin DSN no hace nada ni descarga Sentry.
-  await initErrorReporting({ dsn: env.sentryDsn, environment: env.appEnv });
+  const release: unknown = import.meta.env.VITE_APP_RELEASE;
+  await initErrorReporting({
+    dsn: env.sentryDsn,
+    environment: env.appEnv,
+    release: typeof release === 'string' ? release : null,
+  });
 
   // En la app del móvil: botón "atrás" y barra de estado. En el navegador, nada.
   startNativeShell();

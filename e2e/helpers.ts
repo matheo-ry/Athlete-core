@@ -75,3 +75,13 @@ export async function signOut(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login$/);
 }
+
+/**
+ * Comprueba un aviso (`role="status"`) por su texto exacto. Con varios avisos a la vez
+ * (el del propio mensaje, "sin conexión", entrenos sin subir…) `getByRole('status')` sin
+ * filtrar es ambiguo y falla en modo estricto: aquí se filtra primero por el texto.
+ */
+export async function expectNotice(page: Page, text: string | RegExp): Promise<void> {
+  const notice = page.getByRole('status').filter({ hasText: text });
+  await expect(notice).toHaveText(text);
+}

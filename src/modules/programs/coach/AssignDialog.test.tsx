@@ -57,7 +57,7 @@ async function openAssign() {
   const view = await renderAppAs('coach@example.test', '/coach/programs');
   await view.user.click(await screen.findByRole('button', { name: 'Assign: Casa + Gym' }));
   const dialog = await screen.findByRole('dialog', { name: 'Assign “Casa + Gym”' });
-  await within(dialog).findByText('Ana Cliente');
+  await within(dialog).findByText(/Ana Cliente/);
   return { ...view, dialog };
 }
 
@@ -92,7 +92,7 @@ describe('módulo programs: asignar una plantilla (PR 2.13a)', () => {
       mode: 'calendar',
       today: '2026-11-16',
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('“Casa + Gym” assigned.');
+    expect(await screen.findByText(/“Casa \+ Gym” assigned\./)).toBeVisible();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

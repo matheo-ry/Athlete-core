@@ -4,6 +4,7 @@ import type { WeightUnit } from '@/core/lib';
 import { fromKg } from '@/core/lib';
 
 import type { RawWorkoutExercise, RawWorkoutSet } from './exercise-history';
+import { localDateString } from './motivation';
 
 export type ExcelSheet = Sheet<Blob>;
 export type ExcelRow = Row;
@@ -146,20 +147,20 @@ export function formatWorkoutExerciseSets(
 /**
  * Limpia y recorta el nombre de una hoja para respetar los límites de Excel (máx 31 caracteres).
  */
-export function sanitizeSheetName(name: string): string {
+export function sanitizeSheetName(name: string, fallback: string): string {
   const clean = name.replace(/[\\/?*[\]:]/g, '-').trim();
-  return clean.slice(0, 31) || 'Rutina';
+  return clean.slice(0, 31) || fallback.slice(0, 31);
 }
 
 /**
  * Desambigua nombres de hoja para asegurar que sean únicos y no superen 31 caracteres.
  */
-export function deduplicateSheetNames(names: string[]): string[] {
+export function deduplicateSheetNames(names: string[], fallback: string): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
 
   for (const name of names) {
-    const clean = sanitizeSheetName(name);
+    const clean = sanitizeSheetName(name, fallback);
     let finalName = clean;
     let counter = 2;
     while (seen.has(finalName)) {
@@ -193,9 +194,11 @@ export function sanitizeFileNameSlug(name: string): string {
 export function buildExcelFileName(
   clientName: string | undefined,
   translations: ExcelTranslations,
-  dateStr = new Date().toISOString().split('T')[0],
+  dateStr = localDateString(),
 ): string {
   const base = translations.fileName;
-  const nameSlug = clientName ? `-${sanitizeFileNameSlug(clientName)}` : '';
+  // Un nombre sin letras latinas da un slug vacío: sin él no sobra el guion ("entrenos--fecha").
+  const slug = clientName ? sanitizeFileNameSlug(clientName) : '';
+  const nameSlug = slug === '' ? '' : `-${slug}`;
   return `${base}${nameSlug}-${dateStr}.xlsx`;
 }

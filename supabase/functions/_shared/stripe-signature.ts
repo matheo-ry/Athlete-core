@@ -24,8 +24,15 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/** El cuerpo se firma tal cual llega (bytes), nunca re-codificado desde texto. */
+export type SignedPayload = string | Uint8Array;
+
+function toBytes(payload: SignedPayload): Uint8Array {
+  return typeof payload === 'string' ? encoder.encode(payload) : payload;
+}
+
 export async function signStripePayload(
-  payload: string,
+  payload: SignedPayload,
   timestamp: number,
   secret: string,
 ): Promise<string> {
@@ -36,7 +43,12 @@ export async function signStripePayload(
     false,
     ['sign'],
   );
-  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(`${timestamp}.${payload}`));
+  const prefix = encoder.encode(`${timestamp}.`);
+  const body = toBytes(payload);
+  const message = new Uint8Array(prefix.length + body.length);
+  message.set(prefix, 0);
+  message.set(body, prefix.length);
+  const signature = await crypto.subtle.sign('HMAC', key, message);
   return toHex(signature);
 }
 
@@ -68,7 +80,7 @@ function parseHeader(header: string): ParsedHeader | null {
  * cualquier dato raro, es que no.
  */
 export async function verifyStripeSignature(
-  payload: string,
+  payload: SignedPayload,
   header: string | null,
   secret: string | undefined,
   nowSeconds: number,

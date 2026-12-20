@@ -201,6 +201,10 @@ export async function listInvoices(
     }
     const item = raw as Record<string, unknown>;
     const hosted = item['hosted_invoice_url'];
+    // Un borrador aún no es una factura: no se enseña.
+    if (item['status'] === 'draft') {
+      continue;
+    }
     if (
       typeof item['id'] !== 'string' ||
       typeof item['created'] !== 'number' ||

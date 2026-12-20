@@ -174,6 +174,7 @@ describe('createPortalSession y listInvoices (PR 5.16)', () => {
               payment_intent: { card: '4242' },
             },
             { id: 'in_roto' },
+            { id: 'in_borrador', created: 2, total: 5, currency: 'eur', status: 'draft' },
             { id: 'in_2', created: 1, total: 100, currency: 'eur', status: 'open', hosted_invoice_url: 'http://x' },
           ],
         },

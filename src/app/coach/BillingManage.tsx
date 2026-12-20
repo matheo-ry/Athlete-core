@@ -8,9 +8,9 @@ import { formatDate, logger } from '@/core/lib';
 import { Button, Card, ErrorState, Spinner } from '@/core/ui';
 
 const FAILURE_KEYS: Record<PortalFailure, string> = {
-  not_allowed: 'app.billing.errors.notAllowed',
-  checkout_disabled: 'app.billing.errors.disabled',
-  no_customer: 'app.billing.manage.noCustomer',
+  not_allowed: 'app.billing.manage.errors.notAllowed',
+  checkout_disabled: 'app.billing.manage.errors.disabled',
+  no_customer: 'app.billing.manage.errors.noCustomer',
   offline: 'core.errors.offline',
   error: 'core.errors.unexpected',
 };

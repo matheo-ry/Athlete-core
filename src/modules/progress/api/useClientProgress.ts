@@ -82,7 +82,11 @@ export function useClientProgress(clientId: string | null): UseClientProgressRes
       currentProgramQuery.data ?? null,
       language,
       unit,
-      (n) => t('progress.history.dayLabel', { number: n }),
+      {
+        dayLabel: (n) => t('progress.history.dayLabel', { number: n }),
+        sides: { right: t('progress.history.sideRight'), left: t('progress.history.sideLeft') },
+        noRoutine: t('progress.history.noRoutine'),
+      },
     );
   }, [workoutsQuery.data, currentProgramQuery.data, exMap, language, unit, t]);
 

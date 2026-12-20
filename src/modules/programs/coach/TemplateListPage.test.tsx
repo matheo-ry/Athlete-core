@@ -67,7 +67,7 @@ describe('módulo programs: lista de plantillas (PR 2.7)', () => {
     await renderAppAs('coach@example.test', '/coach/programs');
 
     expect(await screen.findByRole('heading', { name: 'Programs' })).toBeVisible();
-    expect(await screen.findByText('Casa + Gym')).toBeVisible();
+    expect(await screen.findByText(/Casa \+ Gym/)).toBeVisible();
     const [first, second] = rows();
     expect(first).toHaveTextContent(/^Casa \+ GymWeekly · 4 training days · Edited Nov 15, 2026/);
     expect(second).toHaveTextContent('8-day cycle · 4 training days');
@@ -137,7 +137,7 @@ describe('módulo programs: lista de plantillas (PR 2.7)', () => {
       ...document,
       name: 'Casa + Gym 2',
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('Renamed to “Casa + Gym 2”.');
+    expect(await screen.findByText(/Renamed to “Casa \+ Gym 2”\./)).toBeVisible();
   });
 
   it('archivar la quita de "Activas"; con "Archivadas" se ve y se recupera', async () => {
@@ -153,13 +153,13 @@ describe('módulo programs: lista de plantillas (PR 2.7)', () => {
     await user.click(archiveButton);
 
     expect(api.setTemplateArchived).toHaveBeenCalledWith(expect.any(String), uuid(2), true);
-    expect(await screen.findByRole('status')).toHaveTextContent('“Casa + Gym” archived.');
+    expect(await screen.findByText(/“Casa \+ Gym” archived\./)).toBeVisible();
     expect(await screen.findByRole('button', { name: 'Active 1' })).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Archived 1' }));
     await user.click(await screen.findByRole('button', { name: 'Recover: Casa + Gym' }));
 
     expect(api.setTemplateArchived).toHaveBeenLastCalledWith(expect.any(String), uuid(2), false);
-    expect(await screen.findByRole('status')).toHaveTextContent('“Casa + Gym” is active again.');
+    expect(await screen.findByText(/“Casa \+ Gym” is active again\./)).toBeVisible();
   });
 });

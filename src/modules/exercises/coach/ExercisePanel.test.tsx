@@ -90,7 +90,7 @@ describe('módulo exercises: crear y editar (PR 2.4a)', () => {
       instructions: null,
       videoUrl: null,
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('“Flexiones con mochila” saved.');
+    expect(await screen.findByText(/“Flexiones con mochila” saved\./)).toBeVisible();
     expect(rowNames()).toEqual(['Flexiones con mochila', 'Lat pulldown']);
     expect(within(screen.getByRole('list')).getByText('Custom')).toBeVisible();
     // El panel se cierra justo después del aviso: se espera, no se da por hecho.
@@ -143,7 +143,7 @@ describe('módulo exercises: crear y editar (PR 2.4a)', () => {
       LAT_PULLDOWN.id,
       expect.objectContaining({ name: 'Jalón agarre amplio', muscleGroup: 'back' }),
     );
-    expect(await screen.findByRole('status')).toBeVisible();
+    expect(await screen.findByText(/“Jalón agarre amplio” saved\./)).toBeVisible();
     expect(rowNames()).toEqual(['Jalón agarre amplio']);
   });
 

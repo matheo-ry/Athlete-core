@@ -1,4 +1,9 @@
-import { getDeviceStore, getUploadQueue } from '@/core/native';
+import {
+  cancelAllLocalNotifications,
+  clearSharedExports,
+  getDeviceStore,
+  getUploadQueue,
+} from '@/core/native';
 import type { DeviceStore, UploadQueue } from '@/core/native';
 import { clearLastSpace } from '@/core/tenancy';
 
@@ -26,5 +31,8 @@ export async function forgetDeletedAccount(
   await stores.uploadQueue.clear(userId);
   await stores.deviceStore.removeUser(userId);
   await clearPersistedQueryCache(stores.deviceStore);
+  // Avisos programados y archivos exportados (con datos de salud) también son suyos.
+  await cancelAllLocalNotifications();
+  await clearSharedExports();
   stores.clearLastSpace();
 }

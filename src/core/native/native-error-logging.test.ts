@@ -9,6 +9,8 @@ const SECRET = 'file:///data/ana-cliente/user.u-123.json';
 const mocks = vi.hoisted(() => ({
   vibrate: vi.fn(),
   checkPermissions: vi.fn(),
+  getPending: vi.fn(),
+  cancel: vi.fn(),
   schedule: vi.fn(),
   addListener: vi.fn(),
 }));
@@ -19,13 +21,15 @@ vi.mock('@capacitor/local-notifications', () => ({
     checkPermissions: mocks.checkPermissions,
     schedule: mocks.schedule,
     requestPermissions: vi.fn(),
-    cancel: vi.fn(),
+    cancel: mocks.cancel,
+    getPending: mocks.getPending,
   },
 }));
 vi.mock('@capacitor/app', () => ({ App: { addListener: mocks.addListener } }));
 
 const { vibrate } = await import('./haptics');
-const { scheduleLocalNotification } = await import('./local-notifications');
+const { scheduleLocalNotification, cancelAllLocalNotifications } =
+  await import('./local-notifications');
 const { onAppResume } = await import('./app-resume');
 
 function loggedText(): string {
@@ -43,6 +47,16 @@ describe('registros de errores nativos: solo el tipo, nunca el texto', () => {
     await vibrate();
     expect(logger.error).toHaveBeenCalledWith('Native call failed', {
       action: 'vibrate',
+      errorName: 'TypeError',
+    });
+    expect(loggedText()).not.toContain('ana-cliente');
+  });
+
+  it('cancelAllLocalNotifications', async () => {
+    mocks.getPending.mockRejectedValue(new TypeError(SECRET));
+    await cancelAllLocalNotifications();
+    expect(logger.error).toHaveBeenCalledWith('Native call failed', {
+      action: 'cancelAllNotifications',
       errorName: 'TypeError',
     });
     expect(loggedText()).not.toContain('ana-cliente');

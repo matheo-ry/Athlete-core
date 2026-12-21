@@ -23,12 +23,7 @@ export {
 } from './invite-code';
 export { useCreateBusiness, useInvitePreview, useJoinWithCode } from './useInviteActions';
 export { clearCoachIntent, hasCoachIntent, rememberCoachIntent } from './coach-intent';
-export {
-  countActiveClients,
-  countClientsBlockingDeletion,
-  parseMembers,
-  parsePlanLimit,
-} from './members';
+export { countActiveClients, countClientsBlockingDeletion, parsePlanLimit } from './members';
 export {
   CONTACT_LINK_MAX,
   TRIAL_DAY_OPTIONS,

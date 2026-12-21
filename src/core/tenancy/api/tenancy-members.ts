@@ -1,10 +1,8 @@
+import { fetchAllPages } from '../../lib';
 import { getSupabaseClient } from '../../supabase';
 import { memberActionFailure, leaveCoachFailure, purgeClientFailure } from './tenancy-failures';
 import { parseMemberList, parsePlanLimit } from '../members';
 import type { TenancySource } from '../membership';
-
-// Cuántas filas da PostgREST por respuesta como máximo.
-export const MEMBERS_PAGE_SIZE = 1000;
 
 // Los miembros del negocio: listar, límite del plan, dar de baja, dejar al coach y reactivar.
 export function createMemberMethods(): Pick<
@@ -21,20 +19,12 @@ export function createMemberMethods(): Pick<
     // orden estable; PostgREST corta cada respuesta en 1000 filas, así que se lee por
     // páginas hasta que una venga corta (D-aud2-7). Manda el RLS: el coach ve su negocio.
     async listMembers(tenantId) {
-      const client = getSupabaseClient();
-      const rows: unknown[] = [];
-      for (let from = 0; ; from += MEMBERS_PAGE_SIZE) {
-        const { data, error } = await client
-          .rpc('list_tenant_members', { p_tenant: tenantId })
-          .range(from, from + MEMBERS_PAGE_SIZE - 1);
-        if (error !== null) {
-          throw new Error(`Could not load members: ${error.code}`);
-        }
-        rows.push(...data);
-        if (data.length < MEMBERS_PAGE_SIZE) {
-          return parseMemberList(rows);
-        }
-      }
+      const rows = await fetchAllPages(
+        (from, to) =>
+          getSupabaseClient().rpc('list_tenant_members', { p_tenant: tenantId }).range(from, to),
+        'Could not load members',
+      );
+      return parseMemberList(rows);
     },
 
     async getPlanLimit(tenantId) {

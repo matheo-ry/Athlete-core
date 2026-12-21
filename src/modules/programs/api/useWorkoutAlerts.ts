@@ -6,7 +6,13 @@ import { getSupabaseClient } from '@/core/supabase';
 import { useTenancy } from '@/core/tenancy';
 
 import { daysBetween } from '../model/calendar';
+import { ALERTS_WINDOW_WEEKS } from '../model/coach-alerts';
 import type { ClientWorkoutAlerts } from '../model/coach-alerts';
+
+/** Cuántos días de entrenos leen los avisos (12 semanas, D-fase7-9). */
+export const ALERTS_WINDOW_DAYS = ALERTS_WINDOW_WEEKS * 7;
+/** Tope de filas al buscar entrenos más viejos que la ventana (ver `fetchTrainedBefore`). */
+const OLDER_WORKOUTS_LIMIT = 500;
 
 export function workoutAlertsQueryKey(tenantId: string | null) {
   return ['programs', 'workout-alerts', tenantId] as const;
@@ -58,20 +64,57 @@ export function daysAgo(dateStr: string, days: number): string {
   return new Date(Date.UTC(year, month - 1, day - days)).toISOString().slice(0, 10);
 }
 
+/**
+ * Clientes (de `clientIds`) con algún entreno cerrado MÁS VIEJO que la ventana. Una sola
+ * consulta, de las más recientes a las más viejas y con tope: en un caso extremo (más de
+ * 500 entrenos viejos entre los clientes que dejaron de entrenar) algún cliente podría no
+ * salir, y el aviso "más de 12 semanas" faltaría; nunca se inventa uno.
+ */
+async function fetchTrainedBefore(
+  tenantId: string,
+  clientIds: readonly string[],
+  windowStart: string,
+): Promise<Set<string>> {
+  if (clientIds.length === 0) {
+    return new Set();
+  }
+  const { data, error } = await getSupabaseClient()
+    .from('workouts')
+    .select('client_id')
+    .eq('tenant_id', tenantId)
+    .in('client_id', [...clientIds])
+    .not('closed_at', 'is', null)
+    .lt('performed_on', windowStart)
+    .order('performed_on', { ascending: false })
+    .limit(OLDER_WORKOUTS_LIMIT);
+  if (error !== null) {
+    throw new Error(`Could not load older client workouts for alerts: ${error.code}`);
+  }
+  return new Set(
+    z
+      .array(z.object({ client_id: z.string() }))
+      .parse(data ?? [])
+      .map((r) => r.client_id),
+  );
+}
+
 export async function fetchWorkoutAlertData(
   tenantId: string,
   today: string,
   language: string,
+  clientIds: readonly string[] = [],
 ): Promise<Map<string, ClientWorkoutAlerts>> {
   const supabase = getSupabaseClient();
   const resultMap = new Map<string, ClientWorkoutAlerts>();
 
-  // 1. Días desde el último entreno por cliente.
+  // 1. Entrenos cerrados de las últimas 12 semanas (D-fase7-9): no todo el historial.
+  const windowStart = daysAgo(today, ALERTS_WINDOW_DAYS);
   const { data: workouts, error: wError } = await supabase
     .from('workouts')
     .select('id, client_id, performed_on')
     .eq('tenant_id', tenantId)
     .not('closed_at', 'is', null)
+    .gte('performed_on', windowStart)
     .order('performed_on', { ascending: false });
 
   if (wError !== null) {
@@ -80,15 +123,29 @@ export async function fetchWorkoutAlertData(
 
   const parsedWorkouts = z.array(workoutRowSchema).parse(workouts ?? []);
 
-  // Agrupar el último entreno de cada cliente
+  // El último entreno de cada cliente (vienen del más nuevo al más viejo) y sus fechas.
   for (const w of parsedWorkouts) {
-    if (!resultMap.has(w.client_id)) {
-      const days = daysBetween(w.performed_on, today);
+    const existing = resultMap.get(w.client_id);
+    if (existing === undefined) {
       resultMap.set(w.client_id, {
-        daysSinceLastWorkout: days,
+        daysSinceLastWorkout: daysBetween(w.performed_on, today),
         exerciseReplacement: null,
+        workoutDates: [w.performed_on],
       });
+    } else {
+      existing.workoutDates = [...(existing.workoutDates ?? []), w.performed_on];
     }
+  }
+
+  // Quien no entrenó en la ventana pero sí antes: "más de 12 semanas".
+  const missing = clientIds.filter((id) => !resultMap.has(id));
+  for (const clientId of await fetchTrainedBefore(tenantId, missing, windowStart)) {
+    resultMap.set(clientId, {
+      daysSinceLastWorkout: null,
+      exerciseReplacement: null,
+      workoutDates: [],
+      trainedBefore: true,
+    });
   }
 
   // 2. Ejercicios cambiados 3 veces en 4 semanas (28 días)
@@ -134,7 +191,8 @@ export async function fetchWorkoutAlertData(
         ? row.exercise_library[0]
         : row.exercise_library;
       const libName = language === 'es' ? lib?.name_es : lib?.name_en;
-      exerciseNames.set(row.id, row.name || libName || 'ejercicio');
+      const name = row.name || libName;
+      if (name) exerciseNames.set(row.id, name);
     }
   }
 
@@ -162,7 +220,8 @@ export async function fetchWorkoutAlertData(
   for (const [clientId, exMap] of clientExerciseCounts) {
     for (const [exId, workoutSet] of exMap) {
       if (workoutSet.size >= 3) {
-        const exName = exerciseNames.get(exId) ?? 'ejercicio';
+        // Sin nombre, la pantalla pone un texto traducido (no se escribe uno aquí).
+        const exName = exerciseNames.get(exId) ?? null;
         const existing = resultMap.get(clientId) ?? {
           daysSinceLastWorkout: null,
           exerciseReplacement: null,
@@ -180,15 +239,20 @@ export async function fetchWorkoutAlertData(
   return resultMap;
 }
 
-/** Datos de entrenos de los clientes para alimentar los avisos del coach (D-128). */
-export function useWorkoutAlerts(today: string) {
+/**
+ * Datos de entrenos de los clientes para alimentar los avisos del coach (D-128).
+ * `clientIds` son los clientes activos: sirven para ver quién dejó de entrenar hace más
+ * de 12 semanas (D-fase7-9).
+ */
+export function useWorkoutAlerts(today: string, clientIds: readonly string[] | undefined) {
   const { tenant } = useTenancy();
   const language = useLanguage();
   const tenantId = tenant?.id ?? null;
+  const ids = [...(clientIds ?? [])].sort();
 
   return useQuery({
-    queryKey: [...workoutAlertsQueryKey(tenantId), today, language],
-    queryFn: () => fetchWorkoutAlertData(tenantId ?? '', today, language),
-    enabled: tenantId !== null,
+    queryKey: [...workoutAlertsQueryKey(tenantId), today, language, ids],
+    queryFn: () => fetchWorkoutAlertData(tenantId ?? '', today, language, ids),
+    enabled: tenantId !== null && clientIds !== undefined,
   });
 }

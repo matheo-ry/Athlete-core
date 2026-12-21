@@ -346,6 +346,11 @@
     "exerciseChanged": "Changed {{exerciseName}} {{times}} times in 4 weeks",
     "endsOn": "Program ends {{date}}",
     "repeating": "Finished: repeating until you change it",
+    "notTrainedLong": "Has not trained for over {{weeks}} weeks",
+    "lowCompliance_one": "Meeting {{percent}}% of their program (last {{count}} week)",
+    "lowCompliance_other": "Meeting {{percent}}% of their program (last {{count}} weeks)",
+    "growingGaps": "Training every {{recentDays}} days (before, every {{previousDays}})",
+    "exerciseFallback": "an exercise",
     "alertsLoadError": "Could not load the alerts."
   },
   "missedDayRule": {

@@ -38,6 +38,11 @@ vi.mock('../api/useAssignments', () => ({
 vi.mock('../api/useProgram', () => ({ useProgram: () => q.program }));
 vi.mock('../api/useTemplates', () => ({ useTemplates: () => q.templates }));
 vi.mock('../api/useWorkoutAlerts', () => ({ useWorkoutAlerts: () => q.alerts }));
+// Con el flag `insights` apagado, la tarjeta no pide los días de entreno de los bloques.
+vi.mock('@/core/flags', () => ({ useFeature: () => false }));
+vi.mock('../api/useTrainingDaysByBlock', () => ({
+  useTrainingDaysByBlock: () => ({ isPending: false, isError: false, data: undefined }),
+}));
 // Las piezas de dentro no se prueban aquí.
 vi.mock('./ProgramEditor', () => ({ ProgramEditor: () => <p>editor</p> }));
 vi.mock('./AssignSummary', () => ({ AssignSummary: () => null }));

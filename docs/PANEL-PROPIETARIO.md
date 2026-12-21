@@ -2,7 +2,7 @@
 
 Todo lo que solo puedes hacer tú, en una página y en lenguaje llano. Los agentes no pueden (ni deben) crear cuentas, poner claves ni tocar producción. Si una tarea te frena, dilo en un chat y se reordena.
 
-Última revisión: 2026-12-07. El estado de cada fase está en `docs/ESTADO.md`.
+Última revisión: 2026-12-21. El estado de cada fase está en `docs/ESTADO.md`.
 
 ## Cómo leer esta página
 
@@ -14,7 +14,7 @@ Todo lo que solo puedes hacer tú, en una página y en lenguaje llano. Los agent
 
 | Tarea | Qué haces | Por qué | Guía |
 |---|---|---|---|
-| **P4-4 y P5-5 · Poner staging al día** | Aplicar 15 migraciones en el proyecto de pruebas y pasar los tests | Sin ello fallan dejar a un coach, borrar y exportar, y no existe nada de planes ni pruebas | `docs/cambios/staging-al-dia.md` |
+| **P4-4 y P5-5 · Poner staging al día** | Aplicar las 21 migraciones que faltan (de la 23 a la 43) en el proyecto de pruebas y pasar los tests | Sin ello fallan dejar a un coach, borrar y exportar, y no existe nada de planes ni pruebas | `docs/cambios/staging-al-dia.md` |
 | **P4-9 · Nombre, icono e identificador** | Decidir cómo se llama la app en las tiendas, el icono (PNG 1024 × 1024) y el identificador (hoy provisional: `app.athletecore.mobile`) | El identificador **no se puede cambiar** tras la primera subida a Google Play | `docs/referencia/fichas-de-tienda.md` |
 | **P4-5 · Google Play** | Cuenta de desarrollador (25 USD), crear la app, la clave de firma y subir el AAB a prueba interna | Las cuentas tardan: empieza pronto | `docs/referencia/guia-google-play.md` |
 | **P4-6 · Apple** | Apple Developer Program (99 USD al año), crear la app y la clave de API para TestFlight | Igual: tardan | `docs/referencia/guia-ios.md` |
@@ -70,6 +70,24 @@ Estos cambios se fusionaron el 2026-12-20 con tu OK escrito y están **apagados*
 
 Dijiste: «al final de la fase 6 revisaré la fase 5 también e iremos corrigiendo si hace falta». Todo lo que Claude decidió por delegación está en una tabla, con qué cambia si no te gusta: `docs/cambios/revision-delegadas-fases-5-y-6.md`. Esa tabla es **P6-D2**.
 
-## 8. Lo que hacen los agentes mientras tanto
+## 8. Qué viene después: Fase 8 (decide el propietario)
+
+La Fase 7 (copiloto del coach sin IA) está hecha y **encendida para todos** (flag `insights`): pestaña «Resumen» en la ficha del cliente, radar con dos avisos nuevos y racha con el objetivo de la rutina. Para apagarlo en un negocio concreto se usa una excepción de flag. No requiere nada tuyo.
+
+Los agentes no tienen ninguna tarea lista. Lo que sigue lo eliges tú entre las opciones de `docs/cambios/fase-7-opciones.md` (la F ya está hecha):
+
+| Opción | Qué te pide antes |
+|---|---|
+| A · Cerrar la Fase 6 (encender flags uno a uno en staging y luego producción) | P6-4, borrado de pruebas, antes del pase para un amigo |
+| B · Cobros del coach a sus clientes (6.14) | Cuenta de Stripe con Connect (P6-1) y abogado (P6-2) |
+| C · Modo Alumni | Abogado y normas de Apple y Google (P6-2) |
+| D · Saldo de embajadores en la factura (6.16) | Cuenta del proveedor y cobro en uso real |
+| E · Nutrición | Pilotos funcionando, abogado y cuenta de Gemini de pago (P5-6) |
+| G · Directorio de coaches y H · vídeos 3D | Decenas de coaches / servicio de vídeo de pago |
+| I · Solo pulir y esperar a los pilotos | Los pilotos (P4-12) |
+
+Mientras tanto, si lo prefieres, el siguiente paso útil es el de la sección 1: staging al día y las cuentas de tiendas, que ya no dependen de ningún agente.
+
+## 9. Lo que hacen los agentes mientras tanto
 
 Pulir, documentar y arreglar lo que no toca dinero, permisos ni producción. Si algo de esta página se queda sin hacer, el proyecto sigue, pero **no hay pilotos reales ni cobro**.

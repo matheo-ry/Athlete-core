@@ -7,6 +7,7 @@ import {
   readNextPath,
   readPendingSignup,
   rememberPendingSignup,
+  useAuth,
   useAuthAction,
 } from '@/core/auth';
 import type { PendingSignup, SignupProfile } from '@/core/auth';
@@ -36,6 +37,7 @@ export function VerifyEmailPage() {
   const [pending, setPending] = useState<PendingSignup | null>(() => readPendingSignup());
   const [step, setStep] = useState<Step>(() => (pending === null ? 'email' : 'code'));
   const mustSignOutFirst = useMustSignOutFirst();
+  const { user } = useAuth();
 
   const resend = useAuthAction<string>((service, email) => service.resendSignupCode(email));
   const verify = useAuthAction<{ email: string; code: string }>((service, input) =>
@@ -60,12 +62,18 @@ export function VerifyEmailPage() {
     [completeSignup, pending],
   );
 
+  // Si se recarga /verify con la sesión del propio registro pendiente (ya confirmó el código),
+  // no se pide cerrar sesión ni el código otra vez: se sigue con el paso que toque.
+  const ownSession = pending !== null && user?.email.toLowerCase() === pending.email.toLowerCase();
+  const current: Step =
+    ownSession && step === 'code' ? (pending.password === null ? 'password' : 'finish') : step;
+
   // Con la sesión de otra persona abierta, confirmar un código la cambiaría sin cerrarla.
-  if (mustSignOutFirst && (step === 'email' || step === 'code')) {
+  if (mustSignOutFirst && !ownSession && (step === 'email' || step === 'code')) {
     return <SignOutFirstNotice />;
   }
 
-  if (step === 'email' || pending === null) {
+  if (current === 'email' || pending === null) {
     return (
       <EmailStep
         title={t('app.verify.title')}
@@ -87,7 +95,7 @@ export function VerifyEmailPage() {
     );
   }
 
-  if (step === 'code') {
+  if (current === 'code') {
     const { email } = pending;
     return (
       <CodeStep
@@ -101,7 +109,7 @@ export function VerifyEmailPage() {
     );
   }
 
-  if (step === 'password') {
+  if (current === 'password') {
     return (
       <NewPasswordStep
         title={t('app.verify.passwordTitle')}

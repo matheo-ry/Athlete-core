@@ -4,6 +4,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeAll, vi } from 'vitest';
 
 import { DEFAULT_LANGUAGE, i18n, initI18n } from '@/core/i18n';
+import { clearPendingInvite } from '@/core/tenancy/pending-invite';
 
 // Se ejecuta antes de cada archivo de test.
 
@@ -24,5 +25,7 @@ afterEach(async () => {
   cleanup();
   // Cada test empieza en inglés y sin nada guardado del test anterior.
   localStorage.clear();
+  // Y sin la marca en memoria de "código recordado en esta ejecución".
+  clearPendingInvite();
   await i18n.changeLanguage(DEFAULT_LANGUAGE);
 });

@@ -3,9 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '@/core/lib';
 
-import { getUploadQueue } from '@/core/native';
+import { cancelAllLocalNotifications, clearSharedExports, getUploadQueue } from '@/core/native';
 import { createFakeAuthService } from '@/test/fake-auth-service';
 import { renderApp } from '@/test/render-app';
+
+vi.mock('@/core/native', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  cancelAllLocalNotifications: vi.fn(() => Promise.resolve()),
+  clearSharedExports: vi.fn(() => Promise.resolve()),
+}));
 
 const EMAIL = 'client@example.test';
 // El identificador que da el servicio falso.
@@ -56,6 +62,20 @@ describe('cerrar sesión con entrenos sin subir (D-118)', () => {
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
     await waitFor(async () => {
       expect(await getUploadQueue().list(USER_ID)).toEqual([]);
+    });
+  });
+
+  it('al cerrar sesión cancela los avisos programados y vacía los archivos exportados', async () => {
+    const { user } = await renderApp('/client/profile', {
+      auth: createFakeAuthService({ signedInAs: EMAIL }),
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await waitFor(() => {
+      expect(cancelAllLocalNotifications).toHaveBeenCalled();
+      expect(clearSharedExports).toHaveBeenCalled();
     });
   });
 

@@ -3,13 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../lib';
 import * as platform from './platform';
-import { copyText, shareOrDownloadFile } from './share';
+import { clearSharedExports, copyText, shareOrDownloadFile } from './share';
 
 const writeFileMock = vi.fn<(...args: unknown[]) => Promise<{ uri: string }>>();
+const deleteFileMock = vi.fn<(...args: unknown[]) => Promise<void>>();
+const rmdirMock = vi.fn<(...args: unknown[]) => Promise<void>>();
 vi.mock('@capacitor/filesystem', () => ({
   Directory: { Cache: 'CACHE' },
   Filesystem: {
     writeFile: (...args: unknown[]) => writeFileMock(...args),
+    deleteFile: (...args: unknown[]) => deleteFileMock(...args),
+    rmdir: (...args: unknown[]) => rmdirMock(...args),
   },
 }));
 
@@ -24,6 +28,10 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     writeFileMock.mockReset();
+    deleteFileMock.mockReset();
+    deleteFileMock.mockResolvedValue(undefined);
+    rmdirMock.mockReset();
+    rmdirMock.mockResolvedValue(undefined);
     shareMock.mockReset();
   });
 
@@ -46,13 +54,41 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
       expect(outcome).toBe('shared');
       expect(writeFileMock).toHaveBeenCalledWith(
         expect.objectContaining({
-          path: 'entrenos.xlsx',
+          path: 'exports/entrenos.xlsx',
           directory: Directory.Cache,
         }),
       );
       expect(shareMock).toHaveBeenCalledWith({
         title: 'entrenos.xlsx',
         files: ['file:///data/user/0/app/cache/entrenos.xlsx'],
+      });
+    });
+
+    it('borra el archivo de la caché después de compartir, también si se cancela o falla', async () => {
+      writeFileMock.mockResolvedValue({ uri: 'file:///cache/exports/entrenos.xlsx' });
+      const blob = new Blob(['test']);
+
+      shareMock.mockResolvedValueOnce({});
+      await shareOrDownloadFile(blob, 'entrenos.xlsx');
+      shareMock.mockRejectedValueOnce(new Error('Share canceled'));
+      await shareOrDownloadFile(blob, 'entrenos.xlsx');
+      shareMock.mockRejectedValueOnce(new Error('boom'));
+      vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+      await shareOrDownloadFile(blob, 'entrenos.xlsx');
+
+      expect(deleteFileMock).toHaveBeenCalledTimes(3);
+      expect(deleteFileMock).toHaveBeenCalledWith({
+        path: 'exports/entrenos.xlsx',
+        directory: Directory.Cache,
+      });
+    });
+
+    it('clearSharedExports vacía la carpeta de exportados', async () => {
+      await clearSharedExports();
+      expect(rmdirMock).toHaveBeenCalledWith({
+        path: 'exports',
+        directory: Directory.Cache,
+        recursive: true,
       });
     });
 
@@ -103,6 +139,11 @@ describe('shareOrDownloadFile (D-131, D-150)', () => {
   describe('en web (escritorio y navegador)', () => {
     beforeEach(() => {
       vi.spyOn(platform, 'isNativeApp').mockReturnValue(false);
+    });
+
+    it('clearSharedExports no hace nada en el navegador', async () => {
+      await clearSharedExports();
+      expect(rmdirMock).not.toHaveBeenCalled();
     });
 
     it('descarga el archivo mediante elemento <a download>', async () => {

@@ -57,6 +57,24 @@ export async function scheduleLocalNotification(input: LocalNotificationInput): 
   }
 }
 
+/**
+ * Cancela todos los avisos pendientes (al cerrar sesión o borrar la cuenta): el recordatorio
+ * de 6 h o el descanso de otra persona no deben sonar en un móvil que ya no es suyo.
+ */
+export async function cancelAllLocalNotifications(): Promise<void> {
+  if (!isNativeApp()) {
+    return;
+  }
+  try {
+    const { notifications } = await LocalNotifications.getPending();
+    if (notifications.length > 0) {
+      await LocalNotifications.cancel({ notifications });
+    }
+  } catch (error) {
+    logNativeError('cancelAllNotifications', error);
+  }
+}
+
 export async function cancelLocalNotification(id: number): Promise<void> {
   if (!isNativeApp()) {
     return;

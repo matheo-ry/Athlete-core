@@ -174,7 +174,8 @@ select pg_temp.weight(85);
 select set_config('request.jwt.claims', current_setting('t.a'), true);
 select public.archive_client(current_setting('t.ta')::uuid, '00000000-0000-4000-8000-00000000000c');
 select set_config('request.jwt.claims', current_setting('t.c'), true);
-select is(pg_temp.seen(), array[0, 0, 0, 0], 'un cliente dado de baja no lee nada');
+-- Solo su propia fila de consentimiento (para poder retirarlo, migración 20261209140000): ni peso, ni medidas, ni notas.
+select is(pg_temp.seen(), array[1, 0, 0, 0], 'un cliente dado de baja solo lee su consentimiento, nada más');
 select throws_ok($$ select pg_temp.weight(84, 1) $$, '42501', null, 'ni apunta su peso');
 
 set local role postgres;

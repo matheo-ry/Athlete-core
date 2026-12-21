@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 
 import type { ClientProfileTabProps } from '@/core/modules';
 import { EmptyState, ErrorState, Spinner } from '@/core/ui';
@@ -20,6 +21,9 @@ export function ClientWorkoutsTab({ clientId }: ClientProfileTabProps) {
   const { t } = useTranslation();
   const workoutsQuery = useClientWorkouts(clientId);
   const setFormat = useSetFormat();
+  // El Resumen enlaza a un entreno con `?workout=<id>`. Un id que no es de este cliente no
+  // coincide con ninguna tarjeta y no pasa nada.
+  const focusedWorkoutId = useSearchParams()[0].get('workout');
 
   const historyItems: HistoryItem[] = useMemo(() => {
     const workoutsList: HistoryItem[] = workoutsQuery.workouts.map((w) => ({
@@ -70,6 +74,7 @@ export function ClientWorkoutsTab({ clientId }: ClientProfileTabProps) {
                   allWorkouts={workoutsQuery.workouts}
                   setups={workoutsQuery.setupsMap}
                   setFormat={setFormat}
+                  isFocused={item.id === focusedWorkoutId}
                 />
               ),
             )}

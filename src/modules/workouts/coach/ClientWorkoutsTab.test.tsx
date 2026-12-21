@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadAllTranslations } from '@/test/load-translations';
@@ -147,7 +148,7 @@ const mockWorkout: WorkoutRecord = {
   ],
 };
 
-function renderTab(clientId = 'c1', clientName = 'Ana Cliente') {
+function renderTab(clientId = 'c1', clientName = 'Ana Cliente', route = '/') {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -158,7 +159,9 @@ function renderTab(clientId = 'c1', clientName = 'Ana Cliente') {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <ClientWorkoutsTab clientId={clientId} clientName={clientName} isActive={true} />
+      <MemoryRouter initialEntries={[route]}>
+        <ClientWorkoutsTab clientId={clientId} clientName={clientName} isActive={true} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -300,5 +303,31 @@ describe('ClientWorkoutsTab (PR 3.13, D-124, D-126, D-127, D-128)', () => {
 
     expect(await screen.findByText('Lunes - Pecho')).toBeVisible();
     expect(await screen.findByRole('button', { name: /Reintentar|Try again/i })).toBeVisible();
+  });
+
+  describe('?workout= desde el Resumen del coach', () => {
+    it('abre el entreno señalado, lo lleva a la vista y le da el foco', async () => {
+      const scrollIntoView = vi.fn();
+      window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+      renderTab('c1', 'Ana', '/?tab=workouts&workout=w1');
+
+      expect(await screen.findByText(/Sensaciones geniales hoy/)).toBeVisible();
+      const card = screen.getByRole('group', { name: 'Lunes - Pecho' });
+      expect(card).toHaveFocus();
+      expect(scrollIntoView).toHaveBeenCalled();
+    });
+
+    it('sin el parámetro, el entreno sigue plegado', async () => {
+      renderTab('c1', 'Ana', '/?tab=workouts');
+      await screen.findByText('Lunes - Pecho');
+      expect(screen.queryByText(/Sensaciones geniales hoy/)).not.toBeInTheDocument();
+    });
+
+    it('con un id que no es de este cliente no pasa nada', async () => {
+      renderTab('c1', 'Ana', '/?tab=workouts&workout=otro-cliente');
+      await screen.findByText('Lunes - Pecho');
+      expect(screen.queryByText(/Sensaciones geniales hoy/)).not.toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Lunes - Pecho' })).not.toHaveFocus();
+    });
   });
 });

@@ -6,7 +6,7 @@
 
 ## Dónde está staging hoy
 
-Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **52**. Faltan **30** y los tests pasan de 20 a **48 archivos** (cifras verificadas el 2026-12-21, tras #250).
+Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **52**. Faltan **30** y los tests pasan de 20 a **50 archivos** (cifras verificadas el 2026-12-21, tras #265).
 
 | Nº | Migración | Qué hace |
 |---|---|---|
@@ -63,7 +63,7 @@ npx supabase projects list
 npx supabase link --project-ref udlqahiitcjsnldypqal
 ```
 
-**3.** Simulación (no cambia nada). Tienen que salir las de la tabla (15 hoy; si `main` ha ganado más migraciones desde que se escribió esta guía, saldrán más y es normal) y ninguna que no esté en `supabase/migrations/`. En `Target`, «production» es solo el nombre que Supabase da a la rama principal de cualquier proyecto: lo que cuenta es el ref.
+**3.** Simulación (no cambia nada). Tienen que salir las de la tabla (30 hoy; si `main` ha ganado más migraciones desde que se escribió esta guía, saldrán más y es normal) y ninguna que no esté en `supabase/migrations/`. En `Target`, «production» es solo el nombre que Supabase da a la rama principal de cualquier proyecto: lo que cuenta es el ref.
 
 ```powershell
 npx supabase db push --remote --dry-run
@@ -82,7 +82,7 @@ $p = Read-Host "Contraseña de la base de datos" -AsSecureString
 $env:SUPABASE_DB_PASSWORD = [System.Net.NetworkCredential]::new("", $p).Password
 ```
 
-**6.** Tests. Tiene que acabar con **35 archivos** y `Result: PASS`:
+**6.** Tests. Tiene que acabar con **50 archivos** y `Result: PASS`:
 
 ```powershell
 npx supabase test db --remote
@@ -110,7 +110,7 @@ Con el OK P6-3 y el 5.17, la lista crece en cuatro migraciones (5.17 `2026120713
 ## Si algo falla
 
 - «Cannot connect»: staging está pausado (plan gratuito, D-063). **Restore project** en el panel.
-- El `--dry-run` enseña más o menos de 15: para y avisa; no apliques.
+- El `--dry-run` enseña más o menos de 30: para y avisa; no apliques.
 - Un test falla: no sigas ni lo tapes. Copia la salida y avisa.
 
 ## Decisiones

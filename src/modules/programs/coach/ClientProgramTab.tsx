@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -9,7 +8,7 @@ import { Card, ErrorState, Spinner, buttonClassName } from '@/core/ui';
 import { useProgramsOfClient } from '../api/useAssignments';
 import { routineProgress, routinesByClient } from '../model/assignments';
 import type { ClientProgram } from '../model/assignments';
-import { localToday } from '../model/calendar';
+import { useLocalToday } from '../shared/useLocalToday';
 import { ClientProgramActions } from './ClientProgramActions';
 import { CurrentProgramDays } from './CurrentProgramDays';
 import { MissedDayRuleSection } from './MissedDayRuleSection';
@@ -23,7 +22,7 @@ import { shortDate, useProgressText } from '../shared/useProgressText';
 export function ClientProgramTab({ clientId, clientName, isActive }: ClientProfileTabProps) {
   const { t } = useTranslation();
   const language = useLanguage();
-  const today = useMemo(() => localToday(), []);
+  const today = useLocalToday();
   const programs = useProgramsOfClient(clientId);
   const progressText = useProgressText();
 

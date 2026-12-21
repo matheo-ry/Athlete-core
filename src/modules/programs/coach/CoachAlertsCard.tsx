@@ -12,7 +12,7 @@ import { useClientPrograms } from '../api/useAssignments';
 import { useTrainingDaysByBlock } from '../api/useTrainingDaysByBlock';
 import { useWorkoutAlerts } from '../api/useWorkoutAlerts';
 import { routinesByClient } from '../model/assignments';
-import { localToday } from '../model/calendar';
+import { useLocalToday } from '../shared/useLocalToday';
 import { ALERTS_WINDOW_WEEKS, LOW_COMPLIANCE_WEEKS, coachAlerts } from '../model/coach-alerts';
 import type { CoachAlert } from '../model/coach-alerts';
 import { shortDate } from '../shared/useProgressText';
@@ -26,7 +26,7 @@ import { shortDate } from '../shared/useProgressText';
 export function CoachAlertsCard() {
   const { t } = useTranslation();
   const language = useLanguage();
-  const today = useMemo(() => localToday(), []);
+  const today = useLocalToday();
   const members = useTenantMembers();
   const programs = useClientPrograms();
   const insights = useFeature('insights');

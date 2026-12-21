@@ -7,7 +7,7 @@ import { Card, EmptyState, ErrorState, Input, Spinner } from '@/core/ui';
 
 import { useClientPrograms } from '../api/useAssignments';
 import { routinesByClient } from '../model/assignments';
-import { localToday } from '../model/calendar';
+import { useLocalToday } from '../shared/useLocalToday';
 import { ClientRoutineRow } from './ClientRoutineRow';
 
 /**
@@ -17,7 +17,7 @@ import { ClientRoutineRow } from './ClientRoutineRow';
 export function AssignedList() {
   const { t } = useTranslation();
   const language = useLanguage();
-  const today = useMemo(() => localToday(), []);
+  const today = useLocalToday();
   const members = useTenantMembers();
   const programs = useClientPrograms();
   const [query, setQuery] = useState('');

@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
@@ -7,7 +6,7 @@ import { Card, EmptyState, ErrorState, PageHeader, SkeletonCard } from '@/core/u
 
 import { useClientPrograms } from '../api/useAssignments';
 import { routinesByClient } from '../model/assignments';
-import { localToday } from '../model/calendar';
+import { useLocalToday } from '../shared/useLocalToday';
 import { shortDate } from '../shared/useProgressText';
 import { CurrentProgramView } from './CurrentProgramView';
 
@@ -19,7 +18,7 @@ import { CurrentProgramView } from './CurrentProgramView';
 export function ClientProgramPage() {
   const { t } = useTranslation();
   const language = useLanguage();
-  const today = useMemo(() => localToday(), []);
+  const today = useLocalToday();
   const programs = useClientPrograms();
   const [params] = useSearchParams();
 

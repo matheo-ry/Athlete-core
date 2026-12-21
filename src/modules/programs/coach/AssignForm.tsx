@@ -11,7 +11,8 @@ import { useAssignProgram, useClientPrograms } from '../api/useAssignments';
 import { useProgram } from '../api/useProgram';
 import { assignmentWarnings, routinesByClient } from '../model/assignments';
 import type { ProgramMode } from '../model/assignments';
-import { daysBetween, localToday } from '../model/calendar';
+import { daysBetween } from '../model/calendar';
+import { useLocalToday } from '../shared/useLocalToday';
 import { AssignSummary } from './AssignSummary';
 import { ClientChoice } from './ClientChoice';
 import { ModeChoice } from './ModeChoice';
@@ -43,7 +44,7 @@ const ERRORS = {
 export function AssignForm({ template, clientId, header, onCancel, onAssigned }: AssignFormProps) {
   const { t } = useTranslation();
   const language = useLanguage();
-  const today = useMemo(() => localToday(), []);
+  const today = useLocalToday();
   const members = useTenantMembers();
   const programs = useClientPrograms();
   const document = useProgram(template.id);

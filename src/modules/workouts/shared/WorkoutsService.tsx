@@ -47,7 +47,12 @@ function PendingUploadsBadge({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const isOnline = useOnlineStatus();
   const pending = useUploadQueue(userId).filter((item) => item.status === 'pending');
-  if (pending.length === 0 || (isOnline && pending.every((item) => item.attempts === 0))) {
+  // En pausa por el acceso: se explica por qué no sube, aunque haya conexión.
+  const isPaused = pending.some((item) => item.pausedUntil != null);
+  if (
+    pending.length === 0 ||
+    (isOnline && !isPaused && pending.every((item) => item.attempts === 0))
+  ) {
     return null;
   }
   return (
@@ -59,7 +64,7 @@ function PendingUploadsBadge({ userId }: { userId: string }) {
         isOnline ? 'top-[calc(0.5rem+var(--safe-top))]' : 'top-[calc(3rem+var(--safe-top))]',
       )}
     >
-      {t('workouts.sync.pending')}
+      {isPaused ? t('workouts.sync.paused') : t('workouts.sync.pending')}
     </p>
   );
 }

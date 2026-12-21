@@ -192,14 +192,18 @@ begin
 end
 $fn$;
 
--- Lanza p_sql como C2, mira qué ha pasado y lo deshace todo.
+-- Lanza p_sql como C2, mira qué ha pasado y lo deshace todo. p_setup prepara el ataque.
 create function pg_temp.attack(
-  p_sql text, p_table text,
+  p_sql text, p_table text, p_setup text default null,
   out changed boolean, out state text, out message text, out result jsonb
 ) language plpgsql as $fn$
 declare v_before text; v_after text;
 begin
   execute 'set local role postgres';
+  begin
+  if p_setup is not null then
+    execute p_setup;
+  end if;
   v_before := case when p_table is null then pg_temp.print_all() else pg_temp.print_of(p_table) end;
   begin
     perform set_config('request.jwt.claims',
@@ -220,6 +224,10 @@ begin
     end if;
   end;
   changed := v_after is not null and v_after <> v_before;
+    raise exception using errcode = 'P9998', message = 'deshacer la preparación';
+  exception when sqlstate 'P9998' then
+    null;
+  end;
 end
 $fn$;
 
@@ -266,7 +274,9 @@ begin
       where attrelid = format('public.%I', s.name)::regclass and attnum > 0 and not attisdropped
         and attidentity = '' and attgenerated = ''
       union all
-      select format('update public.%I set %I = %I', s.name, attname, attname)
+      -- Sin filtro y con un valor fijo (de una fila ajena): «set c = c» leería la columna y
+      -- entonces la política de lectura taparía una política de update demasiado abierta.
+      select format('update public.%I set %I = %L /* solo ajeno */', s.name, attname, v_row ->> attname)
       from pg_attribute
       where attrelid = format('public.%I', s.name)::regclass and attnum > 0 and not attisdropped
         and attidentity = '' and attgenerated = ''
@@ -274,7 +284,12 @@ begin
       union all select format('update public.%I set %I = %L', s.name, s.owner, s.c1_value)
       where s.owner is not null
     loop
-      r := pg_temp.attack(c.sql, s.name);
+      -- En el update sin filtro, las filas propias de C2 solo harían ruido (chocar con
+      -- claves al copiar el valor de C1): se quitan antes, dentro de la misma subtransacción.
+      r := pg_temp.attack(c.sql, s.name,
+        case when c.sql like '%solo ajeno%' and s.owner is not null
+              and s.name not in ('tenant_members', 'profiles')
+          then format('delete from public.%I where not coalesce((%s), false)', s.name, s.protected) end);
       -- Sobre lo suyo puede haber restricciones legítimas: solo importa lo de C1,
       -- salvo que el intento apunte a ello y no lo pare el permiso.
       if r.changed or (r.state is not null and r.state <> '42501') then

@@ -195,4 +195,25 @@ describe('pestaña "Resumen" de la ficha (PR 7.5)', () => {
     expect(screen.getByText('No weight recorded')).toBeVisible();
     expect(screen.getByText('No notes yet')).toBeVisible();
   });
+
+  it('dos notas del día con el mismo texto en un entreno no repiten la clave de React', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const day = (exerciseId: string, exerciseName: string) => ({
+      kind: 'day' as const,
+      workoutId: 'w-9',
+      performedOn: '2026-11-29',
+      exerciseId,
+      exerciseName,
+      text: 'Muy cansado',
+    });
+    setResult({
+      summary: { ...SUMMARY, notes: [day('e-1', 'Sentadilla'), day('e-2', 'Press banca')] },
+    });
+    renderTab();
+
+    expect(screen.getAllByText('Muy cansado')).toHaveLength(2);
+    // React avisa por consola de las claves repetidas.
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
 });

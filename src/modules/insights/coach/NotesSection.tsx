@@ -31,7 +31,9 @@ export function NotesSection({
       ) : (
         <ul className="flex flex-col">
           {notes.map((note) => (
-            <li key={`${note.workoutId}-${note.kind}-${note.text}`}>
+            <li
+              key={`${note.workoutId}-${note.kind}-${note.kind === 'day' ? note.exerciseId : ''}-${note.text}`}
+            >
               <Link
                 to={`?tab=workouts&workout=${note.workoutId}`}
                 className="focus-ring hover:bg-foreground/5 flex min-h-11 flex-col justify-center gap-0.5 rounded-xl px-2 py-2"

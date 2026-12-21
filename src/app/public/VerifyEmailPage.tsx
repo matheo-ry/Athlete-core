@@ -16,6 +16,7 @@ import { CreateAccountLink } from './CreateAccountLink';
 import { EmailStep } from './EmailStep';
 import { FinishSignupStep } from './FinishSignupStep';
 import { NewPasswordStep } from './NewPasswordStep';
+import { SignOutFirstNotice, useMustSignOutFirst } from './SignOutFirstNotice';
 
 type Step = 'email' | 'code' | 'password' | 'finish';
 
@@ -34,6 +35,7 @@ export function VerifyEmailPage() {
   const navigate = useNavigate();
   const [pending, setPending] = useState<PendingSignup | null>(() => readPendingSignup());
   const [step, setStep] = useState<Step>(() => (pending === null ? 'email' : 'code'));
+  const mustSignOutFirst = useMustSignOutFirst();
 
   const resend = useAuthAction<string>((service, email) => service.resendSignupCode(email));
   const verify = useAuthAction<{ email: string; code: string }>((service, input) =>
@@ -57,6 +59,11 @@ export function VerifyEmailPage() {
       completeSignup({ password: pending?.password ?? null, profile: pending?.profile ?? null }),
     [completeSignup, pending],
   );
+
+  // Con la sesión de otra persona abierta, confirmar un código la cambiaría sin cerrarla.
+  if (mustSignOutFirst && (step === 'email' || step === 'code')) {
+    return <SignOutFirstNotice />;
+  }
 
   if (step === 'email' || pending === null) {
     return (

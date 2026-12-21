@@ -26,6 +26,11 @@ const storedSchema = z.object({
   at: z.number(),
 });
 
+// El código que se recordó en ESTA ejecución de la app (no el que quedó guardado de otra
+// vez): solo ese se usa para unirse solo. Uno viejo, de hasta 7 días, sin userId, podría
+// unir a otra persona al coach de un código que nadie recuerda haber pedido.
+let rememberedThisRun: string | null = null;
+
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: PendingInvite | null } = { raw: null, value: null };
 
@@ -71,7 +76,13 @@ function notify() {
   }
 }
 
+/** ¿Se recordó este código en esta ejecución? Solo entonces el alta puede ser automática. */
+export function wasRememberedThisRun(code: string): boolean {
+  return rememberedThisRun === code;
+}
+
 export function rememberPendingInvite(invite: PendingInvite, now: number = Date.now()): void {
+  rememberedThisRun = invite.code;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...invite, at: now }));
   } catch {
@@ -81,6 +92,7 @@ export function rememberPendingInvite(invite: PendingInvite, now: number = Date.
 }
 
 export function clearPendingInvite(): void {
+  rememberedThisRun = null;
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {

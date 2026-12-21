@@ -151,6 +151,10 @@
       "title": "Entrar con un código",
       "description": "Te enviaremos por email un código de 6 dígitos. No te hará falta la contraseña."
     },
+    "signOutFirst": {
+      "title": "Ya has entrado",
+      "description": "Has entrado como {{email}}. Cierra sesión antes de seguir, para que esta cuenta no se mezcle con aquella."
+    },
     "resetPassword": {
       "title": "¿Has olvidado tu contraseña?",
       "description": "Te enviaremos por email un código para elegir una nueva.",

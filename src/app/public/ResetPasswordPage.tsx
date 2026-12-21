@@ -9,6 +9,7 @@ import { CodeStep } from './CodeStep';
 import { CreateAccountLink } from './CreateAccountLink';
 import { EmailStep } from './EmailStep';
 import { NewPasswordStep } from './NewPasswordStep';
+import { SignOutFirstNotice, useMustSignOutFirst } from './SignOutFirstNotice';
 
 type Step = { name: 'email' } | { name: 'code'; email: string } | { name: 'password' };
 
@@ -26,6 +27,7 @@ export function ResetPasswordPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>({ name: 'email' });
+  const mustSignOutFirst = useMustSignOutFirst();
   const sendCode = useAuthAction<string>((service, value) => service.sendPasswordResetCode(value));
   const verifyCode = useAuthAction<{ email: string; code: string }>((service, input) =>
     service.verifyPasswordResetCode(input.email, input.code),
@@ -33,6 +35,11 @@ export function ResetPasswordPage() {
   const savePassword = useAuthAction<string>((service, password) =>
     service.updatePassword(password),
   );
+
+  // Con la sesión de otra persona abierta, confirmar un código la cambiaría sin cerrarla.
+  if (mustSignOutFirst && step.name !== 'password') {
+    return <SignOutFirstNotice />;
+  }
 
   if (step.name === 'email') {
     return (

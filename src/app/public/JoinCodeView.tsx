@@ -12,6 +12,7 @@ import {
   useJoinWithCode,
   usePendingInvite,
   useTenancyContext,
+  wasRememberedThisRun,
 } from '@/core/tenancy';
 import { Button, Card, Spinner, buttonClassName } from '@/core/ui';
 
@@ -86,9 +87,14 @@ export function JoinCodeView({ code, onOtherCode }: JoinCodeViewProps) {
   }, [code, joinWithCode, navigate]);
 
   // D-037: quien vuelve aquí tras crear la cuenta o entrar, con este código
-  // recordado, se une solo, sin volver a pulsar nada.
+  // recordado, se une solo, sin volver a pulsar nada. Solo si el código se recordó en esta
+  // misma ejecución: uno guardado de otra vez (hasta 7 días) no une a nadie sin que pulse
+  // "Unirme".
   const shouldAutoJoin =
-    authStatus === 'signed-in' && pending?.code === code && preview?.status === 'ok';
+    authStatus === 'signed-in' &&
+    pending?.code === code &&
+    wasRememberedThisRun(code) &&
+    preview?.status === 'ok';
   useEffect(() => {
     if (shouldAutoJoin && !autoJoined.current) {
       autoJoined.current = true;

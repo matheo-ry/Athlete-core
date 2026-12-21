@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
@@ -10,10 +10,18 @@ import { BrandProvider } from '@/core/branding';
 import { FlagsProvider } from '@/core/flags';
 import type { FlagsSource } from '@/core/flags';
 import { i18n } from '@/core/i18n';
-import { TenancyProvider } from '@/core/tenancy';
+import { errorName, logger } from '@/core/lib';
+import { clearDeviceDrafts } from '@/core/lib';
+import {
+  TenancyProvider,
+  clearCoachIntent,
+  clearLastSpace,
+  clearPendingInvite,
+} from '@/core/tenancy';
 import type { TenancySource } from '@/core/tenancy';
 
 import { createQueryClient } from './query-client';
+import { clearPersistedQueryCache } from './query-persistence';
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -41,11 +49,23 @@ export function AppProviders({
 }: AppProvidersProps) {
   const [client] = useState(() => queryClient ?? createQueryClient());
   const [service] = useState(() => authService ?? createSupabaseAuthService());
+  // La sesión pasó de un usuario a otro sin cerrarse (confirmar un código con otro email):
+  // la misma limpieza que al cerrar sesión, para que el nuevo no vea nada del anterior.
+  const forgetPreviousAccount = useCallback(() => {
+    client.clear();
+    clearPendingInvite();
+    clearCoachIntent();
+    clearLastSpace();
+    clearDeviceDrafts();
+    void clearPersistedQueryCache().catch((error: unknown) => {
+      logger.warn('Could not clear the saved query cache', { errorName: errorName(error) });
+    });
+  }, [client]);
 
   return (
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={i18n}>
-        <AuthProvider service={service}>
+        <AuthProvider service={service} onAccountSwitch={forgetPreviousAccount}>
           {/* El idioma de la app y el del perfil, a la par (D-058). */}
           <ProfileLanguageSync />
           <TenancyProvider source={tenancySource}>

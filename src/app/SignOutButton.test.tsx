@@ -41,7 +41,7 @@ describe('cerrar sesión con entrenos sin subir (D-118)', () => {
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
 
     const dialog = await screen.findByRole('alertdialog', {
-      name: "You have workouts that haven't been uploaded. If you sign out, they will be lost.",
+      name: "You have 1 change that hasn't been uploaded. If you sign out, it will be lost.",
     });
     expect(dialog).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));

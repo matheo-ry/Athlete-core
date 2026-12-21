@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { AppProviders } from '@/app/providers';
+import { showStartupError } from '@/app/startup-error';
 import { createAppQueryClient } from '@/app/query-client';
 import { AppRouter } from '@/app/router';
 import { env } from '@/core/config';
@@ -49,4 +50,6 @@ bootstrap().catch((error: unknown) => {
   logger.error('App failed to start', {
     errorName: errorName(error),
   });
+  // En vez de una pantalla en blanco.
+  showStartupError(document.getElementById('root'));
 });

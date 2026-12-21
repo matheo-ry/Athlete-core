@@ -151,6 +151,10 @@
       "title": "Sign in with a code",
       "description": "We'll email you a 6-digit code. You won't need your password."
     },
+    "signOutFirst": {
+      "title": "You're already signed in",
+      "description": "You're signed in as {{email}}. Sign out before continuing, so this account doesn't get mixed up with that one."
+    },
     "resetPassword": {
       "title": "Forgot your password?",
       "description": "We'll email you a code to choose a new one.",

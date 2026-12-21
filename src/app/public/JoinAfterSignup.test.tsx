@@ -2,7 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_BRAND } from '@/core/branding';
-import { rememberPendingInvite } from '@/core/tenancy';
+import { clearPendingInvite, rememberPendingInvite } from '@/core/tenancy';
 import { FAKE_CODE, createFakeAuthService } from '@/test/fake-auth-service';
 import { TEST_TENANTS } from '@/test/fake-tenancy-source';
 import { renderApp, renderAppAs } from '@/test/render-app';
@@ -61,6 +61,28 @@ describe('unirse al crear la cuenta (PR 1.9b, D-037)', () => {
     // Entra directamente: no pasa un momento por la bienvenida mientras llega
     // la lista de espacios con el coach nuevo (PR 1.14).
     expect(visited).not.toContain('/welcome');
+  });
+
+  it('un código guardado en otra ejecución no une solo: hay que pulsar "Unirme"', async () => {
+    clearPendingInvite();
+    // Como quedaría tras cerrar y volver a abrir la app: guardado, pero no recordado en esta ejecución.
+    localStorage.setItem(
+      'athlete-core.pendingInvite',
+      JSON.stringify({
+        code: 'NORTE001',
+        name: TEST_TENANTS.norte.name,
+        branding: TEST_TENANTS.norte.branding,
+        at: Date.now(),
+      }),
+    );
+    const { user, router } = await renderAppAs('nobody-yet@example.test', '/');
+
+    const join = await screen.findByRole('button', { name: 'Join' });
+    expect(router.state.location.pathname).toBe('/join');
+    expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull();
+
+    await user.click(join);
+    expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument();
   });
 
   it('si se cerró la app a medias, "/" lleva a terminar el alta', async () => {

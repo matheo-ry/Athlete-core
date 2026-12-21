@@ -76,6 +76,7 @@ export {
   clearPendingInvite,
   readPendingInvite,
   rememberPendingInvite,
+  wasRememberedThisRun,
   usePendingInvite,
 } from './pending-invite';
 export type { PendingInvite } from './pending-invite';

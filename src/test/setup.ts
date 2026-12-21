@@ -4,7 +4,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeAll, vi } from 'vitest';
 
 import { DEFAULT_LANGUAGE, i18n, initI18n } from '@/core/i18n';
-import { clearPendingInvite } from '@/core/tenancy';
+import { clearPendingInvite } from '@/core/tenancy/pending-invite';
 
 // Se ejecuta antes de cada archivo de test.
 

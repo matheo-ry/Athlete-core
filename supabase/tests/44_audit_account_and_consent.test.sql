@@ -9,7 +9,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(11);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000a1', 'coach-iron@example.test'),
@@ -43,27 +43,29 @@ insert into public.body_measurements (tenant_id, user_id, measured_on, kind, val
 select current_setting('t.iron')::uuid, u, current_date, 'waist', 80
 from unnest(array[current_setting('t.ana')::uuid, current_setting('t.bruno')::uuid]) u;
 
--- ----- Consentimiento al dejar al coach -----
+-- ----- Dejar al coach: nada se borra, pero el coach deja de ver su salud -----
 set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.i'), true);
 select is((select count(*)::int from public.body_weights), 2, 'el coach lee el peso de sus dos clientes');
+select is((select count(*)::int from public.health_consents), 2, 'y ve los dos consentimientos');
 select set_config('request.jwt.claims', current_setting('t.a'), true);
 select public.leave_coach(current_setting('t.iron')::uuid);
 set local role postgres;
-select isnt((select withdrawn_at from public.health_consents
-             where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.ana')::uuid),
-  null, 'al dejar al coach, A retira su consentimiento de salud');
 select is((select count(*)::int from public.body_weights where user_id = current_setting('t.ana')::uuid)
-        + (select count(*)::int from public.body_measurements where user_id = current_setting('t.ana')::uuid),
-  0, 'y su peso y sus medidas se borran, como al retirarlo a mano');
-select is((select count(*)::int from public.audit_log
-           where action = 'health_consent.withdrawn' and meta ->> 'user_id' = current_setting('t.ana')),
-  1, 'queda constancia en el registro');
-select is((select withdrawn_at from public.health_consents
-           where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.bruno')::uuid),
-  null, 'el consentimiento de B no se toca');
+        + (select count(*)::int from public.body_measurements where user_id = current_setting('t.ana')::uuid)
+        + (select count(*)::int from public.health_consents
+           where user_id = current_setting('t.ana')::uuid and withdrawn_at is null),
+  3, 'al dejar al coach no se borra ni se retira nada (D-055: se guarda por si vuelve)');
+set local role authenticated;
+select set_config('request.jwt.claims', current_setting('t.i'), true);
+select is((select count(*)::int from public.body_weights where user_id = current_setting('t.ana')::uuid), 0,
+  'pero el coach ya no lee el peso de A');
+select is((select count(*)::int from public.health_consents where user_id = current_setting('t.ana')::uuid), 0,
+  'ni ve su consentimiento como dado');
+select is((select count(*)::int from public.body_weights), 1, 'y sigue leyendo el de B');
 
--- B sigue con consentimiento, pero el coach lo da de baja: ya no ve su peso.
+-- B sigue con consentimiento, pero lo dan de baja: el coach ya no ve su peso.
+set local role postgres;
 update public.tenant_members set status = 'archived'
 where tenant_id = current_setting('t.iron')::uuid and user_id = current_setting('t.bruno')::uuid;
 set local role authenticated;

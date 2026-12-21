@@ -26,36 +26,43 @@ async function hasActiveClients(source: TenancySource, owned: readonly Membershi
   return members.some((list) => countClientsBlockingDeletion(list, now) > 0);
 }
 
-// Lo que se espera a leer la suscripción: si tarda, decide la base de datos.
+// Lo que se espera a leer la suscripción: si tarda, la lectura no es concluyente.
 const SUBSCRIPTION_CHECK_MS = 1500;
+
+type SubscriptionCheck = 'live' | 'none' | 'unknown';
+
+async function readSubscription(tenantId: string): Promise<SubscriptionCheck> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const overview = await Promise.race([
+      fetchBillingOverview(tenantId),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), SUBSCRIPTION_CHECK_MS);
+      }),
+    ]);
+    const isPaid = overview.status === 'active' || overview.status === 'past_due';
+    return isPaid && !overview.cancel_at_period_end ? 'live' : 'none';
+  } catch (error) {
+    logger.info('Account: could not read the subscription before deleting', {
+      errorName: errorName(error),
+    });
+    return 'unknown';
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * ¿Algún negocio suyo tiene una suscripción de pago viva (sin cancelar para el fin del
- * periodo)? Así no se toca el logo si el borrado va a fallar. Si no se puede leer, no
- * decide: manda la base de datos, que lo comprueba igual (D-aud2-1).
+ * periodo)? Se leen todas a la vez. 'unknown': alguna lectura falló o tardó; no decide, y
+ * entonces no se quitan los logos (la base de datos comprueba igual, D-aud2-1).
  */
-async function hasActiveSubscription(owned: readonly Membership[]) {
-  for (const space of owned) {
-    try {
-      const overview = await Promise.race([
-        fetchBillingOverview(space.tenantId),
-        new Promise<never>((_, reject) => {
-          setTimeout(() => reject(new Error('timeout')), SUBSCRIPTION_CHECK_MS);
-        }),
-      ]);
-      if (
-        (overview.status === 'active' || overview.status === 'past_due') &&
-        !overview.cancel_at_period_end
-      ) {
-        return true;
-      }
-    } catch (error) {
-      logger.info('Account: could not read the subscription before deleting', {
-        errorName: errorName(error),
-      });
-    }
+async function checkSubscriptions(owned: readonly Membership[]): Promise<SubscriptionCheck> {
+  const results = await Promise.all(owned.map((space) => readSubscription(space.tenantId)));
+  if (results.includes('live')) {
+    return 'live';
   }
-  return false;
+  return results.includes('unknown') ? 'unknown' : 'none';
 }
 
 /** Quita el logo de cada negocio suyo antes de borrarlo (D-fase4-9). Si falla, se registra y sigue. */
@@ -106,10 +113,17 @@ export function useDeleteAccount() {
     if (owned.length > 0 && (await hasActiveClients(source, owned))) {
       return 'owner_has_active_clients';
     }
-    if (owned.length > 0 && (await hasActiveSubscription(owned))) {
+    const subscriptions = owned.length > 0 ? await checkSubscriptions(owned) : 'none';
+    if (subscriptions === 'live') {
       return 'owner_has_active_subscription';
     }
-    await removeLogos(source, owned);
+    // Sin saber si el borrado va a salir, el logo se queda: mejor un archivo huérfano
+    // que un negocio sin logo tras un borrado que se rechaza.
+    if (subscriptions === 'none') {
+      await removeLogos(source, owned);
+    } else {
+      logger.warn('Account: subscription unknown, logos are kept');
+    }
 
     const deleted = await service.deleteMyAccount();
     if (deleted !== 'ok') {

@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as billing from '@/core/billing';
 import { logger } from '@/core/lib';
 import { getUploadQueue } from '@/core/native';
 import { readLastSpace, rememberLastSpace } from '@/core/tenancy';
@@ -8,6 +9,29 @@ import type { Membership } from '@/core/tenancy';
 import { FAKE_PASSWORD, createFakeAuthService } from '@/test/fake-auth-service';
 import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
 import { renderApp } from '@/test/render-app';
+
+// La lectura de la suscripción antes de borrar (D-aud2-1): se controla en cada prueba.
+vi.mock('@/core/billing', async (importOriginal) => ({
+  ...(await importOriginal<typeof billing>()),
+  fetchBillingOverview: vi.fn(),
+}));
+
+function overview(status: 'none' | 'active' | 'past_due', cancelAtPeriodEnd = false) {
+  return {
+    plan: 'free',
+    status,
+    billing_interval: null,
+    currency: null,
+    current_period_end: null,
+    cancel_at_period_end: cancelAtPeriodEnd,
+    seats: { used: 0, max: 3 },
+    prices: [],
+  };
+}
+
+beforeEach(() => {
+  vi.mocked(billing.fetchBillingOverview).mockResolvedValue(overview('none'));
+});
 
 const CLIENT = 'client@example.test';
 const CLIENT_ID = `user-${CLIENT}`;
@@ -114,7 +138,44 @@ describe('borrar mi cuenta (D-fase4-9)', () => {
     expect(auth.deletedAccounts).toEqual([]);
   });
 
-  it('el dueño con una suscripción viva no puede: mensaje y enlace a Plan y facturación', async () => {
+  it('el dueño con una suscripción viva no puede: mensaje, enlace y el logo se queda', async () => {
+    vi.mocked(billing.fetchBillingOverview).mockResolvedValue(overview('active'));
+    const { auth, tenancy } = soloCoach();
+    const { user } = await renderApp('/coach/settings', { auth, tenancy });
+
+    await openDialog(user);
+    await user.type(screen.getByLabelText('Your password'), FAKE_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Delete my account for good' }));
+
+    expect(
+      await screen.findByText(
+        'Cancel your subscription in Plan and billing before deleting your account, or you would keep being charged.',
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Go to Plan and billing' })).toHaveAttribute(
+      'href',
+      '/coach/billing',
+    );
+    expect(tenancy.deletedLogoFiles).toEqual([]);
+    expect(auth.deletedAccounts).toEqual([]);
+  });
+
+  it('con la cancelación pedida para el fin del periodo, sí se borra', async () => {
+    vi.mocked(billing.fetchBillingOverview).mockResolvedValue(overview('active', true));
+    const { auth, tenancy } = soloCoach();
+    const { user } = await renderApp('/coach/settings', { auth, tenancy });
+
+    await openDialog(user);
+    await user.type(screen.getByLabelText('Your password'), FAKE_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Delete my account for good' }));
+
+    expect(await screen.findByText('Your account has been deleted.')).toBeVisible();
+    expect(tenancy.deletedLogoFiles).toEqual([LOGO]);
+  });
+
+  it('si no se puede leer la suscripción, no se quita el logo y manda la base de datos', async () => {
+    vi.mocked(billing.fetchBillingOverview).mockRejectedValue(new Error('offline'));
+    vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
     const { auth, tenancy } = soloCoach({ withSubscription: true });
     const { user } = await renderApp('/coach/settings', { auth, tenancy });
 
@@ -123,19 +184,13 @@ describe('borrar mi cuenta (D-fase4-9)', () => {
     await user.click(screen.getByRole('button', { name: 'Delete my account for good' }));
 
     expect(
-      // Antes de preguntar a la base de datos se espera a leer la suscripción (hasta 1,5 s).
       await screen.findByText(
         'Cancel your subscription in Plan and billing before deleting your account, or you would keep being charged.',
-        {},
-        { timeout: 4000 },
       ),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Go to Plan and billing' })).toHaveAttribute(
-      'href',
-      '/coach/billing',
-    );
+    expect(tenancy.deletedLogoFiles).toEqual([]);
     expect(auth.deletedAccounts).toEqual([]);
-  }, 15_000);
+  });
 
   it('sin contraseña no lo intenta', async () => {
     const auth = createFakeAuthService({ signedInAs: CLIENT });

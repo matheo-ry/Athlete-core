@@ -12,6 +12,8 @@ const api = vi.hoisted(() => ({
     vi.fn<(tenantId: string, clientId: string) => Promise<string | null>>(),
 }));
 vi.mock('../api/progress-api', () => api);
+// El objetivo de la rutina (PR 7.6) tiene su propio test: aquí, sin rutina.
+vi.mock('../api/weekly-target-api', () => ({ fetchWeeklyTarget: () => Promise.resolve(null) }));
 
 // El peso y las medidas los carga el módulo workouts (D-127).
 const healthApi = vi.hoisted(() => ({ fetchClientHealthData: vi.fn() }));

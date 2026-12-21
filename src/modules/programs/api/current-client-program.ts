@@ -18,11 +18,15 @@ export interface CurrentClientProgram {
  * cliente entera (D-118). Se guarda con las mismas claves que usan las
  * pantallas del cliente: así, en la app del móvil, "Entreno" y "Hoy toca" la
  * tienen aunque luego se abran sin conexión. `null` si no tiene rutina vigente.
+ *
+ * Con `clientId`, la vigente de ese cliente (el coach lee las de todos; sin él se toma la
+ * única que ve un cliente).
  */
 export async function loadCurrentClientProgram(
   queryClient: QueryClient,
   tenantId: string,
   today: string,
+  clientId?: string,
 ): Promise<CurrentClientProgram | null> {
   const programs = await queryClient.fetchQuery({
     queryKey: clientProgramsQueryKey(tenantId),
@@ -30,7 +34,9 @@ export async function loadCurrentClientProgram(
     staleTime: 0,
   });
   // El cliente solo lee sus propias rutinas (RLS): hay como mucho un cliente.
-  const program = [...routinesByClient(programs, today).values()][0]?.current ?? null;
+  const byClient = routinesByClient(programs, today);
+  const routines = clientId === undefined ? [...byClient.values()][0] : byClient.get(clientId);
+  const program = routines?.current ?? null;
   if (program === null) {
     return null;
   }

@@ -95,7 +95,8 @@ export interface MotivationInput {
   rawWorkouts: readonly RawWorkout[];
   bodyWeightsCount?: number;
   now?: string; // YYYY-MM-DD or ISO string
-  targetDaysPerWeek?: number;
+  /** Entrenos por semana que pide la rutina (D-130, D-fase7-6). Sin él, 4: sin rutina en curso la racha pide lo de siempre. */
+  targetDaysPerWeek?: number | undefined;
   hasMissedDaysInMonth?: boolean;
 }
 

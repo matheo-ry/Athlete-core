@@ -264,7 +264,7 @@ Diseñada en `docs/PROMPTS.md` §11 y `docs/cambios/fase-7-diseno.md` (#217). To
 - [x] 7.5 — Pestaña «Resumen» en la ficha, la primera (#224, `7.5-resumen-pestana.md`)
 - [x] 7.6 — La racha cuenta con el objetivo de la rutina (#221, `fase-7-racha-objetivo-rutina.md`) y retoque de la tarjeta (#223)
 - [x] 7.7 — Resumen de la Fase 7 (`7.7-resumen-fase-7.md`)
-- Deuda: el enlace de una nota solo cambia de pestaña (nadie lee `workout`); leer todos los entrenos pide una función agregada si hay miles; el radar mira como mucho 500 entrenos viejos; `fake-tenancy-source.ts` aún ronda las 500 líneas.
+- Deuda: leer todos los entrenos pide una función agregada si hay miles; `fake-tenancy-source.ts` aún ronda las 500 líneas.
 
 ## Qué tiene que decidir o hacer el propietario
 

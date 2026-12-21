@@ -47,7 +47,7 @@
 
 El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 
-- 2026-12-21 — Fase 7 fusionada: #217 (diseño), #219 (7.1), #218 (7.2), #220 (7.3), #222 (7.4), #224 (7.5), #221 (7.6) y #223. Flag `insights` encendido. También #212 a #216: membership, dobles de test, 5.15c (endurecimiento del cobro, migración nueva) y ARQUITECTURA §8. Ahora hay 43 migraciones y 40 archivos de tests de base de datos. Deuda: el enlace de una nota del Resumen solo cambia de pestaña (`7.7-resumen-fase-7.md`).
+- 2026-12-21 — Fase 7 fusionada: #217 (diseño), #219 (7.1), #218 (7.2), #220 (7.3), #222 (7.4), #224 (7.5), #221 (7.6) y #223. Flag `insights` encendido. También #212 a #216: membership, dobles de test, 5.15c (endurecimiento del cobro, migración nueva) y ARQUITECTURA §8. Ahora hay 43 migraciones y 40 archivos de tests de base de datos.
 - 2026-12-20 — Fase 6 y 5.17 fusionados, todo apagado (#159, #163 a #166, #168, con el OK escrito del propietario) y lote de pulido #197 a #210. Sin cuentas ni pagos reales.
 - Antes: lotes de pulido, Fases 5 y 6 (detalle en el registro de `docs/ESTADO.md` y en `docs/cambios/`).
 

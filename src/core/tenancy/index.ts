@@ -68,7 +68,9 @@ export {
 export { DEFAULT_TENANT_SETTINGS, INTENSITY_SCALES, parseTenantSettings } from './tenant-settings';
 export type { IntensityScale, TenantSettings } from './tenant-settings';
 export {
+  bindPendingInviteEmail,
   clearPendingInvite,
+  isPendingInviteFor,
   readPendingInvite,
   rememberPendingInvite,
   wasRememberedThisRun,

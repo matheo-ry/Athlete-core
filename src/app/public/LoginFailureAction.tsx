@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 
 import { checkEmail, rememberPendingSignup, useAuthAction } from '@/core/auth';
+import { bindPendingInviteEmail } from '@/core/tenancy';
 import type { AuthFailureReason } from '@/core/auth';
 import { Button, buttonClassName } from '@/core/ui';
 
@@ -53,6 +54,7 @@ export function LoginFailureAction({ reason, email, password }: LoginFailureActi
     }
     void resend.mutateAsync(checked.email).then((result) => {
       if (result.ok || result.reason === 'rate_limited') {
+        bindPendingInviteEmail(checked.email);
         rememberPendingSignup({ email: checked.email, password, profile: null });
         void navigate(`/verify${location.search}`);
       }

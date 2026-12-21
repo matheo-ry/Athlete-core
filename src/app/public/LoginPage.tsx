@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 
 import { checkEmail, useAuth, useSignIn } from '@/core/auth';
+import { bindPendingInviteEmail } from '@/core/tenancy';
 import type { AuthFailureReason } from '@/core/auth';
 import { Button, Input, PasswordInput, buttonClassName } from '@/core/ui';
 
@@ -56,6 +57,7 @@ export function LoginPage() {
       return;
     }
 
+    bindPendingInviteEmail(checkedEmail.email);
     signIn.mutate(
       { email: checkedEmail.email, password },
       {

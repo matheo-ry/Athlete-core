@@ -7,6 +7,7 @@ import { useBrandPreview } from '@/core/branding';
 import { errorName, logger } from '@/core/lib';
 import {
   clearPendingInvite,
+  isPendingInviteFor,
   rememberPendingInvite,
   useInvitePreview,
   useJoinWithCode,
@@ -35,7 +36,7 @@ interface JoinCodeViewProps {
 export function JoinCodeView({ code, onOtherCode }: JoinCodeViewProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { status: authStatus } = useAuth();
+  const { status: authStatus, user } = useAuth();
   const pending = usePendingInvite();
   const { selectTenant } = useTenancyContext();
   const { mutate: requestPreview, data: preview, isError: previewFailed } = useInvitePreview();
@@ -88,12 +89,13 @@ export function JoinCodeView({ code, onOtherCode }: JoinCodeViewProps) {
 
   // D-037: quien vuelve aquí tras crear la cuenta o entrar, con este código
   // recordado, se une solo, sin volver a pulsar nada. Solo si el código se recordó en esta
-  // misma ejecución: uno guardado de otra vez (hasta 7 días) no une a nadie sin que pulse
-  // "Unirme".
+  // misma ejecución, o guardado para el email de la sesión (quien se registró y cerró la app
+  // antes de confirmar): si no, uno guardado de otra vez (hasta 7 días) no une a nadie sin
+  // que pulse "Unirme".
   const shouldAutoJoin =
     authStatus === 'signed-in' &&
     pending?.code === code &&
-    wasRememberedThisRun(code) &&
+    (wasRememberedThisRun(code) || isPendingInviteFor(pending, user?.email)) &&
     preview?.status === 'ok';
   useEffect(() => {
     if (shouldAutoJoin && !autoJoined.current) {

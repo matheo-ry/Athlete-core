@@ -4,6 +4,7 @@ import { useLocation } from 'react-router';
 
 import { useAuthAction } from '@/core/auth';
 
+import { bindPendingInviteEmail } from '@/core/tenancy';
 import { readEmailState } from './auth-navigation';
 import { CodeStep } from './CodeStep';
 import { CreateAccountLink } from './CreateAccountLink';
@@ -31,7 +32,10 @@ export function CodeSignInPage() {
         description={t('app.codeSignIn.description')}
         initialEmail={readEmailState(location.state)}
         send={(value) => sendCode.mutateAsync(value)}
-        onSent={setEmail}
+        onSent={(value) => {
+          bindPendingInviteEmail(value);
+          setEmail(value);
+        }}
         isSending={sendCode.isPending}
         backTo={loginPath}
         failureAction={(reason, value) =>

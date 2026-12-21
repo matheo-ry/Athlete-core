@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_BRAND } from '../branding/default-brand';
 import {
+  bindPendingInviteEmail,
   clearPendingInvite,
+  isPendingInviteFor,
   readPendingInvite,
   rememberPendingInvite,
   wasRememberedThisRun,
@@ -27,6 +29,29 @@ describe('código recordado (D-037)', () => {
     expect(wasRememberedThisRun('OTRO0001')).toBe(false);
     clearPendingInvite();
     expect(wasRememberedThisRun('NORTE001')).toBe(false);
+  });
+
+  it('el email se apunta solo a un código recordado en esta ejecución', () => {
+    localStorage.setItem('athlete-core.pendingInvite', JSON.stringify({ ...INVITE, at: NOW }));
+    clearPendingInvite();
+    localStorage.setItem('athlete-core.pendingInvite', JSON.stringify({ ...INVITE, at: NOW }));
+    bindPendingInviteEmail('a@example.test');
+    expect(readPendingInvite(NOW)?.email).toBeUndefined();
+
+    rememberPendingInvite(INVITE, NOW);
+    bindPendingInviteEmail('a@example.test');
+    const invite = readPendingInvite(NOW);
+    expect(invite?.email).toBe('a@example.test');
+    expect(invite && isPendingInviteFor(invite, 'A@example.test')).toBe(true);
+    expect(invite && isPendingInviteFor(invite, 'b@example.test')).toBe(false);
+    expect(invite && isPendingInviteFor(invite, undefined)).toBe(false);
+  });
+
+  it('caducado, se borra del dispositivo junto con el email', () => {
+    rememberPendingInvite({ ...INVITE, code: 'CADUCA01' }, NOW);
+    bindPendingInviteEmail('a@example.test');
+    expect(readPendingInvite(NOW + 8 * DAY)).toBeNull();
+    expect(localStorage.getItem('athlete-core.pendingInvite')).toBeNull();
   });
 
   it('caduca a los 7 días', () => {

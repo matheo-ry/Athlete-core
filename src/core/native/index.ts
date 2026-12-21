@@ -10,11 +10,15 @@ export { getDeviceId } from './device-id';
 export { createDeviceStore, getDeviceStore, userKey } from './device-store';
 export type { DeviceStore, KeyValueBackend } from './device-store';
 export { vibrate } from './haptics';
-export { cancelLocalNotification, scheduleLocalNotification } from './local-notifications';
+export {
+  cancelAllLocalNotifications,
+  cancelLocalNotification,
+  scheduleLocalNotification,
+} from './local-notifications';
 export type { LocalNotificationInput } from './local-notifications';
 export { followColorScheme, startNativeShell, statusBarStyleFor } from './native-shell';
 export { canLogWorkouts, isNativeApp } from './platform';
-export { copyText, shareOrCopyLink, shareOrDownloadFile } from './share';
+export { clearSharedExports, copyText, shareOrCopyLink, shareOrDownloadFile } from './share';
 export type { FileShareOutcome, ShareOutcome } from './share';
 export {
   createUploadQueue,

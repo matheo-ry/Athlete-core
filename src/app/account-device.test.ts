@@ -1,10 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { createDeviceStore, createUploadQueue } from '@/core/native';
+import {
+  cancelAllLocalNotifications,
+  clearSharedExports,
+  createDeviceStore,
+  createUploadQueue,
+} from '@/core/native';
 import { clearLastSpace, readLastSpace, rememberLastSpace } from '@/core/tenancy';
 
 import { forgetDeletedAccount } from './account-device';
+
+vi.mock('@/core/native', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  cancelAllLocalNotifications: vi.fn(() => Promise.resolve()),
+  clearSharedExports: vi.fn(() => Promise.resolve()),
+}));
 
 const USER_ID = 'user-deleted';
 
@@ -44,6 +55,8 @@ describe('forgetDeletedAccount (D-fase4-9)', () => {
     expect(await uploadQueue.list(USER_ID)).toEqual([]);
     expect(await store.read('query-cache', z.unknown())).toBeNull();
     expect(readLastSpace(USER_ID)).toBeNull();
+    expect(cancelAllLocalNotifications).toHaveBeenCalled();
+    expect(clearSharedExports).toHaveBeenCalled();
     expect([...data.keys()].some((key) => key.includes(USER_ID))).toBe(false);
   });
 });

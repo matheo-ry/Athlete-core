@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/core/auth';
 import { cn, errorName, logger } from '@/core/lib';
-import { getDeviceStore, getUploadQueue, useUploadQueue } from '@/core/native';
+import {
+  cancelAllLocalNotifications,
+  clearSharedExports,
+  getDeviceStore,
+  getUploadQueue,
+  useUploadQueue,
+} from '@/core/native';
 import { Button } from '@/core/ui';
 
 interface SignOutButtonProps {
@@ -35,6 +41,9 @@ export function SignOutButton({ className }: SignOutButtonProps) {
           await getUploadQueue().clear(userId);
           await getDeviceStore().removeUser(userId);
         }
+        // Los avisos programados y los archivos exportados no son del siguiente usuario.
+        await cancelAllLocalNotifications();
+        await clearSharedExports();
       })
       .catch((error: unknown) => {
         // Primero el aviso al usuario: si el registro fallara, no se pierde.

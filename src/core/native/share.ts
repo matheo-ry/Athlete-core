@@ -8,6 +8,9 @@ import { Share } from '@capacitor/share';
 import { errorName, logger } from '../lib';
 import { isNativeApp } from './platform';
 
+/** Carpeta de la caché donde se escribe lo que se comparte: así se puede vaciar entera. */
+const EXPORTS_DIR = 'exports';
+
 export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
 export type FileShareOutcome = 'shared' | 'downloaded' | 'cancelled' | 'failed';
 
@@ -69,12 +72,14 @@ async function blobToBase64(blob: Blob): Promise<string> {
  */
 export async function shareOrDownloadFile(blob: Blob, fileName: string): Promise<FileShareOutcome> {
   if (isNativeApp()) {
+    const path = `${EXPORTS_DIR}/${fileName}`;
     try {
       const base64Data = await blobToBase64(blob);
       const written = await Filesystem.writeFile({
-        path: fileName,
+        path,
         data: base64Data,
         directory: Directory.Cache,
+        recursive: true,
       });
 
       await Share.share({
@@ -93,6 +98,9 @@ export async function shareOrDownloadFile(blob: Blob, fileName: string): Promise
       }
       logShareError('native', error);
       return 'failed';
+    } finally {
+      // El archivo lleva datos de salud o el nombre de un cliente: no se queda en la caché.
+      await removeExport(path);
     }
   }
 
@@ -110,6 +118,31 @@ export async function shareOrDownloadFile(blob: Blob, fileName: string): Promise
   } catch (error) {
     logShareError('download', error);
     return 'failed';
+  }
+}
+
+async function removeExport(path: string): Promise<void> {
+  try {
+    await Filesystem.deleteFile({ path, directory: Directory.Cache });
+  } catch (error) {
+    // Si no se escribió, no hay nada que borrar: no es un fallo.
+    logger.warn('Could not remove the shared file', { errorName: errorName(error) });
+  }
+}
+
+/**
+ * Vacía la carpeta de archivos exportados (al cerrar sesión o borrar la cuenta): por si
+ * alguno se quedó porque la app se cerró mientras se compartía.
+ */
+export async function clearSharedExports(): Promise<void> {
+  if (!isNativeApp()) {
+    return;
+  }
+  try {
+    await Filesystem.rmdir({ path: EXPORTS_DIR, directory: Directory.Cache, recursive: true });
+  } catch (error) {
+    // La carpeta no existe si nunca se exportó nada.
+    logger.warn('Could not clear the shared files', { errorName: errorName(error) });
   }
 }
 

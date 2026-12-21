@@ -55,9 +55,7 @@ export function ExerciseHeader({
           className="border-border/60 bg-foreground/5 rounded-2xl p-3 text-sm leading-relaxed text-muted"
           data-testid="exercise-instructions"
         >
-          <p className="eyebrow text-xs text-muted/80 mb-1">
-            {t('workouts.exercise.instructions')}
-          </p>
+          <p className="eyebrow text-xs text-muted mb-1">{t('workouts.exercise.instructions')}</p>
           <p>{instructions}</p>
         </div>
       ) : null}

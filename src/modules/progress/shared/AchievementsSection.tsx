@@ -43,7 +43,7 @@ export function AchievementsSection({
       <Card className="flex flex-col gap-4" data-testid="level-card">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-primary-readable">
               <Icon name="award" className="size-6" />
             </div>
             <div className="flex flex-col">
@@ -79,7 +79,9 @@ export function AchievementsSection({
             </div>
           </div>
         ) : (
-          <p className="text-xs font-semibold text-primary">{t('progress.motivation.maxLevel')}</p>
+          <p className="text-xs font-semibold text-primary-readable">
+            {t('progress.motivation.maxLevel')}
+          </p>
         )}
       </Card>
 
@@ -111,7 +113,7 @@ export function AchievementsSection({
                   <div
                     className={
                       ach.isUnlocked
-                        ? 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary shadow-sm'
+                        ? 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary-readable shadow-sm'
                         : 'flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground/5 text-muted'
                     }
                   >

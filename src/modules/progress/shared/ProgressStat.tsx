@@ -13,7 +13,7 @@ interface ProgressStatProps {
 const TONES = {
   neutral: 'text-foreground',
   up: 'text-primary-readable',
-  down: 'text-accent',
+  down: 'text-accent-readable',
 } as const;
 
 /**

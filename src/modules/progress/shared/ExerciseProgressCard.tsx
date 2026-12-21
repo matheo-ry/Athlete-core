@@ -114,7 +114,7 @@ export function ExerciseProgressCard({ exercise, unit, referenceDate }: Exercise
             className="text-muted flex items-start gap-1.5 text-sm"
             data-testid={`record-${exercise.exerciseId}`}
           >
-            <Icon name="trophy" className="text-accent mt-0.5 size-4 shrink-0" />
+            <Icon name="trophy" className="text-accent-readable mt-0.5 size-4 shrink-0" />
             <span>
               <span className="text-foreground font-semibold">{t('progress.stats.record')}:</span>{' '}
               <span className="numeric">{recordParts.join(' · ')}</span>

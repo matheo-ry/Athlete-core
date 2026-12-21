@@ -4322,3 +4322,269 @@ format:check en verde.
 ### Tareas del propietario
 
 P6-1 a P6-4 y P6-D2: la tabla está en `docs/cambios/fase-6-diseno.md`.
+
+---
+
+## 11. Fase 7 — Copiloto del coach (sin IA)
+
+El diseño y sus decisiones están en `docs/cambios/fase-7-diseno.md` (D-fase7-1 a D-fase7-14, todas decididas por Claude por delegación del propietario, 2026-12-20). Son **7 PR**: un resumen calculado de cada cliente en su ficha, dos avisos nuevos en el radar de abandono y el arreglo de la racha. Sin IA, sin pagos, sin cuentas, sin tablas nuevas y sin tocar producción. Ninguno es crítico de D-148.
+
+| PR | Qué hace | Rama | Base local | Carpetas que toca | Crítico D-148 |
+|---|---|---|---|---|---|
+| 7.1 | Flag `insights`, módulo vacío y dependencias | `feat/insights-base` | Sí (migración) | `supabase/migrations/`, `supabase/README.md`, `src/modules/insights/`, `src/modules/index.ts`, `docs/ARQUITECTURA.md` §6, `eslint.boundaries.js` | No (revisa Claude: toca `supabase/`) |
+| 7.2 | Objetivo semanal, cumplimiento y huecos | `feat/objetivo-semanal` | No | `programs` (`model/`, `index.ts`) | No |
+| 7.3 | Radar: avisos nuevos y consulta de 12 semanas | `feat/radar-abandono` | No | `programs` (avisos) | No |
+| 7.4 | Resumen del cliente: lógica | `feat/resumen-modelo` | No | `insights` (`model/`) | No |
+| 7.5 | Resumen del cliente: pestaña | `feat/resumen-pestana` | Sí (e2e) | `insights`, `src/modules/index.ts`, `e2e/` | No |
+| 7.6 | La racha cuenta con el objetivo de la rutina | `fix/racha-objetivo-rutina` | No | `progress` | No |
+| 7.7 | Resumen de la Fase 7 | `docs/resumen-fase-7` | No | `CONTEXTO.md`, `docs/ESTADO.md`, marcas de §11 | No |
+
+### Orden de ejecución y carriles
+
+| Carril | Orden | Cuándo empieza |
+|---|---|---|
+| **E** (base) | 7.1 | Ya, sin otro chat usando la base local |
+| **F** (programs) | 7.2 → 7.3 | El 7.2, ya. El 7.3, con el 7.1 y el 7.2 en `main` |
+| **G** (insights) | 7.4 → 7.5 | Con el 7.1 y el 7.2 en `main`. El 7.5, sin otro PR usando la base local |
+| **H** (progress) | 7.6 | Con el 7.1 y el 7.2 en `main` |
+| — | 7.7 | Con todos fusionados |
+
+- **Primera tanda, en paralelo:** 7.1 (carril E) y 7.2 (carril F). No comparten archivos: el 7.2 solo toca `src/modules/programs/model/` y `src/modules/programs/index.ts`.
+- **Segunda tanda, en paralelo:** 7.3, 7.4 y 7.6 (y luego el 7.5). Cada uno vive en su módulo (`programs`, `insights`, `progress`) con sus propios `i18n/`. Solo el 7.5 usa la base local (e2e) y solo el 7.5 toca `src/modules/index.ts` (que el 7.1 ya habrá fusionado).
+- Si un PR de la segunda tanda necesita una exportación nueva de otro módulo, **no la añade él**: la pide (o la añade el PR de ese carril). El 7.4 y el 7.5 no tocan `progress`, `workouts` ni `programs`.
+
+### Lo que dan por hecho todos los bloques
+
+- Como en §10: cabecera de §0, archivo `docs/cambios/7.x-<nombre>.md` con decisiones `D-7.x-<n>`, `gh pr list` y `git worktree list` antes de empezar, criterios comprobados con tests, textos en `en` y `es`, botones y enlaces de 44 px, 4 estados, datos inventados, sin librerías nuevas, producción nunca.
+- **Todo se calcula en `model/`** (lógica pura, Vitest), con lo que el coach ya lee con su sesión. Ni tablas, ni columnas, ni políticas, ni funciones nuevas (D-fase7-5): si un PR cree que las necesita, para y lo dice en su PR.
+- **Consentimiento de salud (D-126, D-fase7-11):** el peso solo llega por `useClientHealthData` y se respeta `hasConsent`. El radar no usa peso, medidas ni notas.
+- **Con el flag `insights` apagado** no se monta la pestaña "Resumen" y los avisos son los de siempre (D-fase7-4). En los tests, el flag se simula apagado y encendido.
+- Los e2e usan un negocio propio (`createTestBusiness`), nunca Iron Lab.
+- `git push` y `npm run check`, desde PowerShell.
+
+---
+
+### PR 7.1 — Flag `insights`, módulo vacío y dependencias
+
+```
+TAREA: crear el flag y el esqueleto del módulo insights, y permitir sus
+dependencias.
+RAMA: feat/insights-base
+DECISIONES: D-fase7-3, D-fase7-4, D-fase7-5 y D-fase7-14.
+ZONAS PROTEGIDAS (esta tarea las pide expresamente): supabase/migrations/
+(solo la fila del flag), docs/ARQUITECTURA.md §6 y eslint.boundaries.js.
+EMPIEZA: ya, sin otro chat usando la base local. En paralelo con el 7.2.
+
+INCLUYE:
+1. Migración nueva: insert into public.features (key, kind, description)
+   values ('insights', 'kill_switch', 'Copiloto del coach: resumen del
+   cliente y radar de abandono (Fase 7).'). Sin tablas, columnas,
+   políticas ni funciones. npm run db:types (no debería cambiar nada).
+2. supabase/README.md: la migración en la lista.
+3. src/modules/insights/ copiado de _template: manifest (clave
+   'insights', sin rutas, sin menú, sin pestañas ni tarjetas todavía),
+   index.ts, i18n en/es con el nombre del módulo, README.md corto.
+   Registrado en src/modules/index.ts, el PRIMERO de productModules
+   (así su pestaña será la primera de la ficha, D-fase7-10).
+4. ARQUITECTURA §6 y eslint.boundaries.js: insights → programs,
+   workouts, progress, exercises; progress → programs. Remite a
+   D-fase7-14.
+
+NO INCLUYE: lógica, pantallas ni textos del resumen.
+
+CRITERIOS DE ACEPTACIÓN:
+1. pgTAP en verde, incluido 03_feature_flags (el catálogo cuenta la fila).
+2. Test: el registro de módulos tiene 'insights' el primero y su clave
+   está en el catálogo de flags (modules.test.ts).
+3. Test de fronteras (scripts/eslint-boundaries.test.mjs): insights
+   puede importar el index de programs y progress; programs no puede
+   importar de insights.
+4. Con el flag apagado para un negocio, la app sigue igual.
+```
+
+### PR 7.2 — Objetivo semanal, cumplimiento y huecos
+
+```
+TAREA: la lógica pura que comparten el resumen, el radar y la racha.
+RAMA: feat/objetivo-semanal
+DECISIONES: D-130, D-125, D-fase7-6, D-fase7-7 y D-fase7-8.
+ZONAS PROTEGIDAS: ninguna.
+EMPIEZA: ya. En paralelo con el 7.1.
+
+INCLUYE (src/modules/programs/model/training-target.ts y su test):
+1. weeklyTarget(program, mondayIso): entrenos que pide la rutina esa
+   semana ISO = round(trainingDaysCount × 7 ÷ cycleDays) del bloque en
+   curso el lunes, entre 1 y 7; null si no hay rutina en curso o el
+   bloque no tiene trainingDaysCount. Usa las funciones de calendario
+   que ya existen (scheduleBlocks, calendarPosition, listPosition):
+   no las duplica.
+2. compliance(workoutDates, program, today, weeks): las N últimas
+   semanas completas con objetivo; por semana, días distintos con
+   entreno sin pasar del objetivo; devuelve { done, target, percent,
+   weeks } o null si no hay semanas con objetivo.
+3. trainingGaps(workoutDates, today): huecos en días entre días de
+   entreno distintos, incluido el de hoy desde el último.
+4. Exportar las tres (y sus tipos) en src/modules/programs/index.ts.
+
+NO INCLUYE: pantallas, avisos ni cambios en la racha.
+
+CRITERIOS DE ACEPTACIÓN (Vitest):
+1. Semanal de 4 días → 4; ciclo de 8 días con 5 de entreno → 4; ciclo
+   de 3 días con 1 → 2.
+2. Una semana antes del inicio o después del final sin repetirse no
+   cuenta; un bloque sin trainingDaysCount tampoco.
+3. Seis entrenos en una semana con objetivo 4 cuentan 4; dos entrenos
+   el mismo día cuentan 1; la semana en curso no cuenta.
+4. Un día "Faltado" no suma.
+5. Fechas en hora local como el resto del calendario (sin desfase en
+   América, como daysAgo de useWorkoutAlerts).
+```
+
+### PR 7.3 — Radar: avisos nuevos y consulta de 12 semanas
+
+```
+TAREA: ampliar los avisos de D-128 con "cumple poco su rutina" y
+"entrena cada vez más espaciado", y acotar la consulta.
+RAMA: feat/radar-abandono
+DECISIONES: D-128, D-fase7-4, D-fase7-8 y D-fase7-9.
+ZONAS PROTEGIDAS: ninguna.
+EMPIEZA: con el 7.1 y el 7.2 en main. En paralelo con 7.4, 7.5 y 7.6.
+
+INCLUYE (src/modules/programs/):
+1. model/coach-alerts.ts: tipos lowCompliance { percent } y
+   growingGaps { recentDays, previousDays }, con los umbrales como
+   constantes con nombre; nuevo orden de urgencia (D-fase7-8); un
+   aviso por cliente como mucho. Si el flag está apagado, no se
+   calculan.
+2. api/useWorkoutAlerts.ts: solo entrenos cerrados de las últimas 12
+   semanas; devuelve por cliente sus fechas de entreno además de lo
+   de hoy. Quien no ha entrenado en 12 semanas pero sí antes sale con
+   el texto "más de 12 semanas" (D-fase7-9). El nombre de reserva
+   'ejercicio' pasa a un texto traducido.
+3. coach/CoachAlertsCard.tsx: useFeature('insights'); textos nuevos
+   programs.home.lowCompliance, growingGaps y notTrainedLong, con
+   plurales.
+
+NO INCLUYE: notificaciones ni emails (P-07); el resumen.
+
+CRITERIOS DE ACEPTACIÓN (Vitest):
+1. 4 por semana y 3 entrenos en las 2 últimas semanas → lowCompliance
+   (3 de 8); con 4 → nada.
+2. Huecos 2, 3, 2, 3, 6, 7 y hoy 6 → growingGaps; con 5 entrenos en
+   12 semanas → nada.
+3. Un cliente sin entrenar 8 días da notTrained, no los nuevos.
+4. Con el flag apagado, los mismos avisos que antes del PR (los tests
+   que ya había pasan sin cambiar sus datos).
+5. La consulta lleva el filtro de fecha (test del api con Supabase
+   simulado).
+```
+
+### PR 7.4 — Resumen del cliente: lógica
+
+```
+TAREA: calcular en código puro todo lo que enseña la pestaña "Resumen".
+RAMA: feat/resumen-modelo
+DECISIONES: D-127, D-129, D-130, D-fase7-6, D-fase7-7, D-fase7-10 y
+D-fase7-11.
+ZONAS PROTEGIDAS: ninguna.
+EMPIEZA: con el 7.1 y el 7.2 en main. En paralelo con 7.3 y 7.6.
+
+INCLUYE (src/modules/insights/model/client-summary.ts y su test):
+1. buildClientSummary({ workouts, program, health, today }):
+   cumplimiento (compliance de programs) y semana en curso; último
+   entreno y días desde él; media de días entre entrenos en las 4
+   últimas semanas y en las 4 anteriores; racha con weeklyTarget;
+   hasta 5 récords de las últimas 4 semanas (detectWorkoutRecords de
+   workouts), del más nuevo al más viejo; peso: último y cambio en 4
+   semanas, o { hasConsent: false }; las 5 notas más recientes (de
+   entreno y del día) con fecha, id del entreno y ejercicio.
+2. Pesos siempre en kg en el modelo; la conversión, en la pantalla.
+
+NO INCLUYE: pantallas, consultas ni textos. No toca progress, workouts
+ni programs: si falta una exportación, para y lo dice.
+
+CRITERIOS DE ACEPTACIÓN (Vitest):
+1. Sin entrenos: cada pieza vacía, sin errores ni NaN.
+2. Sin consentimiento: ningún dato de peso en la salida.
+3. Los calentamientos y las series sin hacer no dan récord.
+4. En peso corporal, los récords siguen D-127/D-129 (sin RM estimado
+   del total).
+5. Un entreno sin cerrar no cuenta para cumplimiento ni frecuencia.
+```
+
+### PR 7.5 — Resumen del cliente: pestaña
+
+```
+TAREA: la pestaña "Resumen", la primera de la ficha del cliente.
+RAMA: feat/resumen-pestana
+DECISIONES: D-083, D-126, D-fase7-4, D-fase7-10, D-fase7-11 y
+D-fase7-12.
+ZONAS PROTEGIDAS: ninguna.
+EMPIEZA: con el 7.4 en main y sin otro PR usando la base local.
+
+INCLUYE (src/modules/insights/):
+1. manifest.ts: clientProfileTabs con key 'summary' y
+   insights.clientTab.label.
+2. api/: hooks que juntan useClientProgress (progress),
+   useClientHealthData (workouts) y el programa del cliente
+   (programs), cada uno con sus estados.
+3. coach/ClientSummaryTab.tsx y una pieza por sección (h2 cada una):
+   cumplimiento, último entreno y frecuencia, racha, récords, peso y
+   notas. 4 estados por pieza; si una falla, las demás se ven. Pesos
+   en kg o lb según el coach. Cada nota enlaza a
+   ?tab=workouts&workout=<id>. Sin consentimiento, el mismo aviso que
+   ClientHealthSummary. Un cliente dado de baja ve su resumen sin
+   acciones.
+4. i18n en/es (insights.*), con plurales.
+
+CRITERIOS DE ACEPTACIÓN:
+1. e2e: el coach de un negocio de prueba abre la ficha de un cliente
+   con entrenos y ve "Resumen" abierta, con cumplimiento y último
+   entreno; sin consentimiento, el aviso y ningún peso.
+2. Test: con el flag apagado no hay pestaña "Resumen" y la primera es
+   "Rutina".
+3. Test: un error en el peso no esconde el cumplimiento.
+4. Probado en ancho de móvil y de escritorio; enlaces de 44 px.
+```
+
+### PR 7.6 — La racha cuenta con el objetivo de la rutina
+
+```
+TAREA: arreglar la racha, que hoy pide siempre 4 entrenos por semana
+(D-130 dice: los días de entreno de la rutina).
+RAMA: fix/racha-objetivo-rutina
+DECISIONES: D-130 y D-fase7-6.
+ZONAS PROTEGIDAS: ninguna.
+EMPIEZA: con el 7.1 (dependencia progress → programs) y el 7.2 en main.
+En paralelo con 7.3, 7.4 y 7.5.
+
+INCLUYE (src/modules/progress/):
+1. Calcular el objetivo con weeklyTarget de programs a partir de la
+   rutina del cliente y pasarlo a calculateMotivation en StreakCard,
+   AchievementsSection y ShareCardsSection.
+2. Sin rutina en curso, se mantiene el comportamiento de hoy (4 por
+   semana), con un comentario que diga por qué.
+
+CRITERIOS DE ACEPTACIÓN:
+1. Test que falla sin el arreglo: con una rutina de 3 días por semana
+   y 3 entrenos esa semana, la semana cuenta como completa.
+2. Los tests de motivación que ya había pasan sin cambiar sus datos.
+3. La tarjeta de racha y la de compartir enseñan la misma racha.
+```
+
+### PR 7.7 — Resumen de la Fase 7
+
+```
+TAREA: llevar la fase a CONTEXTO.md y docs/ESTADO.md y marcar §11.
+RAMA: docs/resumen-fase-7
+EMPIEZA: con 7.1 a 7.6 en main.
+INCLUYE: lo hecho, el flag insights (kill_switch, encendido) y cómo
+apagarlo, la migración a aplicar en staging, y la deuda de
+fase-7-diseno.md.
+CRITERIOS DE ACEPTACIÓN: CONTEXTO.md por debajo de 80 líneas; npm run
+format:check en verde.
+```
+
+### Tareas del propietario
+
+Ninguna obligatoria. Al revisar la fase puede cambiar cualquier D-fase7 (umbrales del radar, qué sale en el resumen o el tipo del flag).

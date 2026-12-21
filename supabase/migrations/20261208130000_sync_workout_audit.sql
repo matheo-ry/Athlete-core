@@ -12,7 +12,7 @@
 --    rutina, y `sync_workout` borra el día faltado de la fecha del entreno.
 -- 6. Si cambia el ejercicio de un `workout_exercise`, se quitan las series del
 --    anterior que no vienen en el envío.
--- 9. Los calentamientos que ya no vienen en el envío se quitan (si se borra
+-- 9. Los calentamientos que ya no vienen (solo los apuntados hasta la última serie del envío) en el envío se quitan (si se borra
 --    uno y los demás cambian de número, estrenan id y dejarían una fila huérfana).
 -- 8. `program_day_exercise_id` conserva lo que había si el envío no lo trae.
 --
@@ -192,8 +192,10 @@ begin
     v_set_ids := array(select (s ->> 'id')::uuid
                        from jsonb_array_elements(coalesce(v_item -> 'sets', '[]'::jsonb)) s);
     if v_rows = 1 and v_old_exercise is not null and v_old_exercise <> v_exercise.id then
+      -- Solo lo apuntado ANTES del cambio: lo que otro móvil apuntó después se queda.
       delete from public.workout_sets
-      where workout_exercise_id = v_item_id and not (id = any (v_set_ids));
+      where workout_exercise_id = v_item_id and not (id = any (v_set_ids))
+        and recorded_at < (v_item ->> 'changed_at')::timestamptz;
       get diagnostics v_rows = row_count;
       v_changes := v_changes + v_rows;
     end if;
@@ -201,10 +203,15 @@ begin
     -- Los calentamientos que ya no vienen en el envío se quitan: si el cliente borra uno y
     -- los siguientes cambian de número, estrenan id y la fila vieja quedaría huérfana (el
     -- coach vería un calentamiento de más). Lo quitado nunca llegó a subirse y lo
-    -- desmarcado se sigue enviando. Solo si el envío trae la lista de series.
-    if v_item ? 'sets' then
+    -- desmarcado se sigue enviando. Solo si el envío trae series y el ejercicio no viene
+    -- saltado (un saltado llega con la lista vacía), y solo lo apuntado hasta la última
+    -- serie del envío: un envío viejo (otro móvil, o una petición lenta) no borra lo
+    -- apuntado después.
+    if cardinality(v_set_ids) > 0 and not coalesce((v_item ->> 'is_skipped')::boolean, false) then
       delete from public.workout_sets
-      where workout_exercise_id = v_item_id and is_warmup and not (id = any (v_set_ids));
+      where workout_exercise_id = v_item_id and is_warmup and not (id = any (v_set_ids))
+        and recorded_at <= (select max((s ->> 'recorded_at')::timestamptz)
+                            from jsonb_array_elements(v_item -> 'sets') s);
       get diagnostics v_rows = row_count;
       v_changes := v_changes + v_rows;
     end if;
@@ -219,7 +226,16 @@ begin
       and (ws.workout_exercise_id, ws.is_warmup, ws.set_number, ws.side)
           is distinct from
           (v_item_id, coalesce((s.value ->> 'is_warmup')::boolean, false),
-           (s.value ->> 'set_number')::int, coalesce(s.value ->> 'side', 'none'));
+           (s.value ->> 'set_number')::int, coalesce(s.value ->> 'side', 'none'))
+      -- Si la posición nueva la ocupa otra serie igual de nueva o más, no se borra: el
+      -- upsert no la sustituiría y se perdería.
+      and not exists (
+        select 1 from public.workout_sets o
+        where o.workout_exercise_id = v_item_id and o.id <> ws.id
+          and (o.is_warmup, o.set_number, o.side)
+              = (coalesce((s.value ->> 'is_warmup')::boolean, false),
+                 (s.value ->> 'set_number')::int, coalesce(s.value ->> 'side', 'none'))
+          and o.recorded_at >= (s.value ->> 'recorded_at')::timestamptz);
     get diagnostics v_rows = row_count;
     v_changes := v_changes + v_rows;
 

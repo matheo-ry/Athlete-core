@@ -13,6 +13,12 @@ Migración nueva `20261208130000_sync_workout_audit.sql`: redefine `sync_workout
 9. **Calentamientos quitados.** Al borrar un calentamiento, los siguientes cambian de número y estrenan id (PR 230): la fila vieja quedaba huérfana y el coach veía uno de más. Ahora `sync_workout` borra los calentamientos de cada ejercicio del envío cuyo id no viene en el payload (solo si trae la lista `sets`). Es seguro: lo quitado nunca llegó a subirse y lo desmarcado se sigue enviando.
 8. **Ejercicio del día.** `program_day_exercise_id` conserva lo que había si el envío no lo trae (antes las correcciones lo ponían a null).
 
+## Un envío viejo no borra lo más nuevo (revisión)
+
+- Los calentamientos ausentes solo se borran si se apuntaron hasta la última serie del envío, y no si el ejercicio viene saltado o con la lista de series vacía.
+- Al cambiar de ejercicio solo se borra lo apuntado antes del `changed_at` del cambio.
+- Una serie que se mueve de posición no se borra si la posición nueva ya la ocupa otra igual de nueva o más (el upsert no la sustituiría y se perdería).
+
 ## Decisiones (decididas por Claude por delegación)
 
 - **D-aud-5.** `access_paused` se lanza solo si la persona es cliente con `status = 'active'` en ese negocio; no revela nada a quien no lo es.
@@ -20,7 +26,7 @@ Migración nueva `20261208130000_sync_workout_audit.sql`: redefine `sync_workout
 
 ## Tests
 
-pgTAP `43_sync_workout_audit` (12): renumerar, intercambiar números, ejercicio cambiado, ejercicio del día, día faltado borrado y no apuntado, pausa, baja. Sin la migración fallan 8 de 12 y el 27. Vitest: `access_paused` → `retry`.
+pgTAP `43_sync_workout_audit` (16): renumerar, intercambiar números, ejercicio cambiado, ejercicio del día, día faltado borrado y no apuntado, pausa, baja. Sin la migración fallan casi todas; quitando los límites de fecha fallan 10, 11 y 12 y el 27. Vitest: `access_paused` → `retry`.
 
 ## Lo que debe saber el siguiente
 

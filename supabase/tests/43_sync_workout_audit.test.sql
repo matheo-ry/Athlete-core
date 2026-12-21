@@ -14,7 +14,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(12);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'coach-a@example.test'),
@@ -174,6 +174,34 @@ select public.record_missed_days(current_setting('t.ta')::uuid, current_setting(
 select is((select count(*)::int from public.program_missed_days), 0,
   'y apuntar como faltada una fecha que ya tiene entreno no hace nada');
 
+-- ===== Un envío viejo no borra lo más nuevo =====
+-- (2) Un envío más viejo (solo la serie 3, apuntada hace poco) no quita los calentamientos
+-- apuntados después.
+select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(3, 1, 21, 10))));
+select is((select count(*)::int from public.workout_sets where is_warmup), 2,
+  'un envío viejo no borra los calentamientos apuntados después');
+-- (5) Un ejercicio saltado llega con la lista vacía: sus calentamientos se quedan.
+select pg_temp.sync(jsonb_set(jsonb_set(jsonb_set(pg_temp.w(1, '[]'),
+  '{exercises,0,exercise_id}', to_jsonb(current_setting('t.ex2'))),
+  '{exercises,0,is_skipped}', 'true'::jsonb),
+  '{exercises,0,changed_at}', to_jsonb((current_setting('t.t0')::timestamptz + interval '46 minutes')::text)));
+select is((select count(*)::int from public.workout_sets where is_warmup), 2,
+  'un ejercicio saltado (sets vacío) no borra sus calentamientos');
+-- (3) Cambiar de ejercicio no borra lo que otro móvil apuntó después del cambio.
+select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(6, 2, 30, 70))));
+select pg_temp.sync(jsonb_set(jsonb_set(
+  pg_temp.w(1, jsonb_build_array(pg_temp.s(5, 1, 25, 61))),
+  '{exercises,0,exercise_id}', to_jsonb(current_setting('t.ex'))),
+  '{exercises,0,changed_at}', to_jsonb((current_setting('t.t0')::timestamptz + interval '60 minutes')::text)));
+select is((select string_agg(right(id::text, 1), ',' order by id) from public.workout_sets where not is_warmup),
+  '5,6', 'al cambiar de ejercicio se quita lo anterior al cambio (la 3) y se queda lo apuntado después (la 6)');
+-- (4) Una serie vieja que se mueve a una posición ocupada por otra más nueva no se pierde.
+select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(7, 5, 40, 80), pg_temp.s(8, 6, 41, 60))));
+select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(8, 5, 42, 65))));
+select is((select string_agg(right(id::text, 1) || '@' || set_number, ',' order by id) from public.workout_sets
+           where id in ('30000000-0000-4000-8000-000000000007', '30000000-0000-4000-8000-000000000008')),
+  '7@5,8@6', 'mover una serie a una posición ocupada por otra más nueva no la borra');
+
 -- ===== 2. Acceso en pausa =====
 set local role postgres;
 update public.tenants set status = 'suspended' where id = current_setting('t.ta')::uuid;
@@ -182,7 +210,7 @@ select set_config('request.jwt.claims', current_setting('t.c'), true);
 select throws_ok($$ select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(3, 1, 22, 55)))) $$,
   'P0001', 'access_paused', 'con el negocio suspendido, sube access_paused (la app lo deja pendiente)');
 set local role postgres;
-select is((select weight_kg from public.workout_sets where id = '30000000-0000-4000-8000-000000000003'), 21.00,
+select is((select count(*)::int from public.workout_sets where weight_kg = 22), 0,
   'y no se acepta nada mientras dura la pausa');
 set local role postgres;
 update public.tenants set status = 'active' where id = current_setting('t.ta')::uuid;

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_BRAND } from '../branding/default-brand';
-import { clearPendingInvite, readPendingInvite, rememberPendingInvite } from './pending-invite';
+import {
+  clearPendingInvite,
+  readPendingInvite,
+  rememberPendingInvite,
+  wasRememberedThisRun,
+} from './pending-invite';
 
 const NOW = Date.UTC(2026, 10, 14, 12, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;
@@ -13,6 +18,15 @@ describe('código recordado (D-037)', () => {
     expect(readPendingInvite(NOW + DAY)).toEqual(INVITE);
     clearPendingInvite();
     expect(readPendingInvite(NOW)).toBeNull();
+  });
+
+  it('la marca de "recordado en esta ejecución" la pone remember y la quita clear', () => {
+    expect(wasRememberedThisRun('NORTE001')).toBe(false);
+    rememberPendingInvite(INVITE, NOW);
+    expect(wasRememberedThisRun('NORTE001')).toBe(true);
+    expect(wasRememberedThisRun('OTRO0001')).toBe(false);
+    clearPendingInvite();
+    expect(wasRememberedThisRun('NORTE001')).toBe(false);
   });
 
   it('caduca a los 7 días', () => {

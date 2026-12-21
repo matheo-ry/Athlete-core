@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { useFeature } from '@/core/flags';
 import { logger, errorName } from '@/core/lib';
-import { getUploadQueue, onAppResume, retryDelayMs } from '@/core/native';
+import { getUploadQueue, onAppResume, PAUSED_RETRY_MS, retryDelayMs } from '@/core/native';
 import { useTenancy } from '@/core/tenancy';
 
 import { refreshOfflineSnapshot } from './offline-snapshot-api';
@@ -46,8 +46,16 @@ export function useUploadPending(userId: string, onUploaded?: () => void): void 
         if (!stopped && result.uploaded > 0) {
           onUploaded?.();
         }
-        if (!stopped && result.failedAttempts !== null) {
-          timer = setTimeout(run, retryDelayMs(result.failedAttempts));
+        if (stopped) {
+          return;
+        }
+        // Lo que falló, pronto y cada vez más tarde; lo que está en pausa por el acceso, en horas.
+        const delays = [
+          ...(result.failedAttempts === null ? [] : [retryDelayMs(result.failedAttempts)]),
+          ...(result.paused === true ? [PAUSED_RETRY_MS] : []),
+        ];
+        if (delays.length > 0) {
+          timer = setTimeout(run, Math.min(...delays));
         }
       });
     };
@@ -57,7 +65,11 @@ export function useUploadPending(userId: string, onUploaded?: () => void): void 
     // espera a su reintento: si no, sin conexión se reintentaría sin parar.
     const unsubscribe = queue.subscribe(() => {
       void queue.list(userId).then((items) => {
-        if (items.some((item) => item.status === 'pending' && item.attempts === 0)) {
+        if (
+          items.some(
+            (item) => item.status === 'pending' && item.attempts === 0 && item.pausedUntil == null,
+          )
+        ) {
           run();
         }
       });

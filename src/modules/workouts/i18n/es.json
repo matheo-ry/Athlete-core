@@ -67,7 +67,8 @@
     "invalid_one": "No se pudo guardar un entreno: tenía datos que la app no acepta.",
     "invalid_other": "No se pudieron guardar {{count}} entrenos: tenían datos que la app no acepta.",
     "dismiss": "Entendido",
-    "pending": "Pendiente de subir"
+    "pending": "Pendiente de subir",
+    "paused": "Se subirá cuando vuelvas a tener acceso"
   },
   "today": {
     "title": "Hoy toca",

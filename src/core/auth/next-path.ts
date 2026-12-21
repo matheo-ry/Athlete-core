@@ -5,9 +5,24 @@
 
 const NEXT_PARAM = 'next';
 
+function hasControlCharacter(value: string): boolean {
+  for (const character of value) {
+    const code = character.charCodeAt(0);
+    if (code < 0x20 || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Devuelve la ruta si es de la app (`/algo`), o `null`. */
 export function safeNextPath(value: string | null): string | null {
   if (value === null || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+    return null;
+  }
+  // Los caracteres de control (tabulador, salto de línea…) los navegadores los quitan al
+  // interpretar la dirección: `/\t/otra-web` se convertiría en `//otra-web`.
+  if (hasControlCharacter(value)) {
     return null;
   }
   // Una ruta que lleve otra vez a entrar no tiene sentido como destino.

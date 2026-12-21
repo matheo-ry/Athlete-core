@@ -2,6 +2,7 @@ import { dehydrate, hashKey, hydrate } from '@tanstack/react-query';
 import type { DehydratedState, QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { errorName, logger } from '@/core/lib';
 import { getDeviceStore } from '@/core/native';
 import type { DeviceStore } from '@/core/native';
 
@@ -19,10 +20,21 @@ const KEY = 'query-cache';
 export const PERSISTED_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const SAVE_DELAY_MS = 1000;
 
+// Lo que `hydrate` necesita de cada consulta: su clave, su hash y su estado. Con menos, en
+// vez de ignorarla se rompería al arrancar.
 const dehydratedStateSchema = z.custom<DehydratedState>(
   (value) =>
-    z.object({ queries: z.array(z.object({ queryKey: z.array(z.unknown()) })) }).safeParse(value)
-      .success,
+    z
+      .object({
+        queries: z.array(
+          z.object({
+            queryKey: z.array(z.unknown()),
+            queryHash: z.string(),
+            state: z.looseObject({}),
+          }),
+        ),
+      })
+      .safeParse(value).success,
 );
 
 const persistedSchema = z.object({
@@ -71,7 +83,15 @@ export async function restoreQueryCache(
     await store.remove(KEY);
     return;
   }
-  hydrate(client, migratePersistedState(saved.state));
+  try {
+    hydrate(client, migratePersistedState(saved.state));
+  } catch (error) {
+    // Una caché dañada no puede dejar la app en blanco en cada arranque: se borra y se sigue
+    // sin ella (cada pantalla vuelve a pedir lo suyo).
+    logger.error('Could not restore the query cache', { errorName: errorName(error) });
+    client.clear();
+    await store.remove(KEY);
+  }
 }
 
 /** Guarda la caché cada vez que cambia, como mucho una vez por segundo. Devuelve cómo parar. */

@@ -22,7 +22,8 @@ export function StreakCard() {
   const { user } = useAuth();
   const clientId = user?.id ?? null;
   const progress = useClientProgress(clientId);
-  const { targetDaysPerWeek, isPending: targetPending } = useWeeklyTarget(clientId);
+  // No se espera al objetivo: si tarda o falla, la racha se ve con el valor de siempre.
+  const { targetDaysPerWeek } = useWeeklyTarget(clientId);
 
   const motivation = useMemo(
     () => calculateMotivation({ rawWorkouts: progress.rawWorkouts, targetDaysPerWeek }),
@@ -53,7 +54,7 @@ export function StreakCard() {
         </span>
       </div>
 
-      {progress.isPending || targetPending ? (
+      {progress.isPending ? (
         <Spinner />
       ) : progress.isError ? (
         <div className="flex items-center justify-between gap-2">

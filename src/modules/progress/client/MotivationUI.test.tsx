@@ -24,6 +24,9 @@ const progressApi = vi.hoisted(() => ({
 }));
 vi.mock('../api/progress-api', () => progressApi);
 
+// El objetivo de la rutina (PR 7.6) tiene su propio test: aquí, sin rutina.
+vi.mock('../api/weekly-target-api', () => ({ fetchWeeklyTarget: () => Promise.resolve(null) }));
+
 const healthApi = vi.hoisted(() => ({ fetchClientHealthData: vi.fn() }));
 vi.mock('@/modules/workouts/api/workouts-coach-api', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),

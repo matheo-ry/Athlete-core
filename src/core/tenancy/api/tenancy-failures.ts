@@ -53,6 +53,9 @@ export function memberActionFailure(error: RpcError, action: string): MemberActi
       return 'not_allowed';
     case 'not_found':
       return 'not_found';
+    // El negocio está suspendido o en pausa: no se puede cambiar a nadie.
+    case 'tenant_inactive':
+      return 'tenant_inactive';
     default:
       return failureStatus(error, action).status;
   }

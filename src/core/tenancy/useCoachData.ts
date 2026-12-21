@@ -175,7 +175,7 @@ function tenantSettingsQueryKey(tenantId: string | null) {
  * Los ajustes del negocio activo (D-076). Mientras cargan, o si no se pueden
  * leer, valen los de por defecto: son preferencias, no bloquean nada.
  */
-export function useTenantSettings(): TenantSettings {
+export function useTenantSettingsState() {
   const { source } = useTenancyContext();
   const tenantId = useActiveTenantId();
   const query = useQuery({
@@ -183,7 +183,18 @@ export function useTenantSettings(): TenantSettings {
     queryFn: () => source.getSettings(tenantId ?? ''),
     enabled: tenantId !== null,
   });
-  return query.data ?? DEFAULT_TENANT_SETTINGS;
+  return {
+    settings: query.data ?? DEFAULT_TENANT_SETTINGS,
+    /** Sin datos todavía: "los de por defecto" no son los del negocio, y no se deben enseñar como tales. */
+    isPending: query.data === undefined && !query.isError,
+    isError: query.data === undefined && query.isError,
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Los ajustes del negocio; hasta que llegan (o si fallan), los de por defecto. */
+export function useTenantSettings(): TenantSettings {
+  return useTenantSettingsState().settings;
 }
 
 /** Cambiar un ajuste del negocio activo. Solo el dueño. Sin conexión no se intenta. */

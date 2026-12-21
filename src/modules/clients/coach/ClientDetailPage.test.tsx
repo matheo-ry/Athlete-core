@@ -95,6 +95,25 @@ describe('dar de baja y reactivar a un cliente (PR 1.11, D-055)', () => {
   });
 });
 
+describe('errores al dar de baja o reactivar, con su texto', () => {
+  it.each([
+    ['tenant_inactive', "Your business account is paused, so you can't change clients right now."],
+    ['not_allowed', "You don't have permission to change this client."],
+    ['not_found', "We couldn't find this client."],
+  ] as const)('%s no sale como "error inesperado"', async (result, text) => {
+    const { user, tenancy } = await renderAsNorteCoach(
+      '/coach/clients/user-norte-client%40example.test',
+    );
+    tenancy.archiveClient = () => Promise.resolve(result);
+
+    await user.click(await screen.findByRole('button', { name: 'Remove client' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, remove' }));
+
+    const alert = await screen.findByText(text);
+    expect(alert).toHaveAttribute('role', 'alert');
+  });
+});
+
 describe('el cliente dado de baja (D-055)', () => {
   it('ve "Ya no tienes acceso a …" con la marca de la plataforma y tres salidas', async () => {
     const auth = createFakeAuthService({ signedInAs: 'archived@example.test' });

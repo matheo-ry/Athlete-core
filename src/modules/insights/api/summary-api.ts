@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { getSupabaseClient } from '@/core/supabase';
-import { fetchAllPages } from '@/modules/programs';
+import { fetchAllPages } from '@/core/lib';
 import { rawWorkoutSchema } from '@/modules/progress';
 
 import type { SummaryWorkout } from '../model/summary-types';

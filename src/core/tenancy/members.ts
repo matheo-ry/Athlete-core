@@ -34,8 +34,6 @@ const memberRowSchema = z.object({
   trial_ends_at: z.string().nullable(),
 });
 
-const profileRowSchema = z.object({ user_id: z.string(), display_name: z.string() });
-
 const memberListRowSchema = memberRowSchema.extend({ display_name: z.string() });
 
 /** Las filas de `list_tenant_members`, que ya traen el nombre unido. */
@@ -49,27 +47,6 @@ export function parseMemberList(rows: unknown): TenantMember[] {
       status: row.status,
       joinedAt: row.created_at,
       displayName: row.display_name,
-      trialEndsAt: row.trial_ends_at,
-    }));
-}
-
-/** Junta las filas de miembros con los nombres de sus perfiles. */
-export function parseMembers(memberRows: unknown, profileRows: unknown): TenantMember[] {
-  const names = new Map(
-    z
-      .array(profileRowSchema)
-      .parse(profileRows)
-      .map((row) => [row.user_id, row.display_name]),
-  );
-  return z
-    .array(memberRowSchema)
-    .parse(memberRows)
-    .map((row) => ({
-      userId: row.user_id,
-      role: row.role,
-      status: row.status,
-      joinedAt: row.created_at,
-      displayName: names.get(row.user_id) ?? '',
       trialEndsAt: row.trial_ends_at,
     }));
 }

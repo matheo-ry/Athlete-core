@@ -80,6 +80,23 @@ export async function saveClientSetup(
   }
 }
 
+/** 'paused' si es cliente de alta pero el acceso está parado; ante la duda, 'unknown'. */
+async function clientAccessState(
+  tenantId: string,
+): Promise<'active' | 'paused' | 'none' | 'unknown'> {
+  try {
+    const { data, error } = await getSupabaseClient().rpc('client_access_state', {
+      p_tenant: tenantId,
+    });
+    if (error === null && (data === 'active' || data === 'paused' || data === 'none')) {
+      return data;
+    }
+  } catch (error) {
+    logger.warn('Could not read the access state', { errorName: errorName(error) });
+  }
+  return 'unknown';
+}
+
 const setupPayloadSchema = z.object({ exerciseId: z.string().min(1), setup: z.string() });
 
 export async function sendSetup(item: UploadItem): Promise<UploadResult> {
@@ -104,7 +121,14 @@ export async function sendSetup(item: UploadItem): Promise<UploadResult> {
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
     if (message.includes('permission') || message.includes('42501')) {
-      return 'no_access';
+      // El RLS rechaza igual a quien el coach dio de baja y a quien tiene el acceso en
+      // pausa: solo se descarta si de verdad ya no es cliente; si está en pausa se deja
+      // pendiente, y si no se puede saber, se reintenta (D-aud3-1).
+      const state = await clientAccessState(item.tenantId);
+      if (state === 'none') {
+        return 'no_access';
+      }
+      return state === 'paused' ? 'paused' : 'retry';
     }
     // Solo el código del error (sin el texto del set-up, que es del cliente).
     logger.warn('Could not upload a setup, it will be retried', { errorName: errorName(error) });

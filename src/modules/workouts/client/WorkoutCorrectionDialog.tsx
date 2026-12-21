@@ -1,12 +1,11 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
-import type { FocusEvent, KeyboardEvent } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useProfile } from '@/core/auth';
 import { logger, errorName } from '@/core/lib';
-import { useHealthConsent, useHealthConsentPrompt, useTenantSettings } from '@/core/tenancy';
-import { Button, FIELD_LABEL_CLASS, fieldClassName } from '@/core/ui';
+import { useHealthConsent, useTenantSettings } from '@/core/tenancy';
+import { Button, FIELD_LABEL_CLASS, fieldClassName, useModalFocus } from '@/core/ui';
 import { useExerciseOptions } from '@/modules/exercises';
 
 import { applySetCorrection } from '../model/workout-correction';
@@ -45,7 +44,6 @@ function CorrectionDialogContent({
 }: Omit<WorkoutCorrectionDialogProps, 'isOpen'>) {
   const { t } = useTranslation();
   const exerciseOptions = useExerciseOptions();
-  const { ensure } = useHealthConsentPrompt();
   const { isGranted } = useHealthConsent();
   const { intensityScale } = useTenantSettings();
   const unit = useProfile().data?.weightUnit ?? 'kg';
@@ -56,28 +54,7 @@ function CorrectionDialogContent({
   const [isSaving, setIsSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
-  useEffect(() => {
-    panelRef.current?.focus();
-  }, []);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      onClose();
-    }
-  };
-
-  // La nota es dato de salud (D-126): sin permiso, se pide antes de escribir.
-  const askConsent = (event: FocusEvent<HTMLTextAreaElement>) => {
-    const field = event.currentTarget;
-    if (isGranted) {
-      return;
-    }
-    void ensure().then((ok) => {
-      if (!ok) {
-        field.blur();
-      }
-    });
-  };
+  useModalFocus(panelRef, onClose, panelRef);
 
   const changeSet = (
     exerciseId: string,
@@ -129,7 +106,6 @@ function CorrectionDialogContent({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      onKeyDown={onKeyDown}
     >
       <div
         ref={panelRef}
@@ -161,7 +137,6 @@ function CorrectionDialogContent({
               maxLength={500}
               disabled={!isGranted}
               value={draft.note ?? ''}
-              onFocus={askConsent}
               onChange={(e) => {
                 const val = e.target.value;
                 setDraft((prev) => ({ ...prev, note: val.trim() === '' ? null : val }));

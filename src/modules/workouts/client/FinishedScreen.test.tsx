@@ -158,7 +158,11 @@ describe('FinishedScreen · nota final del entreno (PR 3.10b)', () => {
     expect(screen.getByText(/consentimiento|consent/i)).toBeInTheDocument();
 
     const textarea = screen.getByRole('textbox');
+    // Pasar con Tab no la pide (D-a11y-axe-4); tocar el campo, sí.
     fireEvent.focus(textarea);
+    expect(mockEnsure).not.toHaveBeenCalled();
+    expect(textarea).toHaveAttribute('readonly');
+    fireEvent.click(textarea);
 
     await waitFor(() => {
       expect(mockEnsure).toHaveBeenCalled();

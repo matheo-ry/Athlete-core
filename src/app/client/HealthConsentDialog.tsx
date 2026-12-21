@@ -25,8 +25,15 @@ function OpenDialog() {
   const panel = useRef<HTMLDivElement>(null);
 
   // El foco entra en la ventana, en "Ahora no": un Enter sin querer no da un permiso de salud.
+  // Al cerrarse, vuelve a donde estaba (el campo que la pidió), para seguir desde ahí.
   useEffect(() => {
+    const opener = document.activeElement;
     panel.current?.querySelector('button')?.focus();
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus();
+      }
+    };
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

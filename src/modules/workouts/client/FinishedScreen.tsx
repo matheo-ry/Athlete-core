@@ -13,6 +13,7 @@ import { setWorkoutNote } from '../model/active-workout';
 import type { ActiveWorkout } from '../model/active-workout';
 import { finishedSummary } from '../model/close-workout';
 import { formatDuration } from '../model/workout-format';
+import { useHealthFieldProps } from './useHealthFieldProps';
 
 /**
  * El resumen final de un entreno recién cerrado (D-119): duración, series
@@ -83,6 +84,7 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
   const save = useSaveActiveWorkout();
   const { ensure } = useHealthConsentPrompt();
   const { isGranted } = useHealthConsent();
+  const healthField = useHealthFieldProps();
   const [draft, setDraft] = useState(workout.note ?? '');
   const [skipped, setSkipped] = useState(false);
   const [editing, setEditing] = useState(workout.note === null);
@@ -141,17 +143,7 @@ function FinalWorkoutNote({ workout }: { workout: ActiveWorkout }) {
         placeholder={t('workouts.finished.notePlaceholder')}
         className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
         value={draft}
-        onFocus={(event) => {
-          // Sin permiso de salud (D-126) se pide; si no lo da, se suelta el campo.
-          const field = event.currentTarget;
-          if (!isGranted) {
-            void ensure().then((ok) => {
-              if (!ok) {
-                field.blur();
-              }
-            });
-          }
-        }}
+        {...healthField}
         onChange={(e) => {
           setDraft(e.target.value);
         }}

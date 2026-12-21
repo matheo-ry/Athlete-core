@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next';
 
 import { useHealthConsent, useHealthConsentPrompt } from '@/core/tenancy';
 
+import { useHealthFieldProps } from './useHealthFieldProps';
+
 /**
  * La nota del día de este ejercicio (D-120). Es un dato de salud: sin permiso
- * (D-126) se pide al entrar en el campo, y si no se da se suelta el campo.
+ * (D-126) no se puede escribir y se pide al tocar el campo o teclear en él.
  */
 export function DayNoteField({
   exerciseRowId,
@@ -25,6 +27,7 @@ export function DayNoteField({
   const { t } = useTranslation();
   const { ensure } = useHealthConsentPrompt();
   const { isGranted } = useHealthConsent();
+  const healthField = useHealthFieldProps();
 
   return (
     <div
@@ -46,22 +49,16 @@ export function DayNoteField({
         placeholder={t('workouts.exercise.dayNotePlaceholder')}
         className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
         value={draft}
-        onFocus={(event) => {
-          // Sin permiso de salud (D-126) se pide; si no lo da, se suelta el campo.
-          const field = event.currentTarget;
-          if (!isGranted) {
-            void ensure().then((ok) => {
-              if (!ok) {
-                field.blur();
-              }
-            });
-          }
-        }}
+        {...healthField}
         onChange={(e) => {
           onDraftChange(e.target.value);
         }}
         onBlur={() => {
           void (async () => {
+            // Sin cambios no hay nada que guardar ni que pedir: pasar de largo con Tab.
+            if (draft.trim() === (savedNote ?? '').trim()) {
+              return;
+            }
             if (!isGranted) {
               const ok = await ensure();
               if (!ok) {
@@ -69,9 +66,7 @@ export function DayNoteField({
                 return;
               }
             }
-            if (draft.trim() !== (savedNote ?? '').trim()) {
-              onSave(draft);
-            }
+            onSave(draft);
           })();
         }}
       />

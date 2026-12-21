@@ -1,7 +1,9 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { renderAppAs } from '@/test/render-app';
+import { createFakeAuthService } from '@/test/fake-auth-service';
+import { createFakeTenancySource } from '@/test/fake-tenancy-source';
+import { renderApp, renderAppAs } from '@/test/render-app';
 
 describe('Ajustes del coach: "Entrenamiento" (PR 2.10b, D-076)', () => {
   it('el dueño elige RIR o RPE; por defecto, RIR', async () => {
@@ -31,5 +33,36 @@ describe('Ajustes del coach: "Entrenamiento" (PR 2.10b, D-076)', () => {
 
     await user.click(checkbox);
     expect(checkbox).not.toBeChecked();
+  });
+
+  it('mientras llegan los ajustes, no enseña valores por defecto: carga', async () => {
+    const auth = createFakeAuthService({ signedInAs: 'coach@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+    });
+    tenancy.getSettings = () => new Promise(() => undefined);
+    await renderApp('/coach/settings', { auth, tenancy });
+
+    expect(await screen.findByRole('heading', { name: 'Training' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'RIR (reps in reserve)' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /Achievements and motivation/i })).toBeNull();
+  });
+
+  it('si fallan los ajustes, avisa y deja reintentar, sin valores por defecto', async () => {
+    const auth = createFakeAuthService({ signedInAs: 'coach@example.test' });
+    const tenancy = createFakeTenancySource({
+      currentEmail: () => auth.currentUser?.email ?? null,
+    });
+    let fail = true;
+    const real = tenancy.getSettings.bind(tenancy);
+    tenancy.getSettings = (tenantId) => (fail ? Promise.reject(new Error('boom')) : real(tenantId));
+    const { user } = await renderApp('/coach/settings', { auth, tenancy });
+
+    await screen.findByText(/Something went wrong|went wrong/i);
+    expect(screen.queryByRole('button', { name: 'RIR (reps in reserve)' })).toBeNull();
+
+    fail = false;
+    await user.click(screen.getByRole('button', { name: /Try again|Retry/i }));
+    expect(await screen.findByRole('button', { name: 'RIR (reps in reserve)' })).toBeVisible();
   });
 });

@@ -2,9 +2,16 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { logger, errorName } from '@/core/lib';
-import { INTENSITY_SCALES, useSaveTenantSettings, useTenantSettings } from '@/core/tenancy';
+import { INTENSITY_SCALES, useSaveTenantSettings, useTenantSettingsState } from '@/core/tenancy';
 import type { IntensityScale } from '@/core/tenancy';
-import { Card, Checkbox, segmentClassName, SEGMENTED_GROUP_CLASS } from '@/core/ui';
+import {
+  Card,
+  Checkbox,
+  ErrorState,
+  segmentClassName,
+  SEGMENTED_GROUP_CLASS,
+  Spinner,
+} from '@/core/ui';
 
 /**
  * "Entrenamiento", en los Ajustes del coach, solo para el dueño: con qué
@@ -13,7 +20,7 @@ import { Card, Checkbox, segmentClassName, SEGMENTED_GROUP_CLASS } from '@/core/
  */
 export function TrainingSection() {
   const { t } = useTranslation();
-  const settings = useTenantSettings();
+  const { settings, isPending, isError, retry } = useTenantSettingsState();
   const save = useSaveTenantSettings();
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -50,6 +57,17 @@ export function TrainingSection() {
         setFailure(t('core.errors.unexpected'));
       });
   };
+
+  // Con los valores por defecto el coach vería "RIR" y "logros activados" aunque su negocio
+  // tenga otros, y al tocar uno guardaría sobre ellos sin saberlo.
+  if (isPending || isError) {
+    return (
+      <Card className="flex flex-col gap-5">
+        <h2 className="text-lg font-semibold">{t('app.coachSettings.training.title')}</h2>
+        {isError ? <ErrorState onRetry={retry} /> : <Spinner />}
+      </Card>
+    );
+  }
 
   return (
     <Card className="flex flex-col gap-5">

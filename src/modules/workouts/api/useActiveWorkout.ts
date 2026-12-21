@@ -156,8 +156,8 @@ export function useDiscardActiveWorkout() {
       if (scope === null) {
         return;
       }
-      queryClient.setQueryData(activeQueryKey(scope.userId, scope.tenantId), null);
-      await getDeviceStore().remove(activeKey(scope.userId, scope.tenantId));
+      // Primero se encola el descarte y después se borra la copia: si la cola falla, el entreno
+      // sigue en el teléfono y el descarte se puede repetir (si no, quedaría abierto en la nube).
       await getUploadQueue().enqueue(scope.userId, {
         id: workout.id,
         kind: 'workout',
@@ -165,6 +165,8 @@ export function useDiscardActiveWorkout() {
         tenantName: scope.tenantName,
         payload: discardPayload(workout.id),
       });
+      queryClient.setQueryData(activeQueryKey(scope.userId, scope.tenantId), null);
+      await getDeviceStore().remove(activeKey(scope.userId, scope.tenantId));
     },
   });
 }

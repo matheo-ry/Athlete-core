@@ -20,7 +20,7 @@ La base de datos del proyecto (ARQUITECTURA §8). Supabase en local necesita Doc
     - Planes, estado del negocio y pruebas: `plans_and_subscriptions`, `tenant_status`, `trials`, `purge_expired_trials`, `trial_purge_followups`, `real_plans_and_prices`.
     - Cobro con el proveedor de pagos: `billing_checkout_flag`, `billing_provider_functions`, `billing_portal`, `billing_hardening`, `billing_hardening_2`.
     - Fase 7 (copiloto del coach): `insights_flag` (solo la fila del flag, `kill_switch`) y `clients_trained_before` (función de lectura del radar, `security invoker`).
-    - Arreglos de la auditoría de las Fases 6 y 7: `audit_fixes_6_7` (purgar vacía también `created_by` de los pases; editar una cuota exige `client_payments`) y `sync_workout_audit` (subir entrenos: series que cambian de número, acceso en pausa, ejercicio cambiado; días faltados).
+    - Arreglos de la auditoría de las Fases 6 y 7: `audit_fixes_6_7` (purgar vacía también `created_by` de los pases; editar una cuota exige `client_payments`) y `sync_workout_audit` (subir entrenos: series que cambian de número, acceso en pausa, ejercicio cambiado; días faltados), `discard_workout_paused` y `audit_account_and_consent` (borrar la cuenta con suscripción viva; el coach deja de ver la salud de quien se va).
   - Cada módulo con flag añade el suyo y lo apunta en la lista del test `04_rls_enabled`.
   - **Ojo:** `preview_invite` y `join_tenant_with_code` devuelven `{status: …}` en vez de lanzar un error. Un error desharía también el apunte del intento fallido, y el tope de intentos no contaría.
 - `tests/`: tests pgTAP de seguridad. Cada archivo va en una transacción que se deshace, con usuarios inventados.

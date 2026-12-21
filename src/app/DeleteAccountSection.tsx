@@ -14,6 +14,9 @@ function messageKey(outcome: Exclude<DeleteAccountOutcome, 'ok'>): string {
   if (outcome === 'owner_has_active_clients') {
     return 'app.account.delete.errors.activeClients';
   }
+  if (outcome === 'owner_has_active_subscription') {
+    return 'app.account.delete.errors.activeSubscription';
+  }
   if (outcome === 'wrong_password') {
     return 'app.account.delete.errors.wrongPassword';
   }
@@ -117,6 +120,11 @@ export function DeleteAccountSection() {
               {error === 'owner_has_active_clients' ? (
                 <Link to="/coach/clients" className={buttonClassName('secondary', 'w-fit')}>
                   {t('app.account.delete.goToClients')}
+                </Link>
+              ) : null}
+              {error === 'owner_has_active_subscription' ? (
+                <Link to="/coach/billing" className={buttonClassName('secondary', 'w-fit')}>
+                  {t('app.account.delete.goToBilling')}
                 </Link>
               ) : null}
             </div>

@@ -24,3 +24,9 @@ Tests: `useStartWorkout.test.tsx` (sin info no empieza, con la copia sale por ti
 ## Deuda
 
 - Si el coach cambia un ejercicio de la rutina tras guardar la copia, se actualiza en el siguiente refresco (al abrir/volver con conexión).
+
+## Revisión del PR: sin red y doble toque
+
+- Sin red, la consulta de TanStack se quedaba en pausa (ni fallaba ni respondía): el botón no hacía nada y cada toque dejaba otra llamada colgada. Ahora `start` no intenta traer nada si `onlineManager.isOnline()` es falso (lanza `MissingExerciseInfoError` y sale el aviso, que explica que hace falta conexión una vez), y con red la petición tiene un límite de 8 s.
+- Un solo "empezar" a la vez (guard con `useRef` y `isPending` del hook): un segundo toque devuelve `null` y no monta otro entreno.
+- Tests: sin red con la consulta de verdad sin responder, y doble toque → un solo entreno.

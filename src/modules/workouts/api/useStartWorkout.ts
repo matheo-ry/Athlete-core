@@ -1,4 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
 
 import { useAuth, useProfile } from '@/core/auth';
 import { errorName, logger } from '@/core/lib';
@@ -56,6 +57,25 @@ export function useExerciseInfo() {
   };
 }
 
+/** Una petición que no responde no deja el botón esperando para siempre. */
+function withTimeout<T>(promise: Promise<T>, ms = 8_000): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error('timeout'));
+    }, ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error instanceof Error ? error : new Error('failed'));
+      },
+    );
+  });
+}
+
 /**
  * Empieza el entreno de un día (D-119). Si ya hay uno abierto, no empieza
  * otro: devuelve el abierto (un solo entreno a la vez).
@@ -68,8 +88,29 @@ export function useStartWorkout() {
   const active = useActiveWorkout();
   const save = useSaveActiveWorkout();
   const { exerciseInfo, knownInfo, isPending: infoPending } = useExerciseInfo();
+  // Un solo "empezar" a la vez: un segundo toque mientras tanto no monta otro entreno.
+  const starting = useRef(false);
+  const [isStarting, setIsStarting] = useState(false);
 
   const start = async (
+    programId: string,
+    block: ProgramBlock,
+    day: ProgramDay,
+  ): Promise<ActiveWorkout | null> => {
+    if (starting.current) {
+      return null;
+    }
+    starting.current = true;
+    setIsStarting(true);
+    try {
+      return await startOnce(programId, block, day);
+    } finally {
+      starting.current = false;
+      setIsStarting(false);
+    }
+  };
+
+  const startOnce = async (
     programId: string,
     block: ProgramBlock,
     day: ProgramDay,
@@ -85,9 +126,13 @@ export function useStartWorkout() {
     // "peso y repeticiones" haría que el servidor rechazase el entreno entero.
     const fetched = new Map<string, ExerciseInfo>();
     const infoOf = (exerciseId: string) => knownInfo(exerciseId) ?? fetched.get(exerciseId) ?? null;
-    if (day.exercises.some((exercise) => infoOf(exercise.exerciseId) === null)) {
+    // Sin red no se intenta: la consulta se quedaría en pausa sin fallar ni avisar.
+    if (
+      onlineManager.isOnline() &&
+      day.exercises.some((exercise) => infoOf(exercise.exerciseId) === null)
+    ) {
       try {
-        for (const measure of await loadExerciseMeasures(queryClient, tenant.id)) {
+        for (const measure of await withTimeout(loadExerciseMeasures(queryClient, tenant.id))) {
           fetched.set(measure.exerciseId, {
             measurement: measure.measurement,
             isUnilateral: measure.isUnilateral,
@@ -128,5 +173,9 @@ export function useStartWorkout() {
     return workout;
   };
 
-  return { start, isReady: active.isSuccess && !infoPending, isPending: save.isPending };
+  return {
+    start,
+    isReady: active.isSuccess && !infoPending,
+    isPending: save.isPending || isStarting,
+  };
 }

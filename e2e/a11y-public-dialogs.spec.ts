@@ -68,6 +68,7 @@ for (const viewport of VIEWPORTS) {
 
       const other = await browser.newContext({ locale: 'en-US', viewport: viewport.size });
       const second = await other.newPage();
+      await prepare(second, viewport.size);
       await signIn(second, 'coach.iron@example.com');
       await expect(second).toHaveURL(/\/select$/);
       found.push(...(await violationsOf(second, 'elegir espacio')));

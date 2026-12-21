@@ -6,7 +6,7 @@ import { useLanguage } from '@/core/i18n';
 import { useClientProfileTabs } from '@/core/modules';
 import { formatDate } from '@/core/lib';
 import { useTenancy, useTenantMembers } from '@/core/tenancy';
-import { buttonClassName, Card, EmptyState, ErrorState, Icon, Spinner } from '@/core/ui';
+import { buttonClassName, EmptyState, ErrorState, Icon, Spinner } from '@/core/ui';
 
 import { ClientProfileTabs } from './ClientProfileTabs';
 import { ClientStatusActions } from './ClientStatusActions';
@@ -75,13 +75,8 @@ export function ClientDetailPage() {
 
       {role === 'owner' ? <ClientStatusActions client={client} /> : null}
 
-      {tabs.length > 0 ? (
-        <ClientProfileTabs tabs={tabs} client={client} />
-      ) : (
-        <Card>
-          <p className="text-muted text-sm">{t('clients.detail.comingTabs')}</p>
-        </Card>
-      )}
+      {/* Con las funciones apagadas no hay pestañas: la ficha se queda en los datos. */}
+      {tabs.length > 0 ? <ClientProfileTabs tabs={tabs} client={client} /> : null}
     </section>
   );
 }

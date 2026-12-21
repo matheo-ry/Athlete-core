@@ -6,7 +6,7 @@
 
 ## Dónde está staging hoy
 
-Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **51**. Faltan **29** y los tests pasan de 20 a **47 archivos** (cifras verificadas el 2026-12-21, tras la auditoría #226 a #244).
+Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **52**. Faltan **30** y los tests pasan de 20 a **48 archivos** (cifras verificadas el 2026-12-21, tras #250).
 
 | Nº | Migración | Qué hace |
 |---|---|---|
@@ -39,6 +39,7 @@ Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las
 | 49 | `20261209120000_audit_account_and_consent.sql` | Auditoría: borrar cuenta con suscripción viva; salud de quien se va |
 | 50 | `20261209130000_list_tenant_members.sql` | Auditoría: lista de miembros por páginas |
 | 51 | `20261209140000_health_consent_own_row.sql` | Auditoría: el cliente dado de baja lee su consentimiento |
+| 52 | `20261209150000_client_access_state.sql` | Auditoría: saber si un cliente está activo o en pausa (set-ups sin perderse) |
 
 Si ya se fusionaron más migraciones, el `--dry-run` las enseña también: se aplican todas, en orden.
 

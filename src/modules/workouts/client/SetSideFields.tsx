@@ -214,7 +214,7 @@ export function SetSideFields({ exercise, set, previous, onChange }: SetSideFiel
           );
         }}
       >
-        <span className={cn('eyebrow truncate px-2 pt-1.5', atFailure && 'text-on-primary/80')}>
+        <span className={cn('eyebrow truncate px-2 pt-1.5', atFailure && 'text-on-primary')}>
           {t('workouts.set.failure')}
         </span>
         <span className="numeric flex h-11 items-center px-2 text-2xl font-medium">

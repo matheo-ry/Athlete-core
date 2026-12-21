@@ -51,7 +51,7 @@ export function SetupField({
           }
         }}
       />
-      <span className="text-muted/60 text-xs">{t('workouts.exercise.setupHelp')}</span>
+      <span className="text-muted text-xs">{t('workouts.exercise.setupHelp')}</span>
     </div>
   );
 }

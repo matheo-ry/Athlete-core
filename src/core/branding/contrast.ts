@@ -47,7 +47,8 @@ export function contrastRatio(first: string, second: string): number {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function mix(from: string, to: string, amount: number): string {
+/** Mezcla dos colores: `amount` de `to` sobre `from` (así se ve una capa translúcida). */
+export function mix(from: string, to: string, amount: number): string {
   const a = hexToRgb(from);
   const b = hexToRgb(to);
   return rgbToHex({

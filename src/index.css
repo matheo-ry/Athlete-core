@@ -13,9 +13,10 @@
 :root {
   --brand-primary: #2563eb;
   --brand-on-primary: #ffffff;
-  --brand-primary-readable: #467aee;
+  --brand-primary-readable: #608df1;
   --brand-accent: #ff7a1a;
   --brand-on-accent: #000000;
+  --brand-accent-readable: #ff7a1a;
   --brand-background: #0e0d0b;
   --brand-surface: #171512;
   --brand-raised: #211e1a;
@@ -40,6 +41,7 @@
   --color-primary-glow: color-mix(in oklab, var(--brand-primary) 55%, transparent);
   --color-accent: var(--brand-accent);
   --color-on-accent: var(--brand-on-accent);
+  --color-accent-readable: var(--brand-accent-readable);
   --color-accent-soft: color-mix(in oklab, var(--brand-accent) 18%, transparent);
   --color-background: var(--brand-background);
   --color-surface: var(--brand-surface);

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Brand } from './brand-schema';
-import { BRAND_CSS_VARIABLES, applyBrandToElement, brandToCssVars } from './brand-to-css-vars';
-import { MIN_TEXT_CONTRAST, contrastRatio } from './contrast';
+import {
+  BRAND_CSS_VARIABLES,
+  GLOW_TINT,
+  SOFT_TINT,
+  applyBrandToElement,
+  brandToCssVars,
+} from './brand-to-css-vars';
+import { MIN_TEXT_CONTRAST, contrastRatio, mix } from './contrast';
 import { DEFAULT_BRAND } from './default-brand';
 
 const DARK_BRAND: Brand = {
@@ -96,5 +102,49 @@ describe('applyBrandToElement', () => {
 
     expect(element.style.getPropertyValue('--brand-primary')).toBe('#1e3a8a');
     expect(element.style.colorScheme).toBe('dark');
+  });
+});
+
+describe('la marca nunca rompe el contraste (D-marca-1)', () => {
+  const EXTREMES = ['#ffff00', '#f5f5f5', '#111111', '#ff0000', '#000000', '#ffffff', '#00ff00'];
+  // Los neutros de cada modo, tal como salen de la propia función.
+  const neutrals = (mode: Brand['mode']) => brandToCssVars({ ...DEFAULT_BRAND, mode });
+
+  const cases = EXTREMES.flatMap((color) =>
+    (['light', 'dark'] as const).map((mode) => [color, mode] as const),
+  );
+
+  it.each(cases)('%s en %s: los textos se leen sobre fondos planos y teñidos', (color, mode) => {
+    const vars = brandToCssVars({
+      ...DEFAULT_BRAND,
+      colors: { primary: color, accent: color },
+      mode,
+    });
+    const base = neutrals(mode);
+    const flat = [base['--brand-background'], base['--brand-surface'], base['--brand-raised']];
+    const backgrounds = [
+      ...flat,
+      ...flat.map((background) => mix(background, color, SOFT_TINT)),
+      mix(base['--brand-background'], color, GLOW_TINT),
+    ];
+    const texts = [
+      '--brand-primary-readable',
+      '--brand-accent-readable',
+      '--brand-muted',
+      '--brand-foreground',
+    ] as const;
+
+    for (const text of texts) {
+      for (const background of backgrounds) {
+        expect(
+          contrastRatio(vars[text], background),
+          `${text} ${vars[text]} sobre ${background}`,
+        ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      }
+    }
+  });
+
+  it('con la marca por defecto, el gris secundario no cambia', () => {
+    expect(brandToCssVars(DEFAULT_BRAND)['--brand-muted']).toBe('#a59e93');
   });
 });

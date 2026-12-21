@@ -232,7 +232,9 @@ export function ExerciseScreen({
               );
             }}
             onRemove={(setNumber) => {
-              save.mutate(removeWarmupSet(workout, position, setNumber, now()));
+              save.mutate(
+                removeWarmupSet(workout, position, setNumber, now(), () => crypto.randomUUID()),
+              );
             }}
           />
           <ExerciseSets

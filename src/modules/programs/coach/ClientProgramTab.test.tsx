@@ -75,7 +75,7 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
         row('old', ana, 'Fuerza', '2026-09-01', '2026-11-09T10:00:00Z'),
       ]),
     );
-    await renderAppAs('coach@example.test', `/coach/clients/${ana}`);
+    await renderAppAs('coach@example.test', `/coach/clients/${ana}?tab=program`);
 
     expect(await screen.findByRole('button', { name: 'Program' })).toHaveAttribute(
       'aria-pressed',
@@ -103,7 +103,7 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
     assignments.fetchProgramsOfClient.mockResolvedValue(
       parseClientPrograms([row(PROGRAM_ID, ana, 'Casa + Gym', '2026-11-09', null)]),
     );
-    await renderAppAs('coach@example.test', `/coach/clients/${ana}`);
+    await renderAppAs('coach@example.test', `/coach/clients/${ana}?tab=program`);
 
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
     expect(screen.queryByRole('list', { name: 'Days of the current block' })).toBeNull();
@@ -118,7 +118,7 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
     api.fetchProgram.mockResolvedValue(document(ana));
     assignments.fetchProgramsOfClient.mockResolvedValue([]);
     api.fetchTemplates.mockRejectedValue(new Error('boom'));
-    await renderAppAs('coach@example.test', `/coach/clients/${ana}`);
+    await renderAppAs('coach@example.test', `/coach/clients/${ana}?tab=program`);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Assign a template' }));
 
@@ -134,7 +134,7 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
 
   it('sin rutina lo dice', async () => {
     assignments.fetchProgramsOfClient.mockResolvedValue([]);
-    await renderAppAs('coach@example.test', `/coach/clients/${await anaUserId()}`);
+    await renderAppAs('coach@example.test', `/coach/clients/${await anaUserId()}?tab=program`);
     expect(await screen.findByText("This client doesn't have a program.")).toBeVisible();
   });
 
@@ -145,7 +145,7 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
       parseClientPrograms([row(PROGRAM_ID, ana, 'Casa + Gym', '2026-11-09', null)]),
     );
     assignments.setMissedDayRule.mockResolvedValue({ status: 'done' });
-    await renderAppAs('coach@example.test', `/coach/clients/${ana}`);
+    await renderAppAs('coach@example.test', `/coach/clients/${ana}?tab=program`);
 
     expect(await screen.findByRole('heading', { name: 'If a workout is missed' })).toBeVisible();
     const radioRecover = screen.getByRole('radio', { name: /Recovered on the next rest day/i });
@@ -172,7 +172,7 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
       parseClientPrograms([row(PROGRAM_ID, ana, 'Casa + Gym', '2026-11-09', null)]),
     );
     assignments.setMissedDayRule.mockResolvedValueOnce({ status: 'offline' });
-    await renderAppAs('coach@example.test', `/coach/clients/${ana}`);
+    await renderAppAs('coach@example.test', `/coach/clients/${ana}?tab=program`);
 
     const radioRecover = await screen.findByRole('radio', {
       name: /Recovered on the next rest day/i,

@@ -14,3 +14,4 @@ export type {
 // racha semanal, para que el resumen cuente igual que el cliente.
 export { calculateStreakAndTracker } from './model/motivation';
 export type { RawWorkout } from './model/exercise-history';
+export { rawWorkoutSchema } from './model/raw-workout-schema';

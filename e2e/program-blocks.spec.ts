@@ -168,7 +168,7 @@ test('con dos bloques: "Bloque 1 de 2" en Asignadas, el cliente ve solo el suyo,
   await expect(clientPage.getByText('Fase B')).toHaveCount(0);
 
   // Criterio 7: el coach reinicia desde hoy en el bloque 2.
-  await page.goto(`/coach/clients/${client.userId}`);
+  await page.goto(`/coach/clients/${client.userId}?tab=program`);
   await page.getByRole('button', { name: 'Restart from a date' }).click();
   await page.getByLabel('From block').selectOption({ label: 'Block 2' });
   await page.getByRole('button', { name: 'Restart', exact: true }).click();

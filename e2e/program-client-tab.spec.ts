@@ -22,7 +22,7 @@ test('la ficha de Ana enseña "Casa + Gym", la semana en que va y sus días', as
   await page.getByRole('link', { name: /Ana Ejemplo/ }).click();
 
   // Criterio 1, con la rutina del seed (empezó hace 42 días: va por la semana 7).
-  await expect(page.getByRole('button', { name: 'Program' })).toBeVisible();
+  await page.getByRole('button', { name: 'Program' }).click();
   await expect(page.getByText('Casa + Gym', { exact: true })).toBeVisible();
   await expect(page.getByText(/^Week \d+ · No end date · With calendar · Started /)).toBeVisible();
   const days = page.getByRole('list', { name: 'Days of the current block' }).getByRole('listitem');
@@ -38,7 +38,8 @@ test('Fran, dado de baja, tiene su rutina a la vista y ninguna acción', async (
   await page.getByRole('button', { name: 'Removed' }).click();
   await page.getByRole('link', { name: /Fran Ejemplo/ }).click();
 
-  // Criterio 7.
+  // Criterio 7. (La ficha abre en "Resumen": se pasa a "Program".)
+  await page.getByRole('button', { name: 'Program' }).click();
   await expect(page.getByText('Fuerza básica', { exact: true })).toBeVisible();
   await expect(
     page.getByText('This client is archived. Reactivate them to assign a program.'),
@@ -89,7 +90,7 @@ test('editar la rutina de un cliente no cambia la plantilla', async ({ page }) =
 
   await signIn(page, business.coachEmail, '/login', E2E_PASSWORD);
   await expect(page).toHaveURL(/\/coach$/);
-  await page.goto(`/coach/clients/${client.userId}`);
+  await page.goto(`/coach/clients/${client.userId}?tab=program`);
   await page.getByRole('link', { name: 'Edit “Pierna”' }).click();
 
   // Criterio 2. ("Glute bridge" se mide con el peso del cuerpo, y sustituir
@@ -118,7 +119,7 @@ test('desde la ficha: crear desde cero, guardar como plantilla, terminar, asigna
   const client = await signInApi(clientEmail, E2E_PASSWORD);
   await signIn(page, business.coachEmail, '/login', E2E_PASSWORD);
   await expect(page).toHaveURL(/\/coach$/);
-  await page.goto(`/coach/clients/${client.userId}`);
+  await page.goto(`/coach/clients/${client.userId}?tab=program`);
 
   // Criterio 3: sin rutina; "Crear desde cero" la crea y abre el editor.
   await expect(page.getByText("This client doesn't have a program.")).toBeVisible();
@@ -129,6 +130,7 @@ test('desde la ficha: crear desde cero, guardar como plantilla, terminar, asigna
   await expect(page.getByText('Program of E2E Test')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Un día', level: 1 })).toBeVisible();
   await page.getByRole('link', { name: '← E2E Test' }).click();
+  await page.getByRole('button', { name: 'Program' }).click();
   await expect(page.getByText('Un día', { exact: true })).toBeVisible();
 
   // Criterio 4: "Guardar como plantilla" crea una plantilla nueva.

@@ -1,3 +1,50 @@
 {
-  "name": "Coach copilot"
+  "name": "Coach copilot",
+  "clientTab": {
+    "label": "Summary"
+  },
+  "summary": {
+    "exerciseFallback": "an exercise",
+    "compliance": {
+      "title": "Compliance",
+      "empty": "No complete weeks with a program yet",
+      "detail_one": "{{done}} of {{target}} workouts (last {{count}} week)",
+      "detail_other": "{{done}} of {{target}} workouts (last {{count}} weeks)",
+      "thisWeek": "This week: {{done}} of {{target}}",
+      "percent": "{{value}}%"
+    },
+    "last": {
+      "title": "Last workout and frequency",
+      "empty": "No workouts yet",
+      "daysAgo_one": "1 day ago",
+      "daysAgo_other": "{{count}} days ago",
+      "frequency": "Trains every {{days}} days (last 4 weeks)",
+      "before": "(before, every {{days}})",
+      "today": "Today"
+    },
+    "streak": {
+      "title": "Streak",
+      "current_one": "1 week in a row",
+      "current_other": "{{count}} weeks in a row",
+      "detail": "Best: {{max}} · goal: {{target}} workouts a week",
+      "none": "No streak"
+    },
+    "records": {
+      "title": "Records (last 4 weeks)",
+      "empty": "No records in the last 4 weeks",
+      "maxWeight": "Max weight: {{value}}",
+      "estimatedRm": "Estimated 1RM: {{value}}"
+    },
+    "weight": {
+      "title": "Body weight",
+      "consentNotice": "Your client has not given permission to share health data",
+      "empty": "No weight recorded",
+      "measuredOn": "recorded on {{date}}",
+      "change": "Change in 4 weeks: {{value}}"
+    },
+    "notes": {
+      "title": "Latest notes",
+      "empty": "No notes yet"
+    }
+  }
 }

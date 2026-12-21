@@ -11,12 +11,12 @@ Migración nueva `20261208110000_audit_fixes_6_7.sql` (la 44; solo hace las cosa
 
 ## Decisiones (decididas por Claude por delegación)
 
-- **D-aud-1.** `created_by` se vacía por `created_by = p_user` y no solo por `invited_by`, para no dejar rastro en pases con `invited_by` ya vacío.
+- **D-aud-1.** Dos `update` separados: (a) los pases de `invited_by = p_user` se apagan y pierden `invited_by` y `created_by`; (b) cualquier otra fila con `created_by = p_user` solo pierde el uuid, sin tocar `is_active`.
 - **D-aud-2.** Solo se endurece: ninguna política ni permiso se relaja; `grant update (name, is_active)` queda igual.
 
 ## Test
 
-7 pruebas que fallan sin la migración (5 de 7 fallan sin ella: las 3 del pase y las 2 de la cuota con el flag apagado). Con el flag encendido, el dueño sigue pudiendo renombrar y desactivar.
+8 pruebas que fallan sin la migración. Casos nuevos: un código normal y uno de prueba creados por el usuario purgado siguen activos y quedan con `created_by` nulo. Con el flag encendido, el dueño sigue pudiendo renombrar y desactivar.
 
 ## Lo que debe saber el siguiente
 

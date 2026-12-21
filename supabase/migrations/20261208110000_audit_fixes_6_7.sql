@@ -3,7 +3,8 @@
 --
 -- 1. Purgar a un miembro dejaba su uuid en `tenant_invites.created_by` de
 --    los pases que creó (contra D-fase6-16): ahora se vacía también.
---    Se incluye lo que creó aunque `invited_by` ya estuviera vacío.
+--    Los pases (`invited_by`) se apagan como antes; los demás códigos que
+--    creó (normales o de prueba) siguen activos y solo pierden el uuid.
 -- 2. `client_fees_update` no exigía el flag `client_payments` como sí lo
 --    hace `client_fees_insert`: con el flag apagado el dueño aún podía
 --    desactivar o renombrar cuotas. Ahora lo exige (using y with check).
@@ -49,7 +50,11 @@ begin
   -- personales; se vacía quién invitó y también quién creó el pase
   -- (`created_by` guardaba el mismo uuid: el arreglo de la auditoría).
   update public.tenant_invites set is_active = false, invited_by = null, created_by = null
-  where tenant_id = p_tenant and (invited_by = p_user or created_by = p_user);
+  where tenant_id = p_tenant and invited_by = p_user;
+  -- Los códigos que creó para el negocio (normales o de prueba) siguen valiendo:
+  -- solo se quita su uuid, sin tocar `is_active`.
+  update public.tenant_invites set created_by = null
+  where tenant_id = p_tenant and created_by = p_user;
   update public.tenant_members set invited_by = null
   where tenant_id = p_tenant and invited_by = p_user;
 

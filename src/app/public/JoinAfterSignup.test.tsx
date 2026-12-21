@@ -35,6 +35,9 @@ describe('unirse al crear la cuenta (PR 1.9b, D-037)', () => {
     // También al confirmar el email. (Primero se espera a esa pantalla: el
     // mismo texto está en la de registro, que se está yendo.)
     const code = await screen.findByLabelText('Code');
+    expect(localStorage.getItem('athlete-core.pendingInvite')).toContain(
+      '"email":"brand-new@example.test"',
+    );
     expect(screen.getByText("You're joining Norte Strength.")).toBeVisible();
     await user.type(code, FAKE_CODE);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -83,6 +86,52 @@ describe('unirse al crear la cuenta (PR 1.9b, D-037)', () => {
 
     await user.click(join);
     expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument();
+  });
+
+  // Como quedaría tras cerrar y volver a abrir la app: en el dispositivo, sin la marca en memoria.
+  function storeFromAnotherRun(email: string) {
+    clearPendingInvite();
+    localStorage.setItem(
+      'athlete-core.pendingInvite',
+      JSON.stringify({
+        code: 'NORTE001',
+        name: TEST_TENANTS.norte.name,
+        branding: TEST_TENANTS.norte.branding,
+        at: Date.now(),
+        email,
+      }),
+    );
+  }
+
+  it('tras cerrar la app a mitad de confirmar, el mismo email se une solo', async () => {
+    storeFromAnotherRun('Nobody-Yet@example.test');
+    const { router } = await renderAppAs('nobody-yet@example.test', '/');
+
+    expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/client');
+  });
+
+  it('con otro email, el código guardado no une solo: botón "Unirme"', async () => {
+    storeFromAnotherRun('someone-else@example.test');
+    const { router } = await renderAppAs('nobody-yet@example.test', '/');
+
+    expect(await screen.findByRole('button', { name: 'Join' })).toBeVisible();
+    expect(router.state.location.pathname).toBe('/join');
+    expect(screen.queryByRole('heading', { name: 'Today' })).toBeNull();
+  });
+
+  it('al intentar entrar, el email queda junto al código (aunque falle la contraseña)', async () => {
+    const { user } = await renderApp('/join?code=NORTE001', { auth: signedOut() });
+    await user.click(await screen.findByRole('link', { name: 'I already have an account' }));
+    await user.type(await screen.findByLabelText('Email'), 'client@example.test');
+    await user.type(screen.getByLabelText('Password'), 'wrong-password');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    await waitFor(() =>
+      expect(localStorage.getItem('athlete-core.pendingInvite')).toContain(
+        '"email":"client@example.test"',
+      ),
+    );
   });
 
   it('si se cerró la app a medias, "/" lleva a terminar el alta', async () => {

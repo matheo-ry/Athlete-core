@@ -14,6 +14,8 @@ export interface PendingInvite {
   code: string;
   name: string;
   branding: Brand;
+  /** El email con el que se registró o entró quien guardó el código, si ya se sabe. */
+  email?: string;
 }
 
 const STORAGE_KEY = 'athlete-core.pendingInvite';
@@ -24,6 +26,7 @@ const storedSchema = z.object({
   name: z.string().max(120),
   branding: z.unknown(),
   at: z.number(),
+  email: z.string().max(320).optional(),
 });
 
 // El código que se recordó en ESTA ejecución de la app (no el que quedó guardado de otra
@@ -42,19 +45,35 @@ function readRaw(): string | null {
   }
 }
 
+function removeStored(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Sin almacenamiento no hay nada que quitar.
+  }
+}
+
 function parse(raw: string | null, now: number): PendingInvite | null {
   if (raw === null) {
     return null;
   }
   try {
     const stored = storedSchema.safeParse(JSON.parse(raw));
-    if (!stored.success || now - stored.data.at > MAX_AGE_MS) {
+    if (!stored.success) {
+      return null;
+    }
+    if (now - stored.data.at > MAX_AGE_MS) {
+      // Caducado: fuera del dispositivo, con su email.
+      removeStored();
       return null;
     }
     const code = parseInviteCodeParam(stored.data.code);
-    return code === ''
-      ? null
-      : { code, name: stored.data.name, branding: parseBrand(stored.data.branding) };
+    if (code === '') {
+      return null;
+    }
+    const { name, email } = stored.data;
+    const invite = { code, name, branding: parseBrand(stored.data.branding) };
+    return email === undefined ? invite : { ...invite, email };
   } catch {
     return null;
   }
@@ -89,6 +108,35 @@ export function rememberPendingInvite(invite: PendingInvite, now: number = Date.
     // Sin almacenamiento, el código no se recuerda: habrá que volver a escribirlo.
   }
   notify();
+}
+
+/**
+ * Apunta junto al código quién lo está usando (al registrarse o entrar). Solo si el código
+ * se recordó en esta ejecución: uno viejo de otra vez no se le atribuye a nadie. No añade
+ * datos nuevos al dispositivo (el email ya está en el registro pendiente) y se borra con el
+ * código. Con él, el alta puede ser automática aunque la app se cerrara a mitad.
+ */
+export function bindPendingInviteEmail(email: string): void {
+  const raw = readRaw();
+  if (raw === null || rememberedThisRun === null) {
+    return;
+  }
+  try {
+    const stored = storedSchema.safeParse(JSON.parse(raw));
+    if (!stored.success || parseInviteCodeParam(stored.data.code) !== rememberedThisRun) {
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...stored.data, email }));
+  } catch {
+    // Sin almacenamiento o dañado: el alta pedirá pulsar "Unirme".
+    return;
+  }
+  notify();
+}
+
+/** ¿El código se guardó para este email? (sin distinguir mayúsculas) */
+export function isPendingInviteFor(invite: PendingInvite, email: string | undefined): boolean {
+  return invite.email !== undefined && invite.email.toLowerCase() === email?.toLowerCase();
 }
 
 export function clearPendingInvite(): void {

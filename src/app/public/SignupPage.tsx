@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 
 import { rememberPendingSignup, useAuthAction } from '@/core/auth';
 import type { SignupInput } from '@/core/auth';
+import { bindPendingInviteEmail } from '@/core/tenancy';
 import { Button, Checkbox, Input, PasswordInput, buttonClassName } from '@/core/ui';
 
 import { readEmailState } from './auth-navigation';
@@ -22,6 +23,7 @@ export function SignupPage() {
   const verifyPath = `/verify${location.search}`;
 
   const goToVerify = (input: SignupInput) => {
+    bindPendingInviteEmail(input.email);
     rememberPendingSignup({
       email: input.email,
       password: input.password,

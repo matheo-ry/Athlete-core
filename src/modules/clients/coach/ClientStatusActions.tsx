@@ -54,6 +54,7 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
       ? true
       : canReactivateClient(
           seatUsage({ active: countActiveClients(members.data), max: limit.data.maxClients }),
+          { isInTrial: client.trialEndsAt !== null },
         );
 
   const show = (result: MemberActionResult, successKey: string) => {

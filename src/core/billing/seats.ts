@@ -44,7 +44,8 @@ export function canAddClient(usage: SeatUsage): boolean {
   return !usage.isFull;
 }
 
-/** Reactivar a un cliente dado de baja ocupa una plaza, igual que añadir uno nuevo. */
-export function canReactivateClient(usage: SeatUsage): boolean {
-  return canAddClient(usage);
+/** Reactivar a un cliente dado de baja ocupa una plaza, igual que añadir uno nuevo (salvo en prueba). */
+export function canReactivateClient(usage: SeatUsage, member?: { isInTrial: boolean }): boolean {
+  // Quien tiene prueba no ocupa plaza (D-fase5-11), tampoco al reactivarlo.
+  return member?.isInTrial === true || canAddClient(usage);
 }

@@ -4,7 +4,7 @@ import { logger } from '../../lib';
 import { getSupabaseClient } from '../../supabase';
 import { failureStatus, storageFailure } from './tenancy-failures';
 import type { TenancySource } from '../membership';
-import { mergeTenantSettings, parseTenantSettings } from '../tenant-settings';
+import { parseTenantSettings } from '../tenant-settings';
 
 // Los ajustes del negocio, su marca y su logo.
 export function createBrandMethods(): Pick<
@@ -26,26 +26,22 @@ export function createBrandMethods(): Pick<
       return parseTenantSettings(data.settings);
     },
 
-    // Se guarda lo que había con lo nuevo encima. Si el RLS no deja (no es el
-    // dueño), no cambia ninguna fila y no hay error: por eso se cuentan.
+    // La mezcla (`settings || patch`) la hace la base de datos en una sola sentencia:
+    // dos cambios a la vez no se pisan (D-aud2-6). Solo el dueño; otro recibe 'not_allowed'.
     async saveSettings(tenantId, patch) {
-      const client = getSupabaseClient();
-      const current = await client.from('tenants').select('settings').eq('id', tenantId).single();
-      if (current.error !== null) {
-        return failureStatus(current.error, 'load settings').status;
+      // Sin los valores `undefined`, que JSON no tiene (y la base de datos no entendería).
+      const body = z.record(z.string(), z.json()).parse(JSON.parse(JSON.stringify(patch)));
+      const { error } = await getSupabaseClient().rpc('update_tenant_settings', {
+        p_tenant: tenantId,
+        p_patch: body,
+      });
+      if (error === null) {
+        return 'ok';
       }
-      const settings = z
-        .record(z.string(), z.json())
-        .parse(mergeTenantSettings(current.data.settings, patch));
-      const { data, error } = await client
-        .from('tenants')
-        .update({ settings })
-        .eq('id', tenantId)
-        .select('id');
-      if (error !== null) {
-        return failureStatus(error, 'save settings').status;
+      if (error.message === 'not_allowed') {
+        return 'not_allowed';
       }
-      return data.length === 1 ? 'ok' : 'not_allowed';
+      return failureStatus(error, 'save settings').status;
     },
 
     // update_brand valida otra vez el nombre, los colores y el modo, y solo deja

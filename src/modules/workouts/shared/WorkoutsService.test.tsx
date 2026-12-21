@@ -72,6 +72,12 @@ describe('WorkoutsService · lo pendiente de subir', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('una pausa ya vencida no se enseña como pausa', () => {
+    state.items = [item({ attempts: 2, pausedUntil: Date.now() - 1000 })];
+    renderService();
+    expect(screen.getByRole('status')).toHaveTextContent('Pendiente de subir');
+  });
+
   it('con conexión y recién encolado, no enseña nada', () => {
     state.items = [item({})];
     renderService();

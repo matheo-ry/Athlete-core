@@ -12,9 +12,17 @@ const USER = 'user-1';
 
 function memoryStore() {
   const data = new Map<string, string>();
+  // Para simular fallos del almacén: lecturas que lanzan o escrituras de una clave que fallan.
+  const failures = { reads: false, writesTo: '' };
   const store = createDeviceStore({
-    get: (key) => Promise.resolve(data.get(key) ?? null),
+    get: (key) =>
+      failures.reads
+        ? Promise.reject(new Error('read failed'))
+        : Promise.resolve(data.get(key) ?? null),
     set: (key, value) => {
+      if (failures.writesTo !== '' && key.endsWith(failures.writesTo)) {
+        return Promise.reject(new Error('write failed'));
+      }
       data.set(key, value);
       return Promise.resolve();
     },
@@ -24,7 +32,7 @@ function memoryStore() {
     },
     keys: () => Promise.resolve([...data.keys()]),
   });
-  return { store, data };
+  return { store, data, failures };
 }
 
 function workout(id: string, sets: number) {
@@ -32,7 +40,7 @@ function workout(id: string, sets: number) {
 }
 
 function setup() {
-  const { store, data } = memoryStore();
+  const { store, data, failures } = memoryStore();
   const queue = createUploadQueue(store);
   const sent: unknown[] = [];
   const answers: Awaited<ReturnType<UploadSender>>[] = [];
@@ -40,7 +48,7 @@ function setup() {
     sent.push(item.payload);
     return Promise.resolve(answers.shift() ?? 'done');
   };
-  return { queue, data, sent, answers, senders: { workout: send } };
+  return { queue, data, failures, sent, answers, senders: { workout: send } };
 }
 
 describe('upload queue', () => {
@@ -222,7 +230,9 @@ describe('retryDelayMs', () => {
     expect(retryDelayMs(3)).toBe(20_000);
     expect(retryDelayMs(20)).toBe(300_000);
   });
+});
 
+describe('upload queue · robustez', () => {
   it('un elemento dañado no borra el resto de la cola: se aparta y lo demás sigue', async () => {
     const { queue, data, sent, senders } = setup();
     await queue.enqueue(USER, workout('a', 1));
@@ -317,5 +327,109 @@ describe('retryDelayMs', () => {
       await queue.process(USER, senders);
       expect(await queue.list(USER)).toEqual([]);
     });
+  });
+
+  const queueKey = (data: Map<string, string>) =>
+    [...data.keys()].find((name) => name.endsWith('user.' + USER + '.upload-queue'))!;
+  const damagedKey = (data: Map<string, string>) =>
+    [...data.keys()].find((name) => name.endsWith('upload-queue.damaged'))!;
+
+  it('si la cola no se puede leer, no se reescribe: encolar falla y lo guardado sigue ahí', async () => {
+    const { queue, data, failures } = setup();
+    await queue.enqueue(USER, workout('a', 1));
+    await queue.enqueue(USER, workout('b', 2));
+    const before = data.get(queueKey(data));
+
+    failures.reads = true;
+    await expect(queue.enqueue(USER, workout('c', 3))).rejects.toThrow('upload_queue_unreadable');
+    failures.reads = false;
+
+    expect(data.get(queueKey(data))).toBe(before);
+    expect((await queue.list(USER)).map((item) => item.id)).toEqual(['a', 'b']);
+  });
+
+  it('si lo guardado no es JSON, se aparta tal cual y la cola sigue con lo nuevo', async () => {
+    const { queue, data } = setup();
+    await queue.enqueue(USER, workout('a', 1));
+    data.set(queueKey(data), '{no es json');
+
+    await queue.enqueue(USER, workout('b', 2));
+
+    expect(JSON.parse(data.get(damagedKey(data))!)).toEqual(['{no es json']);
+    expect((await queue.list(USER)).map((item) => item.id)).toEqual(['b']);
+  });
+
+  it('si lo guardado no es una lista, se aparta entero', async () => {
+    const { queue, data } = setup();
+    await queue.enqueue(USER, workout('a', 1));
+    data.set(queueKey(data), JSON.stringify({ id: 'a' }));
+
+    await queue.enqueue(USER, workout('b', 2));
+
+    expect(JSON.parse(data.get(damagedKey(data))!)).toEqual([{ id: 'a' }]);
+    expect((await queue.list(USER)).map((item) => item.id)).toEqual(['b']);
+  });
+
+  it('si lo dañado no se puede guardar aparte, no se quita de la cola', async () => {
+    const { queue, data, failures } = setup();
+    await queue.enqueue(USER, workout('a', 1));
+    const stored = JSON.parse(data.get(queueKey(data))!) as unknown[];
+    const broken = JSON.stringify([...stored, { id: 'roto', kind: 7 }]);
+    data.set(queueKey(data), broken);
+
+    failures.writesTo = 'upload-queue.damaged';
+    await expect(queue.enqueue(USER, workout('b', 2))).rejects.toThrow(
+      'upload_queue_damaged_not_saved',
+    );
+
+    expect(data.get(queueKey(data))).toBe(broken);
+  });
+
+  it('al reintentar o rechazar lo que estuvo en pausa, se limpia la pausa', async () => {
+    let clock = 1_000_000;
+    const { store } = memoryStore();
+    const queue = createUploadQueue(store, () => clock);
+    const answers: Awaited<ReturnType<UploadSender>>[] = [];
+    const senders = { workout: () => Promise.resolve(answers.shift() ?? 'done') };
+    await queue.enqueue(USER, workout('a', 1));
+    await queue.enqueue(USER, workout('b', 2));
+
+    answers.push('paused', 'paused');
+    await queue.process(USER, senders);
+    expect((await queue.list(USER)).every((item) => item.pausedUntil != null)).toBe(true);
+
+    clock += PAUSED_RETRY_MS;
+    answers.push('no_access', 'retry');
+    await queue.process(USER, senders);
+
+    const items = await queue.list(USER);
+    expect(items.map((item) => [item.id, item.status, item.pausedUntil])).toEqual([
+      ['a', 'rejected', null],
+      ['b', 'pending', null],
+    ]);
+  });
+
+  it('al dejar un negocio, también se olvida lo dañado de ese negocio', async () => {
+    const { queue, data } = setup();
+    await queue.enqueue(USER, workout('a', 1));
+    const stored = JSON.parse(data.get(queueKey(data))!) as unknown[];
+    data.set(
+      queueKey(data),
+      JSON.stringify([
+        ...stored,
+        { id: 'x', kind: 7, tenantId: 'tenant-1' },
+        { id: 'y', kind: 7, tenantId: 'tenant-2' },
+        { sinSaberDeQuien: true },
+      ]),
+    );
+    await queue.enqueue(USER, workout('b', 2));
+    expect(JSON.parse(data.get(damagedKey(data))!)).toHaveLength(3);
+
+    await queue.removeTenant(USER, 'tenant-1');
+
+    expect(JSON.parse(data.get(damagedKey(data))!)).toEqual([
+      { id: 'y', kind: 7, tenantId: 'tenant-2' },
+      { sinSaberDeQuien: true },
+    ]);
   });
 });

@@ -9,3 +9,8 @@ export type {
   ExerciseSessionHistory,
   ProgramProgressGroup,
 } from './model/exercise-history';
+
+// Para `insights` (Fase 7, D-fase7-14): el entreno tal como llega de la base de datos y la
+// racha semanal, para que el resumen cuente igual que el cliente.
+export { calculateStreakAndTracker } from './model/motivation';
+export type { RawWorkout } from './model/exercise-history';

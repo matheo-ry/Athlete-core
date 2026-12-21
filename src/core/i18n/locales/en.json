@@ -58,7 +58,8 @@
     },
     "shell": {
       "signOut": "Sign out",
-      "pendingUploads": "You have workouts that haven't been uploaded. If you sign out, they will be lost.",
+      "pendingUploads_one": "You have {{count}} change that hasn't been uploaded. If you sign out, it will be lost.",
+      "pendingUploads_other": "You have {{count}} changes that haven't been uploaded. If you sign out, they will be lost.",
       "keepSession": "Cancel",
       "signOutAnyway": "Sign out anyway"
     },

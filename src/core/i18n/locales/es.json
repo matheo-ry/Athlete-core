@@ -58,7 +58,8 @@
     },
     "shell": {
       "signOut": "Cerrar sesión",
-      "pendingUploads": "Tienes entrenos sin subir. Si cierras sesión, se perderán.",
+      "pendingUploads_one": "Tienes {{count}} cambio sin subir. Si cierras sesión, se perderá.",
+      "pendingUploads_other": "Tienes {{count}} cambios sin subir. Si cierras sesión, se perderán.",
       "keepSession": "Cancelar",
       "signOutAnyway": "Cerrar sesión igualmente"
     },

@@ -74,6 +74,7 @@ export function SignOutButton({ className }: SignOutButtonProps) {
       </button>
       {isAsking ? (
         <PendingUploadsWarning
+          count={pending}
           isPending={isPending}
           onCancel={() => setIsAsking(false)}
           onConfirm={close}
@@ -89,13 +90,19 @@ export function SignOutButton({ className }: SignOutButtonProps) {
 }
 
 interface PendingUploadsWarningProps {
+  count: number;
   isPending: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
 /** "Tienes entrenos sin subir. Si cierras sesión, se perderán" (D-118). */
-function PendingUploadsWarning({ isPending, onCancel, onConfirm }: PendingUploadsWarningProps) {
+function PendingUploadsWarning({
+  count,
+  isPending,
+  onCancel,
+  onConfirm,
+}: PendingUploadsWarningProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
@@ -114,7 +121,7 @@ function PendingUploadsWarning({ isPending, onCancel, onConfirm }: PendingUpload
       className="border-border flex flex-col gap-2 rounded-lg border p-3"
     >
       <p id={titleId} className="text-sm font-semibold">
-        {t('app.shell.pendingUploads')}
+        {t('app.shell.pendingUploads', { count })}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button onClick={onCancel}>{t('app.shell.keepSession')}</Button>

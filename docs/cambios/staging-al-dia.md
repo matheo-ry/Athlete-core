@@ -5,7 +5,7 @@
 
 ## Dónde está staging hoy
 
-Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **52**. Faltan **30** y los tests pasan de 20 a **50 archivos** (cifras verificadas el 2026-12-21, tras #265).
+Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **52**. Faltan **30** y los tests pasan de 20 a **52 archivos** (cifras verificadas el 2026-12-21, tras #271).
 
 | Nº | Migración | Qué hace |
 |---|---|---|
@@ -81,7 +81,7 @@ $p = Read-Host "Contraseña de la base de datos" -AsSecureString
 $env:SUPABASE_DB_PASSWORD = [System.Net.NetworkCredential]::new("", $p).Password
 ```
 
-**6.** Tests. Tiene que acabar con **50 archivos** y `Result: PASS`:
+**6.** Tests. Tiene que acabar con **52 archivos** y `Result: PASS`:
 
 ```powershell
 npx supabase test db --remote

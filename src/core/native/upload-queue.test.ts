@@ -5,7 +5,8 @@ import type { UploadSender } from './upload-queue';
 vi.mock('@capacitor/preferences', () => ({ Preferences: {} }));
 
 const { createDeviceStore } = await import('./device-store');
-const { createUploadQueue, retryDelayMs } = await import('./upload-queue');
+const { createUploadQueue, retryDelayMs, MAX_BLOCKING_ATTEMPTS, PAUSED_RETRY_MS } =
+  await import('./upload-queue');
 
 const USER = 'user-1';
 
@@ -220,5 +221,101 @@ describe('retryDelayMs', () => {
     expect(retryDelayMs(2)).toBe(10_000);
     expect(retryDelayMs(3)).toBe(20_000);
     expect(retryDelayMs(20)).toBe(300_000);
+  });
+
+  it('un elemento dañado no borra el resto de la cola: se aparta y lo demás sigue', async () => {
+    const { queue, data, sent, senders } = setup();
+    await queue.enqueue(USER, workout('a', 1));
+    const key = [...data.keys()].find((name) => name.endsWith('upload-queue'))!;
+    const stored = JSON.parse(data.get(key)!) as unknown[];
+    data.set(key, JSON.stringify([...stored, { id: 'roto', kind: 7 }]));
+
+    // La siguiente escritura no borra lo bueno.
+    await queue.enqueue(USER, workout('b', 2));
+
+    expect((await queue.list(USER)).map((item) => item.id)).toEqual(['a', 'b']);
+    const damagedKey = [...data.keys()].find((name) => name.endsWith('upload-queue.damaged'))!;
+    expect(JSON.parse(data.get(damagedKey)!)).toEqual([{ id: 'roto', kind: 7 }]);
+    await queue.process(USER, senders);
+    expect(sent).toEqual([{ sets: 1 }, { sets: 2 }]);
+  });
+
+  it('lo que falla una y otra vez pasa al final y no bloquea para siempre al resto', async () => {
+    const { queue, sent, answers, senders } = setup();
+    await queue.enqueue(USER, workout('a', 1));
+    await queue.enqueue(USER, workout('b', 2));
+    // 'a' ya lleva casi todos los intentos y vuelve a fallar.
+    for (let attempt = 1; attempt < MAX_BLOCKING_ATTEMPTS; attempt += 1) {
+      answers.push('retry');
+      await queue.process(USER, senders);
+    }
+    expect(sent.filter((payload) => JSON.stringify(payload) === '{"sets":2}')).toHaveLength(0);
+
+    answers.push('retry');
+    const run = await queue.process(USER, senders);
+
+    expect(run.uploaded).toBe(1);
+    expect(sent.at(-1)).toEqual({ sets: 2 });
+    const left = await queue.list(USER);
+    expect(left.map((item) => item.id)).toEqual(['a']);
+    expect(left[0]?.attempts).toBe(MAX_BLOCKING_ATTEMPTS);
+  });
+
+  describe('acceso en pausa', () => {
+    function pausedSetup() {
+      let clock = 1_000_000;
+      const { store } = memoryStore();
+      const queue = createUploadQueue(store, () => clock);
+      const sent: string[] = [];
+      const answers: Awaited<ReturnType<UploadSender>>[] = [];
+      const send: UploadSender = (item) => {
+        sent.push(item.id);
+        return Promise.resolve(answers.shift() ?? 'done');
+      };
+      return {
+        queue,
+        sent,
+        answers,
+        senders: { workout: send },
+        advance: (ms: number) => {
+          clock += ms;
+        },
+      };
+    }
+
+    it('se conserva como pendiente, sin gastar intentos ni rechazarlo, y no frena lo demás', async () => {
+      const { queue, sent, answers, senders } = pausedSetup();
+      await queue.enqueue(USER, workout('a', 1));
+      await queue.enqueue(USER, workout('b', 2));
+      answers.push('paused');
+
+      const run = await queue.process(USER, senders);
+
+      expect(run).toMatchObject({ uploaded: 1, rejected: 0, failedAttempts: null, paused: true });
+      expect(sent).toEqual(['a', 'b']);
+      const [paused] = await queue.list(USER);
+      expect(paused).toMatchObject({ id: 'a', status: 'pending', attempts: 0, rejection: null });
+      expect(paused?.pausedUntil).toBe(1_000_000 + PAUSED_RETRY_MS);
+    });
+
+    it('espera 6 horas para volver a intentarlo, sin tope de intentos', async () => {
+      const { queue, sent, answers, senders, advance } = pausedSetup();
+      await queue.enqueue(USER, workout('a', 1));
+      answers.push('paused', 'paused', 'paused');
+
+      for (let round = 0; round < 3; round += 1) {
+        await queue.process(USER, senders);
+        // Antes de las 6 h no vuelve a llamar al servidor.
+        advance(PAUSED_RETRY_MS - 1);
+        await queue.process(USER, senders);
+        advance(1);
+      }
+
+      expect(sent).toEqual(['a', 'a', 'a']);
+      expect((await queue.list(USER))[0]).toMatchObject({ status: 'pending', attempts: 0 });
+
+      await queue.process(USER, senders);
+      expect(await queue.list(USER)).toEqual([]);
+    });
   });
 });

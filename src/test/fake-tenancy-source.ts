@@ -60,7 +60,7 @@ export interface FakeTenancySource extends TenancySource {
   /** Cuántas veces se ha dado y retirado el consentimiento de salud. */
   readonly healthConsentCalls: { granted: number; withdrawn: number };
   /** Hace que el siguiente cambio del consentimiento falle con ese motivo. */
-  failNextHealthConsentChange(reason: 'offline' | 'error'): void;
+  failNextHealthConsentChange(reason: 'offline' | 'error' | 'not_granted'): void;
 }
 
 /** Los ids de usuario de la sesión falsa son `user-<email>`. */

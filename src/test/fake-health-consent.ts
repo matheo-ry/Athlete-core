@@ -20,12 +20,12 @@ export function createFakeHealthConsent({
   'getHealthConsent' | 'grantHealthConsent' | 'withdrawHealthConsent'
 > & {
   readonly healthConsentCalls: { granted: number; withdrawn: number };
-  failNextHealthConsentChange(reason: 'offline' | 'error'): void;
+  failNextHealthConsentChange(reason: Exclude<HealthConsentChange, 'ok'>): void;
 } {
   // Por usuario y negocio, como la tabla health_consents.
   const consents = new Map<string, HealthConsentState>();
   const consentCalls = { granted: 0, withdrawn: 0 };
-  let nextConsentFailure: 'offline' | 'error' | null = null;
+  let nextConsentFailure: Exclude<HealthConsentChange, 'ok'> | null = null;
   const consentKey = (tenantId: string, userId: string) => `${tenantId}/${userId}`;
   const takeConsentFailure = (): HealthConsentChange | null => {
     const failure = nextConsentFailure;

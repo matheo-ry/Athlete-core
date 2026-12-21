@@ -194,26 +194,47 @@ describe('buildClientSummary', () => {
       expect(build({ workouts }).records).toEqual([]);
     });
 
+    it('la primera vez que se hace un ejercicio no es récord', () => {
+      const workouts = [workout('a', '2026-12-02', { sets: [set(1, 100, 5), set(2, 120, 5)] })];
+      expect(build({ workouts }).records).toEqual([]);
+    });
+
+    it('un entreno sin cerrar no da récords ni sirve de base', () => {
+      const workouts = [
+        workout('open', '2026-11-20', { closed: false, sets: [set(1, 200, 5)] }),
+        workout('a', '2026-12-02', { sets: [set(1, 100, 5)] }),
+        workout('b', '2026-12-04', { closed: false, sets: [set(1, 150, 5)] }),
+      ];
+      // Cerrados solo está 'a': es la primera vez, sin récord. 'b' sin cerrar no cuenta.
+      expect(build({ workouts }).records).toEqual([]);
+    });
+
     it('solo cuenta lo que supera lo anterior', () => {
       const workouts = [
         workout('a', '2026-11-20', { sets: [set(1, 80, 5)] }),
-        workout('b', '2026-12-02', { sets: [set(1, 70, 5)] }),
+        workout('b', '2026-11-25', { sets: [set(1, 70, 5)] }),
+        workout('c', '2026-12-02', { sets: [set(1, 90, 5)] }),
       ];
       const records = build({ workouts }).records;
-      expect(records.every((r) => r.workoutId === 'a')).toBe(true);
+      expect(records.length).toBeGreaterThan(0);
+      expect(records.every((r) => r.workoutId === 'c')).toBe(true);
     });
 
     it('en peso corporal no se estima el RM, solo la carga añadida', () => {
       const workouts = [
+        workout('p', '2026-11-20', { exerciseId: 'pullup', sets: [set(1, 5, 5)] }),
         workout('a', '2026-12-02', { exerciseId: 'pullup', sets: [set(1, 10, 5)] }),
       ];
       const records = build({ workouts }).records;
-      expect(records.map((r) => r.kind)).toEqual(['maxWeight']);
+      expect(records.map((r) => [r.workoutId, r.kind])).toEqual([['a', 'maxWeight']]);
       expect(records[0]).toMatchObject({ exerciseName: 'Dominadas', valueKg: 10 });
     });
 
     it('con carga normal salen el peso máximo y el RM estimado', () => {
-      const workouts = [workout('a', '2026-12-02', { sets: [set(1, 100, 5)] })];
+      const workouts = [
+        workout('p', '2026-11-20', { sets: [set(1, 50, 5)] }),
+        workout('a', '2026-12-02', { sets: [set(1, 100, 5)] }),
+      ];
       const kinds = build({ workouts }).records.map((r) => r.kind);
       expect(kinds.sort()).toEqual(['estimatedRm', 'maxWeight']);
     });
@@ -274,6 +295,18 @@ describe('buildClientSummary', () => {
       });
       expect(notes.some((n) => n.text.trim() === '')).toBe(false);
     });
+  });
+
+  it('las notas de un entreno sin cerrar no salen', () => {
+    const workouts = [
+      workout('a', '2026-12-02', { note: 'Cerrado', dayNote: 'Del día' }),
+      workout('b', '2026-12-04', { closed: false, note: 'Sin cerrar', dayNote: 'Abierto' }),
+    ];
+    expect(
+      build({ workouts })
+        .notes.map((n) => n.text)
+        .sort(),
+    ).toEqual(['Cerrado', 'Del día']);
   });
 
   it('la racha usa el objetivo de la rutina', () => {

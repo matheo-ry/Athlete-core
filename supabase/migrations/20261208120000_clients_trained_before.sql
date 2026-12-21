@@ -14,11 +14,13 @@
 create function public.clients_trained_before(p_tenant uuid, p_before date)
 returns setof uuid
 language sql stable security invoker set search_path = '' as $$
-  select distinct w.client_id
+  select w.client_id
   from public.workouts w
   where w.tenant_id = p_tenant
     and w.closed_at is not null
-    and w.performed_on < p_before;
+  group by w.client_id
+  having max(w.performed_on) < p_before
+  order by w.client_id;
 $$;
 revoke all on function public.clients_trained_before(uuid, date) from public, anon;
 grant execute on function public.clients_trained_before(uuid, date) to authenticated;

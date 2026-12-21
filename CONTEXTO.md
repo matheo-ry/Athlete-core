@@ -40,14 +40,14 @@
 ## Qué existe ya
 
 - **Fases 1 a 4:** cuentas y espacios, ejercicios y rutinas, entreno sin conexión con progreso y logros, y lo de los pilotos (dejar a un coach, borrar y exportar datos, Sentry, web en Cloudflare, AAB de Android, TestFlight, enlaces `athletecore://`, textos legales v2).
-- **Base de datos local:** 43 migraciones en `supabase/migrations/`; 40 archivos pgTAP (`npm run db:test`); `supabase/seed.sql` con datos inventados (contraseña `password123`). Tests: `npm run check` y e2e (`npm run test:e2e`), también en el CI.
-- **Staging:** `athlete-core-staging`, datos inventados, **en la migración 22 de 43** (P4-4 y P5-5). Se pone al día con una sola guía: `docs/cambios/staging-al-dia.md`. Se prueba con `npm run dev:staging`.
+- **Base de datos local:** 45 migraciones en `supabase/migrations/`; 42 archivos pgTAP (`npm run db:test`); `supabase/seed.sql` con datos inventados (contraseña `password123`). Tests: `npm run check` y e2e (`npm run test:e2e`), también en el CI.
+- **Staging:** `athlete-core-staging`, datos inventados, **en la migración 22 de 45** (P4-4 y P5-5). Se pone al día con una sola guía: `docs/cambios/staging-al-dia.md`. Se prueba con `npm run dev:staging`.
 
 ## Últimos cambios
 
 El más nuevo arriba. El detalle está en `docs/ESTADO.md` y en `docs/cambios/`.
 
-- 2026-12-21 — Fase 7 fusionada: #217 (diseño), #219 (7.1), #218 (7.2), #220 (7.3), #222 (7.4), #224 (7.5), #221 (7.6) y #223. Flag `insights` encendido. También #212 a #216: membership, dobles de test, 5.15c (endurecimiento del cobro, migración nueva) y ARQUITECTURA §8. Ahora hay 43 migraciones y 40 archivos de tests de base de datos.
+- 2026-12-21 — Fase 7 fusionada: #217 (diseño), #219 (7.1), #218 (7.2), #220 (7.3), #222 (7.4), #224 (7.5), #221 (7.6) y #223. Flag `insights` encendido. También #212 a #216: membership, dobles de test, 5.15c (endurecimiento del cobro, migración nueva) y ARQUITECTURA §8. Ahora hay 45 migraciones y 42 archivos de tests de base de datos.
 - 2026-12-20 — Fase 6 y 5.17 fusionados, todo apagado (#159, #163 a #166, #168, con el OK escrito del propietario) y lote de pulido #197 a #210. Sin cuentas ni pagos reales.
 - Antes: lotes de pulido, Fases 5 y 6 (detalle en el registro de `docs/ESTADO.md` y en `docs/cambios/`).
 

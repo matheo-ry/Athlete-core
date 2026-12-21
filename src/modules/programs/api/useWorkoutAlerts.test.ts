@@ -115,13 +115,11 @@ describe('fetchWorkoutAlertData: ventana de 12 semanas (D-fase7-9)', () => {
       older: ['bruno', 'zoe'],
     });
 
-    const result = await fetchWorkoutAlertData(
-      't-1',
-      '2026-12-07',
-      'es',
-      ['ana', 'bruno', 'carla'],
-      { includeTrainedBefore: true },
-    );
+    const result = await fetchWorkoutAlertData('t-1', '2026-12-07', 'es', [
+      'ana',
+      'bruno',
+      'carla',
+    ]);
 
     expect(result.get('bruno')).toMatchObject({ daysSinceLastWorkout: null, trainedBefore: true });
     // Carla nunca ha entrenado: no sale nada (como antes). Zoe no está entre los clientes pedidos.
@@ -133,13 +131,11 @@ describe('fetchWorkoutAlertData: ventana de 12 semanas (D-fase7-9)', () => {
     // Antes: un cliente con años de historial ocupaba las 500 filas y los demás inactivos no salían.
     const calls = fakeSupabase({ recent: [], older: ['ana', 'bruno', 'carla'] });
 
-    const result = await fetchWorkoutAlertData(
-      't-1',
-      '2026-12-07',
-      'es',
-      ['ana', 'bruno', 'carla'],
-      { includeTrainedBefore: true },
-    );
+    const result = await fetchWorkoutAlertData('t-1', '2026-12-07', 'es', [
+      'ana',
+      'bruno',
+      'carla',
+    ]);
 
     expect([...result.keys()].sort()).toEqual(['ana', 'bruno', 'carla']);
     const rpcCall = calls.find((call) => call.table === 'rpc');
@@ -152,7 +148,8 @@ describe('fetchWorkoutAlertData: ventana de 12 semanas (D-fase7-9)', () => {
     expect(calls.some((call) => call.method === 'in' && call.args[0] === 'client_id')).toBe(false);
   });
 
-  it('con el flag insights apagado no hay aviso "entrenó antes" ni consulta de entrenos viejos', async () => {
+  it('el aviso "entrenó antes" sale siempre, también con el flag insights apagado (D-128)', async () => {
+    // El hook no mira el flag: `notTrained` es de D-128 y solo lowCompliance y growingGaps dependen de él.
     const calls = fakeSupabase({
       recent: [{ id: 'w1', client_id: 'ana', performed_on: '2026-12-04' }],
       older: ['bruno'],
@@ -160,8 +157,8 @@ describe('fetchWorkoutAlertData: ventana de 12 semanas (D-fase7-9)', () => {
 
     const result = await fetchWorkoutAlertData('t-1', '2026-12-07', 'es', ['ana', 'bruno']);
 
-    expect(result.has('bruno')).toBe(false);
-    expect(calls.some((call) => call.table === 'rpc')).toBe(false);
+    expect(result.get('bruno')).toMatchObject({ trainedBefore: true });
+    expect(calls.some((call) => call.table === 'rpc')).toBe(true);
   });
 
   it('con todos entrenando en la ventana no busca entrenos más viejos', async () => {
@@ -170,7 +167,7 @@ describe('fetchWorkoutAlertData: ventana de 12 semanas (D-fase7-9)', () => {
       older: [],
     });
 
-    await fetchWorkoutAlertData('t-1', '2026-12-07', 'es', ['ana'], { includeTrainedBefore: true });
+    await fetchWorkoutAlertData('t-1', '2026-12-07', 'es', ['ana']);
 
     expect(calls.some((call) => call.table === 'rpc')).toBe(false);
   });

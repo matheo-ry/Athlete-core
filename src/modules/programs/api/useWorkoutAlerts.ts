@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { useFeature } from '@/core/flags';
 import { useLanguage } from '@/core/i18n';
 import { errorName, logger } from '@/core/lib';
 import { getSupabaseClient } from '@/core/supabase';
@@ -87,7 +86,6 @@ export async function fetchWorkoutAlertData(
   today: string,
   language: string,
   clientIds: readonly string[] = [],
-  options: { includeTrainedBefore?: boolean } = {},
 ): Promise<Map<string, ClientWorkoutAlerts>> {
   const supabase = getSupabaseClient();
   const resultMap = new Map<string, ClientWorkoutAlerts>();
@@ -125,20 +123,18 @@ export async function fetchWorkoutAlertData(
     }
   }
 
-  // Quien no entrenó en la ventana pero sí antes: "más de 12 semanas". Es un aviso de la
-  // Fase 7: solo con el flag `insights` encendido (D-fase7-4) y solo de los clientes dados.
-  if (options.includeTrainedBefore === true) {
-    const wanted = new Set(clientIds.filter((id) => !resultMap.has(id)));
-    if (wanted.size > 0) {
-      for (const clientId of await fetchTrainedBefore(tenantId, windowStart)) {
-        if (wanted.has(clientId)) {
-          resultMap.set(clientId, {
-            daysSinceLastWorkout: null,
-            exerciseReplacement: null,
-            workoutDates: [],
-            trainedBefore: true,
-          });
-        }
+  // Quien no entrenó en la ventana pero sí antes: "más de 12 semanas". Es el aviso
+  // `notTrained` de D-128: sale con el flag `insights` apagado también (D-fase7-4).
+  const wanted = new Set(clientIds.filter((id) => !resultMap.has(id)));
+  if (wanted.size > 0) {
+    for (const clientId of await fetchTrainedBefore(tenantId, windowStart)) {
+      if (wanted.has(clientId)) {
+        resultMap.set(clientId, {
+          daysSinceLastWorkout: null,
+          exerciseReplacement: null,
+          workoutDates: [],
+          trainedBefore: true,
+        });
       }
     }
   }
@@ -253,15 +249,11 @@ export function useWorkoutAlerts(today: string, clientIds: readonly string[] | u
   const { tenant } = useTenancy();
   const language = useLanguage();
   const tenantId = tenant?.id ?? null;
-  const insights = useFeature('insights');
   const ids = [...(clientIds ?? [])].sort();
 
   return useQuery({
-    queryKey: [...workoutAlertsQueryKey(tenantId), today, language, ids, insights],
-    queryFn: () =>
-      fetchWorkoutAlertData(tenantId ?? '', today, language, ids, {
-        includeTrainedBefore: insights,
-      }),
+    queryKey: [...workoutAlertsQueryKey(tenantId), today, language, ids],
+    queryFn: () => fetchWorkoutAlertData(tenantId ?? '', today, language, ids),
     enabled: tenantId !== null && clientIds !== undefined,
   });
 }

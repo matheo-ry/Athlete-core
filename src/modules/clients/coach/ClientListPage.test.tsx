@@ -35,7 +35,7 @@ describe('módulo clients: lista y código de invitación (PR 1.10)', () => {
   it('las plazas del plan y, con el plan lleno, el aviso', async () => {
     await renderAppAs('coach@example.test', '/coach/clients');
 
-    expect(await screen.findByText('1 of 1 spots')).toBeVisible();
+    expect(await screen.findByText('1 of 1 spot')).toBeVisible();
     expect(
       screen.getByText(
         "You've reached your plan's limit. Whoever uses your code won't be able to join.",

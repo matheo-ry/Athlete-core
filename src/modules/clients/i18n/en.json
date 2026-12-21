@@ -24,7 +24,8 @@
     "new": "New"
   },
   "seats": {
-    "used": "{{used}} of {{max}} spots",
+    "used_one": "{{used}} of {{max}} spot",
+    "used_other": "{{used}} of {{max}} spots",
     "unlimited_one": "1 client · no limit",
     "unlimited_other": "{{count}} clients · no limit",
     "full": "You've reached your plan's limit. Whoever uses your code won't be able to join.",
@@ -102,10 +103,12 @@
     "title": "Trial code",
     "description": "For people who want to try before deciding. Trials don’t use up spots on your plan.",
     "daysLabel": "Trial length",
+    "days_one": "{{count}} day",
     "days_other": "{{count}} days",
     "create": "Create trial code",
     "creating": "Creating…",
-    "current": "{{count}}-day trial",
+    "current_one": "{{count}}-day trial",
+    "current_other": "{{count}}-day trial",
     "change": "New trial code",
     "changeHint": "The current trial code will stop working. People already on a trial keep it.",
     "shareTitle": "Try {{name}} on ATHLETE CORE",

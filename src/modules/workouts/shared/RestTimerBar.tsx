@@ -180,7 +180,10 @@ export function RestTimerBar() {
             <button
               type="button"
               className={CHIP}
-              aria-label={t('workouts.rest.minus', { seconds: REST_ADJUST_SECONDS })}
+              aria-label={t('workouts.rest.minus', {
+                seconds: REST_ADJUST_SECONDS,
+                count: REST_ADJUST_SECONDS,
+              })}
               onClick={() => {
                 restTimerStore.adjust(-REST_ADJUST_SECONDS);
               }}
@@ -190,7 +193,10 @@ export function RestTimerBar() {
             <button
               type="button"
               className={CHIP}
-              aria-label={t('workouts.rest.plus', { seconds: REST_ADJUST_SECONDS })}
+              aria-label={t('workouts.rest.plus', {
+                seconds: REST_ADJUST_SECONDS,
+                count: REST_ADJUST_SECONDS,
+              })}
               onClick={() => {
                 restTimerStore.adjust(REST_ADJUST_SECONDS);
               }}

@@ -65,6 +65,7 @@ export function AchievementsSection({
                 {t('progress.motivation.levelProgress', {
                   done: level.totalWorkouts,
                   target: level.nextLevelWorkouts,
+                  count: level.nextLevelWorkouts ?? 0,
                   next: level.level + 1,
                 })}
               </span>

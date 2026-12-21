@@ -41,6 +41,8 @@ export function LastWorkoutSection({
             <p className="text-sm">
               {t('insights.summary.last.frequency', {
                 days: formatNumber(frequency.recentAverageGap, language),
+                // El plural según lo que se lee ("1" es singular aunque la media sea 1,02).
+                count: Math.round(frequency.recentAverageGap * 10) / 10,
               })}
               {frequency.previousAverageGap === null
                 ? ''

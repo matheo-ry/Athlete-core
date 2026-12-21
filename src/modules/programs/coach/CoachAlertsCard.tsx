@@ -85,14 +85,18 @@ export function CoachAlertsCard() {
     workoutAlerts.data,
     { insights, trainingDaysByBlock: trainingDays.data },
   );
+  const everyDays = (days: number) => t('programs.home.everyDays', { days, count: days });
   const detail = (alert: CoachAlert) => {
     switch (alert.kind) {
       case 'endsSoon':
         return t('programs.home.endsOn', { date: shortDate(alert.endsOn, language) });
       case 'notTrained':
         return alert.days === null
-          ? t('programs.home.notTrainedLong', { weeks: ALERTS_WINDOW_WEEKS })
-          : t('programs.home.notTrained', { days: alert.days });
+          ? t('programs.home.notTrainedLong', {
+              weeks: ALERTS_WINDOW_WEEKS,
+              count: ALERTS_WINDOW_WEEKS,
+            })
+          : t('programs.home.notTrained', { days: alert.days, count: alert.days });
       case 'lowCompliance':
         return t('programs.home.lowCompliance', {
           percent: alert.percent,
@@ -101,13 +105,14 @@ export function CoachAlertsCard() {
         });
       case 'growingGaps':
         return t('programs.home.growingGaps', {
-          recentDays: alert.recentDays,
-          previousDays: alert.previousDays,
+          recent: everyDays(alert.recentDays),
+          previous: everyDays(alert.previousDays),
         });
       case 'exerciseChanged':
         return t('programs.home.exerciseChanged', {
           exerciseName: alert.exerciseName ?? t('programs.home.exerciseFallback'),
           times: alert.times,
+          count: alert.times,
         });
       default:
         return t(`programs.home.${alert.kind}`);

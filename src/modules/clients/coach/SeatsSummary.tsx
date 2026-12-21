@@ -26,7 +26,7 @@ export function SeatsSummary({ members }: SeatsSummaryProps) {
   return (
     <div className="surface flex flex-col gap-3 rounded-2xl p-4 md:p-5">
       <p className="numeric text-lg font-medium">
-        {t('clients.seats.used', { used, max: limit.maxClients })}
+        {t('clients.seats.used', { used, max: limit.maxClients, count: limit.maxClients })}
       </p>
       <div aria-hidden="true" className="bg-foreground/10 h-2 overflow-hidden rounded-full">
         <div

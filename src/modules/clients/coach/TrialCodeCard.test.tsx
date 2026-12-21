@@ -152,7 +152,7 @@ describe('código de prueba y clientes en prueba (PR 5.7)', () => {
     await renderApp('/coach/clients', { auth, tenancy });
 
     expect(await screen.findByText(/You have 1 client more than your plan allows/)).toBeVisible();
-    expect(screen.getByText('2 of 1 spots')).toBeVisible();
+    expect(screen.getByText('2 of 1 spot')).toBeVisible();
   });
 
   it('una clienta no ve la pantalla de clientes del coach', async () => {

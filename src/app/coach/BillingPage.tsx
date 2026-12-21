@@ -126,7 +126,7 @@ function BillingContent({
           <p className="numeric font-medium">
             {usage.max === null
               ? t('app.billing.seatsUnlimited', { count: usage.used })
-              : t('app.billing.seats', { used: usage.used, max: usage.max })}
+              : t('app.billing.seats', { used: usage.used, max: usage.max, count: usage.max })}
           </p>
           {usage.max !== null ? (
             <div aria-hidden="true" className="bg-foreground/10 h-2 overflow-hidden rounded-full">

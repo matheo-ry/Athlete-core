@@ -18,7 +18,8 @@
       "empty": "Aún no hay entrenos",
       "daysAgo_one": "Hace 1 día",
       "daysAgo_other": "Hace {{count}} días",
-      "frequency": "Entrena cada {{days}} días (últimas 4 semanas)",
+      "frequency_one": "Entrena cada {{days}} día (últimas 4 semanas)",
+      "frequency_other": "Entrena cada {{days}} días (últimas 4 semanas)",
       "before": "(antes, cada {{days}})",
       "today": "Hoy"
     },
@@ -26,7 +27,8 @@
       "title": "Racha",
       "current_one": "1 semana seguida",
       "current_other": "{{count}} semanas seguidas",
-      "detail": "Mejor: {{max}} · objetivo: {{target}} entrenos por semana",
+      "detail_one": "Mejor: {{max}} · objetivo: {{target}} entreno por semana",
+      "detail_other": "Mejor: {{max}} · objetivo: {{target}} entrenos por semana",
       "none": "Sin racha"
     },
     "records": {

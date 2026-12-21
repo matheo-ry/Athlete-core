@@ -75,6 +75,7 @@ export function StreakCard() {
               : t('progress.motivation.weekProgress', {
                   done: motivation.weekTracker.completedDays,
                   target: motivation.weekTracker.targetDays,
+                  count: motivation.weekTracker.targetDays,
                 })}
           </p>
 

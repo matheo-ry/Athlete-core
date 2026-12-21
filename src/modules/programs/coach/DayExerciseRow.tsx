@@ -77,7 +77,7 @@ export function DayExerciseRow({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex min-w-0 flex-col">
-          <span className="font-medium break-words">
+          <span className="font-medium">
             {position}. {name}
           </span>
           <span className="flex flex-wrap items-center gap-2 text-sm">

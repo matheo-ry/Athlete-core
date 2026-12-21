@@ -59,7 +59,7 @@ export function ClientProgramTab({ clientId, clientName, isActive }: ClientProfi
           <>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 flex-col">
-                <span className="font-medium break-words">{current.name}</span>
+                <span className="font-medium">{current.name}</span>
                 <span className="text-muted text-sm">
                   {[
                     progress === null ? null : progressText(progress),
@@ -97,7 +97,7 @@ export function ClientProgramTab({ clientId, clientName, isActive }: ClientProfi
       {next === null ? null : (
         <Card className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">{t('programs.clientTab.next')}</h2>
-          <span className="font-medium break-words">{next.name}</span>
+          <span className="font-medium">{next.name}</span>
           <span className="text-muted text-sm">
             {t('programs.clientTab.startsOn', { date: shortDate(next.startsOn, language) })}
           </span>
@@ -120,7 +120,7 @@ export function ClientProgramTab({ clientId, clientName, isActive }: ClientProfi
           <ul>
             {previous.map((program) => (
               <li key={program.id} className="border-border border-b py-2 last:border-b-0">
-                <span className="font-medium break-words">{program.name}</span>
+                <span className="font-medium">{program.name}</span>
                 <span className="text-muted block text-sm">
                   {t('programs.clientTab.previousDates', {
                     start: shortDate(program.startsOn, language),

@@ -49,7 +49,7 @@ export function ProgramEditorPage() {
                 {t('programs.editor.clientProgram', { name: clientName })}
               </p>
             )}
-            <h1 className="text-3xl leading-[1.08] font-semibold break-words md:text-4xl">
+            <h1 className="text-3xl leading-[1.08] font-semibold md:text-4xl">
               {program.data.name}
             </h1>
             <p className="text-muted">{t('programs.editor.description')}</p>

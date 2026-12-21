@@ -152,7 +152,7 @@ export function CoachActivityCard() {
             {brandInitials(clientName)}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-sm leading-6 font-medium break-words">{parts.join(' · ')}</span>
+            <span className="text-sm leading-6 font-medium">{parts.join(' · ')}</span>
             {/* La fecha del entreno es un día, sin hora: se lee en UTC para no correrlo. */}
             <span className="text-muted text-xs">
               {formatDate(workout.performedOn, language, 'UTC')}

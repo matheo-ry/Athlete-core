@@ -14,13 +14,10 @@ const FIND_CUT_TEXT = `(() => {
   if (root.scrollWidth > window.innerWidth) {
     found.push('la página se desplaza en horizontal (' + root.scrollWidth + ' px)');
   }
-  // Dentro de algo que se desliza a propósito (pestañas, tablas), salirse no es cortarse.
-  const inScroller = (element) => {
-    for (let node = element.parentElement; node !== null; node = node.parentElement) {
-      if (/auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
-    }
-    return false;
-  };
+  // Dentro de algo que se desliza a propósito (overflow-x-auto), salirse no es cortarse. No vale
+  // mirar el estilo calculado: un diálogo con scroll vertical también da "auto" en horizontal.
+  const slides = '.overflow-x-auto, .overflow-x-scroll';
+  const inScroller = (element) => element.parentElement.closest(slides) !== null;
   for (const element of document.body.querySelectorAll('*')) {
     const ownText = [...element.childNodes].some(
       (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '',
@@ -38,7 +35,7 @@ const FIND_CUT_TEXT = `(() => {
       const cut = wider || (clamped && element.scrollHeight > element.clientHeight + 1);
       if (!cut || element.closest('[title]') !== null) continue;
     }
-    const spills = wider && !/auto|scroll/.test(style.overflowX);
+    const spills = wider && !element.matches(slides);
     const cutByLines = clamped && element.scrollHeight > element.clientHeight + 1;
     const outside = (box.right > window.innerWidth + 1 || box.left < -1) && !inScroller(element);
     if (spills || cutByLines || outside) {
@@ -58,4 +55,28 @@ export async function cutTextOf(page: Page, screen: string): Promise<string[]> {
   return problems
     .filter((problem) => !EXCEPTIONS.some((exception) => problem.includes(exception.text)))
     .map((problem) => `[${screen}] ${problem}`);
+}
+
+/**
+ * A partir de la siguiente carga, la app sale en ese idioma. Con sesión manda el idioma del
+ * perfil (D-058): se cambia en la respuesta, sin tocar la base, que comparten otros tests.
+ */
+export async function useLanguage(page: Page, language: 'en' | 'es'): Promise<void> {
+  await page.addInitScript(`window.localStorage.setItem('athlete-core.language', '${language}')`);
+  await page.route('**/rest/v1/profiles?*', async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.fallback();
+      return;
+    }
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/"locale":"(en|es)"/g, `"locale":"${language}"`);
+    await route.fulfill({ response, body });
+  });
+}
+
+/** Comprueba lo que se ve, después de asegurar que de verdad está en el idioma pedido. */
+export async function check(page: Page, language: 'en' | 'es', screen: string): Promise<string[]> {
+  const found = await cutTextOf(page, screen);
+  await expect(page.locator('html')).toHaveAttribute('lang', language);
+  return found;
 }

@@ -95,6 +95,11 @@
     text-size-adjust: 100%;
   }
 
+  /* En un botón, las palabras de su etiqueta no se parten. */
+  button {
+    overflow-wrap: break-word;
+  }
+
   body {
     font-family: var(--font-sans);
     font-optical-sizing: auto;
@@ -108,6 +113,9 @@
     padding-right: var(--safe-right);
     background-color: var(--brand-background);
     color: var(--brand-foreground);
+    /* Un nombre larguísimo sin espacios (rutina, ejercicio, día) se parte en vez de ensanchar la
+       pantalla. "anywhere" deja además encoger las cajas flex que lo contienen. */
+    overflow-wrap: anywhere;
     /* Un resplandor del color del coach asoma por arriba: la pantalla tiene
        atmósfera sin gastar un solo borde. */
     background-image:

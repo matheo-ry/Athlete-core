@@ -12,7 +12,10 @@ export function BrandMark() {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <BrandBadge brand={brand} />
-      <span className="text-foreground truncate text-base font-semibold tracking-tight">
+      <span
+        className="text-foreground truncate text-base font-semibold tracking-tight"
+        title={brand.appName}
+      >
         {brand.appName}
       </span>
     </div>

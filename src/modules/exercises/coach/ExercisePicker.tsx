@@ -84,7 +84,7 @@ export function ExercisePicker({ title, onPick, onCancel, measurement }: Exercis
                 onClick={() => onPick(toOption(exercise, language))}
                 className="focus-ring hover:bg-foreground/5 flex min-h-12 w-full flex-col justify-center rounded-xl px-2 py-2 text-left"
               >
-                <span className="font-medium break-words">{exercise.displayName}</span>
+                <span className="font-medium">{exercise.displayName}</span>
                 <span className="text-muted text-sm">
                   {t(`exercises.measurements.${exercise.measurement}`)}
                 </span>

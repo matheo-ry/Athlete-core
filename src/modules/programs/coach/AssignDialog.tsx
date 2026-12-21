@@ -32,7 +32,7 @@ export function AssignDialog({ title, onClose, children }: AssignDialogProps) {
         className="bg-surface flex w-full flex-col gap-4 overflow-y-auto p-5 md:surface md:max-h-[90dvh] md:max-w-xl md:rounded-3xl md:p-7"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-xl font-semibold break-words">
+          <h2 id={titleId} className="min-w-0 text-xl font-semibold">
             {title}
           </h2>
           <Button variant="ghost" aria-label={t('programs.assign.close')} onClick={onClose}>

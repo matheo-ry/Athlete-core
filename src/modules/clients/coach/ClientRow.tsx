@@ -55,7 +55,7 @@ export function ClientRow({ client, now }: ClientRowProps) {
           {brandInitials(client.displayName)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-semibold break-words">{client.displayName}</span>
+          <span className="font-semibold">{client.displayName}</span>
           <span className="text-muted text-sm">
             {t('clients.list.joinedOn', { date: formatDate(client.joinedAt, language) })}
           </span>

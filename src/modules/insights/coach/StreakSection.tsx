@@ -34,7 +34,11 @@ export function StreakSection({
               : t('insights.summary.streak.current', { count: streak.current })}
           </p>
           <p className="text-muted text-sm">
-            {t('insights.summary.streak.detail', { max: streak.max, target: streak.targetDays })}
+            {t('insights.summary.streak.detail', {
+              max: streak.max,
+              target: streak.targetDays,
+              count: streak.targetDays,
+            })}
           </p>
         </div>
       )}

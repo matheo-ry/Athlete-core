@@ -66,6 +66,9 @@ La referencia entre paréntesis es de dónde viene: **v2** `legal-para-el-abogad
 26. **Normas de las tiendas:** ¿se puede ofrecer sin compra dentro de la app en iOS y Android? (F6-11; ver `legal-fase-6/normas-de-las-tiendas.md`)
 27. **Desistimiento del alumni** como consumidor (F6-12).
 
+### G. Redacción
+28. **«set-ups» en el texto legal:** en la app en español decimos «ajustes de máquina»; los textos legales siguen diciendo «set-ups». ¿Se puede cambiar o definir sin alterar el sentido?
+
 ## 4. Al volver el abogado
 
 Un agente pasa sus cambios a la app en `en` y `es`, quita las marcas de borrador y sube `TERMS_VERSION` (`src/core/auth`) para que todos acepten la versión definitiva (D-060). Hasta entonces no entra ningún usuario real, no se cobra a ningún coach (P5-7) y no se enciende ningún flag de la Fase 6.

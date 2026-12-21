@@ -18,7 +18,8 @@
       "empty": "No workouts yet",
       "daysAgo_one": "1 day ago",
       "daysAgo_other": "{{count}} days ago",
-      "frequency": "Trains every {{days}} days (last 4 weeks)",
+      "frequency_one": "Trains every {{days}} day (last 4 weeks)",
+      "frequency_other": "Trains every {{days}} days (last 4 weeks)",
       "before": "(before, every {{days}})",
       "today": "Today"
     },
@@ -26,7 +27,8 @@
       "title": "Streak",
       "current_one": "1 week in a row",
       "current_other": "{{count}} weeks in a row",
-      "detail": "Best: {{max}} · goal: {{target}} workouts a week",
+      "detail_one": "Best: {{max}} · goal: {{target}} workout a week",
+      "detail_other": "Best: {{max}} · goal: {{target}} workouts a week",
       "none": "No streak"
     },
     "records": {

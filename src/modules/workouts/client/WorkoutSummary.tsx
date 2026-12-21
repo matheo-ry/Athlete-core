@@ -38,7 +38,9 @@ export function WorkoutSummary({ workout }: { workout: ActiveWorkout }) {
       <header className="flex flex-col gap-4">
         <h1 className="text-3xl leading-[1.08] font-semibold">{t('workouts.workout.title')}</h1>
         <div className="surface flex flex-col gap-3 rounded-3xl p-4">
-          <p className="numeric text-2xl font-medium">{t('workouts.workout.totalSets', total)}</p>
+          <p className="numeric text-2xl font-medium">
+            {t('workouts.workout.totalSets', { ...total, count: total.total })}
+          </p>
           {achievementsEnabled && miniAchievementsCount > 0 ? (
             <div
               data-testid="summary-mini-achievements"

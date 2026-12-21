@@ -21,7 +21,7 @@ export function SetsRing({ done, total }: { done: number; total: number }) {
       className="relative inline-flex shrink-0 items-center justify-center"
       style={{ width: SIZE, height: SIZE }}
       role="img"
-      aria-label={t('workouts.workout.setsDone', { done, total })}
+      aria-label={t('workouts.workout.setsDone', { done, total, count: total })}
     >
       <svg
         width={SIZE}

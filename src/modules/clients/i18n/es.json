@@ -24,7 +24,8 @@
     "new": "Nuevo"
   },
   "seats": {
-    "used": "{{used}} de {{max}} plazas",
+    "used_one": "{{used}} de {{max}} plaza",
+    "used_other": "{{used}} de {{max}} plazas",
     "unlimited_one": "1 cliente · sin límite",
     "unlimited_other": "{{count}} clientes · sin límite",
     "full": "Has llegado al límite de tu plan. Quien use tu código no podrá entrar.",
@@ -102,10 +103,12 @@
     "title": "Código de prueba",
     "description": "Para quien quiere probar antes de decidirse. Las pruebas no gastan plazas de tu plan.",
     "daysLabel": "Duración de la prueba",
+    "days_one": "{{count}} día",
     "days_other": "{{count}} días",
     "create": "Crear código de prueba",
     "creating": "Creando…",
-    "current": "Prueba de {{count}} días",
+    "current_one": "Prueba de {{count}} día",
+    "current_other": "Prueba de {{count}} días",
     "change": "Nuevo código de prueba",
     "changeHint": "El código de prueba actual dejará de valer. Quien ya está en prueba la conserva.",
     "shareTitle": "Prueba {{name}} en ATHLETE CORE",

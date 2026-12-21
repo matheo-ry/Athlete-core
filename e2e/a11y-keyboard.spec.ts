@@ -140,3 +140,34 @@ test('«Corregir entreno»: el foco no se sale, Escape cierra y vuelve a su bot�
   await expectModalKeyboard(page);
   await expect(opener).toBeFocused();
 });
+
+test('las confirmaciones en línea se cierran con Escape y devuelven el foco', async ({ page }) => {
+  await signIn(page, 'ana@example.com');
+  await page.goto('/client/profile');
+  for (const open of ['Withdraw permission', 'Leave this coach', 'Delete my account'] as const) {
+    const opener = page.getByRole('button', { name: open, exact: true }).first();
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  }
+});
+
+test('dar de baja y borrar para siempre también', async ({ page }) => {
+  await signIn(page, 'coach.norte@example.com');
+  for (const [client, open] of [
+    ['20000000-0000-4000-8000-000000000004', 'Remove client'],
+    ['20000000-0000-4000-8000-000000000006', 'Delete data forever'],
+  ] as const) {
+    await page.goto(`/coach/clients/${client}`);
+    const opener = page.getByRole('button', { name: open, exact: true });
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  }
+});

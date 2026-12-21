@@ -30,12 +30,14 @@ describe('useHealthFieldProps (D-a11y-axe-4)', () => {
     expect(state.ensure).not.toHaveBeenCalled();
   });
 
-  it('tocar el campo o teclear una letra lo piden', () => {
+  it('tocar el campo, teclear una letra, el espacio o Enter lo piden', () => {
     render(<Field />);
     const field = screen.getByRole('textbox');
     fireEvent.click(field);
     fireEvent.keyDown(field, { key: 'a' });
-    expect(state.ensure).toHaveBeenCalledTimes(2);
+    fireEvent.keyDown(field, { key: ' ' });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(state.ensure).toHaveBeenCalledTimes(4);
   });
 
   it('con permiso se escribe y no se pide nada', () => {

@@ -11,7 +11,7 @@ import {
   useTenantMembers,
 } from '@/core/tenancy';
 import type { MemberActionResult, PurgeClientResult, TenantMember } from '@/core/tenancy';
-import { Button } from '@/core/ui';
+import { Button, closeOnEscape, useInlineDialogFocus } from '@/core/ui';
 
 import { PurgeClientDialog } from './PurgeClientDialog';
 
@@ -49,6 +49,8 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isPurging, setIsPurging] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const { trigger: archiveTrigger, safe: archiveSafe } = useInlineDialogFocus(isConfirming);
+  const { trigger: purgeTrigger } = useInlineDialogFocus(isPurging);
   // Con el plan lleno (o por encima, D-fase5-10) no se puede reactivar: se dice antes.
   const members = useTenantMembers();
   const limit = usePlanLimit();
@@ -120,6 +122,7 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
       {client.status === 'archived' && !isPurging ? (
         // Borrar es irreversible: discreto, como "Dar de baja", y con su diálogo.
         <button
+          ref={purgeTrigger}
           type="button"
           onClick={() => {
             setMessage(null);
@@ -143,6 +146,7 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
       {client.status === 'active' && !isConfirming ? (
         // Dar de baja no es lo principal de la ficha: discreto, y rojo al pasar por encima.
         <button
+          ref={archiveTrigger}
           type="button"
           onClick={() => setIsConfirming(true)}
           className="focus-ring text-muted hover:text-danger min-h-11 self-start rounded-full px-1 text-sm font-semibold transition-colors"
@@ -152,13 +156,18 @@ export function ClientStatusActions({ client }: ClientStatusActionsProps) {
       ) : null}
 
       {client.status === 'active' && isConfirming ? (
-        <div className="border-danger/40 bg-danger-soft flex flex-col gap-3 rounded-2xl border p-4">
+        <div
+          role="alertdialog"
+          aria-label={t('clients.detail.archive')}
+          onKeyDown={closeOnEscape(() => setIsConfirming(false), archive.isPending)}
+          className="border-danger/40 bg-danger-soft flex flex-col gap-3 rounded-2xl border p-4"
+        >
           <p className="text-sm">{t('clients.detail.archiveConfirm')}</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="danger" onClick={handleArchive} disabled={archive.isPending}>
               {archive.isPending ? t('clients.detail.archiving') : t('clients.detail.archiveYes')}
             </Button>
-            <Button variant="ghost" onClick={() => setIsConfirming(false)}>
+            <Button ref={archiveSafe} variant="ghost" onClick={() => setIsConfirming(false)}>
               {t('clients.detail.cancel')}
             </Button>
           </div>

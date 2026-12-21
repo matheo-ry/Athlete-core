@@ -7,7 +7,7 @@ import { getUploadQueue, useUploadQueue } from '@/core/native';
 import { activeMemberships, useLeaveCoach } from '@/core/tenancy';
 import type { LeaveCoachResult, Membership } from '@/core/tenancy';
 import { logger, errorName } from '@/core/lib';
-import { Button } from '@/core/ui';
+import { Button, closeOnEscape, useInlineDialogFocus } from '@/core/ui';
 
 const FAILURE_KEYS: Record<Exclude<LeaveCoachResult, 'ok'>, string> = {
   owner_cannot_leave: 'app.spaces.leave.errors.ownerCannotLeave',
@@ -55,6 +55,7 @@ function LeaveCoachItem({ space }: { space: Membership }) {
   ).length;
   const [isAsking, setIsAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { trigger, safe } = useInlineDialogFocus(isAsking);
 
   const confirm = () => {
     setError(null);
@@ -90,6 +91,7 @@ function LeaveCoachItem({ space }: { space: Membership }) {
         {isAsking ? null : (
           // Discreto, y rojo al pasar por encima: como "Dar de baja".
           <button
+            ref={trigger}
             type="button"
             aria-describedby={nameId}
             onClick={() => setIsAsking(true)}
@@ -103,6 +105,7 @@ function LeaveCoachItem({ space }: { space: Membership }) {
         <div
           role="alertdialog"
           aria-label={t('app.spaces.leave.button')}
+          onKeyDown={closeOnEscape(() => setIsAsking(false), leave.isPending)}
           className="border-danger/40 bg-danger-soft flex flex-col gap-3 rounded-2xl border p-4"
         >
           <p className="text-sm">{t('app.spaces.leave.confirm', { name: space.tenantName })}</p>
@@ -115,7 +118,7 @@ function LeaveCoachItem({ space }: { space: Membership }) {
                 ? t('app.spaces.leave.leaving')
                 : t('app.spaces.leave.confirmYes', { name: space.tenantName })}
             </Button>
-            <Button variant="ghost" onClick={() => setIsAsking(false)}>
+            <Button ref={safe} variant="ghost" onClick={() => setIsAsking(false)}>
               {t('app.spaces.leave.cancel')}
             </Button>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Input } from '@/core/ui';
+import { Button, Input, closeOnEscape } from '@/core/ui';
 
 import { isPurgeConfirmed } from '../model/purge-confirm';
 
@@ -51,6 +51,7 @@ export function PurgeClientDialog({
       ref={dialog}
       role="alertdialog"
       aria-labelledby={titleId}
+      onKeyDown={closeOnEscape(onCancel, isPending)}
       className="border-danger/40 bg-danger-soft flex flex-col gap-3 rounded-2xl border p-4"
     >
       <p id={titleId} className="font-semibold">

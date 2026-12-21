@@ -21,8 +21,9 @@ export function useHealthFieldProps() {
     readOnly: !isGranted,
     onClick: ask,
     onKeyDown: (event: KeyboardEvent) => {
-      // Una letra o número: intenta escribir. Tab, Escape y demás pasan de largo.
-      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      // Una letra, el espacio o Enter: intenta escribir. Tab, Escape y demás pasan de largo.
+      const isWriting = event.key.length === 1 || event.key === 'Enter';
+      if (isWriting && !event.ctrlKey && !event.metaKey && !event.altKey) {
         ask();
       }
     },

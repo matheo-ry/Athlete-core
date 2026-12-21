@@ -11,7 +11,7 @@ import {
   getUploadQueue,
   useUploadQueue,
 } from '@/core/native';
-import { Button } from '@/core/ui';
+import { Button, closeOnEscape, useInlineDialogFocus } from '@/core/ui';
 
 interface SignOutButtonProps {
   className?: string;
@@ -29,6 +29,7 @@ export function SignOutButton({ className }: SignOutButtonProps) {
   const [isAsking, setIsAsking] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
+  const { trigger } = useInlineDialogFocus(isAsking);
 
   const close = () => {
     setIsPending(true);
@@ -62,6 +63,7 @@ export function SignOutButton({ className }: SignOutButtonProps) {
   return (
     <div className={cn('flex flex-col items-start gap-1', className)}>
       <button
+        ref={trigger}
         type="button"
         onClick={() => (pending > 0 ? setIsAsking(true) : close())}
         disabled={isPending || isAsking}
@@ -108,6 +110,7 @@ function PendingUploadsWarning({ isPending, onCancel, onConfirm }: PendingUpload
       ref={dialog}
       role="alertdialog"
       aria-labelledby={titleId}
+      onKeyDown={closeOnEscape(onCancel, isPending)}
       className="border-border flex flex-col gap-2 rounded-lg border p-3"
     >
       <p id={titleId} className="text-sm font-semibold">

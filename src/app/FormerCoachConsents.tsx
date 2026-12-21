@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useWithdrawHealthConsentFor } from '@/core/tenancy';
 import type { HealthConsentChange, Membership } from '@/core/tenancy';
-import { Button } from '@/core/ui';
+import { Button, closeOnEscape, useInlineDialogFocus } from '@/core/ui';
 
 const FAILURE_KEYS: Record<Exclude<HealthConsentChange, 'ok'>, string> = {
   not_granted: 'app.spaces.healthConsent.notGranted',
@@ -43,6 +43,7 @@ function FormerCoachItem({ space }: { space: Membership }) {
   // 'withdrawn': se retiró ahora; 'none': nunca había dado el permiso. En ambos, ya no hay nada que retirar.
   const [outcome, setOutcome] = useState<'withdrawn' | 'none' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { trigger, safe } = useInlineDialogFocus(isAsking);
 
   const confirm = () => {
     setError(null);
@@ -66,6 +67,7 @@ function FormerCoachItem({ space }: { space: Membership }) {
         </span>
         {isAsking || outcome !== null ? null : (
           <button
+            ref={trigger}
             type="button"
             aria-describedby={nameId}
             onClick={() => setIsAsking(true)}
@@ -79,6 +81,7 @@ function FormerCoachItem({ space }: { space: Membership }) {
         <div
           role="alertdialog"
           aria-label={t('app.spaces.healthConsent.button')}
+          onKeyDown={closeOnEscape(() => setIsAsking(false), withdraw.isPending)}
           className="border-danger/40 bg-danger-soft flex flex-col gap-3 rounded-2xl border p-4"
         >
           <p className="text-sm">
@@ -90,7 +93,7 @@ function FormerCoachItem({ space }: { space: Membership }) {
                 ? t('app.spaces.healthConsent.withdrawing')
                 : t('app.spaces.healthConsent.confirmYes')}
             </Button>
-            <Button variant="ghost" onClick={() => setIsAsking(false)}>
+            <Button ref={safe} variant="ghost" onClick={() => setIsAsking(false)}>
               {t('app.spaces.healthConsent.cancel')}
             </Button>
           </div>

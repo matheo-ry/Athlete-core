@@ -15,3 +15,4 @@ Componentes base (Button, Input, PasswordInput, Checkbox, Card, Spinner, EmptySt
 - `buttonClassName` (`button-styles.ts`): el aspecto de un botón para un enlace (`<Link>`) que debe verse como botón.
 - `ChartBackdrop` y `ChartTooltip` son piezas internas de `LineChart` (fondo con ejes y globo del valor): no se usan sueltas.
 - `useModalFocus(ref, onClose, initial?)`: el teclado de una ventana modal (el foco entra, Tab no se sale, Escape cierra y el foco vuelve a quien la abrió).
+- `closeOnEscape(onClose, isBusy?)` y `useInlineDialogFocus(isOpen)` (`inline-dialog.ts`): las confirmaciones en línea se cierran con Escape y devuelven el foco al botón que las abrió.

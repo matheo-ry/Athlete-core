@@ -5,8 +5,21 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
 function tabbable(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.closest('[hidden]') === null,
+    (el) => el.tabIndex >= 0 && !el.matches(':disabled') && !isHidden(el),
   );
+}
+
+/** No se ve: `display: none` en él o en quien lo contiene, o `visibility: hidden`. */
+function isHidden(element: HTMLElement): boolean {
+  if (element.closest('[hidden]') !== null || getComputedStyle(element).visibility === 'hidden') {
+    return true;
+  }
+  for (let node: Element | null = element; node !== null; node = node.parentElement) {
+    if (getComputedStyle(node).display === 'none') {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**

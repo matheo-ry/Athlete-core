@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 
 import { failureMessageKey } from '@/core/auth';
 import { useTenancyContext } from '@/core/tenancy';
-import { Button, PasswordInput, buttonClassName } from '@/core/ui';
+import { Button, PasswordInput, buttonClassName, closeOnEscape } from '@/core/ui';
 
 import { useDeleteAccount } from './useDeleteAccount';
 import type { DeleteAccountOutcome } from './useDeleteAccount';
@@ -97,6 +97,7 @@ export function DeleteAccountSection() {
           role="alertdialog"
           aria-label={t('app.account.delete.title')}
           onSubmit={handleSubmit}
+          onKeyDown={(event) => closeOnEscape(close, remove.isPending)(event)}
           noValidate
           className="border-danger/40 bg-danger-soft flex w-full flex-col gap-3 rounded-2xl border p-4"
         >

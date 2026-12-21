@@ -23,3 +23,4 @@ export { Stat } from './Stat';
 export { StateOrbit } from './StateOrbit';
 export { useOnlineStatus } from './useOnlineStatus';
 export { useModalFocus } from './useModalFocus';
+export { closeOnEscape, useInlineDialogFocus } from './inline-dialog';

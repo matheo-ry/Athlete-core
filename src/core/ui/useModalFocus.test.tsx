@@ -14,6 +14,15 @@ function Dialog({ onClose }: { onClose: () => void }) {
         off
       </button>
       <button type="button">last</button>
+      <button type="button" style={{ display: 'none' }}>
+        gone
+      </button>
+      <div style={{ display: 'none' }}>
+        <button type="button">inside gone</button>
+      </div>
+      <button type="button" style={{ visibility: 'hidden' }}>
+        invisible
+      </button>
     </div>
   );
 }

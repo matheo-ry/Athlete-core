@@ -12,7 +12,7 @@ import {
   useTenancy,
 } from '@/core/tenancy';
 import type { HealthConsentChange, HealthConsentState } from '@/core/tenancy';
-import { Button, Card, ErrorState, Spinner } from '@/core/ui';
+import { Button, Card, ErrorState, Spinner, closeOnEscape, useInlineDialogFocus } from '@/core/ui';
 
 /**
  * Perfil → "Datos de salud" (D-126): si el permiso está dado, darlo y retirarlo.
@@ -64,6 +64,7 @@ function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsPro
   const [isConfirming, setIsConfirming] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [failure, setFailure] = useState<'offline' | 'error' | null>(null);
+  const { trigger } = useInlineDialogFocus(isConfirming);
 
   const confirmWithdraw = () => {
     setIsPending(true);
@@ -118,6 +119,7 @@ function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsPro
         ) : (
           <div>
             <Button
+              ref={trigger}
               variant="secondary"
               onClick={() => {
                 setIsConfirming(true);
@@ -172,6 +174,7 @@ function WithdrawConfirmation({
       role="alertdialog"
       aria-labelledby={titleId}
       aria-describedby={bodyId}
+      onKeyDown={closeOnEscape(onCancel, isPending)}
       className="border-danger/40 flex flex-col gap-3 rounded-2xl border p-4"
     >
       <p id={titleId} className="text-sm font-semibold">

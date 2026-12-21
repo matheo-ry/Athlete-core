@@ -14,7 +14,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(16);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'coach-a@example.test'),
@@ -210,6 +210,8 @@ select set_config('request.jwt.claims', current_setting('t.c'), true);
 select throws_ok($$ select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(3, 1, 22, 55)))) $$,
   'P0001', 'access_paused', 'con el negocio suspendido, sube access_paused (la app lo deja pendiente)');
 set local role postgres;
+select throws_ok($$ select public.discard_workout(current_setting('t.ta')::uuid, current_setting('t.w1')::uuid) $$,
+  'P0001', 'access_paused', 'con el negocio suspendido, descartar también da access_paused (migración 20261208140000)');
 select is((select count(*)::int from public.workout_sets where weight_kg = 22), 0,
   'y no se acepta nada mientras dura la pausa');
 set local role postgres;
@@ -220,6 +222,8 @@ set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.c'), true);
 select throws_ok($$ select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(3, 1, 22, 56)))) $$,
   'P0001', 'not_allowed', 'un cliente dado de baja sigue recibiendo not_allowed');
+select throws_ok($$ select public.discard_workout(current_setting('t.ta')::uuid, current_setting('t.w1')::uuid) $$,
+  'P0001', 'not_allowed', 'y al descartar también');
 
 select * from finish();
 rollback;

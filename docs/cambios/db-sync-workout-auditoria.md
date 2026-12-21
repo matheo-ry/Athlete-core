@@ -26,7 +26,7 @@ Migración nueva `20261208130000_sync_workout_audit.sql`: redefine `sync_workout
 
 ## Tests
 
-pgTAP `43_sync_workout_audit` (16): renumerar, intercambiar números, ejercicio cambiado, ejercicio del día, día faltado borrado y no apuntado, pausa, baja. Sin la migración fallan casi todas; quitando los límites de fecha fallan 10, 11 y 12 y el 27. Vitest: `access_paused` → `retry`.
+pgTAP `43_sync_workout_audit` (18): renumerar, intercambiar números, ejercicio cambiado, ejercicio del día, día faltado borrado y no apuntado, pausa, baja. Sin la migración fallan casi todas; quitando los límites de fecha fallan los de calentamientos, ejercicio saltado y cambio de ejercicio. Vitest: `access_paused` → `paused`.
 
 ## Lo que debe saber el siguiente
 

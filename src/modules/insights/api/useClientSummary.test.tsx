@@ -15,7 +15,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('./summary-api', () => ({ fetchSummaryWorkouts: mocks.fetchSummaryWorkouts }));
 vi.mock('@/core/tenancy', () => ({ useTenancy: () => ({ tenant: { id: 't1' } }) }));
-vi.mock('@/modules/exercises', () => ({
+vi.mock('@/modules/exercises', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useExerciseOptions: () => ({
     byId: new Map(),
     isPending: false,

@@ -36,3 +36,9 @@ Lógica pura en `src/modules/insights/model/` (sin pantallas, consultas ni texto
 - `RawWorkout` de `progress` no trae `workouts.note`: la consulta del 7.5 debe pedirla y pasarla en `note`.
 - Pasar `trainingDaysPerBlock` desde el `ProgramDocument` (días `kind === 'training'`) y `program` como `TargetProgram` (la rutina vigente: `loadCurrentClientProgram(…, clientId)`).
 - Las notas existen solo si hubo consentimiento y se borran al retirarlo; el modelo enseña las que lleguen.
+
+## Retoques del 7.6 incluidos en este PR (pedidos por ARQUITECTO tras fusionar el 221)
+
+### D-7.4-6 · La tarjeta de compartir la racha espera al objetivo
+- **Decisión:** `ShareCardsSection` recibe `isTargetPending` (de `useWeeklyTarget`, vía `ProgressView`) y deshabilita el botón de la tarjeta de racha hasta tener el objetivo semanal; así no se comparte una racha calculada con el 4 provisional. Las demás tarjetas no esperan. Test: tres casos en `ShareCardsSection.test.tsx` (el primero falla sin el cambio).
+- También se corrige la frase de "Deuda" de `fase-7-racha-objetivo-rutina.md`: `StreakCard` no espera con un indicador, muestra primero el valor con 4.

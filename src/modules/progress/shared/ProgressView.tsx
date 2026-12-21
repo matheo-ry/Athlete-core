@@ -53,7 +53,7 @@ export function ProgressView({
       : 'exercises';
 
   const { exportExcel, isExporting, errorMessage } = useExportWorkoutsExcel();
-  const { targetDaysPerWeek } = useWeeklyTarget(clientId);
+  const { targetDaysPerWeek, isPending: targetPending } = useWeeklyTarget(clientId);
 
   const handleTabChange = (tab: ProgressTab) => {
     setSearchParams(
@@ -136,6 +136,7 @@ export function ProgressView({
           {isCoach ? null : (
             <ShareCardsSection
               targetDaysPerWeek={targetDaysPerWeek}
+              isTargetPending={targetPending}
               rawWorkouts={rawWorkouts}
               exerciseOptionsById={exerciseOptionsById}
               unit={unit}

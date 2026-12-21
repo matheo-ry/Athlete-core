@@ -63,6 +63,8 @@
     "reactivating": "Reactivando…",
     "reactivated": "{{name}} vuelve a tener acceso.",
     "planFull": "No tienes plazas libres. Da de baja a otro cliente o cambia de plan.",
+    "notAllowed": "No tienes permiso para cambiar a este cliente.",
+    "tenantInactive": "La cuenta de tu negocio está en pausa y ahora no puedes cambiar a tus clientes.",
     "comingTabs": "Las rutinas y el progreso aparecerán aquí en las próximas fases.",
     "tabsLabel": "Secciones del cliente",
     "reactivateBlocked": "Tu plan está lleno: libera una plaza (o cambia de plan) para reactivar a este cliente."

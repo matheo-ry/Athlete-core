@@ -12,7 +12,7 @@ import type {
 
 /** Cómo le va al usuario con un coach: 'ok', 'plan_full' al reactivar sin plazas… */
 export type MemberActionResult =
-  'ok' | 'plan_full' | 'not_allowed' | 'not_found' | 'offline' | 'error';
+  'ok' | 'plan_full' | 'not_allowed' | 'not_found' | 'tenant_inactive' | 'offline' | 'error';
 
 /** Dejar a un coach (D-fase4-7). El dueño no puede dejar su propio negocio. */
 export type LeaveCoachResult = 'ok' | 'owner_cannot_leave' | 'not_found' | 'offline' | 'error';

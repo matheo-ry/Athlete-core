@@ -63,6 +63,8 @@
     "reactivating": "Reactivating…",
     "reactivated": "{{name}} has access again.",
     "planFull": "You have no free spots. Remove another client or change your plan.",
+    "notAllowed": "You don't have permission to change this client.",
+    "tenantInactive": "Your business account is paused, so you can't change clients right now.",
     "comingTabs": "Programs and progress will appear here in the next phases.",
     "tabsLabel": "Client sections",
     "reactivateBlocked": "Your plan is full: free up a spot (or change your plan) to reactivate this client."

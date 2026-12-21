@@ -35,6 +35,13 @@ describe('seatUsage', () => {
     expect(canReactivateClient(usage)).toBe(false);
   });
 
+  it('reactivar a quien está en prueba no necesita plaza (D-fase5-11)', () => {
+    const full = seatUsage({ active: 30, max: 30 });
+    expect(canReactivateClient(full, { isInTrial: true })).toBe(true);
+    expect(canReactivateClient(full, { isInTrial: false })).toBe(false);
+    expect(canReactivateClient(seatUsage({ active: 31, max: 30 }), { isInTrial: true })).toBe(true);
+  });
+
   it('sin límite (max null)', () => {
     const usage = seatUsage({ active: 500, max: null });
     expect(usage).toEqual({

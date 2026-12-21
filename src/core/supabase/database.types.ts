@@ -1894,6 +1894,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      update_tenant_settings: { Args: { p_patch: Json; p_tenant: string }; Returns: undefined };
       withdraw_health_consent: { Args: { p_tenant: string }; Returns: undefined };
     };
     Enums: {

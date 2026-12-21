@@ -112,6 +112,7 @@ export type { TenancyContextValue, TenancyStatus } from './tenancy-context';
 export { NO_TENANCY, ROLES, profileForRole } from './tenancy-types';
 export type { Profile, Role, Tenancy, Tenant } from './tenancy-types';
 export { useLeaveCoach } from './useLeaveCoach';
+export { useWithdrawHealthConsentFor } from './useWithdrawHealthConsentFor';
 export { useTenancy, useTenancyContext } from './useTenancy';
 export { WhenTenancyReady } from './WhenTenancyReady';
 export { HANDLE_MAX, friendPassLink, parseHandleInput } from './friend-pass';

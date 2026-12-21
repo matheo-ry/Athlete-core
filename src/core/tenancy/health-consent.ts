@@ -15,7 +15,8 @@ export const healthConsentRowSchema = z.object({
 });
 
 /** Cómo acaba dar o retirar el consentimiento. */
-export type HealthConsentChange = 'ok' | 'offline' | 'error';
+/** `not_granted`: al retirar, no había ningún permiso dado que retirar. */
+export type HealthConsentChange = 'ok' | 'not_granted' | 'offline' | 'error';
 
 export type HealthConsentState =
   /** Nunca se le ha pedido (o no hay fila): al entrar por primera vez se le pregunta. */

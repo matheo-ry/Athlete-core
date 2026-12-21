@@ -73,7 +73,7 @@ function ConsentControls({ state, coach, withdraw, canGive }: ConsentControlsPro
         if (result === 'ok') {
           setIsConfirming(false);
         } else {
-          setFailure(result);
+          setFailure(result === 'not_granted' ? 'error' : result);
         }
       })
       .catch((error: unknown) => {

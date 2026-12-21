@@ -48,6 +48,10 @@ function changeResult(
   if (isNetworkError(error)) {
     return 'offline';
   }
+  // Retirar un permiso que no se había dado (o ya retirado): no es un fallo.
+  if (error.message === 'consent_not_granted') {
+    return 'not_granted';
+  }
   // Sin datos personales: solo el código técnico.
   logger.error(`Health consent: ${action} failed`, { code: error.code });
   return 'error';

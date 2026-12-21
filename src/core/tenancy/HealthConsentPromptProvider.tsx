@@ -72,7 +72,7 @@ function PromptForSpace({ children, tenantId }: ProviderProps & { tenantId: stri
         if (result === 'ok') {
           settle(true);
         } else {
-          setFailure(result);
+          setFailure(result === 'not_granted' ? 'error' : result);
         }
       })
       .catch((error: unknown) => {

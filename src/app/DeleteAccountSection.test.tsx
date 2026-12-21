@@ -21,10 +21,11 @@ const SOLO = 'solo-coach@example.test';
 const LOGO = `${TEST_TENANTS.norte.id}/logo.png`;
 
 /** Una coach dueña de un negocio con logo y sin clientes activos: sí puede borrar. */
-function soloCoach() {
+function soloCoach(options: { withSubscription?: boolean } = {}) {
   const auth = createFakeAuthService({
     accounts: [{ email: SOLO, password: FAKE_PASSWORD }],
     signedInAs: SOLO,
+    ownersWithActiveSubscription: options.withSubscription === true ? [SOLO] : [],
   });
   const space: Membership = {
     tenantId: TEST_TENANTS.norte.id,
@@ -112,6 +113,29 @@ describe('borrar mi cuenta (D-fase4-9)', () => {
     );
     expect(auth.deletedAccounts).toEqual([]);
   });
+
+  it('el dueño con una suscripción viva no puede: mensaje y enlace a Plan y facturación', async () => {
+    const { auth, tenancy } = soloCoach({ withSubscription: true });
+    const { user } = await renderApp('/coach/settings', { auth, tenancy });
+
+    await openDialog(user);
+    await user.type(screen.getByLabelText('Your password'), FAKE_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Delete my account for good' }));
+
+    expect(
+      // Antes de preguntar a la base de datos se espera a leer la suscripción (hasta 1,5 s).
+      await screen.findByText(
+        'Cancel your subscription in Plan and billing before deleting your account, or you would keep being charged.',
+        {},
+        { timeout: 4000 },
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Go to Plan and billing' })).toHaveAttribute(
+      'href',
+      '/coach/billing',
+    );
+    expect(auth.deletedAccounts).toEqual([]);
+  }, 15_000);
 
   it('sin contraseña no lo intenta', async () => {
     const auth = createFakeAuthService({ signedInAs: CLIENT });

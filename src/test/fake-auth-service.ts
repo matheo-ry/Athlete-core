@@ -32,6 +32,8 @@ interface FakeAuthOptions {
   profiles?: Readonly<Record<string, Partial<UserProfile>>>;
   /** Emails de dueños con clientes activos: no pueden borrar su cuenta (D-fase4-9). */
   ownersWithActiveClients?: readonly string[];
+  /** Emails de dueños con una suscripción de pago viva: tampoco pueden borrarla (D-aud2-1). */
+  ownersWithActiveSubscription?: readonly string[];
 }
 
 export interface FakeAuthService extends AuthService {
@@ -66,6 +68,7 @@ export function createFakeAuthService({
   signedInWith = 'password',
   profiles: initialProfiles = {},
   ownersWithActiveClients = [],
+  ownersWithActiveSubscription = [],
 }: FakeAuthOptions = {}): FakeAuthService {
   const store = new Map(accounts.map((account) => [account.email, { ...account }]));
   let current: AuthUser | null = signedInAs === null ? null : userFor(signedInAs);
@@ -263,6 +266,9 @@ export function createFakeAuthService({
       }
       if (ownersWithActiveClients.includes(current.email)) {
         return Promise.resolve('owner_has_active_clients');
+      }
+      if (ownersWithActiveSubscription.includes(current.email)) {
+        return Promise.resolve('owner_has_active_subscription');
       }
       // Como en la base de datos: la cuenta deja de existir; la sesión la
       // cierra después la app.

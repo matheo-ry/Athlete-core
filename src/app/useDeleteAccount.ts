@@ -3,13 +3,18 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '@/core/auth';
 import type { AuthFailureReason } from '@/core/auth';
 import { logger, errorName } from '@/core/lib';
+import { fetchBillingOverview } from '@/core/billing';
 import { activeMemberships, countClientsBlockingDeletion, useTenancyContext } from '@/core/tenancy';
 import type { Membership, TenancySource } from '@/core/tenancy';
 
 import { forgetDeletedAccount } from './account-device';
 
 export type DeleteAccountOutcome =
-  'ok' | 'owner_has_active_clients' | Exclude<AuthFailureReason, 'unknown'> | 'error';
+  | 'ok'
+  | 'owner_has_active_clients'
+  | 'owner_has_active_subscription'
+  | Exclude<AuthFailureReason, 'unknown'>
+  | 'error';
 
 /**
  * ¿Algún negocio suyo tiene clientes activos (también en prueba, salvo con la prueba
@@ -19,6 +24,38 @@ async function hasActiveClients(source: TenancySource, owned: readonly Membershi
   const members = await Promise.all(owned.map((space) => source.listMembers(space.tenantId)));
   const now = Date.now();
   return members.some((list) => countClientsBlockingDeletion(list, now) > 0);
+}
+
+// Lo que se espera a leer la suscripción: si tarda, decide la base de datos.
+const SUBSCRIPTION_CHECK_MS = 1500;
+
+/**
+ * ¿Algún negocio suyo tiene una suscripción de pago viva (sin cancelar para el fin del
+ * periodo)? Así no se toca el logo si el borrado va a fallar. Si no se puede leer, no
+ * decide: manda la base de datos, que lo comprueba igual (D-aud2-1).
+ */
+async function hasActiveSubscription(owned: readonly Membership[]) {
+  for (const space of owned) {
+    try {
+      const overview = await Promise.race([
+        fetchBillingOverview(space.tenantId),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error('timeout')), SUBSCRIPTION_CHECK_MS);
+        }),
+      ]);
+      if (
+        (overview.status === 'active' || overview.status === 'past_due') &&
+        !overview.cancel_at_period_end
+      ) {
+        return true;
+      }
+    } catch (error) {
+      logger.info('Account: could not read the subscription before deleting', {
+        errorName: errorName(error),
+      });
+    }
+  }
+  return false;
 }
 
 /** Quita el logo de cada negocio suyo antes de borrarlo (D-fase4-9). Si falla, se registra y sigue. */
@@ -68,6 +105,9 @@ export function useDeleteAccount() {
     const owned = activeMemberships(memberships).filter((space) => space.role === 'owner');
     if (owned.length > 0 && (await hasActiveClients(source, owned))) {
       return 'owner_has_active_clients';
+    }
+    if (owned.length > 0 && (await hasActiveSubscription(owned))) {
+      return 'owner_has_active_subscription';
     }
     await removeLogos(source, owned);
 

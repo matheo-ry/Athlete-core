@@ -472,9 +472,11 @@
         "deleting": "Deleting…",
         "cancel": "Cancel",
         "goToClients": "Go to Clients",
+        "goToBilling": "Go to Plan and billing",
         "errors": {
           "wrongPassword": "The password is not correct.",
-          "activeClients": "First remove your clients: you still have active clients in your business."
+          "activeClients": "First remove your clients: you still have active clients in your business.",
+          "activeSubscription": "Cancel your subscription in Plan and billing before deleting your account, or you would keep being charged."
         }
       }
     },

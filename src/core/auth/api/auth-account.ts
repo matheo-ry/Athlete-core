@@ -94,6 +94,9 @@ export function createAccountMethods(
       if (error.message === 'owner_has_active_clients') {
         return 'owner_has_active_clients';
       }
+      if (error.message === 'owner_has_active_subscription') {
+        return 'owner_has_active_subscription';
+      }
       return failure(error, 'delete my account').reason === 'offline' ? 'offline' : 'error';
     },
   };

@@ -12,7 +12,7 @@ La base de datos del proyecto (ARQUITECTURA §8). Supabase en local necesita Doc
   - `20261114140000_clients_feature.sql`: el flag del módulo `clients`. Cada módulo nuevo añade el suyo y lo apunta en la lista del test `04_rls_enabled`.
   - `20261114150000_update_brand.sql`: `update_brand` guarda el nombre, los colores y el modo del negocio, solo el dueño y comprobando cada dato (D-057). El nombre del negocio y el de la marca cambian a la vez, y el logo se conserva. Desde aquí, `name` y `branding` ya no se cambian a mano (D-067).
   - `20261114160000_logos.sql`: el espacio `logos` de Storage (público, 2 MB como máximo, solo PNG, JPG y WebP). Cada logo va en la carpeta de su negocio (`<tenant_id>/…`) y solo su dueño sube, cambia o borra (`can_manage_logo`). `set_logo` y `remove_logo` lo apuntan en la marca o lo quitan. Los archivos se borran con la API de Storage, nunca con SQL (Supabase lo impide).
-  - **Desde la Fase 2** (la lista completa, en orden, es `ls supabase/migrations`; hoy hay 47). Por tema:
+  - **Desde la Fase 2** (la lista completa, en orden, es `ls supabase/migrations`; hoy hay 48). Por tema:
     - Ejercicios: `exercises`, `exercise_library_seed`, `exercises_feature`.
     - Rutinas: `programs`, `program_exercises`, `save_program`, `programs_feature`, `assign_programs`, `manage_client_programs`.
     - Entrenos y progreso: `workouts`, `sync_workout`, `missed_days`, `health_data`, `setups_and_training_settings`, `progress_flag`, `workout_note`, `warmup_sets`.
@@ -20,7 +20,7 @@ La base de datos del proyecto (ARQUITECTURA §8). Supabase en local necesita Doc
     - Planes, estado del negocio y pruebas: `plans_and_subscriptions`, `tenant_status`, `trials`, `purge_expired_trials`, `trial_purge_followups`, `real_plans_and_prices`.
     - Cobro con el proveedor de pagos: `billing_checkout_flag`, `billing_provider_functions`, `billing_portal`, `billing_hardening`, `billing_hardening_2`.
     - Fase 7 (copiloto del coach): `insights_flag` (solo la fila del flag, `kill_switch`) y `clients_trained_before` (función de lectura del radar, `security invoker`).
-    - Arreglos de la auditoría de las Fases 6 y 7: `audit_fixes_6_7` (purgar vacía también `created_by` de los pases; editar una cuota exige `client_payments`) y `sync_workout_audit` (subir entrenos: series que cambian de número, acceso en pausa, ejercicio cambiado; días faltados).
+    - Arreglos de la auditoría de las Fases 6 y 7: `audit_fixes_6_7` (purgar vacía también `created_by` de los pases; editar una cuota exige `client_payments`) y `sync_workout_audit` (subir entrenos: series que cambian de número, acceso en pausa, ejercicio cambiado; días faltados), `discard_workout_paused` y `audit_account_and_consent` (borrar la cuenta con suscripción viva; consentimiento de salud al dejar al coach).
   - Cada módulo con flag añade el suyo y lo apunta en la lista del test `04_rls_enabled`.
   - **Ojo:** `preview_invite` y `join_tenant_with_code` devuelven `{status: …}` en vez de lanzar un error. Un error desharía también el apunte del intento fallido, y el tope de intentos no contaría.
 - `tests/`: tests pgTAP de seguridad. Cada archivo va en una transacción que se deshace, con usuarios inventados.

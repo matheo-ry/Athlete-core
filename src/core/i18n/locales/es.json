@@ -472,9 +472,11 @@
         "deleting": "Borrando…",
         "cancel": "Cancelar",
         "goToClients": "Ir a Clientes",
+        "goToBilling": "Ir a Plan y facturación",
         "errors": {
           "wrongPassword": "La contraseña no es correcta.",
-          "activeClients": "Primero da de baja a tus clientes: todavía tienes clientes activos en tu negocio."
+          "activeClients": "Primero da de baja a tus clientes: todavía tienes clientes activos en tu negocio.",
+          "activeSubscription": "Cancela tu suscripción en Plan y facturación antes de borrar la cuenta, o te seguirían cobrando."
         }
       }
     },

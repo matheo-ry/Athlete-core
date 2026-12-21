@@ -33,7 +33,7 @@ test('la ficha abre en "Resumen" con el último entreno y, sin permiso de salud,
   const last = page.getByRole('heading', { name: 'Last workout and frequency', level: 2 });
   await expect(last).toBeVisible();
   // Entrenó hoy.
-  await expect(last.locator('xpath=ancestor::section')).toContainText('Today');
+  await expect(last.locator('xpath=ancestor::section[1]')).toContainText('Today');
 
   // Sin permiso de salud: el aviso y ningún peso (D-126).
   const weight = page.getByRole('heading', { name: 'Body weight', level: 2 }).locator('xpath=..');

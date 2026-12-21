@@ -12,7 +12,7 @@ import { ClientSummaryTab } from './ClientSummaryTab';
 
 // La pestaña "Resumen" (PR 7.5) con el hook de datos sustituido: cada sección se prueba
 // con su propio estado y sus datos inventados.
-const state = vi.hoisted(() => ({ unit: 'kg', result: null }));
+const state = vi.hoisted(() => ({ unit: 'kg', result: {} }));
 vi.mock('@/core/auth', () => ({ useProfile: () => ({ data: { weightUnit: state.unit } }) }));
 vi.mock('../api/useClientSummary', () => ({ useClientSummary: () => state.result }));
 

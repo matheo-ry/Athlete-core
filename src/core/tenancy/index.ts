@@ -67,6 +67,7 @@ export {
   useSaveTenantSettings,
   useTenantMembers,
   useTenantSettings,
+  useTenantSettingsState,
   useUpdateBrand,
 } from './useCoachData';
 export { DEFAULT_TENANT_SETTINGS, INTENSITY_SCALES, parseTenantSettings } from './tenant-settings';

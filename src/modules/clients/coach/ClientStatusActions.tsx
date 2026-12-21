@@ -21,6 +21,9 @@ interface ClientStatusActionsProps {
 
 const FAILURE_KEYS: Partial<Record<MemberActionResult, string>> = {
   plan_full: 'clients.detail.planFull',
+  not_allowed: 'clients.detail.notAllowed',
+  not_found: 'clients.detail.notFound',
+  tenant_inactive: 'clients.detail.tenantInactive',
   offline: 'core.errors.offline',
 };
 

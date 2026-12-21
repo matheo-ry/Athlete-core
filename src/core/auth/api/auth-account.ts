@@ -67,7 +67,12 @@ export function createAccountMethods(
           },
         });
         if (metadataError !== null) {
-          return failure(metadataError, 'update profile (metadata)');
+          // El perfil ya se guardó: decirle al usuario que falló sería falso (y reintentar
+          // repetiría lo que ya está). Solo se pierde el idioma de los emails; se registra.
+          logger.warn('Auth: profile saved but account metadata did not update', {
+            code: metadataError.code,
+            status: metadataError.status,
+          });
         }
       }
       return OK;

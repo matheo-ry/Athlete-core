@@ -13,20 +13,34 @@ const COLUMNS =
   'video_url, archived_at, ' +
   'exercise_library(name_en, name_es, measurement, is_unilateral, muscle_group, equipment)';
 
-/** Todos los ejercicios del negocio, activos y archivados (la búsqueda va en la app, D-073). */
+/** Filas por página: igual que el tope de la API (`max_rows` = 1000). */
+const PAGE_SIZE = 1000;
+
+/**
+ * Todos los ejercicios del negocio, activos y archivados (la búsqueda va en la app, D-073).
+ * La API corta cada respuesta en 1.000 filas sin avisar y el negocio puede tener más con los
+ * archivados: se lee por páginas, con un orden estable (desempate por `id`).
+ */
 export async function fetchExercises(tenantId: string): Promise<Exercise[]> {
-  const { data, error } = await getSupabaseClient()
-    .from('exercises')
-    .select(COLUMNS)
-    .eq('tenant_id', tenantId)
-    // Primero los activos: la API devuelve 1.000 filas como mucho y el tope de
-    // activos es 1.000 (D-086), así que la pestaña "Activos" sale siempre entera.
-    .order('archived_at', { ascending: false, nullsFirst: true });
-  if (error !== null) {
-    // El registro lo hace la caché de TanStack Query (app/query-client.ts).
-    throw new Error(`Could not load exercises: ${error.code}`);
+  const rows: unknown[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await getSupabaseClient()
+      .from('exercises')
+      .select(COLUMNS)
+      .eq('tenant_id', tenantId)
+      // Primero los activos, luego los archivados.
+      .order('archived_at', { ascending: false, nullsFirst: true })
+      .order('id')
+      .range(from, from + PAGE_SIZE - 1);
+    if (error !== null) {
+      // El registro lo hace la caché de TanStack Query (app/query-client.ts).
+      throw new Error(`Could not load exercises: ${error.code}`);
+    }
+    rows.push(...data);
+    if (data.length < PAGE_SIZE) {
+      return parseExercises(rows);
+    }
   }
-  return parseExercises(data);
 }
 
 export type SaveExerciseResult =
@@ -111,16 +125,26 @@ export async function setExerciseArchived(
 }
 
 /**
- * Si el ejercicio está en alguna rutina (D-072): entonces su forma de medir y
- * "unilateral" no cambian. Solo cuenta, sin traer ninguna fila.
+ * Si el ejercicio se usa en alguna rutina o en algún entreno (D-072): entonces su forma de
+ * medir y "unilateral" no cambian. Mira lo mismo que el trigger de la base de datos:
+ * `program_day_exercises` y `workout_exercises` (como ejercicio hecho o como el que se cambió).
+ * Solo cuenta, sin traer ninguna fila.
  */
 export async function isExerciseInUse(exerciseId: string): Promise<boolean> {
-  const { count, error } = await getSupabaseClient()
-    .from('program_day_exercises')
-    .select('id', { count: 'exact', head: true })
-    .eq('exercise_id', exerciseId);
-  if (error !== null) {
-    throw new Error(`Could not check exercise use: ${error.code}`);
+  const client = getSupabaseClient();
+  const [inPrograms, inWorkouts] = await Promise.all([
+    client
+      .from('program_day_exercises')
+      .select('id', { count: 'exact', head: true })
+      .eq('exercise_id', exerciseId),
+    client
+      .from('workout_exercises')
+      .select('id', { count: 'exact', head: true })
+      .or(`exercise_id.eq.${exerciseId},replaces_exercise_id.eq.${exerciseId}`),
+  ]);
+  const failed = inPrograms.error ?? inWorkouts.error;
+  if (failed !== null) {
+    throw new Error(`Could not check exercise use: ${failed.code}`);
   }
-  return (count ?? 0) > 0;
+  return (inPrograms.count ?? 0) + (inWorkouts.count ?? 0) > 0;
 }

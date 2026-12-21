@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_TENANTS, createFakeTenancySource } from '@/test/fake-tenancy-source';
@@ -186,10 +186,13 @@ describe('ClientProgressTab (D-129, Criterio 4)', () => {
     expect(downloadBtn).toBeVisible();
 
     await user.click(downloadBtn);
-    expect(excelMock.exportWorkoutsToExcel).toHaveBeenCalledWith(
-      expect.objectContaining({
-        clientName: 'Ana Cliente',
-      }),
+    // La librería del Excel se baja al pulsar (import dinámico): la llamada llega un momento después.
+    await waitFor(() =>
+      expect(excelMock.exportWorkoutsToExcel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          clientName: 'Ana Cliente',
+        }),
+      ),
     );
   });
 });

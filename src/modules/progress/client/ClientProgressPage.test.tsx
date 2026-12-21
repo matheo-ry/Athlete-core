@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderAppAs } from '@/test/render-app';
@@ -459,7 +459,8 @@ describe('ClientProgressPage (D-127, D-129, PR 3.16, PR 3.18)', () => {
     expect(downloadBtn).toBeVisible();
 
     await user.click(downloadBtn);
-    expect(excelMock.exportWorkoutsToExcel).toHaveBeenCalled();
+    // La librería del Excel se baja al pulsar (import dinámico): la llamada llega un momento después.
+    await waitFor(() => expect(excelMock.exportWorkoutsToExcel).toHaveBeenCalled());
     const callArgs = excelMock.exportWorkoutsToExcel.mock.calls[0]?.[0];
     expect(callArgs?.workouts?.[0]?.id).toBe('w-1');
   });

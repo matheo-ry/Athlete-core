@@ -11,6 +11,10 @@ Fecha: 2026-12-21 · Rama `fix/textos-sin-fases`
 
 No hay más menciones a fases, decisiones, PR ni nombres internos. Se dejan «piloto»/«fase piloto» en los textos legales (lo dicen a propósito y son del abogado) y el texto de `_template`, que no sale en la app publicada.
 
+## Además
+
+`e2e/a11y-public-dialogs.spec.ts` fallaba a veces en CI en «elegir espacio» (contraste 4,47): la segunda ventana no desactivaba las animaciones y axe medía a medio fundido. Ahora llama a `prepare`.
+
 ## Deuda
 
 - El test solo mira i18n: un texto escrito a mano en el código lo vigila la regla de oro 7, no este test.

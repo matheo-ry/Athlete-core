@@ -117,7 +117,8 @@ src/
 │  ├─ exercises/          Biblioteca de ejercicios
 │  ├─ programs/           Crear y asignar rutinas
 │  ├─ workouts/           Registrar entrenos (cliente) y revisarlos (coach)
-│  └─ progress/           Gráficas, RM y récords
+│  ├─ progress/           Gráficas, RM y récords
+│  └─ insights/           Copiloto del coach: resumen del cliente y radar (Fase 7, sin IA)
 │
 └─ test/                  Utilidades compartidas para tests
 ```
@@ -200,9 +201,10 @@ Dependencias permitidas entre módulos (siempre en una dirección, sin ciclos):
 | `exercises` | — |
 | `programs` | `exercises` |
 | `workouts` | `programs`, `exercises` |
-| `progress` | `workouts`, `exercises` |
+| `progress` | `workouts`, `exercises`, `programs` |
+| `insights` | `programs`, `workouts`, `progress`, `exercises` |
 
-Añadir una dependencia nueva requiere una entrada en `docs/DECISIONES.md`. ESLint comprueba estas fronteras: un import prohibido hace fallar el lint.
+Añadir una dependencia nueva requiere una entrada en `docs/DECISIONES.md` (desde D-153, en `docs/cambios/`). `insights` y `progress` → `programs` son de D-fase7-14; nadie depende de `insights`. ESLint comprueba estas fronteras: un import prohibido hace fallar el lint.
 
 Si dos módulos necesitan lo mismo y no encaja en la tabla, esa pieza sube a `core/` (con aprobación del propietario).
 

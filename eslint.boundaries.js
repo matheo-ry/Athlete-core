@@ -46,7 +46,8 @@ export const BOUNDARY_MESSAGE =
 const MODULE_DEPENDENCIES = {
   programs: ['exercises'],
   workouts: ['programs', 'exercises'],
-  progress: ['workouts', 'exercises'],
+  progress: ['workouts', 'exercises', 'programs'],
+  insights: ['programs', 'workouts', 'progress', 'exercises'],
 };
 
 // Dentro de un módulo: qué carpeta puede importar de cuál. `coach` y `client`

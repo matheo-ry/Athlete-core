@@ -49,6 +49,26 @@ async function lintCode(filePath, code) {
 
 describe('imports prohibidos', () => {
   it.each([
+    [
+      'programs importa de insights (nadie depende de insights, D-fase7-14)',
+      'src/modules/programs/coach/zz.tsx',
+      '@/modules/insights',
+    ],
+    [
+      'progress importa de insights (nadie depende de insights, D-fase7-14)',
+      'src/modules/progress/coach/zz.tsx',
+      '@/modules/insights',
+    ],
+    [
+      'programs importa de progress (sería un ciclo con progress → programs)',
+      'src/modules/programs/coach/zz.tsx',
+      '@/modules/progress',
+    ],
+    [
+      'insights importa un archivo interno de programs, no su index.ts',
+      'src/modules/insights/model/zz.ts',
+      '@/modules/programs/model/calendar',
+    ],
     // coach/ y client/ no se importan entre sí.
     [
       'la carcasa de coach importa de la de cliente',
@@ -204,6 +224,21 @@ describe('imports permitidos', () => {
       'programs importa el index.ts de exercises (ARQUITECTURA §6)',
       'src/modules/programs/coach/zz.tsx',
       '@/modules/exercises',
+    ],
+    [
+      'insights importa el index.ts de programs (D-fase7-14)',
+      'src/modules/insights/model/zz.ts',
+      '@/modules/programs',
+    ],
+    [
+      'insights importa el index.ts de progress (D-fase7-14)',
+      'src/modules/insights/api/zz.ts',
+      '@/modules/progress',
+    ],
+    [
+      'progress importa el index.ts de programs (D-fase7-14)',
+      'src/modules/progress/api/zz.ts',
+      '@/modules/programs',
     ],
     [
       'api/ de un módulo importa el cliente de Supabase',

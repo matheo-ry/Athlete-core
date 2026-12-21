@@ -1,12 +1,12 @@
 -- =====================================================================
--- Arreglos de la auditor??a de flujos antiguos (migraci??n 20261208130000):
--- sync_workout (series que cambian de n??mero, acceso en pausa, ejercicio
--- cambiado, ejercicio del d??a conservado) y record_missed_days.
+-- Arreglos de la auditoría de flujos antiguos (migración 20261208130000):
+-- sync_workout (series que cambian de número, acceso en pausa, ejercicio
+-- cambiado, ejercicio del día conservado) y record_missed_days.
 -- Mismos usuarios que 16_workouts: A y B son coaches; C y D, clientes de A.
 -- =====================================================================
 begin;
 -- En staging, el usuario temporal de la CLI (cli_login_postgres) es miembro
--- de postgres pero no asume el rol autom??ticamente ni tiene permisos sobre
+-- de postgres pero no asume el rol automáticamente ni tiene permisos sobre
 -- "extensions" ni "auth". Asumimos postgres y concedemos uso de "extensions"
 -- a public para que pgTAP siga disponible tras cualquier "reset role;".
 set local role postgres;
@@ -34,7 +34,7 @@ create function pg_temp.template(p_exercise uuid) returns jsonb language sql as 
             from generate_series(1, 3)))) else '[]'::jsonb end) order by n)
        from generate_series(1, 7) n))))
 $fn$;
--- Una serie de sentadilla, apuntada tantos minutos despu??s de empezar.
+-- Una serie de sentadilla, apuntada tantos minutos después de empezar.
 create function pg_temp.s(p_id int, p_number int, p_weight numeric, p_minutes int,
                           p_done boolean default true) returns jsonb language sql as $fn$
   select jsonb_build_object('id', '30000000-0000-4000-8000-' || lpad(p_id::text, 12, '0'),
@@ -42,7 +42,7 @@ create function pg_temp.s(p_id int, p_number int, p_weight numeric, p_minutes in
     'intensity_type', 'rir', 'intensity_value', 2, 'is_done', p_done,
     'recorded_at', current_setting('t.t0')::timestamptz + make_interval(mins => p_minutes))
 $fn$;
--- El entreno p_workout del lunes de C, con esas series y lo que se a??ada.
+-- El entreno p_workout del lunes de C, con esas series y lo que se añada.
 create function pg_temp.w(p_workout int, p_sets jsonb, p_extra jsonb default '{}')
 returns jsonb language sql as $fn$
   select jsonb_build_object(
@@ -62,7 +62,7 @@ $fn$;
 create function pg_temp.sync(p_payload jsonb) returns void language sql as $fn$
   select public.sync_workout(current_setting('t.ta')::uuid, p_payload)
 $fn$;
--- Cu??ntos entrenos, ejercicios y series ve quien llama.
+-- Cuántos entrenos, ejercicios y series ve quien llama.
 create function pg_temp.seen() returns int[] language sql as $fn$
   select array[(select count(*)::int from public.workouts),
                (select count(*)::int from public.workout_exercises),
@@ -115,17 +115,17 @@ select set_config('t.ex2', (select id::text from public.exercises
 set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.c'), true);
 
--- ===== 1. Una serie que cambia de n??mero conserva su id =====
+-- ===== 1. Una serie que cambia de número conserva su id =====
 select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(1, 1, 40, 5))));
 select lives_ok($$ select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(1, 2, 40, 10)))) $$,
-  'una serie que pasa del n??mero 1 al 2 con el mismo id no falla');
+  'una serie que pasa del número 1 al 2 con el mismo id no falla');
 select is((select array[count(*)::int, min(set_number)::int] from public.workout_sets), array[1, 2],
   'y queda una sola fila, ahora la serie 2');
 select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(1, 1, 41, 20), pg_temp.s(2, 2, 42, 21))));
 select lives_ok($$ select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(1, 2, 41, 30), pg_temp.s(2, 1, 42, 31)))) $$,
-  'dos series pueden intercambiar sus n??meros');
+  'dos series pueden intercambiar sus números');
 select is((select string_agg(right(id::text, 1) || ':' || set_number, ',' order by id) from public.workout_sets),
-  '1:2,2:1', 'cada una con su id y su nuevo n??mero');
+  '1:2,2:1', 'cada una con su id y su nuevo número');
 
 -- ===== 6. Si cambia el ejercicio, las series del anterior se quitan =====
 select pg_temp.sync(jsonb_set(jsonb_set(jsonb_set(
@@ -136,15 +136,28 @@ select pg_temp.sync(jsonb_set(jsonb_set(jsonb_set(
 select is((select string_agg(right(id::text, 1), ',' order by id) from public.workout_sets), '3',
   'al cambiar de ejercicio, las series del anterior que no vienen se quitan');
 
--- ===== 8. El ejercicio del d??a se conserva si el env??o no lo trae =====
+-- ===== 8. El ejercicio del día se conserva si el envío no lo trae =====
 select pg_temp.sync(jsonb_set(jsonb_set(
   pg_temp.w(1, jsonb_build_array(pg_temp.s(3, 1, 21, 50))) #- '{exercises,0,program_day_exercise_id}',
   '{exercises,0,changed_at}', to_jsonb((current_setting('t.t0')::timestamptz + interval '45 minutes')::text)),
   '{exercises,0,exercise_id}', to_jsonb(current_setting('t.ex2'))));
 select is((select program_day_exercise_id::text from public.workout_exercises), current_setting('t.pde'),
-  'una correcci??n sin program_day_exercise_id no lo pone a null');
+  'una corrección sin program_day_exercise_id no lo pone a null');
 
--- ===== 3. D??as faltados =====
+-- ===== 9. Calentamientos quitados: no queda la fila vieja huérfana =====
+create function pg_temp.wu(p_id int, p_number int, p_minutes int) returns jsonb language sql as $fn$
+  select jsonb_set(pg_temp.s(p_id, p_number, 20, p_minutes), '{is_warmup}', 'true'::jsonb)
+         - 'intensity_type' - 'intensity_value'
+$fn$;
+grant execute on function pg_temp.wu(int, int, int) to authenticated;
+-- Suben el calentamiento 1 (id 11) y el 3 (id 13); el cliente quita el 2 y el 3 sube como el 2 con id nuevo (14).
+select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(3, 1, 21, 52), pg_temp.wu(11, 1, 52), pg_temp.wu(13, 3, 53))));
+select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(3, 1, 21, 52), pg_temp.wu(11, 1, 52), pg_temp.wu(14, 2, 54))));
+select is((select string_agg(right(id::text, 2) || '@' || set_number, ',' order by set_number) from public.workout_sets
+           where is_warmup), '11@1,14@2',
+  'en la nube quedan exactamente 2 calentamientos: el 13 viejo ya no está');
+
+-- ===== 3. Días faltados =====
 set local role postgres;
 insert into public.program_missed_days (tenant_id, program_id, block_id, program_day_id, day_number, missed_on)
 values (current_setting('t.ta')::uuid, current_setting('t.p')::uuid, current_setting('t.blk')::uuid,
@@ -153,7 +166,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', current_setting('t.c'), true);
 select pg_temp.sync(pg_temp.w(1, jsonb_build_array(pg_temp.s(3, 1, 21, 51))));
 select is((select count(*)::int from public.program_missed_days), 0,
-  'subir un entreno borra el d??a faltado de esa fecha');
+  'subir un entreno borra el día faltado de esa fecha');
 select public.record_missed_days(current_setting('t.ta')::uuid, current_setting('t.p')::uuid,
   jsonb_build_array(jsonb_build_object('program_day_id', current_setting('t.day'),
                                        'missed_on', current_setting('t.today'))),

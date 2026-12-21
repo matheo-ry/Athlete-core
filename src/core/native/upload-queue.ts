@@ -55,6 +55,13 @@ export type UploadItem = z.infer<typeof uploadItemSchema>;
 
 // Se valida elemento a elemento: uno dañado no tira la cola entera.
 const rawQueueSchema = z.array(z.unknown());
+
+interface QueueRead {
+  items: UploadItem[];
+  damaged: unknown[];
+  /** El almacén falló al leer: no se debe escribir encima. */
+  unreadable: boolean;
+}
 const QUARANTINE_NAME = 'upload-queue.damaged';
 
 export interface UploadInput {
@@ -111,11 +118,31 @@ export function createUploadQueue(store: DeviceStore, now: () => number = Date.n
   const damagedKeyOf = (userId: string) => userKey(userId, QUARANTINE_NAME);
 
   /** La cola válida y, aparte, lo que no pasa el esquema (se aparta, no se pierde). */
-  async function readSplit(userId: string): Promise<{ items: UploadItem[]; damaged: unknown[] }> {
-    const raw = (await store.read(keyOf(userId), rawQueueSchema)) ?? [];
+  async function readSplit(userId: string): Promise<QueueRead> {
+    const stored = await store.readRaw(keyOf(userId));
+    if (stored.status === 'missing') {
+      return { items: [], damaged: [], unreadable: false };
+    }
+    if (stored.status === 'unreadable') {
+      // Puede que la cola esté intacta: no se toca ni se reescribe.
+      logger.error('Upload queue: could not be read', { errorName: 'ReadFailed' });
+      return { items: [], damaged: [], unreadable: true };
+    }
+    const parsedList = rawQueueSchema.safeParse(stored.status === 'ok' ? stored.value : undefined);
+    if (!parsedList.success) {
+      // No es una lista (o no es JSON): se aparta entero, sin perderlo.
+      logger.error('Upload queue: damaged value set aside', {
+        errorName: stored.status === 'corrupt' ? 'CorruptJson' : errorName(parsedList.error),
+      });
+      return {
+        items: [],
+        damaged: [stored.status === 'corrupt' ? stored.raw : stored.value],
+        unreadable: false,
+      };
+    }
     const items: UploadItem[] = [];
     const damaged: unknown[] = [];
-    for (const entry of raw) {
+    for (const entry of parsedList.data) {
       const parsed = uploadItemSchema.safeParse(entry);
       if (parsed.success) {
         items.push(parsed.data);
@@ -127,21 +154,46 @@ export function createUploadQueue(store: DeviceStore, now: () => number = Date.n
         });
       }
     }
-    return { items, damaged };
+    return { items, damaged, unreadable: false };
   }
   const read = async (userId: string) => (await readSplit(userId)).items;
 
   function update(userId: string, change: (items: UploadItem[]) => UploadItem[]): Promise<void> {
     const next = lock.then(async () => {
-      const { items: current, damaged } = await readSplit(userId);
+      const { items: current, damaged, unreadable } = await readSplit(userId);
+      if (unreadable) {
+        // Escribir ahora, sobre una lectura fallida, pisaría la cola con un solo elemento.
+        throw new Error('upload_queue_unreadable');
+      }
       if (damaged.length > 0) {
-        // Lo dañado se guarda aparte antes de reescribir la cola: así no se pierde.
+        // Lo dañado se guarda aparte antes de reescribir la cola: así no se pierde. Si no se puede
+        // guardar aparte, no se toca la cola (se quedaría sin esto ni aquello).
         const earlier = (await store.read(damagedKeyOf(userId), rawQueueSchema)) ?? [];
-        await store.write(damagedKeyOf(userId), [...earlier, ...damaged]);
+        if (!(await store.write(damagedKeyOf(userId), [...earlier, ...damaged]))) {
+          throw new Error('upload_queue_damaged_not_saved');
+        }
       }
       const items = change(current);
       await (items.length === 0 ? store.remove(keyOf(userId)) : store.write(keyOf(userId), items));
       listeners.forEach((listener) => listener());
+    });
+    lock = next.catch(() => undefined);
+    return next;
+  }
+
+  /** Lo dañado de un negocio que se deja también se olvida; lo que no se sabe de quién es se queda. */
+  function removeTenantDamaged(userId: string, tenantId: string): Promise<void> {
+    const next = lock.then(async () => {
+      const earlier = (await store.read(damagedKeyOf(userId), rawQueueSchema)) ?? [];
+      const kept = earlier.filter((entry) => !isOfTenant(entry, tenantId));
+      if (kept.length === earlier.length) {
+        return;
+      }
+      if (kept.length === 0) {
+        await store.remove(damagedKeyOf(userId));
+      } else if (!(await store.write(damagedKeyOf(userId), kept))) {
+        throw new Error('upload_queue_damaged_not_saved');
+      }
     });
     lock = next.catch(() => undefined);
     return next;
@@ -186,7 +238,9 @@ export function createUploadQueue(store: DeviceStore, now: () => number = Date.n
         // que lo más probable es que esté mal clasificado: pasa al final y deja paso.
         const blocking = attempts >= MAX_BLOCKING_ATTEMPTS;
         await update(userId, (items) => {
-          const failed = items.map((other) => (same(other) ? { ...other, attempts } : other));
+          const failed = items.map((other) =>
+            same(other) ? { ...other, attempts, pausedUntil: null } : other,
+          );
           const moved = failed.find(same);
           return blocking && moved !== undefined
             ? [...failed.filter((other) => !same(other)), moved]
@@ -205,7 +259,9 @@ export function createUploadQueue(store: DeviceStore, now: () => number = Date.n
         run.rejected += 1;
         await update(userId, (items) =>
           items.map((other) =>
-            same(other) ? { ...other, status: 'rejected', rejection: result } : other,
+            same(other)
+              ? { ...other, status: 'rejected', rejection: result, pausedUntil: null }
+              : other,
           ),
         );
       }
@@ -248,14 +304,25 @@ export function createUploadQueue(store: DeviceStore, now: () => number = Date.n
     },
     dismissRejected: (userId) =>
       update(userId, (items) => items.filter((item) => item.status !== 'rejected')),
-    removeTenant: (userId, tenantId) =>
-      update(userId, (items) => items.filter((item) => item.tenantId !== tenantId)),
+    removeTenant: async (userId, tenantId) => {
+      await update(userId, (items) => items.filter((item) => item.tenantId !== tenantId));
+      await removeTenantDamaged(userId, tenantId);
+    },
     clear: (userId) => update(userId, () => []),
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
   };
+}
+
+function isOfTenant(entry: unknown, tenantId: string): boolean {
+  return (
+    typeof entry === 'object' &&
+    entry !== null &&
+    'tenantId' in entry &&
+    entry.tenantId === tenantId
+  );
 }
 
 async function sendSafely(send: UploadSender, item: UploadItem): Promise<UploadResult> {

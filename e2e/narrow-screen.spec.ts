@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 import { giveNorteProgram, prepare } from './axe-helpers';
 import { SEED_PASSWORD, signIn } from './helpers';
-import { cutTextOf } from './layout-helpers';
+import { check, cutTextOf, useLanguage } from './layout-helpers';
 import {
   E2E_PASSWORD,
   archiveFromNorte,
@@ -17,30 +17,6 @@ import {
 
 const DIEGO_ID = '20000000-0000-4000-8000-000000000004';
 const MOBILE = { width: 375, height: 812 };
-
-/**
- * A partir de la siguiente carga, la app sale en ese idioma. Con sesión manda el idioma del
- * perfil (D-058): se cambia en la respuesta, sin tocar la base, que comparten otros tests.
- */
-async function useLanguage(page: Page, language: 'en' | 'es'): Promise<void> {
-  await page.addInitScript(`window.localStorage.setItem('athlete-core.language', '${language}')`);
-  await page.route('**/rest/v1/profiles?*', async (route) => {
-    if (route.request().method() !== 'GET') {
-      await route.fallback();
-      return;
-    }
-    const response = await route.fetch();
-    const body = (await response.text()).replace(/"locale":"(en|es)"/g, `"locale":"${language}"`);
-    await route.fulfill({ response, body });
-  });
-}
-
-/** Comprueba lo que se ve, después de asegurar que de verdad está en el idioma pedido. */
-async function check(page: Page, language: 'en' | 'es', screen: string): Promise<string[]> {
-  const found = await cutTextOf(page, screen);
-  await expect(page.locator('html')).toHaveAttribute('lang', language);
-  return found;
-}
 
 async function scan(
   page: Page,

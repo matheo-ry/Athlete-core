@@ -33,7 +33,7 @@ export function ExerciseRow({ exercise, isOpen, onOpen }: ExerciseRowProps) {
         )}
       >
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-semibold break-words">{exercise.displayName}</span>
+          <span className="font-semibold">{exercise.displayName}</span>
           {details.length > 0 ? (
             <span className="text-muted text-sm">{details.join(' · ')}</span>
           ) : null}

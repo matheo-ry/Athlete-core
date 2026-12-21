@@ -115,7 +115,7 @@ export function TemplateRow({ template, onDone }: TemplateRowProps) {
             {/* Pulsar el nombre abre el editor (PR 2.8). */}
             <Link
               to={`/coach/programs/${template.id}`}
-              className="focus-ring text-foreground rounded-md text-lg font-semibold tracking-tight break-words underline-offset-4 hover:underline"
+              className="focus-ring text-foreground rounded-md text-lg font-semibold tracking-tight underline-offset-4 hover:underline"
             >
               {template.name}
             </Link>

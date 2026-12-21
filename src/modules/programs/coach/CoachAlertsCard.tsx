@@ -139,7 +139,7 @@ export function CoachAlertsCard() {
                   <span className="bg-accent ring-surface absolute -top-0.5 -right-0.5 size-3 rounded-full ring-2" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-semibold break-words">{alert.clientName}</span>
+                  <span className="font-semibold">{alert.clientName}</span>
                   <span className="text-muted text-sm">{detail(alert)}</span>
                 </span>
               </Link>

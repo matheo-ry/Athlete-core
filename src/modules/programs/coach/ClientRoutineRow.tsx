@@ -27,7 +27,7 @@ export function ClientRoutineRow({ name, routines, today }: ClientRoutineRowProp
 
   return (
     <li className="border-border/60 flex flex-col gap-1 border-b px-2 py-3.5 last:border-b-0">
-      <span className="font-semibold break-words">{name}</span>
+      <span className="font-semibold">{name}</span>
       {current === null ? (
         <span className="text-muted text-sm">{t('programs.assigned.noProgram')}</span>
       ) : (

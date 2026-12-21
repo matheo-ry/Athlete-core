@@ -38,7 +38,7 @@ export function NotesSection({
                 to={`?tab=workouts&workout=${note.workoutId}`}
                 className="focus-ring hover:bg-foreground/5 flex min-h-11 flex-col justify-center gap-0.5 rounded-xl px-2 py-2"
               >
-                <span className="text-sm break-words">{note.text}</span>
+                <span className="text-sm">{note.text}</span>
                 <span className="text-muted text-xs">
                   {formatDate(note.performedOn, language)}
                   {note.kind === 'day'

@@ -11,8 +11,8 @@ describe('uploadResultFor', () => {
     expect(uploadResultFor({ code: 'P0001', message: 'not_allowed' })).toBe('no_access');
   });
 
-  it('con el acceso en pausa no se descarta (no es una baja ni un dato malo): se reintenta', () => {
-    expect(uploadResultFor({ code: 'P0001', message: 'access_paused' })).toBe('retry');
+  it('con el acceso en pausa no se descarta ni corta la cola: queda pendiente (paused)', () => {
+    expect(uploadResultFor({ code: 'P0001', message: 'access_paused' })).toBe('paused');
   });
 
   it('una regla o un dato que la base de datos no acepta no se reintenta', () => {

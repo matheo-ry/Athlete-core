@@ -22,11 +22,10 @@ export function uploadResultFor(error: { code: string; message: string } | null)
     return 'done';
   }
   // Acceso en pausa (negocio suspendido, prueba terminada o bloqueo por impago): el
-  // entreno no se acepta, pero tampoco se pierde. Se queda en la cola y se vuelve a
-  // intentar. (Cuando `core/native` tenga el resultado `paused`, con espera larga, se
-  // devolverá ese; hasta entonces, un reintento normal.)
+  // entreno no se acepta, pero tampoco se pierde ni corta la vuelta de la cola: queda
+  // pendiente con una espera larga (D-aud-5).
   if (error.message === 'access_paused') {
-    return 'retry';
+    return 'paused';
   }
   // El coach lo dio de baja: ya no es cliente de ese negocio (D-118).
   if (error.message === 'not_allowed') {

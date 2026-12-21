@@ -8,6 +8,7 @@
 ## Qué estaba roto
 
 - Un nombre sin espacios (rutina, día, ejercicio, cliente) ensanchaba la pantalla del cliente (hasta 1000 px) y el diálogo de asignar rutina.
+- Con la pestaña activa de nombre largo ("Mis entrenos"), la barra inferior podía sacar "Perfil" fuera: ahora la etiqueta activa se recorta con "…" (lo vio el CI, con otra fuente).
 
 ## Decisiones
 

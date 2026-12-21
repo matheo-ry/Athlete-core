@@ -44,10 +44,20 @@ export function ShellNavLink({ item, layout }: ShellNavLinkProps) {
   return (
     // `layout` hace que, al abrirse la etiqueta de la pestaña activa, las demás
     // se aparten deslizándose en vez de saltar.
-    <m.div layout transition={SPRING} className={cn(isBottom ? 'flex-none' : 'w-full')}>
+    // Si no caben todas, cede la etiqueta de la activa (con "…"): las demás no se salen.
+    <m.div
+      layout
+      transition={SPRING}
+      className={cn(
+        isBottom
+          ? 'flex-none has-[[aria-current=page]]:min-w-0 has-[[aria-current=page]]:shrink'
+          : 'w-full',
+      )}
+    >
       <NavLink
         to={item.to}
         end={item.end}
+        title={label}
         className={({ isActive }) =>
           cn(
             'focus-ring relative flex items-center rounded-full font-medium transition-colors',
@@ -78,7 +88,10 @@ export function ShellNavLink({ item, layout }: ShellNavLinkProps) {
                 initial={isBottom ? { opacity: 0 } : false}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.2, delay: 0.05 }}
-                className={cn('relative whitespace-nowrap', isBottom && 'ml-2 font-semibold')}
+                className={cn(
+                  'relative whitespace-nowrap',
+                  isBottom && 'ml-2 truncate font-semibold',
+                )}
               >
                 {label}
               </m.span>

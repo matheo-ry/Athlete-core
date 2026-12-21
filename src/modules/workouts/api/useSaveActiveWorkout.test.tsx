@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { changeSet } from '../model/active-workout';
 import { workout } from '../model/active-workout-test-data';
-import { useSaveActiveWorkout } from './useActiveWorkout';
+import { useDiscardActiveWorkout, useSaveActiveWorkout } from './useActiveWorkout';
 
 // Al cerrar, la copia del teléfono se borra DESPUÉS de encolar el cierre: si la cola
 // falla, el entreno no se pierde.
@@ -67,6 +67,28 @@ describe('useSaveActiveWorkout · cerrar', () => {
     calls.enqueue.mockRejectedValue(new Error('disk full'));
     const { result } = renderHook(() => useSaveActiveWorkout(), { wrapper });
     await expect(result.current.mutateAsync(closedWorkout())).rejects.toThrow('disk full');
+    expect(calls.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe('useDiscardActiveWorkout', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    calls.order.length = 0;
+    calls.enqueue.mockResolvedValue(undefined);
+    calls.remove.mockResolvedValue(undefined);
+  });
+
+  it('encola el descarte antes de borrar la copia del teléfono', async () => {
+    const { result } = renderHook(() => useDiscardActiveWorkout(), { wrapper });
+    await result.current.mutateAsync(workout());
+    expect(calls.order).toEqual(['enqueue', 'remove']);
+  });
+
+  it('si la cola falla, el entreno sigue en el teléfono', async () => {
+    calls.enqueue.mockRejectedValue(new Error('unreadable'));
+    const { result } = renderHook(() => useDiscardActiveWorkout(), { wrapper });
+    await expect(result.current.mutateAsync(workout())).rejects.toThrow('unreadable');
     expect(calls.remove).not.toHaveBeenCalled();
   });
 });

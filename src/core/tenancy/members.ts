@@ -36,6 +36,23 @@ const memberRowSchema = z.object({
 
 const profileRowSchema = z.object({ user_id: z.string(), display_name: z.string() });
 
+const memberListRowSchema = memberRowSchema.extend({ display_name: z.string() });
+
+/** Las filas de `list_tenant_members`, que ya traen el nombre unido. */
+export function parseMemberList(rows: unknown): TenantMember[] {
+  return z
+    .array(memberListRowSchema)
+    .parse(rows)
+    .map((row) => ({
+      userId: row.user_id,
+      role: row.role,
+      status: row.status,
+      joinedAt: row.created_at,
+      displayName: row.display_name,
+      trialEndsAt: row.trial_ends_at,
+    }));
+}
+
 /** Junta las filas de miembros con los nombres de sus perfiles. */
 export function parseMembers(memberRows: unknown, profileRows: unknown): TenantMember[] {
   const names = new Map(

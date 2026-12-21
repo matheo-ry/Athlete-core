@@ -1835,6 +1835,17 @@ export type Database = {
       is_workout_client: { Args: { p_tenant: string; p_workout: string }; Returns: boolean };
       join_tenant_with_code: { Args: { p_code: string }; Returns: Json };
       leave_coach: { Args: { p_tenant_id: string }; Returns: undefined };
+      list_tenant_members: {
+        Args: { p_tenant: string };
+        Returns: {
+          created_at: string;
+          display_name: string;
+          role: string;
+          status: string;
+          trial_ends_at: string;
+          user_id: string;
+        }[];
+      };
       my_spaces: {
         Args: Record<PropertyKey, never>;
         Returns: {

@@ -26,6 +26,11 @@ export interface ShareCardsSectionProps {
   onRetry?: () => void;
   /** Entrenos por semana que pide la rutina (D-130); sin él, el valor por defecto de la racha. */
   targetDaysPerWeek?: number | undefined;
+  /**
+   * El objetivo semanal aún carga: la racha se calcularía con el 4 provisional, así que
+   * su tarjeta no se puede abrir (ni compartir) hasta tenerlo (PR 7.6).
+   */
+  isTargetPending?: boolean;
 }
 
 /**
@@ -41,6 +46,7 @@ export function ShareCardsSection({
   isError,
   onRetry,
   targetDaysPerWeek,
+  isTargetPending = false,
 }: ShareCardsSectionProps) {
   const { t, i18n } = useTranslation();
   const { achievementsEnabled } = useTenantSettings();
@@ -102,6 +108,7 @@ export function ShareCardsSection({
                   <Button
                     type="button"
                     variant="secondary"
+                    disabled={card.kind === 'streak' && isTargetPending}
                     onClick={() => {
                       setSelectedKey(key);
                     }}

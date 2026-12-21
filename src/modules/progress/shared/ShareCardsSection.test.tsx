@@ -149,6 +149,31 @@ describe('ShareCardsSection (PR 6.2, D-fase6-6 y D-fase6-7)', () => {
     expect(screen.getByText('Nothing to share yet')).toBeInTheDocument();
   });
 
+  describe('tarjeta de la racha mientras carga el objetivo semanal (PR 7.6)', () => {
+    // Cuatro semanas seguidas con un entreno: racha de 4 solo si la rutina pide 1 por semana.
+    const FOUR_WEEKS = ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23'].map((day, i) => ({
+      ...WORKOUT,
+      id: `w-${String(i)}`,
+      performed_on: day,
+    }));
+    const streakCard = () => document.querySelector('[data-testid^="share-open-streak"]');
+
+    it('no se puede abrir mientras el objetivo carga', () => {
+      renderSection({ rawWorkouts: FOUR_WEEKS, targetDaysPerWeek: 1, isTargetPending: true });
+      expect(streakCard()).toBeDisabled();
+    });
+
+    it('se puede abrir cuando ya se tiene el objetivo', () => {
+      renderSection({ rawWorkouts: FOUR_WEEKS, targetDaysPerWeek: 1, isTargetPending: false });
+      expect(streakCard()).toBeEnabled();
+    });
+
+    it('el resto de tarjetas no esperan al objetivo', async () => {
+      renderSection({ rawWorkouts: FOUR_WEEKS, targetDaysPerWeek: 1, isTargetPending: true });
+      expect(await screen.findByTestId('share-open-max_weight-ex-bench')).toBeEnabled();
+    });
+  });
+
   it('con datos: lista las tarjetas con el peso en la unidad del cliente', async () => {
     renderSection({ unit: 'lb' });
     const open = await screen.findByTestId('share-open-max_weight-ex-bench');

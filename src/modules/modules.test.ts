@@ -61,6 +61,10 @@ describe('módulos registrados', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  it('insights es el primero del registro: su pestaña será la primera de la ficha (D-fase7-10)', () => {
+    expect(registeredModules[0]?.key).toBe('insights');
+  });
+
   it('los textos de su menú existen en todos los idiomas y llevan su prefijo', async () => {
     await loadModuleTranslations(registeredModules);
 

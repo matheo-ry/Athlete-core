@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MEASUREMENTS } from '@/modules/exercises';
 import { clientProgramSchema, programDocumentSchema } from '@/modules/programs';
 
 // Lo que se guarda en el móvil para entrenar sin cobertura (D-118): la rutina
@@ -38,12 +39,21 @@ const previousSchema = performedExerciseSchema.extend({ dayNumber: z.number().in
 
 export type PreviousPerformance = z.infer<typeof previousSchema>;
 
+/** Cómo se mide cada ejercicio de la rutina: sin esto, uno nuevo se montaría mal sin conexión. */
+const exerciseMeasureSchema = z.object({
+  exerciseId: z.string(),
+  measurement: z.enum(MEASUREMENTS),
+  isUnilateral: z.boolean(),
+});
+
 export const offlineSnapshotSchema = z.object({
   tenantId: z.string(),
   savedAt: z.string(),
   /** Vacío si el cliente no tiene rutina vigente. */
   current: z.object({ program: clientProgramSchema, document: programDocumentSchema }).nullable(),
   previous: z.array(previousSchema),
+  /** Los ejercicios de la rutina. Las copias anteriores no lo traen: vacío hasta el siguiente refresco. */
+  exercises: z.array(exerciseMeasureSchema).default([]),
 });
 
 export type OfflineSnapshot = z.infer<typeof offlineSnapshotSchema>;

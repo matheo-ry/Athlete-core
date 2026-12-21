@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 
 import { getDeviceStore, userKey } from '@/core/native';
+import { loadExerciseMeasures } from '@/modules/exercises';
 import { loadCurrentClientProgram, localToday } from '@/modules/programs';
 
 import {
@@ -36,10 +37,13 @@ export async function refreshOfflineSnapshot(
     current === null || exerciseIds.size === 0
       ? []
       : await fetchPerformedExercises(tenantId, userId, [...exerciseIds]);
+  // Cómo se mide cada ejercicio, junto a la rutina: la copia es lo único que hay sin conexión.
+  const measures = current === null ? [] : await loadExerciseMeasures(queryClient, tenantId);
   const snapshot: OfflineSnapshot = {
     tenantId,
     savedAt: new Date().toISOString(),
     current,
+    exercises: measures.filter((measure) => exerciseIds.has(measure.exerciseId)),
     previous:
       current === null ? [] : previousPerformances(performed, current.program.id, exerciseIds),
   };

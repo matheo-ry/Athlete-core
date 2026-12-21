@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import { logger, errorName } from '@/core/lib';
 import type { ProgramBlock, ProgramDay } from '@/modules/programs';
 
-import { useStartWorkout } from '../api/useStartWorkout';
+import { MissingExerciseInfoError, useStartWorkout } from '../api/useStartWorkout';
 
 /**
  * "Iniciar entreno" desde el inicio o desde "Entreno": lo crea y abre la
@@ -15,10 +15,10 @@ import { useStartWorkout } from '../api/useStartWorkout';
 export function useStartDay({ replace }: { replace: boolean }) {
   const navigate = useNavigate();
   const starter = useStartWorkout();
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<'generic' | 'missingInfo' | null>(null);
 
   const start = (programId: string, block: ProgramBlock, day: ProgramDay) => {
-    setFailed(false);
+    setFailure(null);
     starter
       .start(programId, block, day)
       .then((workout) => {
@@ -27,16 +27,24 @@ export function useStartDay({ replace }: { replace: boolean }) {
         }
       })
       .catch((error: unknown) => {
+        if (error instanceof MissingExerciseInfoError) {
+          // Sin red y sin la información de algún ejercicio: se avisa para reintentar con conexión.
+          setFailure('missingInfo');
+          return;
+        }
         logger.error('Could not start the workout', {
           errorName: errorName(error),
         });
-        setFailed(true);
+        setFailure('generic');
       });
   };
 
   return {
     start,
-    failed,
+    failed: failure !== null,
+    /** La clave del aviso a enseñar cuando `failed`. */
+    errorKey:
+      failure === 'missingInfo' ? 'workouts.today.startMissingInfo' : 'workouts.today.startError',
     isDisabled: !starter.isReady || starter.isPending,
   };
 }

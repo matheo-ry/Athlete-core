@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/core/auth';
@@ -37,6 +38,20 @@ function SyncForUser({ userId }: { userId: string }) {
   );
 }
 
+/** La hora, al día cada minuto: para saber si una pausa del acceso sigue vigente. */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 60_000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
+  return now;
+}
+
 /**
  * "Pendiente de subir" (D-118) mientras haya algo en la cola que no se ha
  * podido subir: sin conexión o tras fallar un intento. Con conexión, lo
@@ -46,9 +61,10 @@ function SyncForUser({ userId }: { userId: string }) {
 function PendingUploadsBadge({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const isOnline = useOnlineStatus();
+  const now = useNow();
   const pending = useUploadQueue(userId).filter((item) => item.status === 'pending');
   // En pausa por el acceso: se explica por qué no sube, aunque haya conexión.
-  const isPaused = pending.some((item) => item.pausedUntil != null);
+  const isPaused = pending.some((item) => item.pausedUntil != null && item.pausedUntil > now);
   if (
     pending.length === 0 ||
     (isOnline && !isPaused && pending.every((item) => item.attempts === 0))

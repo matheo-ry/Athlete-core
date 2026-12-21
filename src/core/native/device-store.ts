@@ -64,9 +64,24 @@ function safely<T>(action: string, run: () => T, fallback: T): T {
   }
 }
 
+/**
+ * Lo que hay guardado, sin validar y sin perder la diferencia entre "no hay nada" y "no se pudo
+ * leer": para quien no puede permitirse tratar un fallo de lectura como un valor vacío (la cola
+ * de subidas: reescribirla sobre un fallo perdería todo lo pendiente).
+ */
+export type RawRead =
+  | { status: 'missing' }
+  | { status: 'ok'; value: unknown }
+  /** El almacén falló al leer: lo guardado puede estar intacto. */
+  | { status: 'unreadable' }
+  /** Hay algo guardado que no es JSON: se devuelve tal cual. */
+  | { status: 'corrupt'; raw: string };
+
 export interface DeviceStore {
   /** Lo guardado con esa clave, validado; `null` si no hay nada o no es válido. */
   read<T>(key: string, schema: z.ZodType<T>): Promise<T | null>;
+  /** Lo guardado, sin validar y distinguiendo "vacío", "no se pudo leer" y "dañado". */
+  readRaw(key: string): Promise<RawRead>;
   /** Guarda un valor que se pueda pasar a JSON. Si el teléfono falla, lo registra y devuelve `false`. */
   write(key: string, value: unknown): Promise<boolean>;
   remove(key: string): Promise<void>;
@@ -103,6 +118,20 @@ export function createDeviceStore(backend: KeyValueBackend): DeviceStore {
         return null;
       }
       return parsed.data;
+    },
+    async readRaw(key) {
+      let raw: string | null;
+      try {
+        raw = await backend.get(PREFIX + key);
+      } catch (error) {
+        logStoreError('read', error);
+        return { status: 'unreadable' };
+      }
+      if (raw === null) {
+        return { status: 'missing' };
+      }
+      const value = parseJson(raw);
+      return value === undefined ? { status: 'corrupt', raw } : { status: 'ok', value };
     },
     async write(key, value) {
       try {

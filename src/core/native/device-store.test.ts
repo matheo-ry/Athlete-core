@@ -25,6 +25,28 @@ function setup() {
   return { store, data };
 }
 
+describe('readRaw', () => {
+  it('distingue vacío, válido, dañado y fallo de lectura', async () => {
+    const data = new Map<string, string>();
+    let fail = false;
+    const store = createDeviceStore({
+      get: (key) =>
+        fail ? Promise.reject(new Error('boom')) : Promise.resolve(data.get(key) ?? null),
+      set: () => Promise.resolve(),
+      remove: () => Promise.resolve(),
+      keys: () => Promise.resolve([]),
+    });
+
+    expect(await store.readRaw('k')).toEqual({ status: 'missing' });
+    data.set('athlete-core.k', '[1,2]');
+    expect(await store.readRaw('k')).toEqual({ status: 'ok', value: [1, 2] });
+    data.set('athlete-core.k', '{roto');
+    expect(await store.readRaw('k')).toEqual({ status: 'corrupt', raw: '{roto' });
+    fail = true;
+    expect(await store.readRaw('k')).toEqual({ status: 'unreadable' });
+  });
+});
+
 describe('device store', () => {
   it('guarda, lee y borra con el prefijo de la app', async () => {
     const { store, data } = setup();

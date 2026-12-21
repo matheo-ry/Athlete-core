@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 
 import { useTenancy } from '@/core/tenancy';
 import { useExerciseOptions } from '@/modules/exercises';
-import { loadCurrentClientProgram, localToday } from '@/modules/programs';
+import { loadCurrentClientProgram, useLocalToday } from '@/modules/programs';
 import { useClientHealthData } from '@/modules/workouts';
 
 import { buildClientSummary } from '../model/client-summary';
@@ -47,7 +47,7 @@ export function useClientSummary(clientId: string): ClientSummaryResult {
   const { tenant } = useTenancy();
   const tenantId = tenant?.id ?? null;
   const queryClient = useQueryClient();
-  const today = useMemo(() => localToday(), []);
+  const today = useLocalToday();
   const exerciseOptions = useExerciseOptions();
 
   const workouts = useQuery({

@@ -1,8 +1,6 @@
-import { useMemo } from 'react';
-
 import { routinesByClient } from '../model/assignments';
 import type { ClientProgram } from '../model/assignments';
-import { localToday } from '../model/calendar';
+import { useLocalToday } from './useLocalToday';
 import { clientBlock } from '../model/client-view';
 import type { ProgramBlock, ProgramDay, ProgramDocument } from '../model/program-document';
 import { useDayLabel, useDaySummary } from './useDayText';
@@ -34,7 +32,7 @@ const LOADING: ClientToday = { status: 'loading' };
  * de `workouts`: la rutina vigente del cliente, su bloque y el día de hoy.
  */
 export function useClientToday(): ClientToday {
-  const date = useMemo(() => localToday(), []);
+  const date = useLocalToday();
   const programs = useClientPrograms();
   // El cliente solo lee sus propias rutinas (RLS): hay como mucho un cliente.
   const routines = [...routinesByClient(programs.data ?? [], date).values()][0];

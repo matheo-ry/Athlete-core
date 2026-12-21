@@ -30,4 +30,4 @@ Arreglo de un fallo: ninguna pantalla pasaba `targetDaysPerWeek` a `calculateMot
 ## Deuda
 
 - Falta un test directo de `loadCurrentClientProgram` con `clientId` (hoy se prueba que se le llama con él).
-- Mientras carga el objetivo, `AchievementsSection` y `ShareCardsSection` pueden enseñar un instante la racha con 4; `StreakCard` espera con su indicador.
+- Mientras carga el objetivo, `StreakCard` y `AchievementsSection` muestran primero la racha con el valor provisional (4); no esperan. La tarjeta para compartir de la racha sí queda deshabilitada hasta tenerlo (corregido en el PR 7.4).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mergeTenantSettings, parseTenantSettings } from './tenant-settings';
+import { parseTenantSettings } from './tenant-settings';
 
 describe('los ajustes del negocio (D-076)', () => {
   it('por defecto, el coach trabaja con RIR y logros activados', () => {
@@ -25,16 +25,5 @@ describe('los ajustes del negocio (D-076)', () => {
       intensityScale: 'rir',
       achievementsEnabled: false,
     });
-  });
-
-  it('al guardar un ajuste conserva los demás, también los que no conoce', () => {
-    expect(
-      mergeTenantSettings({ futuro: 1, intensityScale: 'rir' }, { intensityScale: 'rpe' }),
-    ).toEqual({
-      futuro: 1,
-      intensityScale: 'rpe',
-    });
-    expect(mergeTenantSettings(null, { intensityScale: 'rpe' })).toEqual({ intensityScale: 'rpe' });
-    expect(mergeTenantSettings([1], { intensityScale: 'rpe' })).toEqual({ intensityScale: 'rpe' });
   });
 });

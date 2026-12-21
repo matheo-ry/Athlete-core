@@ -5,7 +5,7 @@ import { getSupabaseClient } from '@/core/supabase';
 import { useTenancy } from '@/core/tenancy';
 
 import type { ClientProgram } from '../model/assignments';
-import { IN_BATCH_SIZE, chunk, fetchAllPages } from './fetch-all-pages';
+import { IN_BATCH_SIZE, chunk, fetchAllPages } from '@/core/lib';
 
 const dayRowSchema = z.object({ block_id: z.string() });
 

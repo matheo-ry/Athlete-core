@@ -149,6 +149,48 @@ describe('setups-api (PR 3.10, D-122)', () => {
     warn.mockRestore();
   });
 
+  describe('sendSetup con el acceso rechazado (42501, D-aud3-1)', () => {
+    const item = {
+      id: 'item-4',
+      kind: 'setup',
+      tenantId,
+      tenantName: 'Iron Lab',
+      payload: { exerciseId, setup: 'Asiento 1' },
+      revision: 1,
+      attempts: 0,
+      status: 'pending' as const,
+      rejection: null,
+    };
+
+    function mockRejected(access: { data: unknown; error: unknown } | 'throws') {
+      vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+      vi.mocked(getSupabaseClient).mockReturnValue({
+        auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: userId } } }) },
+        from: vi.fn(() => ({ upsert: vi.fn().mockResolvedValue({ error: { code: '42501' } }) })),
+        rpc: vi.fn(() =>
+          access === 'throws' ? Promise.reject(new Error('offline')) : Promise.resolve(access),
+        ),
+      } as unknown as ReturnType<typeof getSupabaseClient>);
+    }
+
+    it('con el acceso en pausa se deja pendiente (paused), no se pierde', async () => {
+      mockRejected({ data: 'paused', error: null });
+      expect(await sendSetup(item)).toBe('paused');
+    });
+
+    it('si ya no es cliente de ese negocio, no hay acceso', async () => {
+      mockRejected({ data: 'none', error: null });
+      expect(await sendSetup(item)).toBe('no_access');
+    });
+
+    it('si no se puede saber, se reintenta en vez de descartar', async () => {
+      mockRejected('throws');
+      expect(await sendSetup(item)).toBe('retry');
+      mockRejected({ data: null, error: { code: '500' } });
+      expect(await sendSetup(item)).toBe('retry');
+    });
+  });
+
   it('sendSetup rechaza un payload mal formado en vez de reintentarlo para siempre', async () => {
     const item = {
       id: 'item-2',

@@ -3,39 +3,31 @@ import { describe, expect, it } from 'vitest';
 import {
   countActiveClients,
   countClientsBlockingDeletion,
-  parseMembers,
+  parseMemberList,
   parsePlanLimit,
 } from './members';
 import type { TenantMember } from './members';
 
-describe('parseMembers', () => {
-  it('junta cada miembro con su nombre, sin el email, y con el fin de su prueba', () => {
-    const members = parseMembers(
-      [
-        {
-          user_id: 'u1',
-          role: 'client',
-          status: 'active',
-          created_at: '2026-11-01',
-          trial_ends_at: null,
-        },
-        {
-          user_id: 'u2',
-          role: 'owner',
-          status: 'active',
-          created_at: '2026-10-01',
-          trial_ends_at: null,
-        },
-        {
-          user_id: 'u3',
-          role: 'client',
-          status: 'active',
-          created_at: '2026-11-20',
-          trial_ends_at: '2026-11-27T10:00:00+00:00',
-        },
-      ],
-      [{ user_id: 'u1', display_name: 'Ana' }],
-    );
+describe('parseMemberList', () => {
+  it('lee cada miembro con su nombre (ya unido en el servidor), sin el email, y con el fin de su prueba', () => {
+    const members = parseMemberList([
+      {
+        user_id: 'u1',
+        role: 'client',
+        status: 'active',
+        created_at: '2026-11-01',
+        trial_ends_at: null,
+        display_name: 'Ana',
+      },
+      {
+        user_id: 'u3',
+        role: 'client',
+        status: 'active',
+        created_at: '2026-11-20',
+        trial_ends_at: '2026-11-27T10:00:00+00:00',
+        display_name: '',
+      },
+    ]);
     expect(members).toEqual([
       {
         userId: 'u1',
@@ -43,14 +35,6 @@ describe('parseMembers', () => {
         status: 'active',
         joinedAt: '2026-11-01',
         displayName: 'Ana',
-        trialEndsAt: null,
-      },
-      {
-        userId: 'u2',
-        role: 'owner',
-        status: 'active',
-        joinedAt: '2026-10-01',
-        displayName: '',
         trialEndsAt: null,
       },
       {
@@ -62,6 +46,10 @@ describe('parseMembers', () => {
         trialEndsAt: '2026-11-27T10:00:00+00:00',
       },
     ]);
+  });
+
+  it('una fila mal formada no pasa', () => {
+    expect(() => parseMemberList([{ user_id: 'u1' }])).toThrow();
   });
 });
 

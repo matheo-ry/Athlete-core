@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MEMBERS_PAGE_SIZE, createMemberMethods } from './tenancy-members';
+import { PAGE_SIZE as MEMBERS_PAGE_SIZE } from '../../lib';
+import { createMemberMethods } from './tenancy-members';
 
 const range = vi.fn();
 const rpc = vi.fn(() => ({ range }));

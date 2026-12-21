@@ -9,7 +9,7 @@ import { useTenancy } from '@/core/tenancy';
 import { daysBetween } from '../model/calendar';
 import { ALERTS_WINDOW_WEEKS } from '../model/coach-alerts';
 import type { ClientWorkoutAlerts } from '../model/coach-alerts';
-import { IN_BATCH_SIZE, chunk, fetchAllPages } from './fetch-all-pages';
+import { IN_BATCH_SIZE, chunk, fetchAllPages } from '@/core/lib';
 
 /** Cuántos días de entrenos leen los avisos (12 semanas, D-fase7-9). */
 export const ALERTS_WINDOW_DAYS = ALERTS_WINDOW_WEEKS * 7;

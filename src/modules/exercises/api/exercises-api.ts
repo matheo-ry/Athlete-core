@@ -1,4 +1,4 @@
-import { logger } from '@/core/lib';
+import { fetchAllPages, logger } from '@/core/lib';
 import { getSupabaseClient } from '@/core/supabase';
 
 import type { ExerciseInput } from '../model/exercise-form';
@@ -13,34 +13,26 @@ const COLUMNS =
   'video_url, archived_at, ' +
   'exercise_library(name_en, name_es, measurement, is_unilateral, muscle_group, equipment)';
 
-/** Filas por página: igual que el tope de la API (`max_rows` = 1000). */
-const PAGE_SIZE = 1000;
-
 /**
  * Todos los ejercicios del negocio, activos y archivados (la búsqueda va en la app, D-073).
  * La API corta cada respuesta en 1.000 filas sin avisar y el negocio puede tener más con los
  * archivados: se lee por páginas, con un orden estable (desempate por `id`).
  */
 export async function fetchExercises(tenantId: string): Promise<Exercise[]> {
-  const rows: unknown[] = [];
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await getSupabaseClient()
-      .from('exercises')
-      .select(COLUMNS)
-      .eq('tenant_id', tenantId)
-      // Primero los activos, luego los archivados.
-      .order('archived_at', { ascending: false, nullsFirst: true })
-      .order('id')
-      .range(from, from + PAGE_SIZE - 1);
-    if (error !== null) {
-      // El registro lo hace la caché de TanStack Query (app/query-client.ts).
-      throw new Error(`Could not load exercises: ${error.code}`);
-    }
-    rows.push(...data);
-    if (data.length < PAGE_SIZE) {
-      return parseExercises(rows);
-    }
-  }
+  // El registro del fallo lo hace la caché de TanStack Query (app/query-client.ts).
+  const rows = await fetchAllPages(
+    (from, to) =>
+      getSupabaseClient()
+        .from('exercises')
+        .select(COLUMNS)
+        .eq('tenant_id', tenantId)
+        // Primero los activos, luego los archivados.
+        .order('archived_at', { ascending: false, nullsFirst: true })
+        .order('id')
+        .range(from, to),
+    'Could not load exercises',
+  );
+  return parseExercises(rows);
 }
 
 export type SaveExerciseResult =

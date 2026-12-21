@@ -31,18 +31,3 @@ export function parseTenantSettings(raw: unknown): TenantSettings {
   const parsed = settingsSchema.safeParse(raw ?? {});
   return parsed.success ? parsed.data : DEFAULT_TENANT_SETTINGS;
 }
-
-/**
- * Lo que se guarda al cambiar un ajuste: lo que ya había, con lo nuevo encima.
- * Así no se pierde un ajuste que esta versión de la app no conoce.
- */
-export function mergeTenantSettings(
-  raw: unknown,
-  patch: Partial<TenantSettings>,
-): Record<string, unknown> {
-  const current =
-    typeof raw === 'object' && raw !== null && !Array.isArray(raw)
-      ? (raw as Record<string, unknown>)
-      : {};
-  return { ...current, ...patch };
-}

@@ -12,7 +12,6 @@ import {
 
 import type { RawWorkout } from '../model/exercise-history';
 import { getExcelTranslations } from '../model/excel-format';
-import { exportWorkoutsToExcel } from '../model/export-excel';
 
 export interface ExportWorkoutsExcelOptions {
   clientId: string | null;
@@ -58,6 +57,9 @@ export function useExportWorkoutsExcel() {
         }
       }
 
+      // La librería del Excel pesa mucho y solo hace falta al pulsar «exportar»: se baja entonces
+      // y no con la primera pantalla (D-perf-1).
+      const { exportWorkoutsToExcel } = await import('../model/export-excel');
       const outcome = await exportWorkoutsToExcel({
         workouts: options.workouts,
         exerciseOptionsById: options.exerciseOptionsById,

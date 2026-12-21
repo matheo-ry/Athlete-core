@@ -46,7 +46,16 @@ export default defineConfig({
             // propio archivo, fuera de `vendor`, que se carga siempre al arrancar.
             // Por debajo de `react`, para no arrastrar React a este archivo.
             { name: 'sentry', test: /node_modules[\\/]@sentry[\\/]/, priority: 2 },
-            { name: 'vendor', test: /node_modules/, priority: 1 },
+            // El Excel (y `fflate`, que solo usa él) se baja al exportar: aparte de `vendor`,
+            // que se carga siempre al arrancar (D-perf-1).
+            { name: 'excel', test: /node_modules[\\/](write-excel-file|fflate)[\\/]/, priority: 2 },
+            // `motion` queda fuera de `vendor` a propósito: así sus funciones de animación, que se
+            // cargan con `import()`, salen en su propio archivo y no con el arranque (D-perf-1).
+            {
+              name: 'vendor',
+              test: /node_modules[\\/](?!(motion|framer-motion|motion-dom|motion-utils)[\\/])/,
+              priority: 1,
+            },
           ],
         },
       },

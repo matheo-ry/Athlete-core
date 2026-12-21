@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 
@@ -44,7 +44,7 @@ export function ShellNavLink({ item, layout }: ShellNavLinkProps) {
   return (
     // `layout` hace que, al abrirse la etiqueta de la pestaña activa, las demás
     // se aparten deslizándose en vez de saltar.
-    <motion.div layout transition={SPRING} className={cn(isBottom ? 'flex-none' : 'w-full')}>
+    <m.div layout transition={SPRING} className={cn(isBottom ? 'flex-none' : 'w-full')}>
       <NavLink
         to={item.to}
         end={item.end}
@@ -59,7 +59,7 @@ export function ShellNavLink({ item, layout }: ShellNavLinkProps) {
         {({ isActive }) => (
           <>
             {isActive ? (
-              <motion.span
+              <m.span
                 layoutId={isBottom ? 'nav-pill-bottom' : 'nav-pill-side'}
                 transition={SPRING}
                 aria-hidden="true"
@@ -74,18 +74,18 @@ export function ShellNavLink({ item, layout }: ShellNavLinkProps) {
               // Sin etiqueta a la vista, pero el enlace conserva su nombre accesible.
               <span className="sr-only">{label}</span>
             ) : (
-              <motion.span
+              <m.span
                 initial={isBottom ? { opacity: 0 } : false}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.2, delay: 0.05 }}
                 className={cn('relative whitespace-nowrap', isBottom && 'ml-2 font-semibold')}
               >
                 {label}
-              </motion.span>
+              </m.span>
             )}
           </>
         )}
       </NavLink>
-    </motion.div>
+    </m.div>
   );
 }

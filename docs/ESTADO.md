@@ -296,6 +296,7 @@ Su palabra: «al final de la fase 6 revisaré ya la fase 5 también e iremos cor
 - **6.6 (PR 164):** la **exportación del dueño no incluye su saldo de embajador** (¿debe?); con un solo invitado los apuntes con fecha e importe pueden identificarlo (¿agrupar por mes?); la excepción de §8.
 - **6.3:** que el saldo se pierda al darse de baja y que el coach sepa que se usó el pase, pero no quién (propuestas sin decidir).
 - **D-fase6-6, 8, 10 a 12 y 13** ([Negocio], P6-D2): tarjetas, pase, embajadores, cobros del coach y Alumni.
+- **Auditoría de flujos antiguos (#226 a #244):** D-aud-5 a 7 y D-aud2-1 a 9 (en `db-sync-workout-auditoria.md`, `db-discard-workout-pausa.md` y los `db-auditoria-*.md`). Lo que merece tu mirada: **borrar la cuenta exige cancelar antes la suscripción viva** (D-aud2-1); **al dejar a un coach no se borra nada de salud**, solo el coach deja de verla (D-aud2-2 corregida); el cliente dado de baja puede retirar su permiso desde la app (#241, #243). La política de privacidad ya lo dice (retention.p2, rights.p2).
 
 ### 3. Cuentas, claves y tareas tuyas
 
@@ -334,6 +335,7 @@ Su palabra: «al final de la fase 6 revisaré ya la fase 5 también e iremos cor
 
 Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convertirlas antes en tarea.
 
+- **De la auditoría de flujos antiguos** (#226 a #244): `mergeTenantSettings` y `parseMembers` solo se usan ya en sus tests (se pueden quitar); el bucle de lectura por páginas está repetido en `programs` (`fetchAllPages`), `exercises` y `core/tenancy` (el sitio común sería `core/lib`); los set-ups (`sendSetup`) no distinguen el acceso en pausa (escriben con RLS y dan `no_access`); la lectura de la suscripción antes de borrar la cuenta espera hasta 1,5 s y, si falla, deja los logos (mejor huérfanos que perder el logo con un borrado rechazado).
 - **De la Fase 5** (detalle en cada `docs/cambios/5.*`):
   - Carrera de dos códigos activos en la base de datos (D-5.7-5): `create_trial_invite` y `regenerate_invite_code` desactivan e insertan sin bloquear el negocio; la app toma el más nuevo. Cerrarla es una migración (índice único parcial o `for update`) con su test.
   - Caché de flags sin conexión: la clave de los flags y del consentimiento lleva el acceso al negocio (`useTenantAccess`: 'member', 'trial-ended' o 'paused'; D-5.8-6 y D-5.9-6), y el 5.9 migra la clave vieja de los flags al recuperar la caché del móvil (D-5.9-1). Si la clave vuelve a cambiar, hace falta otra migración igual; un `buster` tiraría también los entrenos guardados.

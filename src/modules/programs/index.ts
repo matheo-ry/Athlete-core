@@ -16,3 +16,13 @@ export { useClientToday, useDaySummary, useDayTitle } from './shared/useClientTo
 export type { ClientToday } from './shared/useClientToday';
 export { shortDate } from './shared/useProgressText';
 export type { ProgramBlock, ProgramDay, ProgramDayExercise } from './model/program-document';
+
+// Para `insights` y `progress` (Fase 7, D-fase7-6): cuántos entrenos pide la rutina cada
+// semana y cuánto se cumple.
+export { compliance, mondayOf, trainingGaps, weeklyTarget } from './model/training-target';
+export type {
+  Compliance,
+  ComplianceWeek,
+  TargetOptions,
+  TargetProgram,
+} from './model/training-target';

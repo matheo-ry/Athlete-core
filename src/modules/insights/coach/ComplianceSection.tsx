@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
+import { useLanguage } from '@/core/i18n';
+
+import { formatNumber } from './format-number';
 import type { SectionState } from '../api/useClientSummary';
 import type { ClientSummary } from '../model/summary-types';
 import { SummarySection } from './SummarySection';
@@ -15,6 +18,7 @@ export function ComplianceSection({
   program: SectionState;
 }) {
   const { t } = useTranslation();
+  const language = useLanguage();
   const { compliance, currentWeek } = summary ?? {};
   return (
     <SummarySection
@@ -30,7 +34,11 @@ export function ComplianceSection({
         <p className="text-muted text-sm">{t('insights.summary.compliance.empty')}</p>
       ) : (
         <div className="flex flex-col gap-1">
-          <p className="text-3xl font-semibold">{compliance.percent} %</p>
+          <p className="text-3xl font-semibold">
+            {t('insights.summary.compliance.percent', {
+              value: formatNumber(compliance.percent, language),
+            })}
+          </p>
           <p className="text-muted text-sm">
             {t('insights.summary.compliance.detail', {
               done: compliance.done,

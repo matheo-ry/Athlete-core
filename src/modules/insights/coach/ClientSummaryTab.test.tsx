@@ -59,7 +59,14 @@ const SUMMARY: ClientSummary = {
 
 function setResult(overrides: Partial<ClientSummaryResult> = {}, unit = 'kg') {
   state.unit = unit;
-  state.result = { summary: SUMMARY, workouts: OK, program: OK, health: OK, ...overrides };
+  state.result = {
+    summary: SUMMARY,
+    weight: SUMMARY.weight,
+    workouts: OK,
+    program: OK,
+    health: OK,
+    ...overrides,
+  };
 }
 
 function renderTab() {
@@ -86,7 +93,7 @@ describe('pestaña "Resumen" de la ficha (PR 7.5)', () => {
     setResult();
     renderTab();
 
-    expect(within(section('Compliance')).getByText('75 %')).toBeVisible();
+    expect(within(section('Compliance')).getByText('75%')).toBeVisible();
     expect(
       within(section('Compliance')).getByText('9 of 12 workouts (last 3 weeks)'),
     ).toBeVisible();
@@ -102,7 +109,7 @@ describe('pestaña "Resumen" de la ficha (PR 7.5)', () => {
     renderTab();
 
     expect(within(section('Body weight')).getByRole('alert')).toBeVisible();
-    expect(within(section('Compliance')).getByText('75 %')).toBeVisible();
+    expect(within(section('Compliance')).getByText('75%')).toBeVisible();
     expect(within(section('Latest notes')).getByText('Dormí mal')).toBeVisible();
   });
 
@@ -111,12 +118,40 @@ describe('pestaña "Resumen" de la ficha (PR 7.5)', () => {
     setResult({ summary: null, workouts: { ...OK, isError: true, retry } });
     renderTab();
 
+    // El peso ya llegó con permiso: ni el aviso falso de "sin permiso" ni error.
+    expect(within(section('Body weight')).queryByTestId('summary-consent-notice')).toBeNull();
+    expect(within(section('Body weight')).getByText(/80/)).toBeVisible();
+
     expect(within(section('Compliance')).getByRole('alert')).toBeVisible();
     expect(within(section('Body weight')).queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('con los entrenos cargando y la salud ya lista, el peso se ve sin aviso falso', () => {
+    setResult({ summary: null, workouts: { ...OK, isPending: true } });
+    renderTab();
+
+    expect(within(section('Body weight')).queryByTestId('summary-consent-notice')).toBeNull();
+    expect(within(section('Body weight')).getByText(/80/)).toBeVisible();
+  });
+
+  it('con la salud sin llegar no sale el aviso de permiso', () => {
+    setResult({ weight: null, health: { ...OK, isPending: true } });
+    renderTab();
+
+    expect(within(section('Body weight')).queryByTestId('summary-consent-notice')).toBeNull();
+  });
+
+  it('en español, la frecuencia lleva coma decimal y el porcentaje va por i18n', async () => {
+    await i18n.changeLanguage('es');
+    setResult();
+    renderTab();
+
+    expect(screen.getByText(/cada 2,5 días/)).toBeVisible();
+    expect(screen.getByText('75 %')).toBeVisible();
+  });
+
   it('sin consentimiento de salud, el aviso y ningún peso', () => {
-    setResult({ summary: { ...SUMMARY, weight: { hasConsent: false } } });
+    setResult({ weight: { hasConsent: false } });
     renderTab();
 
     expect(within(section('Body weight')).getByTestId('summary-consent-notice')).toBeVisible();
@@ -142,6 +177,7 @@ describe('pestaña "Resumen" de la ficha (PR 7.5)', () => {
 
   it('sin entrenos, cada sección dice que está vacía', () => {
     setResult({
+      weight: { hasConsent: true, latest: null, changeKg: null },
       summary: {
         ...SUMMARY,
         compliance: null,

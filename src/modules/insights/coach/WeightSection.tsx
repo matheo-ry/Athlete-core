@@ -5,22 +5,21 @@ import { formatDate, formatWeight } from '@/core/lib';
 import type { WeightUnit } from '@/core/lib';
 
 import type { SectionState } from '../api/useClientSummary';
-import type { ClientSummary } from '../model/summary-types';
+import type { SummaryWeight } from '../model/summary-types';
 import { SummarySection } from './SummarySection';
 
 /** Peso corporal: solo con el consentimiento de salud del cliente (D-126). */
 export function WeightSection({
-  summary,
+  weight,
   health,
   unit,
 }: {
-  summary: ClientSummary | null;
+  weight: SummaryWeight | null;
   health: SectionState;
   unit: WeightUnit;
 }) {
   const { t } = useTranslation();
   const language = useLanguage();
-  const weight = summary?.weight;
   return (
     <SummarySection
       title={t('insights.summary.weight.title')}
@@ -28,7 +27,7 @@ export function WeightSection({
       isError={health.isError}
       onRetry={health.retry}
     >
-      {weight === undefined || !weight.hasConsent ? (
+      {weight === null ? null : !weight.hasConsent ? (
         <p className="text-muted text-sm" data-testid="summary-consent-notice">
           {t('insights.summary.weight.consentNotice')}
         </p>

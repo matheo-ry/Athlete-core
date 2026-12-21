@@ -7,7 +7,8 @@ import { loadCurrentClientProgram, localToday } from '@/modules/programs';
 import { useClientHealthData } from '@/modules/workouts';
 
 import { buildClientSummary } from '../model/client-summary';
-import type { ClientSummary } from '../model/summary-types';
+import { weightSummary } from '../model/summary-notes-weight';
+import type { ClientSummary, SummaryWeight } from '../model/summary-types';
 import type { SummaryExercise } from '../model/summary-types';
 import { fetchSummaryWorkouts } from './summary-api';
 
@@ -29,6 +30,8 @@ export interface SectionState {
 export interface ClientSummaryResult {
   /** El resumen, en cuanto hay entrenos. Cada sección mira el estado de lo suyo. */
   summary: ClientSummary | null;
+  /** El peso, solo de la salud: no espera a los entrenos. `null` mientras no llega. */
+  weight: SummaryWeight | null;
   workouts: SectionState;
   /** Rutina y objetivo semanal: del cumplimiento y la racha. */
   program: SectionState;
@@ -88,8 +91,17 @@ export function useClientSummary(clientId: string): ClientSummaryResult {
     });
   }, [workouts.data, program.data, health.data, exercises, today]);
 
+  const weight = useMemo(
+    () =>
+      health.data === undefined
+        ? null
+        : weightSummary({ hasConsent: health.data.hasConsent, weights: health.data.weights }),
+    [health.data],
+  );
+
   return {
     summary,
+    weight,
     workouts: {
       isPending: workouts.isPending || exerciseOptions.isPending,
       isError: workouts.isError || exerciseOptions.isError,

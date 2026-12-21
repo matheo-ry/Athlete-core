@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/core/i18n';
 import { formatDate } from '@/core/lib';
 
+import { formatNumber } from './format-number';
 import type { SectionState } from '../api/useClientSummary';
 import type { ClientSummary } from '../model/summary-types';
 import { SummarySection } from './SummarySection';
@@ -38,10 +39,12 @@ export function LastWorkoutSection({
           <p className="text-muted text-sm">{formatDate(last.performedOn, language)}</p>
           {frequency?.recentAverageGap === null || frequency === undefined ? null : (
             <p className="text-sm">
-              {t('insights.summary.last.frequency', { days: frequency.recentAverageGap })}
+              {t('insights.summary.last.frequency', {
+                days: formatNumber(frequency.recentAverageGap, language),
+              })}
               {frequency.previousAverageGap === null
                 ? ''
-                : ` ${t('insights.summary.last.before', { days: frequency.previousAverageGap })}`}
+                : ` ${t('insights.summary.last.before', { days: formatNumber(frequency.previousAverageGap, language) })}`}
             </p>
           )}
         </div>

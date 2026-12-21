@@ -16,14 +16,14 @@ import { WeightSection } from './WeightSection';
  */
 export function ClientSummaryTab({ clientId }: ClientProfileTabProps) {
   const unit = useProfile().data?.weightUnit ?? 'kg';
-  const { summary, workouts, program, health } = useClientSummary(clientId);
+  const { summary, weight, workouts, program, health } = useClientSummary(clientId);
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <ComplianceSection summary={summary} workouts={workouts} program={program} />
       <LastWorkoutSection summary={summary} workouts={workouts} />
       <StreakSection summary={summary} workouts={workouts} program={program} />
-      <WeightSection summary={summary} health={health} unit={unit} />
+      <WeightSection weight={weight} health={health} unit={unit} />
       <RecordsSection summary={summary} workouts={workouts} unit={unit} />
       <NotesSection summary={summary} workouts={workouts} />
     </div>

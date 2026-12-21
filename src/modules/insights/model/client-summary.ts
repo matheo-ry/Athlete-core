@@ -66,16 +66,13 @@ function frequency(days: readonly string[], today: string): SummaryFrequency {
 export function buildClientSummary(input: ClientSummaryInput): ClientSummary {
   const { workouts, program, exercises, health, today } = input;
   const options = { trainingDaysPerBlock: input.trainingDaysPerBlock ?? [] };
+  const closed = workouts.filter((workout) => workout.closed_at !== null);
   const days = closedDays(workouts);
   const currentMonday = mondayOf(today);
   const target = program === null ? null : weeklyTarget(program, currentMonday, options);
 
   const lastDay = days.at(-1);
-  const streak = calculateStreakAndTracker(
-    workouts.filter((workout) => workout.closed_at !== null),
-    target ?? DEFAULT_TARGET_DAYS,
-    today,
-  );
+  const streak = calculateStreakAndTracker(closed, target ?? DEFAULT_TARGET_DAYS, today);
 
   return {
     compliance:
@@ -92,8 +89,9 @@ export function buildClientSummary(input: ClientSummaryInput): ClientSummary {
       max: streak.maxStreak,
       targetDays: target ?? DEFAULT_TARGET_DAYS,
     },
-    records: recentRecords(workouts, exercises, addDays(today, -(WINDOW_DAYS - 1))),
+    // Récords y notas, solo de entrenos cerrados, como la racha y el cumplimiento.
+    records: recentRecords(closed, exercises, addDays(today, -(WINDOW_DAYS - 1))),
     weight: weightSummary(health),
-    notes: recentNotes(workouts, exercises),
+    notes: recentNotes(closed, exercises),
   };
 }

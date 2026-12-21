@@ -23,6 +23,13 @@ export function recentRecords(
   for (const workout of ordered) {
     // Por entreno, ejercicio y tipo se queda el último récord (el más alto).
     const inWorkout = new Map<string, SummaryRecord>();
+    // La primera vez que se hace un ejercicio no cuenta como récord: no hay con qué
+    // compararlo (misma regla que `countRecords` en workouts).
+    const hadHistory = new Set<string>(
+      workout.workout_exercises
+        .filter((exercise) => (history.get(exercise.exercise_id)?.length ?? 0) > 0)
+        .map((exercise) => exercise.exercise_id),
+    );
     for (const exercise of workout.workout_exercises) {
       if (exercise.is_skipped) {
         continue;
@@ -50,6 +57,9 @@ export function recentRecords(
           exerciseId: exercise.exercise_id,
           exerciseName: info?.name ?? null,
         };
+        if (!hadHistory.has(exercise.exercise_id)) {
+          continue;
+        }
         if (check.isMaxWeightRecord && set.weight_kg !== null) {
           inWorkout.set(`${exercise.exercise_id}/maxWeight`, {
             ...base,

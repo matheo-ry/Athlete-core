@@ -105,7 +105,8 @@ export function useClientSummary(clientId: string): ClientSummaryResult {
     workouts: {
       isPending: workouts.isPending || exerciseOptions.isPending,
       isError: workouts.isError || exerciseOptions.isError,
-      retry: () => void workouts.refetch(),
+      // Los nombres de los ejercicios también alimentan esta pestaña: se vuelven a pedir.
+      retry: () => void Promise.all([workouts.refetch(), exerciseOptions.refetch()]),
     },
     program: {
       isPending: program.isPending,

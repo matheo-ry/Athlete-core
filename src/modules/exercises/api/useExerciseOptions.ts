@@ -21,5 +21,10 @@ export function useExerciseOptions() {
       ),
     [exercises.data, language],
   );
-  return { byId, isPending: exercises.isPending, isError: exercises.isError };
+  return {
+    byId,
+    isPending: exercises.isPending,
+    isError: exercises.isError,
+    refetch: exercises.refetch,
+  };
 }

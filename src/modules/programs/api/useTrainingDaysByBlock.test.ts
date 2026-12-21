@@ -67,6 +67,18 @@ describe('fetchTrainingDaysByBlock', () => {
     expect(builder.order).toHaveBeenCalledWith('id', { ascending: true });
   });
 
+  it('con cientos de rutinas pide los días en lotes de 100 ids (más ids dan 414 en la URL)', async () => {
+    const { builder } = fakeDays([{ block_id: 'b-1' }]);
+    const programs = Array.from({ length: 250 }, (_, index) => program(`p-${String(index)}`));
+
+    await fetchTrainingDaysByBlock('t-1', programs);
+
+    const sizes = vi
+      .mocked(builder.in as (...args: unknown[]) => unknown)
+      .mock.calls.map((args) => (args[1] as string[]).length);
+    expect(sizes).toEqual([100, 100, 50]);
+  });
+
   it('con más de 1000 días lee todas las páginas (la API corta en 1000)', async () => {
     const rows = Array.from({ length: 1500 }, () => ({ block_id: 'b-1' }));
     const { ranges } = fakeDays(rows);

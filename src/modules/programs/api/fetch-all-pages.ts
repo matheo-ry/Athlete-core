@@ -29,3 +29,15 @@ export async function fetchAllPages(
     }
   }
 }
+
+/** Cuántos ids caben en un `.in()`: con cientos, la URL pasa del largo que admite el servidor (414). */
+export const IN_BATCH_SIZE = 100;
+
+/** Parte una lista en lotes de `size`. */
+export function chunk<T>(items: readonly T[], size: number): T[][] {
+  const batches: T[][] = [];
+  for (let start = 0; start < items.length; start += size) {
+    batches.push(items.slice(start, start + size));
+  }
+  return batches;
+}

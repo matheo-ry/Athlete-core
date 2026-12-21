@@ -5,7 +5,7 @@ import { getSupabaseClient } from '@/core/supabase';
 import { useTenancy } from '@/core/tenancy';
 
 import type { ClientProgram } from '../model/assignments';
-import { fetchAllPages } from './fetch-all-pages';
+import { IN_BATCH_SIZE, chunk, fetchAllPages } from './fetch-all-pages';
 
 const dayRowSchema = z.object({ block_id: z.string() });
 
@@ -24,21 +24,24 @@ export async function fetchTrainingDaysByBlock(
     return counts;
   }
   const supabase = getSupabaseClient();
-  // Por páginas: 100 rutinas con 5 días de entreno ya pasan de las 1000 filas que corta la API.
-  const data = await fetchAllPages(
-    (from, to) =>
-      supabase
-        .from('program_days')
-        .select('block_id')
-        .eq('tenant_id', tenantId)
-        .eq('kind', 'training')
-        .in('program_id', programIds)
-        .order('id', { ascending: true })
-        .range(from, to),
-    'Could not load training days of the programs',
-  );
-  for (const row of z.array(dayRowSchema).parse(data)) {
-    counts.set(row.block_id, (counts.get(row.block_id) ?? 0) + 1);
+  // En lotes de ids (cientos en un `.in()` dan 414) y cada lote por páginas (la API corta en
+  // 1000 filas: 100 rutinas con 5 días de entreno ya las pasan).
+  for (const ids of chunk(programIds, IN_BATCH_SIZE)) {
+    const data = await fetchAllPages(
+      (from, to) =>
+        supabase
+          .from('program_days')
+          .select('block_id')
+          .eq('tenant_id', tenantId)
+          .eq('kind', 'training')
+          .in('program_id', ids)
+          .order('id', { ascending: true })
+          .range(from, to),
+      'Could not load training days of the programs',
+    );
+    for (const row of z.array(dayRowSchema).parse(data)) {
+      counts.set(row.block_id, (counts.get(row.block_id) ?? 0) + 1);
+    }
   }
   return counts;
 }

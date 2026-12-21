@@ -14,7 +14,7 @@ Todo lo que solo puedes hacer tú, en una página y en lenguaje llano. Los agent
 
 | Tarea | Qué haces | Por qué | Guía |
 |---|---|---|---|
-| **P4-4 y P5-5 · Poner staging al día** | Aplicar las 21 migraciones que faltan (de la 23 a la 43) en el proyecto de pruebas y pasar los tests | Sin ello fallan dejar a un coach, borrar y exportar, y no existe nada de planes ni pruebas | `docs/cambios/staging-al-dia.md` |
+| **P4-4 y P5-5 · Poner staging al día** | Aplicar las 23 migraciones que faltan (de la 23 a la 45) en el proyecto de pruebas y pasar los tests | Sin ello fallan dejar a un coach, borrar y exportar, y no existe nada de planes ni pruebas | `docs/cambios/staging-al-dia.md` |
 | **P4-9 · Nombre, icono e identificador** | Decidir cómo se llama la app en las tiendas, el icono (PNG 1024 × 1024) y el identificador (hoy provisional: `app.athletecore.mobile`) | El identificador **no se puede cambiar** tras la primera subida a Google Play | `docs/referencia/fichas-de-tienda.md` |
 | **P4-5 · Google Play** | Cuenta de desarrollador (25 USD), crear la app, la clave de firma y subir el AAB a prueba interna | Las cuentas tardan: empieza pronto | `docs/referencia/guia-google-play.md` |
 | **P4-6 · Apple** | Apple Developer Program (99 USD al año), crear la app y la clave de API para TestFlight | Igual: tardan | `docs/referencia/guia-ios.md` |

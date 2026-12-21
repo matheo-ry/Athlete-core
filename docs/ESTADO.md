@@ -14,7 +14,7 @@ Desde D-153 (2026-11-18) los PR normales NO tocan este archivo: cada uno añade 
 Ninguna tarea de agentes está lista para lanzar: todo espera al propietario. La lista completa, con los pasos, está en **«Qué tiene que decidir o hacer el propietario»** (más abajo). En orden de urgencia:
 
 1. **Staging:** poner al día la base de datos de staging con la contraseña (punto siguiente). Ya no queda ningún PR crítico abierto.
-2. **Staging** (P4-4 y P5-5): ponerlo al día con **una sola guía**, `docs/cambios/staging-al-dia.md` (21 migraciones por aplicar desde la 22, 40 archivos de tests).
+2. **Staging** (P4-4 y P5-5): ponerlo al día con **una sola guía**, `docs/cambios/staging-al-dia.md` (23 migraciones, de la 23 a la 45, y 42 archivos de tests).
 3. **Revisar al final de la Fase 6** lo decidido por delegación.
 4. **Cuentas y claves:** Stripe en modo de prueba (P5-3) y Connect (P6-1), abogado (P5-4, P6-2), tiendas, dominio, Sentry y Cloudflare.
 
@@ -264,7 +264,7 @@ Diseñada en `docs/PROMPTS.md` §11 y `docs/cambios/fase-7-diseno.md` (#217). To
 - [x] 7.5 — Pestaña «Resumen» en la ficha, la primera (#224, `7.5-resumen-pestana.md`)
 - [x] 7.6 — La racha cuenta con el objetivo de la rutina (#221, `fase-7-racha-objetivo-rutina.md`) y retoque de la tarjeta (#223)
 - [x] 7.7 — Resumen de la Fase 7 (`7.7-resumen-fase-7.md`)
-- Deuda: el enlace de una nota solo cambia de pestaña (nadie lee `workout`); leer todos los entrenos pide una función agregada si hay miles; el radar mira como mucho 500 entrenos viejos; `fake-tenancy-source.ts` aún ronda las 500 líneas.
+- Deuda: leer todos los entrenos pide una función agregada si hay miles; `fake-tenancy-source.ts` aún ronda las 500 líneas.
 
 ## Qué tiene que decidir o hacer el propietario
 
@@ -323,7 +323,7 @@ Su palabra: «al final de la fase 6 revisaré ya la fase 5 también e iremos cor
 - El proyecto de staging está conectado al repositorio de GitHub (comprobación "Supabase Preview", siempre omitida). No se sabe si fue a propósito; no hace nada. Se quita en el panel de Supabase, Settings → Integrations.
 - En local, repetir muchas veces seguidas los tests de extremo a extremo agota los topes de intentos y de emails por hora, y fallan con "Demasiados intentos". Se arregla con `npm run db:reset` (D-065).
 - Los textos legales son borradores (versión 2 en el 4.8): ningún usuario real puede registrarse hasta que los revise el abogado (D-060, P4-7).
-- Staging está en la migración 22 de 43 (P4-4 y P5-5). Todo lo que falta, con las cifras de hoy, está en `docs/cambios/staging-al-dia.md` y `staging-fase-6.md`.
+- Staging está en la migración 22 de 45 (P4-4 y P5-5). Todo lo que falta, con las cifras de hoy, está en `docs/cambios/staging-al-dia.md` y `staging-fase-6.md`.
 - **Pruebas gratuitas y borrado:** el 5.5 está hecho pero **nace apagado** en cada base de datos. Hasta encenderlo, una prueba caducada no se borra y `purge_at` es null. **No usar códigos de prueba con pilotos reales hasta encenderlo** (P6-4); en producción necesita un OK nuevo del propietario.
 - **P-05 (pagos):** por delegación se eligió Stripe (P5-D5) y se contrata solo en la web (P5-D6); el propietario lo revisa al final de la Fase 6. Sigue sin haber cuenta ni claves (P5-3): el 5.15 está construido pero sin probar con el proveedor.
 - Los agentes no pueden fusionar, instalar dependencias ni enlazar la CLI de Supabase con un proyecto en la nube: lo bloquea el clasificador de permisos. Por eso el carril A de la Fase 4 va apilado.
@@ -409,7 +409,7 @@ Cosas que alguien ha visto y que no tocaban en su tarea. No se hacen sin convert
 
 Lo más nuevo, arriba. Desde D-153 los cambios nuevos se registran en `docs/cambios/`, no aquí.
 
-- 2026-12-21 — Fase 7 fusionada (`7.7-resumen-fase-7.md`): diseño #217, 7.1 #219, 7.2 #218, 7.3 #220, 7.4 #222, 7.5 #224, 7.6 #221 y retoque #223. Flag `insights` encendido (`kill_switch`). Aparte, desde el resumen anterior: #212 a #216 (membership, dobles de test, 5.15c del cobro con su migración, ARQUITECTURA §8). Ahora hay 43 migraciones y 40 archivos de tests de base de datos. Sin cuentas ni pagos reales, producción sin tocar.
+- 2026-12-21 — Fase 7 fusionada (`7.7-resumen-fase-7.md`): diseño #217, 7.1 #219, 7.2 #218, 7.3 #220, 7.4 #222, 7.5 #224, 7.6 #221 y retoque #223. Flag `insights` encendido (`kill_switch`). Aparte, desde el resumen anterior: #212 a #216 (membership, dobles de test, 5.15c del cobro con su migración, ARQUITECTURA §8). Ahora hay 45 migraciones y 42 archivos de tests de base de datos. Sin cuentas ni pagos reales, producción sin tocar.
 - 2026-12-20 — Fase 6 y 5.17 fusionados, todo apagado. PR críticos: 5.17 (#159), 6.5 (#163), 6.6 (#164), 6.8 (#165) y 6.9 (#168), y el 6.7 (#166), con el OK escrito del propietario del 2026-12-20. Ningún flag encendido, sin cuentas ni pagos reales, producción sin tocar. Ahora hay 41 migraciones y 39 archivos de tests de base de datos.
   - Fusionado también desde el lote de pulido: #197 a #210 (estructura de archivos largos: #197, #198, #202, #204, #208, #209, #210; error de carga solo sin datos: #199, #205, #206; tests: #200; Excel: #201; deuda de la base app: #203, #207).
   - El 5.17 no avisa por email a los 60 días (no hay proveedor de email): el borrado es a mano y el propietario avisa al coach antes (D-5.17-4).

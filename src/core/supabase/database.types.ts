@@ -1787,6 +1787,7 @@ export type Database = {
         Returns: undefined;
       };
       claim_referral: { Args: { p_code: string; p_tenant_id: string }; Returns: Json };
+      clients_trained_before: { Args: { p_before: string; p_tenant: string }; Returns: string[] };
       copy_exercise_library_to_all_tenants: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;

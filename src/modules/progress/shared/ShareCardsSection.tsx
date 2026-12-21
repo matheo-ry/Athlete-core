@@ -24,6 +24,8 @@ export interface ShareCardsSectionProps {
   isPending: boolean;
   isError: boolean;
   onRetry?: () => void;
+  /** Entrenos por semana que pide la rutina (D-130); sin él, el valor por defecto de la racha. */
+  targetDaysPerWeek?: number | undefined;
 }
 
 /**
@@ -38,6 +40,7 @@ export function ShareCardsSection({
   isPending,
   isError,
   onRetry,
+  targetDaysPerWeek,
 }: ShareCardsSectionProps) {
   const { t, i18n } = useTranslation();
   const { achievementsEnabled } = useTenantSettings();
@@ -48,9 +51,9 @@ export function ShareCardsSection({
     if (!achievementsEnabled) return [];
     const exercises = new Map<string, ExerciseInfo>();
     for (const [id, option] of exerciseOptionsById) exercises.set(id, { id, ...option });
-    const { maxStreak, totalWorkouts } = calculateMotivation({ rawWorkouts });
+    const { maxStreak, totalWorkouts } = calculateMotivation({ rawWorkouts, targetDaysPerWeek });
     return buildShareCards({ workouts: rawWorkouts, exercises, maxStreak, totalWorkouts });
-  }, [achievementsEnabled, rawWorkouts, exerciseOptionsById]);
+  }, [achievementsEnabled, rawWorkouts, exerciseOptionsById, targetDaysPerWeek]);
 
   const textOptions = useMemo(
     () => ({

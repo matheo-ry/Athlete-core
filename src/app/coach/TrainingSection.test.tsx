@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { createFakeAuthService } from '@/test/fake-auth-service';
@@ -58,11 +58,15 @@ describe('Ajustes del coach: "Entrenamiento" (PR 2.10b, D-076)', () => {
     tenancy.getSettings = (tenantId) => (fail ? Promise.reject(new Error('boom')) : real(tenantId));
     const { user } = await renderApp('/coach/settings', { auth, tenancy });
 
-    await screen.findByText(/Something went wrong|went wrong/i);
+    // Otras secciones de Ajustes leen los mismos ajustes y también avisan, cada una con su
+    // "Reintentar": se mira solo la tarjeta de "Entrenamiento".
+    const heading = await screen.findByRole('heading', { name: 'Training' });
+    const card = heading.parentElement as HTMLElement;
+    expect(await within(card).findByText(/went wrong/i)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'RIR (reps in reserve)' })).toBeNull();
 
     fail = false;
-    await user.click(screen.getByRole('button', { name: /Try again|Retry/i }));
+    await user.click(within(card).getByRole('button', { name: /Try again|Retry/i }));
     expect(await screen.findByRole('button', { name: 'RIR (reps in reserve)' })).toBeVisible();
   });
 });

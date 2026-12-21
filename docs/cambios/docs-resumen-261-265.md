@@ -1,14 +1,14 @@
-# Resumen de #261 a #265
+# Resumen de #261 a #266
 
 Fecha: 2026-12-21 · Rama `docs/lote-261-265`
 
 ## Qué cambió
 
-Solo documentación (D-153). `CONTEXTO.md` y `docs/ESTADO.md` amplían la entrada de la auditoría con #261 a #265: e2e de «cambios sin guardar» y subidas pendientes, textos sin jerga interna, nombres larguísimos a 375 px y los barridos de aislamiento y de acceso sin sesión y logos. Salen de la deuda viva los e2e que faltaban, `comingTabs` y los nombres largos.
+Solo documentación (D-153). `CONTEXTO.md` y `docs/ESTADO.md` amplían la entrada de la auditoría con #261 a #266: e2e de «cambios sin guardar» y subidas pendientes, textos sin jerga interna, nombres larguísimos a 375 px los barridos de aislamiento y de acceso sin sesión y logos, y el contraste de la marca del coach (#266). Salen de la deuda viva los e2e que faltaban, `comingTabs` y los nombres largos.
 
-El PR de marca y contraste (#266) no entra: aún no está en `main`.
+**Para el propietario:** #266 cambia un poco la marca por defecto (D-marca-2); queda apuntado en ESTADO para revisarlo a la vista.
 
-## Cifras (con `ls` en `main` tras #265)
+## Cifras (con `ls` en `main` tras #266)
 
 52 migraciones (sin cambios; staging en la 22) y 50 archivos pgTAP.
 

@@ -3,15 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { brandInitials } from '@/core/branding';
+import { useFeature } from '@/core/flags';
 import { useLanguage } from '@/core/i18n';
 import { useTenantMembers } from '@/core/tenancy';
 import { Button, Card } from '@/core/ui';
 
 import { useClientPrograms } from '../api/useAssignments';
+import { useTrainingDaysByBlock } from '../api/useTrainingDaysByBlock';
 import { useWorkoutAlerts } from '../api/useWorkoutAlerts';
 import { routinesByClient } from '../model/assignments';
 import { localToday } from '../model/calendar';
-import { coachAlerts } from '../model/coach-alerts';
+import { ALERTS_WINDOW_WEEKS, LOW_COMPLIANCE_WEEKS, coachAlerts } from '../model/coach-alerts';
 import type { CoachAlert } from '../model/coach-alerts';
 import { shortDate } from '../shared/useProgressText';
 
@@ -27,10 +29,20 @@ export function CoachAlertsCard() {
   const today = useMemo(() => localToday(), []);
   const members = useTenantMembers();
   const programs = useClientPrograms();
-  const workoutAlerts = useWorkoutAlerts(today);
+  const insights = useFeature('insights');
+  const activeClientIds = useMemo(
+    () =>
+      members.data
+        ?.filter((member) => member.role === 'client' && member.status === 'active')
+        .map((member) => member.userId),
+    [members.data],
+  );
+  const workoutAlerts = useWorkoutAlerts(today, activeClientIds);
+  // Los días de entreno de cada bloque, solo si los avisos nuevos están encendidos.
+  const trainingDays = useTrainingDaysByBlock(insights ? programs.data : undefined);
 
   // Un refetch fallido con datos ya cargados no esconde los avisos que ya se ven.
-  const failed = [members, programs, workoutAlerts].filter(
+  const failed = [members, programs, workoutAlerts, ...(insights ? [trainingDays] : [])].filter(
     (query) => query.isError && query.data === undefined,
   );
   if (failed.length > 0) {
@@ -54,7 +66,8 @@ export function CoachAlertsCard() {
   if (
     members.data === undefined ||
     programs.data === undefined ||
-    workoutAlerts.data === undefined
+    workoutAlerts.data === undefined ||
+    (insights && trainingDays.data === undefined)
   ) {
     // Cargando: el inicio no se llena de avisos a medias.
     return null;
@@ -70,16 +83,30 @@ export function CoachAlertsCard() {
     routinesByClient(programs.data, today),
     today,
     workoutAlerts.data,
+    { insights, trainingDaysByBlock: trainingDays.data },
   );
   const detail = (alert: CoachAlert) => {
     switch (alert.kind) {
       case 'endsSoon':
         return t('programs.home.endsOn', { date: shortDate(alert.endsOn, language) });
       case 'notTrained':
-        return t('programs.home.notTrained', { days: alert.days });
+        return alert.days === null
+          ? t('programs.home.notTrainedLong', { weeks: ALERTS_WINDOW_WEEKS })
+          : t('programs.home.notTrained', { days: alert.days });
+      case 'lowCompliance':
+        return t('programs.home.lowCompliance', {
+          percent: alert.percent,
+          weeks: LOW_COMPLIANCE_WEEKS,
+          count: LOW_COMPLIANCE_WEEKS,
+        });
+      case 'growingGaps':
+        return t('programs.home.growingGaps', {
+          recentDays: alert.recentDays,
+          previousDays: alert.previousDays,
+        });
       case 'exerciseChanged':
         return t('programs.home.exerciseChanged', {
-          exerciseName: alert.exerciseName,
+          exerciseName: alert.exerciseName ?? t('programs.home.exerciseFallback'),
           times: alert.times,
         });
       default:

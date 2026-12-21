@@ -7,6 +7,7 @@ import type { FlagsSource } from '@/core/flags';
 export const PRODUCT_FEATURES: readonly string[] = [
   'clients',
   'exercises',
+  'insights',
   'programs',
   'progress',
   'workouts',

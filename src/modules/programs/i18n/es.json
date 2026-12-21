@@ -346,6 +346,11 @@
     "exerciseChanged": "Cambió {{exerciseName}} {{times}} veces en 4 semanas",
     "endsOn": "Termina la rutina el {{date}}",
     "repeating": "Terminada: se repite hasta que la cambies",
+    "notTrainedLong": "Sin entrenar desde hace más de {{weeks}} semanas",
+    "lowCompliance_one": "Cumple el {{percent}} % de su rutina (última {{count}} semana)",
+    "lowCompliance_other": "Cumple el {{percent}} % de su rutina (últimas {{count}} semanas)",
+    "growingGaps": "Entrena cada {{recentDays}} días (antes, cada {{previousDays}})",
+    "exerciseFallback": "un ejercicio",
     "alertsLoadError": "No se pudieron cargar los avisos."
   },
   "missedDayRule": {

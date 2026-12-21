@@ -35,7 +35,7 @@ describe('crear negocio y primeros pasos (PR 1.12, D-049)', () => {
     await user.type(await screen.findByLabelText('Business name'), 'F');
     await user.click(screen.getByRole('button', { name: 'Create business' }));
 
-    expect(screen.getByText('Write at least 2 characters.')).toBeVisible();
+    expect(screen.getByText('Enter at least 2 characters.')).toBeVisible();
     expect(
       screen.getByText('To create your business you need to accept the terms for coaches.'),
     ).toBeVisible();

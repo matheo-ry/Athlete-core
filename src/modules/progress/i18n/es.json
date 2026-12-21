@@ -53,13 +53,13 @@
     "showHistory": "Ver historial",
     "hideHistory": "Ocultar historial",
     "showAll": "Ver todo ({{count}})",
-    "dayLabel": "DIA {{number}}",
+    "dayLabel": "DÍA {{number}}",
     "sideRight": "D: ",
     "sideLeft": "I: ",
     "noRoutine": "Sin rutina"
   },
   "health": {
-    "title": "Evolución de peso corporal y medidas",
+    "title": "Evolución del peso y las medidas",
     "bodyWeight": "Peso corporal",
     "measurements": "Medidas corporales",
     "change": "Cambio",
@@ -107,7 +107,7 @@
   },
   "motivation": {
     "streakTitle": "Racha semanal",
-    "streakWeeks_one": "1 semana completa",
+    "streakWeeks_one": "1 semana seguida",
     "streakWeeks_other": "{{count}} semanas seguidas",
     "streakWeeks": "{{count}} semanas seguidas",
     "noStreak": "Completa los días de entreno de tu semana para encender la racha",
@@ -116,7 +116,7 @@
     "levelTitle": "Nivel {{level}}: {{name}}",
     "levelWorkouts_one": "{{count}} entreno completado",
     "levelWorkouts_other": "{{count}} entrenos completados",
-    "levelProgress": "{{done}} / {{target}} entrenos para Nivel {{next}}",
+    "levelProgress": "{{done}} / {{target}} entrenos para el nivel {{next}}",
     "maxLevel": "¡Nivel máximo alcanzado!",
     "levels": {
       "novice": "Novato",
@@ -139,7 +139,7 @@
       },
       "first_full_week": {
         "title": "Primera semana completa",
-        "description": "Completa todos los días de entrenamiento de una semana"
+        "description": "Completa todos los días de entreno de una semana"
       },
       "workouts_10": {
         "title": "10 entrenos",
@@ -183,7 +183,7 @@
       },
       "streak_26_weeks": {
         "title": "26 semanas seguidas",
-        "description": "Medio año de consistencia sin romper la racha"
+        "description": "Medio año de constancia sin romper la racha"
       },
       "first_minilogro": {
         "title": "Primer minilogro",
@@ -194,11 +194,11 @@
         "description": "Consigue 100 mejoras de series frente a la vez anterior"
       },
       "first_body_weight": {
-        "title": "Primer peso corporal",
+        "title": "Primer peso apuntado",
         "description": "Apunta tu peso corporal por primera vez"
       },
       "workout_over_60_min": {
-        "title": "Sesión de más de 60 min",
+        "title": "Entreno de más de 60 min",
         "description": "Completa un entreno de más de 60 minutos de duración"
       },
       "perfect_month": {
@@ -231,7 +231,7 @@
     "strengthEstimate": "Si entrenas un mes como estos días, podrías llegar a {{value}} en {{exercise}}.",
     "bodyWeightEstimate": "Tu peso podría quedar en torno a {{value}}.",
     "estimateNote": "Es una estimación con lo de estos días, no una promesa.",
-    "keepGoing": "Para seguir con tu plan sin perder lo que has apuntado, contrata a tu coach.",
+    "keepGoing": "Para seguir con tu rutina sin perder lo que has apuntado, contrata a tu coach.",
     "purgeNotice_one": "Tienes 1 día; después se borrará y, si contratas más tarde, empezarás de cero.",
     "purgeNotice_other": "Tienes {{count}} días; después se borrará y, si contratas más tarde, empezarás de cero.",
     "contact": "Contactar con {{coach}}",
@@ -243,7 +243,7 @@
     "description": "Crea una imagen con tus récords, tu racha o tus entrenos para enseñarla donde quieras. Se hace en tu dispositivo y no se sube a ningún sitio.",
     "headline": {
       "record": "Récord personal",
-      "estimatedRm": "1RM estimado",
+      "estimatedRm": "RM estimado",
       "streak": "Racha",
       "workouts": "Entrenos completados"
     },

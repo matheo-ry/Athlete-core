@@ -1,0 +1,365 @@
+[
+  [
+    "src/core/i18n/locales/es",
+    "app.inviteForm.hint",
+    "Letras y números. Da igual mayúsculas, espacios o guiones.",
+    "Letras y números. Dan igual las mayúsculas, los espacios o los guiones."
+  ],
+  [
+    "src/core/i18n/locales/es",
+    "app.coachSettings.training.achievementsHint",
+    "Racha de semanas, niveles, minilogros y logros para tus clientes. Si lo apagas, no verán nada de esto.",
+    "Racha de semanas, niveles, minilogros y logros para tus clientes. Si lo desactivas, no verán nada de esto."
+  ],
+  [
+    "src/core/i18n/locales/es",
+    "app.coachSettings.sharing.friendPassNote",
+    "Tus clientes verán la invitación cuando los pases para amigos estén activos en tu cuenta; encender esto puede no mostrárselo todavía.",
+    "Tus clientes verán la invitación cuando los pases para amigos estén activos en tu cuenta; activar esto puede no mostrárselo todavía."
+  ],
+  [
+    "src/core/i18n/locales/es",
+    "app.account.delete.whatClient",
+    "Tus entrenos, peso, medidas, notas y set-ups con todos tus coaches.",
+    "Tus entrenos, peso, medidas, notas y ajustes de máquina con todos tus coaches."
+  ],
+  [
+    "src/core/i18n/locales/es",
+    "app.spaces.healthConsent.confirm",
+    "¿Retirar tu permiso de salud con {{name}}? Se borrarán para siempre tu peso, tus medidas y las notas que escribiste en tus entrenos con él o ella. Tus entrenos se quedan, sin esas notas. No se puede deshacer.",
+    "¿Retirar tu permiso de salud con {{name}}? Se borrarán para siempre tu peso, tus medidas y las notas que escribiste en los entrenos que hiciste con {{name}}. Tus entrenos se quedan, sin esas notas. No se puede deshacer."
+  ],
+  [
+    "src/core/i18n/locales/es",
+    "app.healthData.description",
+    "Tu peso, tus medidas y las notas del día. Solo los ves tú y {{coach}}.",
+    "Tu peso, tus medidas y las notas del día. Solo tú y {{coach}} podéis verlos."
+  ],
+  ["src/core/i18n/locales/es", "app.brand.previewButton", "Empezar entreno", "Iniciar entreno"],
+  [
+    "src/core/i18n/locales/es",
+    "app.billing.notice.suspended",
+    "Tu cuenta está en pausa: tus clientes y tu staff no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes.",
+    "Tu cuenta está en pausa: tus clientes y tu equipo no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes."
+  ],
+  [
+    "src/core/i18n/locales/es",
+    "app.billing.notice.canceled",
+    "Tu suscripción está cancelada: tus clientes y tu staff no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes.",
+    "Tu suscripción está cancelada: tus clientes y tu equipo no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes."
+  ],
+  [
+    "src/core/i18n/locales/es",
+    "app.billing.manage.errors.notAllowed",
+    "Solo la dueña o el dueño del negocio puede gestionar la suscripción.",
+    "Solo el dueño del negocio puede gestionar la suscripción."
+  ],
+  ["src/core/i18n/locales/es", "app.clientFees.fees.inactive", "Apagada", "Desactivada"],
+  ["src/core/i18n/locales/es", "app.clientFees.fees.deactivate", "Apagar", "Desactivar"],
+  ["src/core/i18n/locales/es", "app.clientFees.fees.activate", "Encender", "Activar"],
+  [
+    "src/core/i18n/locales/es",
+    "app.clientFees.block.hint",
+    "Apagado por defecto. Con él encendido, un cliente con la cuota sin pagar no entra en tu negocio hasta que pague; no se borra nada. Quien no tiene cuota nunca se bloquea.",
+    "Desactivado por defecto. Si lo activas, un cliente con la cuota sin pagar no entra en tu negocio hasta que pague; no se borra nada. Quien no tiene cuota nunca se bloquea."
+  ],
+  [
+    "src/core/i18n/locales/es",
+    "app.friendPass.errors.disabled",
+    "Tu coach ha apagado las invitaciones a amigos.",
+    "Tu coach ha desactivado las invitaciones a amigos."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "core.auth.errors.nameTooShort",
+    "Write at least 2 characters.",
+    "Enter at least 2 characters."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.coachSettings.training.achievementsHint",
+    "Weekly streaks, levels, mini-wins, and achievements for your clients. If turned off, they will not see any of this.",
+    "Weekly streaks, levels, mini-achievements and achievements for your clients. If you turn it off, they will not see any of this."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.coachSettings.contact.invalid",
+    "Write a link that starts with https://, tel: or mailto:.",
+    "Enter a link that starts with https://, tel: or mailto:."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.createBusiness.nameTooShort",
+    "Write at least 2 characters.",
+    "Enter at least 2 characters."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.brand.nameTooShort",
+    "Write at least 2 characters.",
+    "Enter at least 2 characters."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.brand.colorInvalid",
+    "Write a color like #1E5BD8.",
+    "Enter a color like #1E5BD8."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.clientFees.form.invalid",
+    "Write a name and an amount greater than 0.",
+    "Enter a name and an amount greater than 0."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.referrals.claim.invalid_format",
+    "Write the code the other coach gave you.",
+    "Enter the code the other coach gave you."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.verify.description",
+    "Write the email you signed up with and we'll send you a new code.",
+    "Enter the email you signed up with and we'll send you a new code."
+  ],
+  [
+    "src/core/i18n/locales/en",
+    "app.paused.title",
+    "{{coach}} has their account paused",
+    "{{coach}}'s account is paused"
+  ],
+  [
+    "src/modules/clients/i18n/es",
+    "purge.items.setups",
+    "Sus set-ups de las máquinas",
+    "Sus ajustes de las máquinas"
+  ],
+  [
+    "src/modules/clients/i18n/es",
+    "purge.items.missedDays",
+    "Los días faltados y su regla del día saltado",
+    "Los días faltados y su regla para los días faltados"
+  ],
+  [
+    "src/modules/programs/i18n/es",
+    "editor.placeHint",
+    "Por ejemplo, «Casa» o «Gym».",
+    "Por ejemplo, «Casa» o «Gimnasio»."
+  ],
+  [
+    "src/modules/programs/i18n/es",
+    "home.lowCompliance_one",
+    "Cumple el {{percent}} % de su rutina (última {{count}} semana)",
+    "Cumple el {{percent}} % de su rutina (última semana)"
+  ],
+  [
+    "src/modules/programs/i18n/es",
+    "missedDayRule.rules.recover.hint",
+    "El siguiente día de descanso pasa a ser el entreno saltado.",
+    "El siguiente día de descanso pasa a ser el entreno faltado."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "form.nameRequired",
+    "Write the name of the template.",
+    "Enter the name of the template."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "form.cycleDaysInvalid",
+    "Write a number from 1 to 28.",
+    "Enter a number from 1 to 28."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "prescription.errors.reps",
+    "Write a number or a range, like 8 or 8-12.",
+    "Enter a number or a range, like 8 or 8-12."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "prescription.errors.time",
+    "Write the seconds, like 45.",
+    "Enter the seconds, like 45."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "prescription.errors.distance",
+    "Write the meters, like 400.",
+    "Enter the meters, like 400."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "prescription.errors.load",
+    "Write a weight, like 22.5.",
+    "Enter a weight, like 22.5."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "assign.errors.templateArchived",
+    "This template is archived. Restore it to assign it.",
+    "This template is archived. Recover it to assign it."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "clientTab.archivedClient",
+    "This client is archived. Reactivate them to assign a program.",
+    "This client has been removed. Reactivate them to assign a program."
+  ],
+  [
+    "src/modules/programs/i18n/en",
+    "home.lowCompliance_one",
+    "Meeting {{percent}}% of their program (last {{count}} week)",
+    "Meeting {{percent}}% of their program (last week)"
+  ],
+  ["src/modules/programs/i18n/en", "missedDayRule.rules.lose.label", "Skipped", "Missed"],
+  [
+    "src/modules/insights/i18n/es",
+    "summary.compliance.detail_one",
+    "{{done}} de {{target}} entrenos (última {{count}} semana)",
+    "{{done}} de {{target}} entrenos (última semana)"
+  ],
+  [
+    "src/modules/insights/i18n/en",
+    "summary.compliance.detail_one",
+    "{{done}} of {{target}} workouts (last {{count}} week)",
+    "{{done}} of {{target}} workouts (last week)"
+  ],
+  ["src/modules/progress/i18n/es", "history.dayLabel", "DIA {{number}}", "DÍA {{number}}"],
+  [
+    "src/modules/progress/i18n/es",
+    "health.title",
+    "Evolución de peso corporal y medidas",
+    "Evolución del peso y las medidas"
+  ],
+  [
+    "src/modules/progress/i18n/es",
+    "motivation.streakWeeks_one",
+    "1 semana completa",
+    "1 semana seguida"
+  ],
+  [
+    "src/modules/progress/i18n/es",
+    "motivation.levelProgress",
+    "{{done}} / {{target}} entrenos para Nivel {{next}}",
+    "{{done}} / {{target}} entrenos para el nivel {{next}}"
+  ],
+  [
+    "src/modules/progress/i18n/es",
+    "motivation.items.first_full_week.description",
+    "Completa todos los días de entrenamiento de una semana",
+    "Completa todos los días de entreno de una semana"
+  ],
+  [
+    "src/modules/progress/i18n/es",
+    "motivation.items.streak_26_weeks.description",
+    "Medio año de consistencia sin romper la racha",
+    "Medio año de constancia sin romper la racha"
+  ],
+  [
+    "src/modules/progress/i18n/es",
+    "motivation.items.first_body_weight.title",
+    "Primer peso corporal",
+    "Primer peso apuntado"
+  ],
+  [
+    "src/modules/progress/i18n/es",
+    "motivation.items.workout_over_60_min.title",
+    "Sesión de más de 60 min",
+    "Entreno de más de 60 min"
+  ],
+  ["src/modules/progress/i18n/es", "share.headline.estimatedRm", "1RM estimado", "RM estimado"],
+  [
+    "src/modules/progress/i18n/es",
+    "trialEnd.keepGoing",
+    "Para seguir con tu plan sin perder lo que has apuntado, contrata a tu coach.",
+    "Para seguir con tu rutina sin perder lo que has apuntado, contrata a tu coach."
+  ],
+  ["src/modules/progress/i18n/en", "routine.current", "Current routine", "Current program"],
+  ["src/modules/progress/i18n/en", "routine.past", "Previous routine", "Previous program"],
+  ["src/modules/progress/i18n/en", "history.noRoutine", "No routine", "No program"],
+  ["src/modules/progress/i18n/en", "excel.routine", "Routine", "Program"],
+  ["src/modules/progress/i18n/en", "excel.noRoutine", "No routine", "No program"],
+  ["src/modules/progress/i18n/en", "excel.otherRoutines", "Other routines", "Other programs"],
+  [
+    "src/modules/progress/i18n/en",
+    "health.title",
+    "Body weight and measurements evolution",
+    "Body weight and measurement trends"
+  ],
+  ["src/modules/progress/i18n/en", "motivation.streakWeeks_one", "1 full week", "1 week in a row"],
+  [
+    "src/modules/progress/i18n/en",
+    "motivation.streakWeeks_other",
+    "{{count}} consecutive weeks",
+    "{{count}} weeks in a row"
+  ],
+  [
+    "src/modules/progress/i18n/en",
+    "motivation.streakWeeks",
+    "{{count}} consecutive weeks",
+    "{{count}} weeks in a row"
+  ],
+  [
+    "src/modules/progress/i18n/en",
+    "motivation.items.first_body_weight.title",
+    "First body weight",
+    "First weigh-in"
+  ],
+  [
+    "src/modules/progress/i18n/en",
+    "motivation.items.workout_over_60_min.title",
+    "60+ min session",
+    "60+ min workout"
+  ],
+  [
+    "src/modules/workouts/i18n/es",
+    "exercise.dayNotePlaceholder",
+    "Escribe una nota para este ejercicio...",
+    "Escribe una nota para este ejercicio…"
+  ],
+  [
+    "src/modules/workouts/i18n/es",
+    "finished.notePlaceholder",
+    "¿Cómo te sentiste hoy? Molestias, energía, sensaciones...",
+    "¿Cómo te sentiste hoy? Molestias, energía, sensaciones…"
+  ],
+  [
+    "src/modules/workouts/i18n/en",
+    "exercise.dayNotePlaceholder",
+    "Write a note for this exercise...",
+    "Write a note for this exercise…"
+  ],
+  [
+    "src/modules/workouts/i18n/en",
+    "finished.notePlaceholder",
+    "How did you feel today? Energy, soreness, thoughts...",
+    "How did you feel today? Energy, soreness, thoughts…"
+  ],
+  [
+    "src/modules/workouts/i18n/en",
+    "exercise.setupHelp",
+    "Shared across routines",
+    "Shared across programs"
+  ],
+  ["src/modules/workouts/i18n/en", "today.open", "Open training", "Open workout"],
+  [
+    "src/modules/workouts/i18n/en",
+    "coachTab.performanceBetter",
+    "Better than previous session",
+    "Better than last time"
+  ],
+  [
+    "src/modules/workouts/i18n/en",
+    "coachTab.performanceWorse",
+    "Worse than previous session",
+    "Worse than last time"
+  ],
+  [
+    "src/modules/workouts/i18n/en",
+    "coachTab.performanceSame",
+    "Same as previous session",
+    "Same as last time"
+  ]
+]

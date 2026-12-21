@@ -41,9 +41,7 @@ test('suspendido: el cliente ve la cuenta en pausa y la coach llega a "Plan y fa
   setTenantStatus(business.tenantId, 'suspended');
 
   await signIn(page, client, '/login', E2E_PASSWORD);
-  await expect(
-    page.getByRole('heading', { name: 'E2E Pausa has their account paused' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: "E2E Pausa's account is paused" })).toBeVisible();
   await expect(page.getByLabel("Your coach's code")).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('style', /--brand-primary: #2563eb;/);
   await signOut(page);

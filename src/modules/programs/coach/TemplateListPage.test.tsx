@@ -107,8 +107,8 @@ describe('módulo programs: lista de plantillas (PR 2.7)', () => {
     await user.type(screen.getByLabelText('Days in the cycle'), '29');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
-    expect(screen.getByText('Write the name of the template.')).toBeVisible();
-    expect(screen.getByText('Write a number from 1 to 28.')).toBeVisible();
+    expect(screen.getByText('Enter the name of the template.')).toBeVisible();
+    expect(screen.getByText('Enter a number from 1 to 28.')).toBeVisible();
     expect(api.saveProgram).not.toHaveBeenCalled();
   });
 

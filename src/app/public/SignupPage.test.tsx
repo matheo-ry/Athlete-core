@@ -68,7 +68,7 @@ describe('registro y confirmar el email (PR 1.7)', () => {
 
     await fillSignup(user, { name: 'A' });
 
-    expect(screen.getByText('Write at least 2 characters.')).toBeVisible();
+    expect(screen.getByText('Enter at least 2 characters.')).toBeVisible();
   });
 
   it('con un email que ya tiene cuenta lo dice y resalta "He olvidado mi contraseña", sin cambiar de pantalla', async () => {

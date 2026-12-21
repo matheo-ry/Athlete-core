@@ -67,7 +67,7 @@ describe('módulo programs: series y prescripción (PR 2.10a)', () => {
     render(<Harness initial={newDayExercise(EXERCISE)} />);
 
     await user.type(screen.getByLabelText('Reps'), '8-');
-    expect(screen.getByText('Write a number or a range, like 8 or 8-12.')).toBeVisible();
+    expect(screen.getByText('Enter a number or a range, like 8 or 8-12.')).toBeVisible();
     expect(summary()).toBe('3 × 8');
 
     await user.type(screen.getByLabelText('Reps'), '12');
@@ -157,7 +157,7 @@ describe('módulo programs: series y prescripción (PR 2.10a)', () => {
     expect(screen.getByLabelText('Load (lb)')).toHaveValue('22');
 
     await user.type(screen.getByLabelText('Load (lb)'), 'x');
-    expect(screen.getByText('Write a weight, like 22.5.')).toBeVisible();
+    expect(screen.getByText('Enter a weight, like 22.5.')).toBeVisible();
     expect(screen.getByTestId('kg')).toHaveTextContent('9.98');
   });
 });

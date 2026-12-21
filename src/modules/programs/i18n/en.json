@@ -57,9 +57,9 @@
     "create": "Create",
     "save": "Save",
     "cancel": "Cancel",
-    "nameRequired": "Write the name of the template.",
+    "nameRequired": "Enter the name of the template.",
     "nameTooLong": "The name can be up to 80 characters.",
-    "cycleDaysInvalid": "Write a number from 1 to 28.",
+    "cycleDaysInvalid": "Enter a number from 1 to 28.",
     "limitReached": "You already have 300 active templates. Archive one to add another.",
     "conflict": "This program was changed from another device. Reload the page and try again.",
     "archivedExercise": "There is an archived exercise that this program did not have. Recover it in Exercises or remove it from the program."
@@ -143,10 +143,10 @@
     "split": "Different sets",
     "makeUniform": "All sets the same",
     "errors": {
-      "reps": "Write a number or a range, like 8 or 8-12.",
-      "time": "Write the seconds, like 45.",
-      "distance": "Write the meters, like 400.",
-      "load": "Write a weight, like 22.5."
+      "reps": "Enter a number or a range, like 8 or 8-12.",
+      "time": "Enter the seconds, like 45.",
+      "distance": "Enter the meters, like 400.",
+      "load": "Enter a weight, like 22.5."
     },
     "load": "Load ({{unit}})",
     "extraLoad": "Extra weight ({{unit}})"
@@ -197,7 +197,7 @@
     "invalidDate": "Choose a date within one year from today.",
     "errors": {
       "clientNotFound": "One of the clients is no longer active. Close this and try again.",
-      "templateArchived": "This template is archived. Restore it to assign it."
+      "templateArchived": "This template is archived. Recover it to assign it."
     }
   },
   "assigned": {
@@ -237,7 +237,7 @@
     "previousDates": "{{start}} – {{end}}",
     "daysLabel": "Days of the current block",
     "today": "Today",
-    "archivedClient": "This client is archived. Reactivate them to assign a program."
+    "archivedClient": "This client has been removed. Reactivate them to assign a program."
   },
   "clientActions": {
     "label": "Program actions",
@@ -347,7 +347,7 @@
     "endsOn": "Program ends {{date}}",
     "repeating": "Finished: repeating until you change it",
     "notTrainedLong": "Has not trained for over {{weeks}} weeks",
-    "lowCompliance_one": "Meeting {{percent}}% of their program (last {{count}} week)",
+    "lowCompliance_one": "Meeting {{percent}}% of their program (last week)",
     "lowCompliance_other": "Meeting {{percent}}% of their program (last {{count}} weeks)",
     "growingGaps": "Training every {{recentDays}} days (before, every {{previousDays}})",
     "exerciseFallback": "an exercise",
@@ -359,7 +359,7 @@
     "error": "Could not change the rule. Please try again.",
     "rules": {
       "lose": {
-        "label": "Skipped",
+        "label": "Missed",
         "hint": "The schedule does not move. The workout is marked as missed."
       },
       "recover": {

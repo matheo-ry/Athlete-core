@@ -93,7 +93,7 @@ describe('la marca del coach (PR 1.15)', () => {
     await user.clear(custom);
     await user.type(custom, 'red');
     await user.click(screen.getByRole('button', { name: 'Save brand' }));
-    expect(screen.getByText('Write a color like #1E5BD8.')).toBeVisible();
+    expect(screen.getByText('Enter a color like #1E5BD8.')).toBeVisible();
     expect(appVar('--brand-primary')).toBe('#dc2626');
   });
 
@@ -118,7 +118,7 @@ describe('la marca del coach (PR 1.15)', () => {
     await user.type(screen.getByLabelText('Business name'), 'I');
     await user.click(screen.getByRole('button', { name: 'Save brand' }));
 
-    expect(screen.getByText('Write at least 2 characters.')).toBeVisible();
+    expect(screen.getByText('Enter at least 2 characters.')).toBeVisible();
     expect(screen.getAllByText('Iron Lab').length).toBeGreaterThan(0);
   });
 

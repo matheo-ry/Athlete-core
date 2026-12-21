@@ -8,7 +8,7 @@
     "compliance": {
       "title": "Cumplimiento",
       "empty": "Aún no hay semanas completas con rutina",
-      "detail_one": "{{done}} de {{target}} entrenos (última {{count}} semana)",
+      "detail_one": "{{done}} de {{target}} entrenos (última semana)",
       "detail_other": "{{done}} de {{target}} entrenos (últimas {{count}} semanas)",
       "thisWeek": "Esta semana: {{done}} de {{target}}",
       "percent": "{{value}} %"

@@ -25,7 +25,7 @@ test('"¿Eres coach?": cuenta, email confirmado, negocio creado y primeros pasos
   await expect(page.getByRole('heading', { name: 'Create your business' })).toBeVisible();
   await page.getByLabel('Business name').fill('F');
   await page.getByRole('button', { name: 'Create business' }).click();
-  await expect(page.getByText('Write at least 2 characters.')).toBeVisible();
+  await expect(page.getByText('Enter at least 2 characters.')).toBeVisible();
   await expect(
     page.getByText('To create your business you need to accept the terms for coaches.'),
   ).toBeVisible();

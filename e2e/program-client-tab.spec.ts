@@ -42,7 +42,7 @@ test('Fran, dado de baja, tiene su rutina a la vista y ninguna acción', async (
   await page.getByRole('button', { name: 'Program' }).click();
   await expect(page.getByText('Fuerza básica', { exact: true })).toBeVisible();
   await expect(
-    page.getByText('This client is archived. Reactivate them to assign a program.'),
+    page.getByText('This client has been removed. Reactivate them to assign a program.'),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: /^Edit/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Assign a template' })).toHaveCount(0);

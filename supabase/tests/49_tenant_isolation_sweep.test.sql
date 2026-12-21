@@ -234,7 +234,9 @@ begin
         where attrelid = t.oid and attnum > 0 and not attisdropped
           and attidentity = '' and attgenerated = ''
         union all
-        select format('update public.%I set %I = %I', t.name, attname, attname)
+        -- Sin filtro y con un valor fijo (de una fila ajena): «set c = c» leería la columna y
+        -- entonces la política de lectura taparía una política de update demasiado abierta.
+        select format('update public.%I set %I = %L', t.name, attname, v_row ->> attname)
         from pg_attribute
         where attrelid = t.oid and attnum > 0 and not attisdropped
           and attidentity = '' and attgenerated = ''

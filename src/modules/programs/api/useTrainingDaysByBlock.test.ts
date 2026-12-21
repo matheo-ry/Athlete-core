@@ -27,18 +27,28 @@ describe('fetchTrainingDaysByBlock', () => {
     vi.clearAllMocks();
   });
 
-  it('cuenta los días de entreno de cada bloque, solo de las rutinas dadas', async () => {
-    const inFilter = vi.fn();
-    const result = {
-      data: [{ block_id: 'b-1' }, { block_id: 'b-1' }, { block_id: 'b-1' }, { block_id: 'b-2' }],
-      error: null,
-    };
-    const builder = {
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      in: inFilter.mockResolvedValue(result),
-    };
+  // Un constructor de consultas falso que sirve las filas por páginas, como la API.
+  function fakeDays(rows: { block_id: string }[]) {
+    const ranges: [number, number][] = [];
+    const builder: Record<string, unknown> = {};
+    for (const method of ['select', 'eq', 'in', 'order']) {
+      builder[method] = vi.fn(() => builder);
+    }
+    builder.range = vi.fn((from: number, to: number) => {
+      ranges.push([from, to]);
+      return Promise.resolve({ data: rows.slice(from, to + 1), error: null });
+    });
     vi.mocked(getSupabaseClient).mockReturnValue({ from: vi.fn(() => builder) } as never);
+    return { builder, ranges };
+  }
+
+  it('cuenta los días de entreno de cada bloque, solo de las rutinas dadas', async () => {
+    const { builder } = fakeDays([
+      { block_id: 'b-1' },
+      { block_id: 'b-1' },
+      { block_id: 'b-1' },
+      { block_id: 'b-2' },
+    ]);
 
     const counts = await fetchTrainingDaysByBlock('t-1', [
       program('p-1'),
@@ -53,7 +63,21 @@ describe('fetchTrainingDaysByBlock', () => {
       ]),
     );
     expect(builder.eq).toHaveBeenCalledWith('kind', 'training');
-    expect(inFilter).toHaveBeenCalledWith('program_id', ['p-1', 'p-2']);
+    expect(builder.in).toHaveBeenCalledWith('program_id', ['p-1', 'p-2']);
+    expect(builder.order).toHaveBeenCalledWith('id', { ascending: true });
+  });
+
+  it('con más de 1000 días lee todas las páginas (la API corta en 1000)', async () => {
+    const rows = Array.from({ length: 1500 }, () => ({ block_id: 'b-1' }));
+    const { ranges } = fakeDays(rows);
+
+    const counts = await fetchTrainingDaysByBlock('t-1', [program('p-1')]);
+
+    expect(counts.get('b-1')).toBe(1500);
+    expect(ranges).toEqual([
+      [0, 999],
+      [1000, 1999],
+    ]);
   });
 
   it('sin rutinas no consulta', async () => {
@@ -65,11 +89,11 @@ describe('fetchTrainingDaysByBlock', () => {
   });
 
   it('un error de la base de datos se lanza con su código', async () => {
-    const builder = {
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      in: vi.fn().mockResolvedValue({ data: null, error: { code: '42501' } }),
-    };
+    const builder: Record<string, unknown> = {};
+    for (const method of ['select', 'eq', 'in', 'order']) {
+      builder[method] = vi.fn(() => builder);
+    }
+    builder.range = vi.fn(() => Promise.resolve({ data: null, error: { code: '42501' } }));
     vi.mocked(getSupabaseClient).mockReturnValue({ from: vi.fn(() => builder) } as never);
 
     await expect(fetchTrainingDaysByBlock('t-1', [program('p-1')])).rejects.toThrow('42501');

@@ -5,6 +5,7 @@ import { getSupabaseClient } from '@/core/supabase';
 import { useTenancy } from '@/core/tenancy';
 
 import type { ClientProgram } from '../model/assignments';
+import { fetchAllPages } from './fetch-all-pages';
 
 const dayRowSchema = z.object({ block_id: z.string() });
 
@@ -22,16 +23,21 @@ export async function fetchTrainingDaysByBlock(
   if (programIds.length === 0) {
     return counts;
   }
-  const { data, error } = await getSupabaseClient()
-    .from('program_days')
-    .select('block_id')
-    .eq('tenant_id', tenantId)
-    .eq('kind', 'training')
-    .in('program_id', programIds);
-  if (error !== null) {
-    throw new Error(`Could not load training days of the programs: ${error.code}`);
-  }
-  for (const row of z.array(dayRowSchema).parse(data ?? [])) {
+  const supabase = getSupabaseClient();
+  // Por páginas: 100 rutinas con 5 días de entreno ya pasan de las 1000 filas que corta la API.
+  const data = await fetchAllPages(
+    (from, to) =>
+      supabase
+        .from('program_days')
+        .select('block_id')
+        .eq('tenant_id', tenantId)
+        .eq('kind', 'training')
+        .in('program_id', programIds)
+        .order('id', { ascending: true })
+        .range(from, to),
+    'Could not load training days of the programs',
+  );
+  for (const row of z.array(dayRowSchema).parse(data)) {
     counts.set(row.block_id, (counts.get(row.block_id) ?? 0) + 1);
   }
   return counts;

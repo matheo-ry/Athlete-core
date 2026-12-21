@@ -21,7 +21,7 @@ function fakeSupabase(rows: { recent: unknown[]; older: unknown[] }) {
   const from = (table: string) => {
     const own: Call[] = [];
     const builder: Record<string, unknown> = {};
-    for (const method of ['select', 'eq', 'not', 'in', 'gte', 'lt', 'order', 'limit']) {
+    for (const method of ['select', 'eq', 'not', 'in', 'gte', 'lt', 'order', 'limit', 'range']) {
       builder[method] = (...args: unknown[]) => {
         own.push({ table, method, args });
         calls.push({ table, method, args });
@@ -30,8 +30,11 @@ function fakeSupabase(rows: { recent: unknown[]; older: unknown[] }) {
     }
     builder.then = (resolve: (value: unknown) => void) => {
       const isOlder = own.some((call) => call.method === 'lt');
-      const data = table !== 'workouts' ? [] : isOlder ? rows.older : rows.recent;
-      resolve({ data, error: null });
+      const all = table !== 'workouts' ? [] : isOlder ? rows.older : rows.recent;
+      // Como la API: con `.range()` devuelve solo esa página; sin él, corta en 1000 filas.
+      const range = own.find((call) => call.method === 'range');
+      const [from, to] = range === undefined ? [0, 999] : (range.args as [number, number]);
+      resolve({ data: all.slice(from, to + 1), error: null });
     };
     return builder;
   };
@@ -110,5 +113,51 @@ describe('fetchWorkoutAlertData: ventana de 12 semanas (D-fase7-9)', () => {
     await fetchWorkoutAlertData('t-1', '2026-12-07', 'es', ['ana']);
 
     expect(calls.some((call) => call.method === 'lt')).toBe(false);
+  });
+});
+
+describe('fetchWorkoutAlertData: más de 1000 entrenos (la API corta en 1000 filas)', () => {
+  it('lee todas las páginas: no pierde los entrenos más viejos', async () => {
+    // 1500 entrenos de Ana en 12 semanas, del más nuevo al más viejo; el más viejo cae
+    // en la segunda página.
+    const recent = Array.from({ length: 1500 }, (_, index) => ({
+      id: `w-${String(index).padStart(4, '0')}`,
+      client_id: index === 1499 ? 'bruno' : 'ana',
+      performed_on: index === 1499 ? '2026-09-20' : '2026-12-05',
+    }));
+    const calls = fakeSupabase({ recent, older: [] });
+
+    const result = await fetchWorkoutAlertData('t-1', '2026-12-07', 'es', ['ana', 'bruno']);
+
+    expect(result.get('bruno')).toMatchObject({
+      daysSinceLastWorkout: 78,
+      workoutDates: ['2026-09-20'],
+    });
+    expect(result.get('ana')?.workoutDates).toHaveLength(1499);
+    const ranges = calls.filter((call) => call.method === 'range').map((call) => call.args);
+    expect(ranges).toEqual([
+      [0, 999],
+      [1000, 1999],
+    ]);
+    // El orden es estable: por fecha y desempate por id.
+    expect(calls.filter((call) => call.method === 'order').map((call) => call.args[0])).toEqual([
+      'performed_on',
+      'id',
+      'performed_on',
+      'id',
+    ]);
+  });
+
+  it('una página justo llena pide otra y acaba con la vacía', async () => {
+    const recent = Array.from({ length: 1000 }, (_, index) => ({
+      id: `w-${index}`,
+      client_id: 'ana',
+      performed_on: '2026-12-05',
+    }));
+    const calls = fakeSupabase({ recent, older: [] });
+
+    await fetchWorkoutAlertData('t-1', '2026-12-07', 'es', ['ana']);
+
+    expect(calls.filter((call) => call.method === 'range')).toHaveLength(2);
   });
 });

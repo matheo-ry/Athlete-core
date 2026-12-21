@@ -8,6 +8,7 @@ import { useTenancy } from '@/core/tenancy';
 import { daysBetween } from '../model/calendar';
 import { ALERTS_WINDOW_WEEKS } from '../model/coach-alerts';
 import type { ClientWorkoutAlerts } from '../model/coach-alerts';
+import { fetchAllPages } from './fetch-all-pages';
 
 /** Cuántos días de entrenos leen los avisos (12 semanas, D-fase7-9). */
 export const ALERTS_WINDOW_DAYS = ALERTS_WINDOW_WEEKS * 7;
@@ -109,19 +110,22 @@ export async function fetchWorkoutAlertData(
 
   // 1. Entrenos cerrados de las últimas 12 semanas (D-fase7-9): no todo el historial.
   const windowStart = daysAgo(today, ALERTS_WINDOW_DAYS);
-  const { data: workouts, error: wError } = await supabase
-    .from('workouts')
-    .select('id, client_id, performed_on')
-    .eq('tenant_id', tenantId)
-    .not('closed_at', 'is', null)
-    .gte('performed_on', windowStart)
-    .order('performed_on', { ascending: false });
+  // Por páginas: la API corta en 1000 filas y, sin esto, se perderían los entrenos más viejos.
+  const workouts = await fetchAllPages(
+    (from, to) =>
+      supabase
+        .from('workouts')
+        .select('id, client_id, performed_on')
+        .eq('tenant_id', tenantId)
+        .not('closed_at', 'is', null)
+        .gte('performed_on', windowStart)
+        .order('performed_on', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to),
+    'Could not load client workouts for alerts',
+  );
 
-  if (wError !== null) {
-    throw new Error(`Could not load client workouts for alerts: ${wError.code}`);
-  }
-
-  const parsedWorkouts = z.array(workoutRowSchema).parse(workouts ?? []);
+  const parsedWorkouts = z.array(workoutRowSchema).parse(workouts);
 
   // El último entreno de cada cliente (vienen del más nuevo al más viejo) y sus fechas.
   for (const w of parsedWorkouts) {

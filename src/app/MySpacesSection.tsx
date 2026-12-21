@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { sortedSpaces, useTenancyContext } from '@/core/tenancy';
 import { Card, buttonClassName } from '@/core/ui';
 
+import { FormerCoachConsents } from './FormerCoachConsents';
 import { LeaveCoachList } from './LeaveCoachList';
 import { SpaceList } from './SpaceList';
 import { useChooseSpace } from './useChooseSpace';
@@ -40,6 +41,7 @@ export function MySpacesSection() {
           )}
         </div>
         <LeaveCoachList memberships={memberships} />
+        <FormerCoachConsents memberships={memberships} />
       </div>
     </Card>
   );

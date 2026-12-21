@@ -498,6 +498,16 @@
       "current": "Estás aquí",
       "addCoach": "Añadir un coach con código",
       "createBusiness": "Crear mi negocio",
+      "healthConsent": {
+        "listLabel": "Permiso de salud con tus coaches anteriores",
+        "button": "Retirar permiso de salud",
+        "confirm": "¿Retirar tu permiso de salud con {{name}}? Se borrarán para siempre tu peso, tus medidas y las notas que escribiste en tus entrenos con él o ella. Tus entrenos se quedan, sin esas notas. No se puede deshacer.",
+        "confirmYes": "Sí, retirar y borrar",
+        "withdrawing": "Retirando…",
+        "cancel": "Cancelar",
+        "done": "Hecho: has retirado tu permiso de salud con {{name}} y esos datos se han borrado.",
+        "notGranted": "No tienes ningún permiso de salud dado a este coach, así que no hay nada que retirar."
+      },
       "leave": {
         "button": "Dejar a este coach",
         "listLabel": "Tus coaches",

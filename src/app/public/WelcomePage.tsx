@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { lostAccessTo, useTenancyContext } from '@/core/tenancy';
 import { buttonClassName } from '@/core/ui';
 
+import { FormerCoachConsents } from '../FormerCoachConsents';
 import { SignOutButton } from '../SignOutButton';
 import { InviteCodeForm } from './InviteCodeForm';
 
@@ -36,6 +37,7 @@ export function WelcomePage() {
           <p className="text-muted">{t('app.welcome.lostAccessDescription')}</p>
         </header>
       )}
+      <FormerCoachConsents memberships={memberships} />
       <InviteCodeForm onSubmit={(code) => void navigate(`/join?code=${code}`)} />
       <div className="border-border flex flex-col gap-2 border-t pt-4">
         <Link to="/create-business" className={buttonClassName('secondary')}>

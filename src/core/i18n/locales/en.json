@@ -498,6 +498,16 @@
       "current": "You're here",
       "addCoach": "Add a coach with a code",
       "createBusiness": "Create my business",
+      "healthConsent": {
+        "listLabel": "Health permission with your former coaches",
+        "button": "Withdraw health permission",
+        "confirm": "Withdraw your health permission with {{name}}? Your body weight, measurements and the notes you wrote on your workouts with them will be permanently deleted. Your workouts stay, without those notes. This can't be undone.",
+        "confirmYes": "Yes, withdraw and delete",
+        "withdrawing": "Withdrawing…",
+        "cancel": "Cancel",
+        "done": "Done: your health permission with {{name}} is withdrawn and that data is deleted.",
+        "notGranted": "You have no health permission given to this coach, so there is nothing to withdraw."
+      },
       "leave": {
         "button": "Leave this coach",
         "listLabel": "Your coaches",

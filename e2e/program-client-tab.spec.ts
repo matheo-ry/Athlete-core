@@ -89,7 +89,7 @@ test('editar la rutina de un cliente no cambia la plantilla', async ({ page }) =
 
   await signIn(page, business.coachEmail, '/login', E2E_PASSWORD);
   await expect(page).toHaveURL(/\/coach$/);
-  await page.goto(`/coach/clients/${client.userId}`);
+  await page.goto(`/coach/clients/${client.userId}?tab=program`);
   await page.getByRole('link', { name: 'Edit “Pierna”' }).click();
 
   // Criterio 2. ("Glute bridge" se mide con el peso del cuerpo, y sustituir
@@ -118,7 +118,7 @@ test('desde la ficha: crear desde cero, guardar como plantilla, terminar, asigna
   const client = await signInApi(clientEmail, E2E_PASSWORD);
   await signIn(page, business.coachEmail, '/login', E2E_PASSWORD);
   await expect(page).toHaveURL(/\/coach$/);
-  await page.goto(`/coach/clients/${client.userId}`);
+  await page.goto(`/coach/clients/${client.userId}?tab=program`);
 
   // Criterio 3: sin rutina; "Crear desde cero" la crea y abre el editor.
   await expect(page.getByText("This client doesn't have a program.")).toBeVisible();

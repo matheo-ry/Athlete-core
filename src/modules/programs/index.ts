@@ -26,3 +26,6 @@ export type {
   TargetOptions,
   TargetProgram,
 } from './model/training-target';
+
+// Para `insights` (D-fase7-14): leer una consulta por páginas, porque la API corta en 1000 filas.
+export { fetchAllPages } from './api/fetch-all-pages';

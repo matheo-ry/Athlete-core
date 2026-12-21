@@ -1,3 +1,49 @@
 {
-  "name": "Copiloto del coach"
+  "name": "Copiloto del coach",
+  "clientTab": {
+    "label": "Resumen"
+  },
+  "summary": {
+    "exerciseFallback": "un ejercicio",
+    "compliance": {
+      "title": "Cumplimiento",
+      "empty": "Aún no hay semanas completas con rutina",
+      "detail_one": "{{done}} de {{target}} entrenos (última {{count}} semana)",
+      "detail_other": "{{done}} de {{target}} entrenos (últimas {{count}} semanas)",
+      "thisWeek": "Esta semana: {{done}} de {{target}}"
+    },
+    "last": {
+      "title": "Último entreno y frecuencia",
+      "empty": "Aún no hay entrenos",
+      "daysAgo_one": "Hace 1 día",
+      "daysAgo_other": "Hace {{count}} días",
+      "frequency": "Entrena cada {{days}} días (últimas 4 semanas)",
+      "before": "(antes, cada {{days}})",
+      "today": "Hoy"
+    },
+    "streak": {
+      "title": "Racha",
+      "current_one": "1 semana seguida",
+      "current_other": "{{count}} semanas seguidas",
+      "detail": "Mejor: {{max}} · objetivo: {{target}} entrenos por semana",
+      "none": "Sin racha"
+    },
+    "records": {
+      "title": "Récords (últimas 4 semanas)",
+      "empty": "Sin récords en las últimas 4 semanas",
+      "maxWeight": "Peso máximo: {{value}}",
+      "estimatedRm": "RM estimado: {{value}}"
+    },
+    "weight": {
+      "title": "Peso corporal",
+      "consentNotice": "Tu cliente no ha dado permiso para compartir datos de salud",
+      "empty": "Sin peso registrado",
+      "measuredOn": "registrado el {{date}}",
+      "change": "Cambio en 4 semanas: {{value}}"
+    },
+    "notes": {
+      "title": "Últimas notas",
+      "empty": "Aún no hay notas"
+    }
+  }
 }

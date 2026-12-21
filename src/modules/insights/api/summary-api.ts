@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 import { getSupabaseClient } from '@/core/supabase';
+import { fetchAllPages } from '@/modules/programs';
 import { rawWorkoutSchema } from '@/modules/progress';
 
 import type { SummaryWorkout } from '../model/summary-types';
-import { fetchAllPages } from './fetch-all-pages';
 
 // Los entrenos que lee el resumen del cliente (D-fase7-10). Son los mismos que lee
 // `progress` más la nota del entreno (`workouts.note`), que `RawWorkout` no trae.

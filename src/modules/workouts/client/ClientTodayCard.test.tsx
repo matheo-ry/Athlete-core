@@ -37,7 +37,8 @@ vi.mock('../api/useWorkoutOwnership', () => ({
 }));
 
 const mockStart = vi.fn();
-vi.mock('../api/useStartWorkout', () => ({
+vi.mock('../api/useStartWorkout', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useStartWorkout: () => ({ start: mockStart, isReady: true, isPending: false }),
 }));
 

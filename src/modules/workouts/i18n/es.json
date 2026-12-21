@@ -82,7 +82,8 @@
     "recoverSuffix": "(recuperar)",
     "openMobileApp": "Para entrenar, abre la app en tu móvil",
     "loadError": "No se pudo cargar tu rutina",
-    "startError": "No se pudo empezar el entreno. Inténtalo otra vez."
+    "startError": "No se pudo empezar el entreno. Inténtalo otra vez.",
+    "startMissingInfo": "Falta preparar algún ejercicio de este entreno: hace falta conexión una vez. Conéctate a internet e inténtalo otra vez."
   },
   "workout": {
     "title": "Entreno de hoy",

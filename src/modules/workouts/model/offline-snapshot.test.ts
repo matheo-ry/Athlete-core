@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { previousFor, previousPerformances, programExerciseIds } from './offline-snapshot';
+import {
+  previousFor,
+  previousPerformances,
+  programExerciseIds,
+  offlineSnapshotSchema,
+} from './offline-snapshot';
 import type { OfflineSnapshot, PerformedExercise } from './offline-snapshot';
 
 const SQUAT = 'squat';
@@ -35,6 +40,7 @@ function snapshotWith(rows: PerformedExercise[]): OfflineSnapshot {
     savedAt: '2026-11-17T08:00:00Z',
     current: null,
     previous: previousPerformances(rows, 'program-1', new Set([SQUAT, BENCH])),
+    exercises: [],
   };
 }
 
@@ -120,5 +126,10 @@ describe('programExerciseIds', () => {
     } as unknown as OfflineSnapshot['current'];
 
     expect(programExerciseIds({ current })).toEqual(new Set([SQUAT, BENCH]));
+  });
+
+  it('una copia guardada antes de existir `exercises` sigue siendo válida (vacío)', () => {
+    const old = { tenantId: 't', savedAt: '2026-11-17T08:00:00Z', current: null, previous: [] };
+    expect(offlineSnapshotSchema.parse(old).exercises).toEqual([]);
   });
 });

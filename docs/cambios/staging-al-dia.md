@@ -6,7 +6,7 @@
 
 ## Dónde está staging hoy
 
-Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **37**. Faltan **15** y los tests pasan de 20 a **35 archivos**.
+Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las migraciones **1 a 22** (`docs/cambios/staging-migracion-22.md`). `main` tiene **51**. Faltan **29** y los tests pasan de 20 a **47 archivos** (cifras verificadas el 2026-12-21, tras la auditoría #226 a #244).
 
 | Nº | Migración | Qué hace |
 |---|---|---|
@@ -25,6 +25,20 @@ Staging (`athlete-core-staging`, ref `udlqahiitcjsnldypqal`) tiene aplicadas las
 | 35 | `20261206130000_billing_portal.sql` | Portal de facturación |
 | 36 | `20261206140000_trial_purge_followups.sql` | Ajustes del borrado de pruebas |
 | 37 | `20261206160000_billing_hardening.sql` | Endurecimiento del cobro |
+| 38 | `20261207100000_friend_pass.sql` | Pase de amigo (flag apagado) |
+| 39 | `20261207110000_referrals_and_credit_ledger.sql` | Embajadores y saldo (flag apagado) |
+| 40 | `20261207120000_client_payments.sql` | Cuotas de los clientes (flag apagado) |
+| 41 | `20261207130000_purge_canceled_tenants.sql` | Borrado de negocios cancelados (a mano) |
+| 42 | `20261207140000_billing_hardening_2.sql` | Más endurecimiento del cobro |
+| 43 | `20261208100000_insights_flag.sql` | Flag `insights` (Fase 7) |
+| 44 | `20261208110000_audit_fixes_6_7.sql` | Auditoría: purga y cuotas |
+| 45 | `20261208120000_clients_trained_before.sql` | Auditoría: «entrenaba antes» del radar |
+| 46 | `20261208130000_sync_workout_audit.sql` | Auditoría: subir entrenos sin perder series ni entrenos en pausa |
+| 47 | `20261208140000_discard_workout_paused.sql` | Auditoría: descartar con el acceso en pausa |
+| 48 | `20261209110000_audit_reactivate_and_settings.sql` | Auditoría: reactivar en prueba y ajustes en SQL |
+| 49 | `20261209120000_audit_account_and_consent.sql` | Auditoría: borrar cuenta con suscripción viva; salud de quien se va |
+| 50 | `20261209130000_list_tenant_members.sql` | Auditoría: lista de miembros por páginas |
+| 51 | `20261209140000_health_consent_own_row.sql` | Auditoría: el cliente dado de baja lee su consentimiento |
 
 Si ya se fusionaron más migraciones, el `--dry-run` las enseña también: se aplican todas, en orden.
 

@@ -160,7 +160,7 @@ select is((select count(*)::int from public.body_weights where tenant_id = curre
 select is((select count(*)::int from public.tenants where id = current_setting('t.iron')::uuid), 0,
   'ni el negocio');
 select throws_ok($$ select pg_temp.sync('10000000-0000-4000-8000-000000000003') $$,
-  'P0001', 'not_allowed', 'ni puede subir un entreno');
+  'P0001', 'access_paused', 'ni puede subir un entreno (access_paused: la app lo deja pendiente, no lo pierde)');
 select throws_ok(
   $$ insert into public.body_weights (tenant_id, user_id, measured_on, weight_kg)
      values (current_setting('t.iron')::uuid, '00000000-0000-4000-8000-0000000000c1',

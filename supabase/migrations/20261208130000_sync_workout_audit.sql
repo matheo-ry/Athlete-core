@@ -12,6 +12,8 @@
 --    rutina, y `sync_workout` borra el día faltado de la fecha del entreno.
 -- 6. Si cambia el ejercicio de un `workout_exercise`, se quitan las series del
 --    anterior que no vienen en el envío.
+-- 9. Los calentamientos que ya no vienen en el envío se quitan (si se borra
+--    uno y los demás cambian de número, estrenan id y dejarían una fila huérfana).
 -- 8. `program_day_exercise_id` conserva lo que había si el envío no lo trae.
 --
 -- Las dos funciones se redefinen desde su última versión
@@ -192,6 +194,17 @@ begin
     if v_rows = 1 and v_old_exercise is not null and v_old_exercise <> v_exercise.id then
       delete from public.workout_sets
       where workout_exercise_id = v_item_id and not (id = any (v_set_ids));
+      get diagnostics v_rows = row_count;
+      v_changes := v_changes + v_rows;
+    end if;
+
+    -- Los calentamientos que ya no vienen en el envío se quitan: si el cliente borra uno y
+    -- los siguientes cambian de número, estrenan id y la fila vieja quedaría huérfana (el
+    -- coach vería un calentamiento de más). Lo quitado nunca llegó a subirse y lo
+    -- desmarcado se sigue enviando. Solo si el envío trae la lista de series.
+    if v_item ? 'sets' then
+      delete from public.workout_sets
+      where workout_exercise_id = v_item_id and is_warmup and not (id = any (v_set_ids));
       get diagnostics v_rows = row_count;
       v_changes := v_changes + v_rows;
     end if;

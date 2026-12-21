@@ -14,7 +14,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(11);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'coach-a@example.test'),

@@ -13,6 +13,9 @@ import type { DeviceStore } from './device-store';
 //   base de datos acepta subir dos veces lo mismo (D-138).
 // - **No pierde cambios:** si algo cambia mientras se sube, la versión subida no
 //   borra la nueva de la cola: se sube también.
+// - **En pausa:** si el acceso del negocio está en pausa (impago, negocio suspendido, prueba
+//   terminada) el servidor responde 'paused'. No es un rechazo: lo apuntado se conserva
+//   y se vuelve a intentar mucho más tarde (6 h), sin tope de intentos.
 // - **Rechazos:** si la base de datos lo rechaza (el coach dio de baja al
 //   cliente, o no cumple sus reglas), reintentar no sirve. Se queda en la cola
 //   como rechazado para avisar al cliente hasta que lo lea.
@@ -20,6 +23,12 @@ import type { DeviceStore } from './device-store';
 // Cada usuario tiene su cola: si la sesión caduca, lo suyo espera a que vuelva
 // a entrar con la misma cuenta (D-118). Qué se sube y cómo lo decide el módulo
 // que lo encola, con su `UploadSender`.
+
+/** Espera antes de volver a intentar lo que está en pausa por el acceso. */
+export const PAUSED_RETRY_MS = 6 * 60 * 60 * 1000;
+
+/** Pasados tantos intentos fallidos, lo que atasca deja paso al resto de la cola. */
+export const MAX_BLOCKING_ATTEMPTS = 5;
 
 export const UPLOAD_REJECTIONS = ['no_access', 'invalid'] as const;
 export type UploadRejection = (typeof UPLOAD_REJECTIONS)[number];
@@ -38,11 +47,15 @@ const uploadItemSchema = z.object({
   attempts: z.number().int().min(0),
   status: z.enum(['pending', 'rejected']),
   rejection: z.enum(UPLOAD_REJECTIONS).nullable(),
+  /** En pausa por el acceso del negocio: hasta cuándo (ms) no se vuelve a intentar. */
+  pausedUntil: z.number().nullable().optional(),
 });
 
 export type UploadItem = z.infer<typeof uploadItemSchema>;
 
-const queueSchema = z.array(uploadItemSchema);
+// Se valida elemento a elemento: uno dañado no tira la cola entera.
+const rawQueueSchema = z.array(z.unknown());
+const QUARANTINE_NAME = 'upload-queue.damaged';
 
 export interface UploadInput {
   id: string;
@@ -52,8 +65,11 @@ export interface UploadInput {
   payload: UploadItem['payload'];
 }
 
-/** Lo que responde quien sube: hecho, reintentar más tarde o rechazado para siempre. */
-export type UploadResult = 'done' | 'retry' | UploadRejection;
+/**
+ * Lo que responde quien sube: hecho, reintentar más tarde, en pausa por el acceso del
+ * negocio (se conserva y se reintenta en horas) o rechazado para siempre.
+ */
+export type UploadResult = 'done' | 'retry' | 'paused' | UploadRejection;
 export type UploadSender = (item: UploadItem) => Promise<UploadResult>;
 
 export interface UploadRun {
@@ -61,6 +77,8 @@ export interface UploadRun {
   rejected: number;
   /** Algo falló y se reintentará: cuántos intentos lleva lo primero de la cola. */
   failedAttempts: number | null;
+  /** Algo quedó en pausa por el acceso: no se vuelve a mirar hasta dentro de `PAUSED_RETRY_MS`. */
+  paused?: true;
 }
 
 export interface UploadQueue {
@@ -83,18 +101,45 @@ export function retryDelayMs(attempts: number): number {
   return Math.min(5_000 * 2 ** Math.max(attempts - 1, 0), 300_000);
 }
 
-export function createUploadQueue(store: DeviceStore): UploadQueue {
+export function createUploadQueue(store: DeviceStore, now: () => number = Date.now): UploadQueue {
   const listeners = new Set<() => void>();
   // Las escrituras van de una en una: así dos cambios seguidos no se pisan.
   let lock: Promise<unknown> = Promise.resolve();
   const running = new Map<string, Promise<UploadRun>>();
 
   const keyOf = (userId: string) => userKey(userId, 'upload-queue');
-  const read = async (userId: string) => (await store.read(keyOf(userId), queueSchema)) ?? [];
+  const damagedKeyOf = (userId: string) => userKey(userId, QUARANTINE_NAME);
+
+  /** La cola válida y, aparte, lo que no pasa el esquema (se aparta, no se pierde). */
+  async function readSplit(userId: string): Promise<{ items: UploadItem[]; damaged: unknown[] }> {
+    const raw = (await store.read(keyOf(userId), rawQueueSchema)) ?? [];
+    const items: UploadItem[] = [];
+    const damaged: unknown[] = [];
+    for (const entry of raw) {
+      const parsed = uploadItemSchema.safeParse(entry);
+      if (parsed.success) {
+        items.push(parsed.data);
+      } else {
+        damaged.push(entry);
+        // Sin el contenido: lleva datos del entreno.
+        logger.error('Upload queue: damaged item set aside', {
+          errorName: errorName(parsed.error),
+        });
+      }
+    }
+    return { items, damaged };
+  }
+  const read = async (userId: string) => (await readSplit(userId)).items;
 
   function update(userId: string, change: (items: UploadItem[]) => UploadItem[]): Promise<void> {
     const next = lock.then(async () => {
-      const items = change(await read(userId));
+      const { items: current, damaged } = await readSplit(userId);
+      if (damaged.length > 0) {
+        // Lo dañado se guarda aparte antes de reescribir la cola: así no se pierde.
+        const earlier = (await store.read(damagedKeyOf(userId), rawQueueSchema)) ?? [];
+        await store.write(damagedKeyOf(userId), [...earlier, ...damaged]);
+      }
+      const items = change(current);
       await (items.length === 0 ? store.remove(keyOf(userId)) : store.write(keyOf(userId), items));
       listeners.forEach((listener) => listener());
     });
@@ -113,6 +158,7 @@ export function createUploadQueue(store: DeviceStore): UploadQueue {
       const item = (await read(userId)).find(
         (candidate) =>
           candidate.status === 'pending' &&
+          (candidate.pausedUntil == null || candidate.pausedUntil <= now()) &&
           senders[candidate.kind] !== undefined &&
           !tried.has(`${candidate.kind}:${candidate.id}:${String(candidate.revision)}`),
       );
@@ -124,13 +170,33 @@ export function createUploadQueue(store: DeviceStore): UploadQueue {
       const result = await sendSafely(send, item);
       const same = (other: UploadItem) =>
         other.kind === item.kind && other.id === item.id && other.revision === item.revision;
-      if (result === 'retry') {
-        // En orden: lo de detrás espera a que esto suba.
+      if (result === 'paused') {
+        // El acceso está en pausa: se conserva, sin gastar intentos, y no frena lo demás.
         await update(userId, (items) =>
-          items.map((other) => (same(other) ? { ...other, attempts: other.attempts + 1 } : other)),
+          items.map((other) =>
+            same(other) ? { ...other, pausedUntil: now() + PAUSED_RETRY_MS } : other,
+          ),
         );
-        run.failedAttempts = item.attempts + 1;
-        return run;
+        run.paused = true;
+        continue;
+      }
+      if (result === 'retry') {
+        const attempts = item.attempts + 1;
+        // En orden: lo de detrás espera a que esto suba. Salvo que ya lleve tantos intentos
+        // que lo más probable es que esté mal clasificado: pasa al final y deja paso.
+        const blocking = attempts >= MAX_BLOCKING_ATTEMPTS;
+        await update(userId, (items) => {
+          const failed = items.map((other) => (same(other) ? { ...other, attempts } : other));
+          const moved = failed.find(same);
+          return blocking && moved !== undefined
+            ? [...failed.filter((other) => !same(other)), moved]
+            : failed;
+        });
+        run.failedAttempts = attempts;
+        if (!blocking) {
+          return run;
+        }
+        continue;
       }
       if (result === 'done') {
         run.uploaded += 1;
@@ -157,6 +223,7 @@ export function createUploadQueue(store: DeviceStore): UploadQueue {
           attempts: 0,
           status: 'pending',
           rejection: null,
+          pausedUntil: null,
         };
         return previous === undefined
           ? [...items, item]

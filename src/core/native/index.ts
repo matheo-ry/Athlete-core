@@ -16,7 +16,13 @@ export { followColorScheme, startNativeShell, statusBarStyleFor } from './native
 export { canLogWorkouts, isNativeApp } from './platform';
 export { copyText, shareOrCopyLink, shareOrDownloadFile } from './share';
 export type { FileShareOutcome, ShareOutcome } from './share';
-export { createUploadQueue, getUploadQueue, retryDelayMs, UPLOAD_REJECTIONS } from './upload-queue';
+export {
+  createUploadQueue,
+  getUploadQueue,
+  PAUSED_RETRY_MS,
+  retryDelayMs,
+  UPLOAD_REJECTIONS,
+} from './upload-queue';
 export type {
   UploadInput,
   UploadItem,

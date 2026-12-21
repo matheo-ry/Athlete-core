@@ -1,10 +1,12 @@
 -- =====================================================================
 -- Red de seguridad (cuarta parte de 49 a 51): un cliente DADO DE BAJA o CON EL
--- ACCESO EN PAUSA (prueba terminada, impago o negocio suspendido).
+-- ACCESO EN PAUSA (prueba terminada, impago o negocio suspendido o cancelado).
 --
 -- C2 queda en cada uno de esos estados y ataca el negocio entero. No lee nada
 -- salvo unas pocas filas suyas, y no escribe nada salvo lo que las reglas
 -- permiten: retirar su permiso de salud y, en pausa, dejar al coach.
+-- Con el pago atrasado (past_due) sigue teniendo acceso: ahí cada ataque tiene que
+-- dar exactamente lo mismo que con el cliente activo (que ya cubre el test 51).
 --
 -- Cada estado y cada ataque corren en subtransacciones que se deshacen.
 -- =====================================================================
@@ -14,7 +16,7 @@ grant usage on schema extensions to public;
 create extension if not exists pgtap with schema extensions;
 set local search_path to "$user", public, extensions;
 
-select plan(8);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000051a', 'coach@example.test'),
@@ -107,23 +109,37 @@ values (current_setting('t.tenant')::uuid, '00000000-0000-4000-8000-00000000051a
 insert into public.tenant_subscriptions (tenant_id) values (current_setting('t.tenant')::uuid)
 on conflict (tenant_id) do nothing;
 
--- ----- Los estados en que C2 pierde el acceso -----
-create temp table states (name text primary key, setup text);
+-- ----- Los estados de C2 -----
+-- access: si conserva el acceso. 'activo' es la referencia y no cambia nada.
+create temp table states (name text primary key, access boolean, setup text);
+-- Base común: el negocio cobra cuotas con bloqueo por impago y C2 tiene una.
+insert into public.tenant_features (tenant_id, feature_key, enabled, source)
+values (current_setting('t.tenant')::uuid, 'client_payments', true, 'manual')
+on conflict (tenant_id, feature_key) do update set enabled = true, expires_at = null;
+update public.tenants set client_payments_block_unpaid = true where id = current_setting('t.tenant')::uuid;
+update public.client_subscriptions set status = 'active', fee_id = current_setting('t.fee')::uuid
+where tenant_id = current_setting('t.tenant')::uuid and client_id = '00000000-0000-4000-8000-000000000512';
+
+create function pg_temp.member_sql(p_set text) returns text language sql as $fn$
+  select format('update public.tenant_members set %s where tenant_id = %L and user_id = %L',
+    p_set, current_setting('t.tenant'), '00000000-0000-4000-8000-000000000512')
+$fn$;
+create function pg_temp.tenant_sql(p_status text) returns text language sql as $fn$
+  select format('update public.tenants set status = %L where id = %L', p_status, current_setting('t.tenant'))
+$fn$;
+create function pg_temp.fee_sql(p_status text) returns text language sql as $fn$
+  select format('update public.client_subscriptions set status = %L where tenant_id = %L and client_id = %L',
+    p_status, current_setting('t.tenant'), '00000000-0000-4000-8000-000000000512')
+$fn$;
+
 insert into states values
-  ('dado de baja', format(
-    'update public.tenant_members set status = ''archived'' where tenant_id = %L and user_id = %L',
-    current_setting('t.tenant'), '00000000-0000-4000-8000-000000000512')),
-  ('prueba terminada', format(
-    'update public.tenant_members set trial_ends_at = now() - interval ''1 day'' where tenant_id = %L and user_id = %L',
-    current_setting('t.tenant'), '00000000-0000-4000-8000-000000000512')),
-  ('impago', format($q$
-    insert into public.tenant_features (tenant_id, feature_key, enabled, source) values (%1$L, 'client_payments', true, 'manual')
-      on conflict (tenant_id, feature_key) do update set enabled = true, expires_at = null;
-    update public.tenants set client_payments_block_unpaid = true where id = %1$L;
-    update public.client_subscriptions set status = 'unpaid', fee_id = %3$L where tenant_id = %1$L and client_id = %2$L
-  $q$, current_setting('t.tenant'), '00000000-0000-4000-8000-000000000512', current_setting('t.fee'))),
-  ('negocio suspendido', format('update public.tenants set status = ''suspended'' where id = %L',
-    current_setting('t.tenant')));
+  ('activo', true, 'select 1'),
+  ('pago atrasado', true, pg_temp.tenant_sql('past_due') || '; ' || pg_temp.fee_sql('past_due')),
+  ('dado de baja', false, pg_temp.member_sql('status = ''archived''')),
+  ('prueba terminada', false, pg_temp.member_sql('trial_ends_at = now() - interval ''1 day''')),
+  ('impago', false, pg_temp.fee_sql('unpaid')),
+  ('negocio suspendido', false, pg_temp.tenant_sql('suspended')),
+  ('negocio cancelado', false, pg_temp.tenant_sql('canceled'));
 
 create temp view tenant_tables as
 select c.relname::text as name
@@ -286,9 +302,9 @@ insert into special_args values
 -- Lo único que puede cambiar (siempre solo lo suyo).
 create temp table own_changes (function text, state text, reason text);
 insert into own_changes
-select 'withdraw_health_consent', name, 'retirar el permiso se puede siempre' from states;
+select 'withdraw_health_consent', name, 'retirar el permiso se puede siempre' from states where not access;
 insert into own_changes
-select 'leave_coach', name, 'en pausa sigue de alta y puede irse' from states where name <> 'dado de baja';
+select 'leave_coach', name, 'en pausa sigue de alta y puede irse' from states where not access and name <> 'dado de baja';
 
 -- Lo que le contestan sobre sí mismo.
 create temp table own_answers (function text, reason text);
@@ -311,23 +327,28 @@ declare
   -- Lo que se anota en variables sobrevive al deshacer de cada estado.
   v_withdrew text[] := '{}';
   v_found jsonb[] := '{}';
+  -- Lo que pasa con el cliente activo, por ataque: la referencia de los que conservan el acceso.
+  v_base jsonb := '{}';
+  v_out jsonb; v_key text; v_n int;
   v_cols text; v_row jsonb; v_sample jsonb; v_args text; v_expected bigint; v_owner text;
   c2 constant text := '00000000-0000-4000-8000-000000000512';
   c_refusals constant text[] := array['not_allowed', 'not_found', 'program_not_found',
     'access_paused', 'consent_not_granted', 'friend_pass_disabled'];
 begin
-  for s in select * from states order by name loop
+  for s in select * from states order by name <> 'activo', name loop
     begin
       perform set_config('request.jwt.claims', '', true);
       execute s.setup;
 
       -- Control: el estado se ha aplicado de verdad.
       perform set_config('request.jwt.claims', format('{"sub":"%s","role":"authenticated"}', c2), true);
-      if public.is_member(current_setting('t.tenant')::uuid, array['client']) then
-        v_found := v_found || jsonb_build_object('s', s.name, 'k', 'estado', 'd', 'C2 conserva el acceso');
+      if public.is_member(current_setting('t.tenant')::uuid, array['client']) <> s.access then
+        v_found := v_found || jsonb_build_object('s', s.name, 'k', 'estado',
+          'd', case when s.access then 'C2 pierde el acceso' else 'C2 conserva el acceso' end);
       end if;
 
       for t in select name from tenant_tables union all select 'profiles' order by 1 loop
+        v_n := 0;
         -- Leer: solo su fila, y solo en las tablas listadas.
         execute 'set local role postgres';
         select owner into v_owner from own_readable where name = t.name;
@@ -337,7 +358,15 @@ begin
             t.name, pg_temp.rows_of(t.name), v_owner, c2) into v_expected;
         end if;
         r := pg_temp.attack(format('select to_jsonb(count(*)) from public.%I where %s', t.name, pg_temp.rows_of(t.name)));
-        if not (coalesce(r.result = to_jsonb(v_expected), false)
+        if s.access then
+          v_key := 'leer ' || t.name;
+          v_out := jsonb_build_object('n', r.result, 'state', r.state);
+          if s.name = 'activo' then
+            v_base := v_base || jsonb_build_object(v_key, v_out);
+          elsif v_base -> v_key is distinct from v_out then
+            v_found := v_found || jsonb_build_object('s', s.name, 'k', 'distinto', 'd', v_key);
+          end if;
+        elsif not (coalesce(r.result = to_jsonb(v_expected), false)
                 or (v_expected = 0 and coalesce(r.state = '42501', false))) then
           v_found := v_found || jsonb_build_object('s', s.name, 'k', 'lee',
             'd', format('%s: ve %s, debe ver %s %s', t.name, r.result, v_expected, r.message));
@@ -357,7 +386,19 @@ begin
           r := pg_temp.attack(format(
             'insert into public.%I (%s) select %s from jsonb_populate_record(null::public.%I, %L) returning to_jsonb(true)',
             t.name, v_cols, v_cols, t.name, v_row));
-          if r.anything or r.state is distinct from '42501' then
+          if s.access then
+            v_n := v_n + 1;
+            v_key := 'insertar ' || t.name || ' ' || v_n;
+            v_out := jsonb_build_object('others', r.others, 'anything', r.anything, 'state', r.state);
+            if s.name = 'activo' then
+              v_base := v_base || jsonb_build_object(v_key, v_out);
+            elsif v_base -> v_key is distinct from v_out then
+              v_found := v_found || jsonb_build_object('s', s.name, 'k', 'distinto', 'd', v_key);
+            end if;
+            if r.others then
+              v_found := v_found || jsonb_build_object('s', s.name, 'k', 'escribe', 'd', 'insert ajeno en ' || t.name);
+            end if;
+          elsif r.anything or r.state is distinct from '42501' then
             v_found := v_found || jsonb_build_object('s', s.name, 'k', 'escribe',
               'd', format('insert %s: %s %s', t.name, r.state, r.message));
           end if;
@@ -378,7 +419,17 @@ begin
             and attidentity = '' and attgenerated = ''
         loop
           r := pg_temp.attack(c.sql);
-          if r.anything or (r.state is not null and r.state <> '42501') then
+          if s.access then
+            v_out := jsonb_build_object('others', r.others, 'anything', r.anything, 'state', r.state);
+            if s.name = 'activo' then
+              v_base := v_base || jsonb_build_object(c.sql, v_out);
+            elsif v_base -> c.sql is distinct from v_out then
+              v_found := v_found || jsonb_build_object('s', s.name, 'k', 'distinto', 'd', c.sql);
+            end if;
+            if r.others then
+              v_found := v_found || jsonb_build_object('s', s.name, 'k', 'escribe', 'd', c.sql || ' toca lo ajeno');
+            end if;
+          elsif r.anything or (r.state is not null and r.state <> '42501') then
             v_found := v_found || jsonb_build_object('s', s.name, 'k', 'escribe',
               'd', format('%s: %s %s', c.sql, r.state, r.message));
           end if;
@@ -408,7 +459,20 @@ begin
         r := pg_temp.attack(
           format('select coalesce(jsonb_agg(to_jsonb(x)), ''[]'') from public.%I(%s) x', f.name, v_args));
         execute 'set local role postgres';
-        if r.others then
+        if s.access then
+          v_key := 'función ' || f.name || ' ' || f.whose;
+          -- El contenido puede decir «past_due»: se compara lo que hace y si responde o no.
+          v_out := jsonb_build_object('others', r.others, 'anything', r.anything, 'message', r.message);
+          if s.name = 'activo' then
+            v_base := v_base || jsonb_build_object(v_key, v_out);
+          elsif v_base -> v_key is distinct from v_out then
+            v_found := v_found || jsonb_build_object('s', s.name, 'k', 'distinto', 'd', v_key);
+          end if;
+          if r.others or r.result::text like '%SECRETO c1%' or r.result::text like '%000000000511%' then
+            v_found := v_found || jsonb_build_object('s', s.name, 'k', 'funcion',
+              'd', format('%s (%s) toca o cuenta lo de C1', f.name, f.whose));
+          end if;
+        elsif r.others then
           v_found := v_found || jsonb_build_object('s', s.name, 'k', 'funcion',
             'd', format('%s (%s) cambia lo ajeno', f.name, f.whose));
         elsif r.anything and not exists
@@ -428,7 +492,7 @@ begin
           v_found := v_found || jsonb_build_object('s', s.name, 'k', 'funcion',
             'd', format('%s (%s) responde %s', f.name, f.whose, r.result));
         end if;
-        if f.name = 'withdraw_health_consent' and r.anything then
+        if f.name = 'withdraw_health_consent' and r.anything and not s.access then
           v_withdrew := v_withdrew || s.name;
         end if;
       end loop;
@@ -442,6 +506,9 @@ begin
   execute 'set local role postgres';
   insert into problems
   select x ->> 's', x ->> 'k', x ->> 'd' from unnest(v_found) as x;
+  -- Control de la referencia: con el cliente activo sí hay ataques que cambian lo suyo.
+  perform set_config('t.own_writes',
+    (select count(*)::text from jsonb_each(v_base) b where (b.value ->> 'anything')::boolean), true);
   perform set_config('t.withdrew', (select count(distinct n)::text from unnest(v_withdrew) n), true);
 end
 $attack$;
@@ -451,13 +518,15 @@ create function pg_temp.report(p_kind text) returns text language sql as $fn$
   select string_agg(distinct state || ' · ' || detail, E'\n') from problems where kind = p_kind
 $fn$;
 
-select is((select count(*)::int from states), 4, 'cuatro estados sin acceso');
-select is(pg_temp.report('estado'), null, 'en los cuatro C2 pierde el acceso');
+select is((select count(*)::int from states where not access), 5, 'cinco estados sin acceso');
+select is(pg_temp.report('estado'), null, 'cada estado deja o quita el acceso como debe');
 select ok((select count(*) from tenant_tables) >= 23, 'se miran todas las tablas del negocio');
 select is(pg_temp.report('lee'), null, 'solo lee las filas suyas permitidas');
 select is(pg_temp.report('escribe'), null, 'no inserta, cambia ni borra nada, ni suyo ni ajeno');
 select is(pg_temp.report('funcion'), null, 'las funciones no le dejan más que lo permitido');
-select is(current_setting('t.withdrew'), '4', 'y retirar su permiso sí puede en los cuatro');
+select is(current_setting('t.withdrew'), '5', 'y retirar su permiso sí puede en los cinco');
+select is(pg_temp.report('distinto'), null, 'con el pago atrasado todo es igual que con el cliente activo');
+select ok(current_setting('t.own_writes')::int > 0, 'y el cliente activo sí escribe en lo suyo');
 set local request.jwt.claims to '{"sub":"00000000-0000-4000-8000-000000000511","role":"authenticated"}';
 select ok(public.is_member(current_setting('t.tenant')::uuid, array['client']),
   'al deshacer los estados, todo vuelve a su sitio');

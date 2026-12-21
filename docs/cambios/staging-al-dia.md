@@ -1,7 +1,6 @@
 # Poner staging al día (guía única)
 
-- **Fecha:** 2026-12-07
-- **PR:** rama `docs/pulido-docs` (solo documentación)
+- **Fecha:** 2026-12-07; puesta al día el 2026-12-21 (rama `docs/staging-al-dia`)
 - **Estado:** **no aplicado.** Lo hace el propietario (P4-4 y P5-5). Esta guía sustituye, para ejecutar, a `4.10-staging-fase-4.md`, `staging-fase-5.md` y `staging-fase-6.md`: esos archivos siguen explicando el porqué.
 
 ## Dónde está staging hoy
@@ -96,25 +95,55 @@ select * from cron.job;
 
 Si sale **vacío**, no lo arregles a mano: avisa a un agente. Significa que `pg_cron` no estaba disponible cuando se aplicó la migración de la tarea programada.
 
-## Después, cuando se fusionen los PR abiertos de la Fase 6
+**8.** Los flags. Este SQL, en el editor SQL de **staging**, tiene que dar la tabla de abajo:
 
-Con el OK P6-3 y el 5.17, la lista crece en cuatro migraciones (5.17 `20261207130000`, 6.5 `…7100000`, 6.6 `…7110000`, 6.8 `…7120000`) y los tests en cuatro archivos (34, 37, 38 y 39: **39 archivos** en total). Los pasos son los mismos; si staging ya tenía la 37, el paso 3 y el 4 llevan `--include-all` porque el 5.17 es anterior en fecha. Detalle y flags: `docs/cambios/staging-fase-6.md`.
+```sql
+select f.key, f.kind, f.is_enabled,
+       (select count(*) from public.plan_features p where p.feature_key = f.key) as planes,
+       (select count(*) from public.tenant_features t where t.feature_key = f.key and t.enabled) as negocios
+from public.features f
+where f.key in ('insights', 'friend_pass', 'coach_referrals', 'client_payments', 'billing_checkout')
+order by f.key;
+```
+
+| Flag | Cómo debe quedar | `is_enabled` | `planes` | `negocios` |
+|---|---|---|---|---|
+| `insights` | **Encendido** para todos (es un interruptor de emergencia) | true | cualquiera | cualquiera |
+| `friend_pass` | Apagado | true | 0 | 0 |
+| `coach_referrals` | Apagado | true | 0 | 0 |
+| `client_payments` | Apagado | true | 0 | 0 |
+| `billing_checkout` | Apagado | true | 0 | 0 |
+
+`is_enabled` es el interruptor general: en los cuatro apagados vale `true` y no están encendidos, porque ningún plan ni negocio los incluye. Si alguno sale con `planes` o `negocios` distinto de 0, no lo cambies: avisa.
+
+**9.** El borrado automático de pruebas tiene que estar **apagado** (`false`):
+
+```sql
+select is_enabled from private.trial_purge_settings;
+```
 
 ## Qué cambia en staging al terminar
 
 - Funcionan dejar a un coach, borrar datos y exportar (migraciones 25 a 27).
-- Existen la Fase 5 (códigos de prueba, «Plan y facturación», estado del negocio) y las funciones de cobro, sin cuentas ni claves: el cobro real sigue apagado (`billing_checkout`).
-- **El borrado de pruebas queda apagado.** Encenderlo en staging es opcional y solo con el OK de P5-D9 (no cubre producción): `select private.set_trial_purge(true);` en el editor SQL de staging.
+- Existen los códigos de prueba, «Plan y facturación», el estado del negocio y las funciones de base de datos del cobro, sin cuentas ni claves: el cobro real sigue apagado.
+- Existen las tablas de la Fase 6 (pase de amigo, embajadores, cuotas), con sus flags apagados, y el copiloto del coach (Fase 7), encendido.
+- Esta guía no despliega las funciones Edge ni pone secretos: el cobro de prueba va aparte (`docs/referencia/guia-pagos.md`).
+- El borrado de negocios cancelados (migración 41) no se programa: se ejecuta a mano y en staging no hace falta.
 - Cuando acabes, apunta la salida del `--dry-run`, del `push` y el `Result: PASS` en `docs/cambios/staging-al-dia-aplicado.md`.
+
+## Más adelante (no forma parte de este procedimiento)
+
+- **Borrado de pruebas:** encenderlo en staging es opcional y solo con el OK de P5-D9 (no cubre producción): `select private.set_trial_purge(true);`. Hace falta antes de probar el pase para un amigo (D-fase6-8).
+- **Encender un flag para probar:** uno a uno y solo en un negocio inventado: `docs/cambios/staging-fase-6.md`, «Qué hacer con cada flag».
 
 ## Si algo falla
 
 - «Cannot connect»: staging está pausado (plan gratuito, D-063). **Restore project** en el panel.
-- El `--dry-run` enseña más o menos de 30: para y avisa; no apliques.
+- El `--dry-run` enseña menos de 30, o alguna que no está en `supabase/migrations/`: para y avisa; no apliques.
 - Un test falla: no sigas ni lo tapes. Copia la salida y avisa.
 
 ## Decisiones
 
 ### D-staging-al-dia-1 · Una guía para ejecutar, tres para entender
-- **Decisión:** esta guía reúne las cifras de hoy (15 migraciones, 35 archivos de tests) y los tres archivos anteriores no se editan (D-153).
+- **Decisión:** esta es la única guía que se ejecuta; `4.10-staging-fase-4.md`, `staging-fase-5.md` y `staging-fase-6.md` no se editan (D-153) y solo explican el porqué.
 - **Por qué:** el propietario tenía que juntar tres documentos con cifras de momentos distintos.

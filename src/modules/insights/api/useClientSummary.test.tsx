@@ -23,11 +23,13 @@ vi.mock('@/modules/exercises', () => ({
     refetch: mocks.refetchExercises,
   }),
 }));
-vi.mock('@/modules/programs', () => ({
+vi.mock('@/modules/programs', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   loadCurrentClientProgram: () => Promise.resolve(null),
   localToday: () => '2026-12-10',
 }));
-vi.mock('@/modules/workouts', () => ({
+vi.mock('@/modules/workouts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useClientHealthData: () => ({
     data: undefined,
     isPending: false,

@@ -10,6 +10,8 @@ import { calculateMotivation } from '../model/motivation';
 export interface AchievementsSectionProps {
   clientId: string | null;
   rawWorkouts: RawWorkout[];
+  /** Entrenos por semana que pide la rutina (D-130); sin él, el valor por defecto de la racha. */
+  targetDaysPerWeek?: number | undefined;
 }
 
 /**
@@ -17,14 +19,18 @@ export interface AchievementsSectionProps {
  * Muestra el nivel actual (1-7), la barra de progreso al siguiente nivel
  * y el catálogo de los 18 logros con su estado desbloqueado o bloqueado.
  */
-export function AchievementsSection({ clientId, rawWorkouts }: AchievementsSectionProps) {
+export function AchievementsSection({
+  clientId,
+  rawWorkouts,
+  targetDaysPerWeek,
+}: AchievementsSectionProps) {
   const { t } = useTranslation();
   const healthQuery = useClientHealthData(clientId);
   const bodyWeightsCount = healthQuery.data?.weights.length ?? 0;
 
   const motivation = useMemo(
-    () => calculateMotivation({ rawWorkouts, bodyWeightsCount }),
-    [rawWorkouts, bodyWeightsCount],
+    () => calculateMotivation({ rawWorkouts, bodyWeightsCount, targetDaysPerWeek }),
+    [rawWorkouts, bodyWeightsCount, targetDaysPerWeek],
   );
 
   const { level, achievements } = motivation;

@@ -8,6 +8,7 @@ import { useTenantSettings } from '@/core/tenancy';
 import { Card, Icon, Spinner, buttonClassName } from '@/core/ui';
 
 import { useClientProgress } from '../api/useClientProgress';
+import { useWeeklyTarget } from '../api/useWeeklyTarget';
 import { calculateMotivation } from '../model/motivation';
 
 /**
@@ -21,10 +22,11 @@ export function StreakCard() {
   const { user } = useAuth();
   const clientId = user?.id ?? null;
   const progress = useClientProgress(clientId);
+  const { targetDaysPerWeek, isPending: targetPending } = useWeeklyTarget(clientId);
 
   const motivation = useMemo(
-    () => calculateMotivation({ rawWorkouts: progress.rawWorkouts }),
-    [progress.rawWorkouts],
+    () => calculateMotivation({ rawWorkouts: progress.rawWorkouts, targetDaysPerWeek }),
+    [progress.rawWorkouts, targetDaysPerWeek],
   );
 
   if (!achievementsEnabled) {
@@ -51,7 +53,7 @@ export function StreakCard() {
         </span>
       </div>
 
-      {progress.isPending ? (
+      {progress.isPending || targetPending ? (
         <Spinner />
       ) : progress.isError ? (
         <div className="flex items-center justify-between gap-2">

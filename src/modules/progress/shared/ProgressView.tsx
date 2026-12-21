@@ -6,6 +6,7 @@ import { useTenantSettings } from '@/core/tenancy';
 import { Button, EmptyState, ErrorState, Icon, Pill, SkeletonCard } from '@/core/ui';
 
 import { useExportWorkoutsExcel } from '../api/useExportWorkoutsExcel';
+import { useWeeklyTarget } from '../api/useWeeklyTarget';
 import type { ProgramProgressGroup, RawWorkout } from '../model/exercise-history';
 import { AchievementsSection } from './AchievementsSection';
 import { ChoiceChips } from './ChoiceChips';
@@ -52,6 +53,7 @@ export function ProgressView({
       : 'exercises';
 
   const { exportExcel, isExporting, errorMessage } = useExportWorkoutsExcel();
+  const { targetDaysPerWeek } = useWeeklyTarget(clientId);
 
   const handleTabChange = (tab: ProgressTab) => {
     setSearchParams(
@@ -125,10 +127,15 @@ export function ProgressView({
 
       {activeTab === 'achievements' && achievementsEnabled ? (
         <div className="flex flex-col gap-6">
-          <AchievementsSection clientId={clientId} rawWorkouts={rawWorkouts} />
+          <AchievementsSection
+            clientId={clientId}
+            rawWorkouts={rawWorkouts}
+            targetDaysPerWeek={targetDaysPerWeek}
+          />
           {/* Las tarjetas son del cliente: el coach que mira su progreso no las comparte. */}
           {isCoach ? null : (
             <ShareCardsSection
+              targetDaysPerWeek={targetDaysPerWeek}
               rawWorkouts={rawWorkouts}
               exerciseOptionsById={exerciseOptionsById}
               unit={unit}

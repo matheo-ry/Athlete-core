@@ -160,7 +160,7 @@
     "setupPlaceholder": "Asiento 2 · Agarre línea 3",
     "setupHelp": "Compartido entre rutinas",
     "dayNote": "Nota del día",
-    "dayNotePlaceholder": "Escribe una nota para este ejercicio...",
+    "dayNotePlaceholder": "Escribe una nota para este ejercicio…",
     "dayNoteLimit": "{{count}}/500",
     "dayNoteNoConsent": "Para guardar notas del día hace falta tu consentimiento de datos de salud."
   },
@@ -176,7 +176,7 @@
     "allDone": "Todas las series hechas. El entreno se cierra solo en unos segundos.",
     "seeSummary": "Ver el resumen",
     "noteTitle": "Nota del entreno",
-    "notePlaceholder": "¿Cómo te sentiste hoy? Molestias, energía, sensaciones...",
+    "notePlaceholder": "¿Cómo te sentiste hoy? Molestias, energía, sensaciones…",
     "noteSave": "Guardar nota",
     "noteSkip": "Saltar",
     "noteSaved": "Nota guardada",

@@ -151,7 +151,7 @@ describe('módulo programs: la pestaña "Rutina" de la ficha (PR 2.14)', () => {
     const radioRecover = screen.getByRole('radio', { name: /Recovered on the next rest day/i });
     expect(radioRecover).not.toBeChecked();
 
-    const radioLose = screen.getByRole('radio', { name: /Skipped/i });
+    const radioLose = screen.getByRole('radio', { name: /^Missed/ });
     expect(radioLose).toBeChecked();
 
     fireEvent.click(radioRecover);

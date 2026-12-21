@@ -76,10 +76,10 @@
     "items": {
       "workouts": "Sus entrenos, con sus ejercicios y sus series",
       "programs": "Las rutinas que le asignaste",
-      "missedDays": "Los días faltados y su regla del día saltado",
+      "missedDays": "Los días faltados y su regla para los días faltados",
       "bodyData": "Su peso y sus medidas",
       "healthConsent": "Su consentimiento de datos de salud",
-      "setups": "Sus set-ups de las máquinas",
+      "setups": "Sus ajustes de las máquinas",
       "membership": "Su ficha de cliente"
     },
     "accountKept": "Su cuenta de ATHLETE CORE no se borra. Si vuelve con tu código, entrará como cliente nuevo.",

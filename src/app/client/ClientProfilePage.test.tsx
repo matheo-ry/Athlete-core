@@ -62,7 +62,7 @@ describe('perfil y cuenta (PR 1.13, D-058)', () => {
     await user.type(name, 'A');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(screen.getByText('Write at least 2 characters.')).toBeVisible();
+    expect(screen.getByText('Enter at least 2 characters.')).toBeVisible();
   });
 
   it('cambiar el idioma cambia la app al momento y lo guarda en el perfil', async () => {

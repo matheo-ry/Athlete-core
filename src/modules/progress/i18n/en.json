@@ -16,8 +16,8 @@
     "description": "When workouts are completed, you will see your exercise history, estimated 1RM, and personal records here."
   },
   "routine": {
-    "current": "Current routine",
-    "past": "Previous routine"
+    "current": "Current program",
+    "past": "Previous program"
   },
   "period": {
     "label": "Period",
@@ -56,10 +56,10 @@
     "dayLabel": "DAY {{number}}",
     "sideRight": "R: ",
     "sideLeft": "L: ",
-    "noRoutine": "No routine"
+    "noRoutine": "No program"
   },
   "health": {
-    "title": "Body weight and measurements evolution",
+    "title": "Body weight and measurement trends",
     "bodyWeight": "Body weight",
     "measurements": "Body measurements",
     "change": "Change",
@@ -90,7 +90,7 @@
     "error": "Could not generate or download the Excel file",
     "daily": "Daily",
     "date": "Date",
-    "routine": "Routine",
+    "routine": "Program",
     "day": "Day",
     "dayLabel": "Day {{number}}",
     "exercise": "Exercise",
@@ -99,17 +99,17 @@
     "bodyWeight": "Body weight",
     "weightColumn": "Weight ({{unit}})",
     "skipped": "Skipped",
-    "noRoutine": "No routine",
-    "otherRoutines": "Other routines",
+    "noRoutine": "No program",
+    "otherRoutines": "Other programs",
     "sideRight": "R: ",
     "sideLeft": "L: ",
     "fileName": "workouts"
   },
   "motivation": {
     "streakTitle": "Weekly streak",
-    "streakWeeks_one": "1 full week",
-    "streakWeeks_other": "{{count}} consecutive weeks",
-    "streakWeeks": "{{count}} consecutive weeks",
+    "streakWeeks_one": "1 week in a row",
+    "streakWeeks_other": "{{count}} weeks in a row",
+    "streakWeeks": "{{count}} weeks in a row",
     "noStreak": "Complete your weekly workouts to ignite your streak",
     "weekProgress": "{{done}} of {{target}} days completed",
     "viewAchievements": "View achievements & levels",
@@ -194,11 +194,11 @@
         "description": "Achieve 100 set improvements compared to last time"
       },
       "first_body_weight": {
-        "title": "First body weight",
+        "title": "First weigh-in",
         "description": "Log your body weight for the first time"
       },
       "workout_over_60_min": {
-        "title": "60+ min session",
+        "title": "60+ min workout",
         "description": "Complete a workout lasting more than 60 minutes"
       },
       "perfect_month": {

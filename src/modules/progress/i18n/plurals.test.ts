@@ -31,7 +31,7 @@ describe('textos del historial de progreso (claves reales)', () => {
   it.each([
     ['en', 'progress.history.sideRight', 'R: '],
     ['en', 'progress.history.sideLeft', 'L: '],
-    ['en', 'progress.history.noRoutine', 'No routine'],
+    ['en', 'progress.history.noRoutine', 'No program'],
     ['es', 'progress.history.sideRight', 'D: '],
     ['es', 'progress.history.sideLeft', 'I: '],
     ['es', 'progress.history.noRoutine', 'Sin rutina'],

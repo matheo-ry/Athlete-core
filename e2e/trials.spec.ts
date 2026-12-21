@@ -57,7 +57,7 @@ test('"Cómo contactarme": "hola" no se guarda; un enlace de WhatsApp, sí', asy
   await field.fill('hola');
   await page.getByRole('button', { name: 'Save contact' }).click();
   await expect(
-    page.getByText('Write a link that starts with https://, tel: or mailto:.'),
+    page.getByText('Enter a link that starts with https://, tel: or mailto:.'),
   ).toBeVisible();
   await page.reload();
   await expect(field).toHaveValue('');

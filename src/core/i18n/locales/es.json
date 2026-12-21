@@ -377,7 +377,7 @@
     },
     "inviteForm": {
       "label": "Código de tu coach",
-      "hint": "Letras y números. Da igual mayúsculas, espacios o guiones.",
+      "hint": "Letras y números. Dan igual las mayúsculas, los espacios o los guiones.",
       "submit": "Continuar",
       "invalidFormat": "Esto no parece un código. Revísalo con tu coach."
     },
@@ -407,7 +407,7 @@
         },
         "intensityHint": "La escala que se te ofrece al escribir una rutina. Cambiarla no convierte lo que ya está escrito.",
         "achievementsLabel": "Logros y motivación",
-        "achievementsHint": "Racha de semanas, niveles, minilogros y logros para tus clientes. Si lo apagas, no verán nada de esto."
+        "achievementsHint": "Racha de semanas, niveles, minilogros y logros para tus clientes. Si lo desactivas, no verán nada de esto."
       },
       "contact": {
         "title": "Cómo contactarme",
@@ -423,7 +423,7 @@
         "title": "Compartir",
         "friendPassLabel": "Dejar que los clientes inviten a un amigo",
         "friendPassHint": "Cada cliente puede dar a un amigo una prueba gratuita de 7 días, como mucho una vez cada 30 días. Los amigos no ocupan plaza mientras prueban.",
-        "friendPassNote": "Tus clientes verán la invitación cuando los pases para amigos estén activos en tu cuenta; encender esto puede no mostrárselo todavía.",
+        "friendPassNote": "Tus clientes verán la invitación cuando los pases para amigos estén activos en tu cuenta; activar esto puede no mostrárselo todavía.",
         "friendPassSaved": "Guardado.",
         "invitedTitle": "Quién invitó a quién",
         "invitedEmpty": "Todavía nadie ha entrado con una invitación.",
@@ -468,7 +468,7 @@
         "title": "Borrar la cuenta",
         "button": "Borrar mi cuenta",
         "explanation": "Esto borra tu cuenta y tus datos para siempre:",
-        "whatClient": "Tus entrenos, peso, medidas, notas y set-ups con todos tus coaches.",
+        "whatClient": "Tus entrenos, peso, medidas, notas y ajustes de máquina con todos tus coaches.",
         "whatOwner": "Tu negocio, con sus rutinas, ejercicios, marca y los datos de tus clientes dados de baja.",
         "whatAccount": "Tu perfil y tu acceso a la app.",
         "noUndo": "No se puede deshacer. Si quieres una copia, descarga antes tus datos.",
@@ -509,7 +509,7 @@
       "healthConsent": {
         "listLabel": "Permiso de salud con tus coaches anteriores",
         "button": "Retirar permiso de salud",
-        "confirm": "¿Retirar tu permiso de salud con {{name}}? Se borrarán para siempre tu peso, tus medidas y las notas que escribiste en tus entrenos con él o ella. Tus entrenos se quedan, sin esas notas. No se puede deshacer.",
+        "confirm": "¿Retirar tu permiso de salud con {{name}}? Se borrarán para siempre tu peso, tus medidas y las notas que escribiste en tus entrenos con este coach. Tus entrenos se quedan, sin esas notas. No se puede deshacer.",
         "confirmYes": "Sí, retirar y borrar",
         "withdrawing": "Retirando…",
         "cancel": "Cancelar",
@@ -552,7 +552,7 @@
       "previewTitle": "Hoy",
       "previewBadge": "Nuevo",
       "previewText": "Así verán la app tus clientes.",
-      "previewButton": "Empezar entreno",
+      "previewButton": "Iniciar entreno",
       "previewLink": "Ver mi progreso",
       "reset": "Volver a los colores de ATHLETE CORE",
       "save": "Guardar marca",
@@ -600,7 +600,7 @@
     },
     "healthData": {
       "title": "Datos de salud",
-      "description": "Tu peso, tus medidas y las notas del día. Solo los ves tú y {{coach}}.",
+      "description": "Tu peso, tus medidas y las notas del día. Solo tú y {{coach}} podéis verlos.",
       "statusGranted": "Permiso dado el {{date}}.",
       "statusNone": "Todavía no has dado el permiso. Puedes entrenar igual, pero no apuntar peso, medidas ni notas.",
       "statusWithdrawn": "Permiso retirado el {{date}}. Se borraron tu peso, tus medidas y tus notas de {{coach}}.",
@@ -644,8 +644,8 @@
       "pastDueBanner": "Hay un pago pendiente. Todo sigue funcionando; revísalo en <link>Plan y facturación</link>.",
       "notice": {
         "past_due": "Hay un pago pendiente. Todo sigue funcionando mientras se resuelve.",
-        "suspended": "Tu cuenta está en pausa: tus clientes y tu staff no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes.",
-        "canceled": "Tu suscripción está cancelada: tus clientes y tu staff no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes."
+        "suspended": "Tu cuenta está en pausa: tus clientes y tu equipo no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes.",
+        "canceled": "Tu suscripción está cancelada: tus clientes y tu equipo no pueden entrar. Puedes descargar tus datos o borrar tu cuenta en Ajustes."
       },
       "plans": {
         "free": "Gratis",
@@ -681,7 +681,7 @@
         "noInvoices": "Todavía no hay facturas.",
         "viewInvoice": "Ver factura",
         "errors": {
-          "notAllowed": "Solo la dueña o el dueño del negocio puede gestionar la suscripción.",
+          "notAllowed": "Solo el dueño del negocio puede gestionar la suscripción.",
           "disabled": "La gestión de la suscripción no está disponible ahora.",
           "noCustomer": "Todavía no tienes una suscripción que gestionar."
         },
@@ -711,9 +711,9 @@
         "title": "Tus cuotas",
         "empty": "Todavía no tienes cuotas. Crea la primera aquí abajo.",
         "perMonth": "{{amount}} / mes",
-        "inactive": "Apagada",
-        "deactivate": "Apagar",
-        "activate": "Encender"
+        "inactive": "Desactivada",
+        "deactivate": "Desactivar",
+        "activate": "Activar"
       },
       "form": {
         "name": "Nombre de la cuota",
@@ -739,7 +739,7 @@
       "block": {
         "title": "Si un cliente no paga",
         "label": "Bloquear a los clientes que no han pagado",
-        "hint": "Apagado por defecto. Con él encendido, un cliente con la cuota sin pagar no entra en tu negocio hasta que pague; no se borra nada. Quien no tiene cuota nunca se bloquea."
+        "hint": "Desactivado por defecto. Si lo activas, un cliente con la cuota sin pagar no entra en tu negocio hasta que pague; no se borra nada. Quien no tiene cuota nunca se bloquea."
       },
       "errors": {
         "notAllowed": "Solo el dueño puede hacer esto.",
@@ -766,7 +766,7 @@
       "nextAvailable": "Podrás invitar a otro amigo el {{date}}.",
       "errors": {
         "not_allowed": "Ahora mismo no puedes invitar a amigos.",
-        "disabled": "Tu coach ha apagado las invitaciones a amigos.",
+        "disabled": "Tu coach ha desactivado las invitaciones a amigos.",
         "already_active": "Ya tienes una invitación.",
         "limit_reached": "Puedes traer a un amigo cada 30 días."
       }

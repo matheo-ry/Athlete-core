@@ -8,7 +8,7 @@
     "compliance": {
       "title": "Compliance",
       "empty": "No complete weeks with a program yet",
-      "detail_one": "{{done}} of {{target}} workouts (last {{count}} week)",
+      "detail_one": "{{done}} of {{target}} workouts (last week)",
       "detail_other": "{{done}} of {{target}} workouts (last {{count}} weeks)",
       "thisWeek": "This week: {{done}} of {{target}}",
       "percent": "{{value}}%"

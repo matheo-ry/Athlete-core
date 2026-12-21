@@ -95,7 +95,7 @@
     "subtitle": "Subtítulo (opcional)",
     "subtitleHint": "Por ejemplo, «Tirón + pierna».",
     "place": "Lugar (opcional)",
-    "placeHint": "Por ejemplo, «Casa» o «Gym».",
+    "placeHint": "Por ejemplo, «Casa» o «Gimnasio».",
     "exercises_one": "{{count}} ejercicio",
     "exercises_other": "{{count}} ejercicios",
     "sets_one": "{{count}} serie",
@@ -347,7 +347,7 @@
     "endsOn": "Termina la rutina el {{date}}",
     "repeating": "Terminada: se repite hasta que la cambies",
     "notTrainedLong": "Sin entrenar desde hace más de {{weeks}} semanas",
-    "lowCompliance_one": "Cumple el {{percent}} % de su rutina (última {{count}} semana)",
+    "lowCompliance_one": "Cumple el {{percent}} % de su rutina (última semana)",
     "lowCompliance_other": "Cumple el {{percent}} % de su rutina (últimas {{count}} semanas)",
     "growingGaps": "Entrena cada {{recentDays}} días (antes, cada {{previousDays}})",
     "exerciseFallback": "un ejercicio",
@@ -364,7 +364,7 @@
       },
       "recover": {
         "label": "Se recupera en el siguiente descanso",
-        "hint": "El siguiente día de descanso pasa a ser el entreno saltado."
+        "hint": "El siguiente día de descanso pasa a ser el entreno faltado."
       },
       "shift": {
         "label": "Se mueve todo",

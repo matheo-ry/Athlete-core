@@ -102,7 +102,7 @@ test('el inicio de Ana enseña lo de hoy y lleva a "Entreno"', async ({ page }) 
   const isRest = [0, 2, 4].includes(new Date().getDay());
   if (isRest) {
     await expect(page.getByText('Today: rest')).toBeVisible();
-    await page.getByRole('link', { name: 'Open training' }).click();
+    await page.getByRole('link', { name: 'Open workout' }).click();
   } else {
     await page
       .getByRole('main')

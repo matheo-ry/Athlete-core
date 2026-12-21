@@ -11,7 +11,7 @@ describe('Ajustes del coach: "Cómo contactarme" (PR 5.7, D-fase5-13)', () => {
     await user.type(field, 'hola');
     await user.click(screen.getByRole('button', { name: 'Save contact' }));
     expect(
-      await screen.findByText('Write a link that starts with https://, tel: or mailto:.'),
+      await screen.findByText('Enter a link that starts with https://, tel: or mailto:.'),
     ).toBeVisible();
     expect(field).toHaveAttribute('aria-invalid', 'true');
     expect(screen.queryByText('Contact saved.')).toBeNull();

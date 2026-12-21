@@ -42,7 +42,7 @@
         "passwordTooLong": "The password can have at most 72 characters.",
         "samePassword": "The new password must be different from the old one.",
         "accountExists": "There's already an account with this email.",
-        "nameTooShort": "Write at least 2 characters.",
+        "nameTooShort": "Enter at least 2 characters.",
         "nameTooLong": "The name can have at most 60 characters.",
         "termsRequired": "To create the account you need to accept the terms."
       }
@@ -180,7 +180,7 @@
     },
     "verify": {
       "title": "Confirm your email",
-      "description": "Write the email you signed up with and we'll send you a new code.",
+      "description": "Enter the email you signed up with and we'll send you a new code.",
       "passwordTitle": "Choose your password",
       "passwordDescription": "For your security, choose the password you'll use to sign in.",
       "finishing": "Finishing your account…"
@@ -391,7 +391,7 @@
       "nameHint": "Between 2 and 40 characters.",
       "terms": "I accept the <terms>Terms for coaches</terms>.",
       "termsRequired": "To create your business you need to accept the terms for coaches.",
-      "nameTooShort": "Write at least 2 characters.",
+      "nameTooShort": "Enter at least 2 characters.",
       "nameTooLong": "The name can have at most 40 characters.",
       "submit": "Create business",
       "submitting": "Creating…"
@@ -407,14 +407,14 @@
         },
         "intensityHint": "The scale you are offered when you write a program. Changing it does not convert what is already written.",
         "achievementsLabel": "Achievements and motivation",
-        "achievementsHint": "Weekly streaks, levels, mini-wins, and achievements for your clients. If turned off, they will not see any of this."
+        "achievementsHint": "Weekly streaks, levels, mini-achievements and achievements for your clients. If you turn it off, they will not see any of this."
       },
       "contact": {
         "title": "How to contact me",
         "description": "Shown to people when their free trial ends, so they can ask you about joining.",
         "label": "Link, phone or email",
         "hint": "Starts with https:// (for example, a WhatsApp link), tel: or mailto:. Leave it empty to remove it.",
-        "invalid": "Write a link that starts with https://, tel: or mailto:.",
+        "invalid": "Enter a link that starts with https://, tel: or mailto:.",
         "save": "Save contact",
         "saving": "Saving…",
         "saved": "Contact saved."
@@ -535,7 +535,7 @@
       "description": "How your clients see the app: your business name, your logo, your colors and light or dark mode.",
       "nameLabel": "Business name",
       "nameHint": "Your clients see it. Between 2 and 40 characters.",
-      "nameTooShort": "Write at least 2 characters.",
+      "nameTooShort": "Enter at least 2 characters.",
       "nameTooLong": "The name can have at most 40 characters.",
       "primaryLabel": "Main color",
       "primaryCustomLabel": "Your own main color",
@@ -544,7 +544,7 @@
       "customHint": "Like #1E5BD8.",
       "pickerLabel": "Or choose it on the color wheel",
       "moreColors": "Use another color",
-      "colorInvalid": "Write a color like #1E5BD8.",
+      "colorInvalid": "Enter a color like #1E5BD8.",
       "modeLabel": "Mode",
       "modeDark": "Dark",
       "modeLight": "Light",
@@ -695,7 +695,7 @@
       }
     },
     "paused": {
-      "title": "{{coach}} has their account paused",
+      "title": "{{coach}}'s account is paused",
       "description": "You can’t get in right now. You can join another coach with their code, create your own business or sign out.",
       "account": "My account and my data"
     },
@@ -720,7 +720,7 @@
         "amount": "Monthly amount (€)",
         "amountHint": "For example 40 or 39.50",
         "submit": "Create fee",
-        "invalid": "Write a name and an amount greater than 0."
+        "invalid": "Enter a name and an amount greater than 0."
       },
       "clients": {
         "title": "Your clients",
@@ -804,7 +804,7 @@
         "not_new_coach": "Codes are only for coaches who are creating their first business.",
         "window_expired": "The 30 days to apply a code have passed.",
         "already_paid": "Codes must be applied before the first payment.",
-        "invalid_format": "Write the code the other coach gave you."
+        "invalid_format": "Enter the code the other coach gave you."
       }
     }
   }

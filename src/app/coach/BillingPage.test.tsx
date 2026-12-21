@@ -413,7 +413,7 @@ describe('"Plan y facturación" (PR 5.9)', () => {
     await renderAs('coach@example.test', space('staff', 'suspended'), '/coach/billing');
 
     expect(
-      await screen.findByRole('heading', { name: 'Iron Lab has their account paused' }),
+      await screen.findByRole('heading', { name: "Iron Lab's account is paused" }),
     ).toBeVisible();
     expect(api.fetchBillingOverview).not.toHaveBeenCalled();
   });
@@ -424,7 +424,7 @@ describe('lo que ve el cliente según el estado del negocio (PR 5.9)', () => {
     await renderAs('client@example.test', space('client', 'suspended'), '/client');
 
     expect(
-      await screen.findByRole('heading', { name: 'Iron Lab has their account paused' }),
+      await screen.findByRole('heading', { name: "Iron Lab's account is paused" }),
     ).toBeVisible();
     expect(screen.getByLabelText("Your coach's code")).toBeVisible();
     expect(screen.getByRole('link', { name: /Create my business|create/i })).toBeVisible();
@@ -438,7 +438,7 @@ describe('lo que ve el cliente según el estado del negocio (PR 5.9)', () => {
       space('client', 'suspended'),
       '/client',
     );
-    await screen.findByRole('heading', { name: 'Iron Lab has their account paused' });
+    await screen.findByRole('heading', { name: "Iron Lab's account is paused" });
     // Iron Lab es #DC2626; la plataforma, #2563eb.
     expect(brandPrimary()).toBe('#2563eb');
 
@@ -473,7 +473,7 @@ describe('lo que ve el cliente según el estado del negocio (PR 5.9)', () => {
       flags,
       staleTime: 30_000,
     });
-    await screen.findByRole('heading', { name: 'Iron Lab has their account paused' });
+    await screen.findByRole('heading', { name: "Iron Lab's account is paused" });
 
     // El negocio paga: my_spaces lo dice la próxima vez que se pide.
     status = 'active';

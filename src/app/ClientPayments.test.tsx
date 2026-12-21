@@ -265,7 +265,7 @@ describe('las cuotas, del lado del coach (PR 6.9)', () => {
     await user.type(screen.getByLabelText(/Monthly amount/), 'gratis');
     await user.click(screen.getByRole('button', { name: 'Create fee' }));
 
-    expect(await screen.findByText('Write a name and an amount greater than 0.')).toBeVisible();
+    expect(await screen.findByText('Enter a name and an amount greater than 0.')).toBeVisible();
     expect(api.createClientFee).not.toHaveBeenCalled();
   });
 

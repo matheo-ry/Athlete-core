@@ -32,7 +32,7 @@ test('el coach cambia colores, nombre y modo; su cliente y la vista previa del c
   // El nombre, con una letra no; con dos o más, sí. Y el modo claro.
   await page.getByLabel('Business name').fill('E');
   await page.getByRole('button', { name: 'Save brand' }).click();
-  await expect(page.getByText('Write at least 2 characters.')).toBeVisible();
+  await expect(page.getByText('Enter at least 2 characters.')).toBeVisible();
   await page.getByLabel('Business name').fill(newName);
   await page.getByRole('button', { name: 'Light' }).click();
   await page.getByRole('button', { name: 'Save brand' }).click();

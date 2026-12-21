@@ -128,7 +128,7 @@ describe('"Invita a otro coach" (PR 6.7, D-fase6-10)', () => {
     const { user } = await renderOwner(true);
     await user.type(await screen.findByRole('textbox', { name: 'Code' }), 'ab');
     await user.click(screen.getByRole('button', { name: 'Apply code' }));
-    expect(await screen.findByText('Write the code the other coach gave you.')).toBeVisible();
+    expect(await screen.findByText('Enter the code the other coach gave you.')).toBeVisible();
     expect(api.claimReferral).not.toHaveBeenCalled();
   });
 

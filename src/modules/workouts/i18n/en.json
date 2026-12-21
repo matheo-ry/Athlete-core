@@ -44,9 +44,9 @@
     "setup": "Set-up: {{setup}}",
     "skipped": "Skipped",
     "replaced": "Replaced by {{name}}",
-    "performanceBetter": "Better than previous session",
-    "performanceWorse": "Worse than previous session",
-    "performanceSame": "Same as previous session"
+    "performanceBetter": "Better than last time",
+    "performanceWorse": "Worse than last time",
+    "performanceSame": "Same as last time"
   },
   "home": {
     "activityTitle": "Activity",
@@ -73,7 +73,7 @@
   "today": {
     "title": "Today",
     "rest": "Today: rest",
-    "open": "Open training",
+    "open": "Open workout",
     "listProgram": "Your program",
     "noProgram": "Your coach hasn't assigned you a program yet",
     "startsOn": "Your program starts on {{date}}",
@@ -158,9 +158,9 @@
     "coachNote": "Coach's note",
     "setup": "Set-up",
     "setupPlaceholder": "Seat 2 · Grip line 3",
-    "setupHelp": "Shared across routines",
+    "setupHelp": "Shared across programs",
     "dayNote": "Day note",
-    "dayNotePlaceholder": "Write a note for this exercise...",
+    "dayNotePlaceholder": "Write a note for this exercise…",
     "dayNoteLimit": "{{count}}/500",
     "dayNoteNoConsent": "Health data consent is required to save day notes."
   },
@@ -176,7 +176,7 @@
     "allDone": "All sets done. The workout will close by itself in a few seconds.",
     "seeSummary": "See summary",
     "noteTitle": "Workout note",
-    "notePlaceholder": "How did you feel today? Energy, soreness, thoughts...",
+    "notePlaceholder": "How did you feel today? Energy, soreness, thoughts…",
     "noteSave": "Save note",
     "noteSkip": "Skip",
     "noteSaved": "Note saved",

@@ -14,3 +14,4 @@ Componentes base (Button, Input, PasswordInput, Checkbox, Card, Spinner, EmptySt
 - `SEGMENTED_GROUP_CLASS` y `segmentClassName` (`segmented-styles.ts`): el aspecto del control segmentado (pestañas «Activos» y «Archivados», kg o lb, claro u oscuro). Los botones llevan `aria-pressed`; esto es solo el aspecto. `FIELD_LABEL_CLASS` y `fieldClassName` (`field-styles.ts`) son el de los campos.
 - `buttonClassName` (`button-styles.ts`): el aspecto de un botón para un enlace (`<Link>`) que debe verse como botón.
 - `ChartBackdrop` y `ChartTooltip` son piezas internas de `LineChart` (fondo con ejes y globo del valor): no se usan sueltas.
+- `useModalFocus(ref, onClose, initial?)`: el teclado de una ventana modal (el foco entra, Tab no se sale, Escape cierra y el foco vuelve a quien la abrió).

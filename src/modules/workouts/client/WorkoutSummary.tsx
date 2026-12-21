@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { cn } from '@/core/lib';
-import { useHealthConsent, useHealthConsentPrompt, useTenantSettings } from '@/core/tenancy';
+import { useHealthConsent, useTenantSettings } from '@/core/tenancy';
 import { Button, Icon } from '@/core/ui';
 import { useExerciseOptions } from '@/modules/exercises';
 
@@ -15,6 +15,7 @@ import { groupLabel } from '../model/superset-rounds';
 import { DiscardWorkout } from './DiscardWorkout';
 import { SetsRing } from './SetsRing';
 import { useCloseWorkout } from './useCloseWorkout';
+import { useHealthFieldProps } from './useHealthFieldProps';
 
 /** Con más series que esto, la barra es continua: los segmentos ya no se distinguen. */
 const MAX_SEGMENTS = 36;
@@ -114,8 +115,8 @@ export function WorkoutSummary({ workout }: { workout: ActiveWorkout }) {
 function SummaryWorkoutNote({ workout }: { workout: ActiveWorkout }) {
   const { t } = useTranslation();
   const save = useSaveActiveWorkout();
-  const { ensure } = useHealthConsentPrompt();
   const { isGranted } = useHealthConsent();
+  const healthField = useHealthFieldProps();
   const [draft, setDraft] = useState(workout.note ?? '');
   const [prevNote, setPrevNote] = useState(workout.note);
 
@@ -144,17 +145,7 @@ function SummaryWorkoutNote({ workout }: { workout: ActiveWorkout }) {
         placeholder={t('workouts.workout.workoutNotePlaceholder')}
         className="focus-ring border-border bg-background/80 text-foreground w-full resize-none rounded-xl border p-2.5 text-base outline-none"
         value={draft}
-        onFocus={(event) => {
-          // Sin permiso de salud (D-126) se pide; si no lo da, se suelta el campo.
-          const field = event.currentTarget;
-          if (!isGranted) {
-            void ensure().then((ok) => {
-              if (!ok) {
-                field.blur();
-              }
-            });
-          }
-        }}
+        {...healthField}
         onChange={(e) => {
           setDraft(e.target.value);
         }}

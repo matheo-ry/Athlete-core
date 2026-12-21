@@ -8,6 +8,7 @@ export function NotFoundPage() {
 
   return (
     <EmptyState
+      titleAs="h1"
       title={t('app.notFound.title')}
       description={t('app.notFound.description')}
       action={

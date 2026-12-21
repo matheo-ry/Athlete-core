@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/core/ui';
+import { Button, useModalFocus } from '@/core/ui';
 
 interface AssignDialogProps {
   title: string;
@@ -13,33 +13,13 @@ interface AssignDialogProps {
 
 /**
  * "Asignar" una plantilla (PR 2.13). En el móvil ocupa la pantalla; en el
- * ordenador es una ventana centrada. Escape la cierra y, al cerrarse, el
- * foco vuelve al botón que la abrió.
+ * ordenador es una ventana centrada. El teclado, con `useModalFocus`.
  */
 export function AssignDialog({ title, onClose, children }: AssignDialogProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
-  // El foco, solo al abrir y al cerrar: si se moviera en cada render, saltaría al escribir.
-  useEffect(() => {
-    const opener = document.activeElement;
-    dialog.current?.querySelector<HTMLElement>('input, button')?.focus();
-    return () => {
-      if (opener instanceof HTMLElement) {
-        opener.focus();
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useModalFocus(dialog, onClose);
 
   return (
     // En el móvil ocupa la pantalla entera: deja libres la barra de estado y la de gestos.

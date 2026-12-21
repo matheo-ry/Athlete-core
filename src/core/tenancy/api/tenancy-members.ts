@@ -1,7 +1,10 @@
 import { getSupabaseClient } from '../../supabase';
 import { memberActionFailure, leaveCoachFailure, purgeClientFailure } from './tenancy-failures';
-import { parseMembers, parsePlanLimit } from '../members';
+import { parseMemberList, parsePlanLimit } from '../members';
 import type { TenancySource } from '../membership';
+
+// Cuántas filas da PostgREST por respuesta como máximo.
+export const MEMBERS_PAGE_SIZE = 1000;
 
 // Los miembros del negocio: listar, límite del plan, dar de baja, dejar al coach y reactivar.
 export function createMemberMethods(): Pick<
@@ -14,28 +17,24 @@ export function createMemberMethods(): Pick<
   | 'reactivateClient'
 > {
   return {
-    // Las consultas de un coach. El RLS solo deja ver los miembros, los perfiles
-    // y el código de los negocios donde es owner o staff.
+    // `list_tenant_members` une los miembros con sus nombres en el servidor y los da en un
+    // orden estable; PostgREST corta cada respuesta en 1000 filas, así que se lee por
+    // páginas hasta que una venga corta (D-aud2-7). Manda el RLS: el coach ve su negocio.
     async listMembers(tenantId) {
       const client = getSupabaseClient();
-      const members = await client
-        .from('tenant_members')
-        .select('user_id, role, status, created_at, trial_ends_at')
-        .eq('tenant_id', tenantId);
-      if (members.error !== null) {
-        throw new Error(`Could not load members: ${members.error.code}`);
+      const rows: unknown[] = [];
+      for (let from = 0; ; from += MEMBERS_PAGE_SIZE) {
+        const { data, error } = await client
+          .rpc('list_tenant_members', { p_tenant: tenantId })
+          .range(from, from + MEMBERS_PAGE_SIZE - 1);
+        if (error !== null) {
+          throw new Error(`Could not load members: ${error.code}`);
+        }
+        rows.push(...data);
+        if (data.length < MEMBERS_PAGE_SIZE) {
+          return parseMemberList(rows);
+        }
       }
-      const profiles = await client
-        .from('profiles')
-        .select('user_id, display_name')
-        .in(
-          'user_id',
-          members.data.map((row) => row.user_id),
-        );
-      if (profiles.error !== null) {
-        throw new Error(`Could not load member profiles: ${profiles.error.code}`);
-      }
-      return parseMembers(members.data, profiles.data);
     },
 
     async getPlanLimit(tenantId) {

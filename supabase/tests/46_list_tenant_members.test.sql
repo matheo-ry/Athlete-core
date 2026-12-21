@@ -1,5 +1,5 @@
 -- =====================================================================
--- Auditoría (parte 3): list_tenant_members. Migración 20261209120000.
+-- Auditoría (parte 3): list_tenant_members. Migración 20261209130000.
 -- I es el coach de "Iron"; N, la de "Norte"; A, clienta de Iron.
 -- Además, 1.200 clientes de relleno: la función devuelve todas las filas (la
 -- lectura por páginas es de la app) y en un orden estable.

@@ -12,7 +12,7 @@ La base de datos del proyecto (ARQUITECTURA §8). Supabase en local necesita Doc
   - `20261114140000_clients_feature.sql`: el flag del módulo `clients`. Cada módulo nuevo añade el suyo y lo apunta en la lista del test `04_rls_enabled`.
   - `20261114150000_update_brand.sql`: `update_brand` guarda el nombre, los colores y el modo del negocio, solo el dueño y comprobando cada dato (D-057). El nombre del negocio y el de la marca cambian a la vez, y el logo se conserva. Desde aquí, `name` y `branding` ya no se cambian a mano (D-067).
   - `20261114160000_logos.sql`: el espacio `logos` de Storage (público, 2 MB como máximo, solo PNG, JPG y WebP). Cada logo va en la carpeta de su negocio (`<tenant_id>/…`) y solo su dueño sube, cambia o borra (`can_manage_logo`). `set_logo` y `remove_logo` lo apuntan en la marca o lo quitan. Los archivos se borran con la API de Storage, nunca con SQL (Supabase lo impide).
-  - **Desde la Fase 2** (la lista completa, en orden, es `ls supabase/migrations`; hoy hay 48). Por tema:
+  - **Desde la Fase 2** (la lista completa, en orden, es `ls supabase/migrations`; hoy hay 49). Por tema:
     - Ejercicios: `exercises`, `exercise_library_seed`, `exercises_feature`.
     - Rutinas: `programs`, `program_exercises`, `save_program`, `programs_feature`, `assign_programs`, `manage_client_programs`.
     - Entrenos y progreso: `workouts`, `sync_workout`, `missed_days`, `health_data`, `setups_and_training_settings`, `progress_flag`, `workout_note`, `warmup_sets`.

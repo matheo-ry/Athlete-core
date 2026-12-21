@@ -4,7 +4,7 @@ Fecha: 2026-12-21 · Rama `db/auditoria-lista-miembros`
 
 ## Qué cambió
 
-- Migración `20261209120000_list_tenant_members.sql`: `list_tenant_members(p_tenant)` une `tenant_members` con `profiles` en el servidor y devuelve las filas ordenadas por alta y `user_id` (orden estable). `SECURITY INVOKER`: manda el RLS de siempre (el coach ve su negocio; un cliente, solo lo suyo; otra coach, nada). No concede nada nuevo.
+- Migración `20261209130000_list_tenant_members.sql`: `list_tenant_members(p_tenant)` une `tenant_members` con `profiles` en el servidor y devuelve las filas ordenadas por alta y `user_id` (orden estable). `SECURITY INVOKER`: manda el RLS de siempre (el coach ve su negocio; un cliente, solo lo suyo; otra coach, nada). No concede nada nuevo.
 - `listMembers` (`core/tenancy/api/tenancy-members.ts`) lee con esa función **por páginas de 1.000** hasta que una viene corta, y valida con `parseMemberList`. Antes leía `tenant_members` sin paginar (PostgREST corta en 1.000) y luego `profiles` con un `.in()` de todos los ids (414 con cientos).
 - `database.types.ts` regenerado.
 

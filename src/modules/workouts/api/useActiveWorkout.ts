@@ -104,7 +104,6 @@ export function useSaveActiveWorkout() {
       );
       const empty = closed && setCounts(workout.exercises).done === 0;
       if (closed) {
-        await getDeviceStore().remove(key);
         if (!empty) {
           queryClient.setQueryData(finishedQueryKey(workout.id), workout);
         }
@@ -120,6 +119,11 @@ export function useSaveActiveWorkout() {
         // si no se borra se queda abierto en la nube para siempre (D-151).
         payload: empty ? discardPayload(workout.id) : toSyncPayload(workout, await getDeviceId()),
       });
+      // La copia del teléfono se borra DESPUÉS de encolar el cierre: si la cola falla, el
+      // entreno sigue en el teléfono y no se pierde (nunca se borra lo único que lo tiene).
+      if (closed) {
+        await getDeviceStore().remove(key);
+      }
     },
   });
 }

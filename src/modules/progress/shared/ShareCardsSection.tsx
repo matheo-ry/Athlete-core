@@ -103,7 +103,7 @@ export function ShareCardsSection({
                 <Card className="flex items-center justify-between gap-3 p-4">
                   <div className="flex min-w-0 flex-col">
                     <span className="eyebrow">{content.headline}</span>
-                    <span className="truncate text-sm font-semibold">{label}</span>
+                    <span className="text-sm font-semibold break-words">{label}</span>
                   </div>
                   <Button
                     type="button"

@@ -170,7 +170,7 @@ function StartButton({ start }: { start: StartArgs }) {
       </Button>
       {starter.failed ? (
         <p role="alert" className="text-danger text-sm font-medium">
-          {t('workouts.today.startError')}
+          {t(starter.errorKey)}
         </p>
       ) : null}
     </div>

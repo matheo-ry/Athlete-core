@@ -138,7 +138,7 @@ function StartDay({ dayNumber }: { dayNumber: number }) {
       </Button>
       {starter.failed ? (
         <p role="alert" className="text-danger text-sm font-medium">
-          {t('workouts.today.startError')}
+          {t(starter.errorKey)}
         </p>
       ) : null}
     </Card>

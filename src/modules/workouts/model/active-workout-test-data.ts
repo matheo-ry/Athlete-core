@@ -15,7 +15,7 @@ const prescribed = {
   targetLoadKg: 40,
 };
 
-const day: ProgramDay = {
+export const day: ProgramDay = {
   id: '00000000-0000-4000-8000-000000000010',
   dayNumber: 1,
   kind: 'training',
@@ -50,7 +50,13 @@ const day: ProgramDay = {
   ],
 };
 
-const block: ProgramBlock = { id: 'block-1', name: null, cycleDays: 7, laps: null, days: [day] };
+export const block: ProgramBlock = {
+  id: 'block-1',
+  name: null,
+  cycleDays: 7,
+  laps: null,
+  days: [day],
+};
 
 export function workout() {
   let next = 0;

@@ -9,3 +9,6 @@ export { useExerciseOptions } from './api/useExerciseOptions';
 export { ExercisePicker } from './coach/ExercisePicker';
 export type { ExerciseOption } from './model/exercise-list';
 export type { Measurement } from './model/exercise-schema';
+export { MEASUREMENTS } from './model/exercise-schema';
+export { loadExerciseMeasures } from './api/exercise-info-api';
+export type { ExerciseMeasure } from './api/exercise-info-api';

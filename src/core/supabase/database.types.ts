@@ -1826,6 +1826,7 @@ export type Database = {
         Returns: undefined;
       };
       has_health_consent: { Args: { p_tenant: string; p_user: string }; Returns: boolean };
+      is_active_client: { Args: { p_tenant: string; p_user: string }; Returns: boolean };
       is_exercise_in_my_programs: {
         Args: { p_exercise: string; p_tenant: string };
         Returns: boolean;

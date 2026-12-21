@@ -33,8 +33,10 @@ export type ExportDataResult =
 /**
  * Borrar la propia cuenta (D-fase4-9). 'owner_has_active_clients': es dueño de
  * un negocio con algún cliente activo y no se ha borrado nada.
+ * 'owner_has_active_subscription': tiene una suscripción de pago viva (D-aud2-1).
  */
-export type DeleteAccountResult = 'ok' | 'owner_has_active_clients' | 'offline' | 'error';
+export type DeleteAccountResult =
+  'ok' | 'owner_has_active_clients' | 'owner_has_active_subscription' | 'offline' | 'error';
 
 /** Qué ha cambiado en la sesión. Lo que manda Supabase, reducido a lo que usa la app. */
 export type AuthChangeEvent = 'initial' | 'signed-in' | 'signed-out' | 'updated';

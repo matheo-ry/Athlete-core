@@ -3,13 +3,18 @@ import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '@/core/auth';
 import type { AuthFailureReason } from '@/core/auth';
 import { logger, errorName } from '@/core/lib';
+import { fetchBillingOverview } from '@/core/billing';
 import { activeMemberships, countClientsBlockingDeletion, useTenancyContext } from '@/core/tenancy';
 import type { Membership, TenancySource } from '@/core/tenancy';
 
 import { forgetDeletedAccount } from './account-device';
 
 export type DeleteAccountOutcome =
-  'ok' | 'owner_has_active_clients' | Exclude<AuthFailureReason, 'unknown'> | 'error';
+  | 'ok'
+  | 'owner_has_active_clients'
+  | 'owner_has_active_subscription'
+  | Exclude<AuthFailureReason, 'unknown'>
+  | 'error';
 
 /**
  * ¿Algún negocio suyo tiene clientes activos (también en prueba, salvo con la prueba
@@ -19,6 +24,45 @@ async function hasActiveClients(source: TenancySource, owned: readonly Membershi
   const members = await Promise.all(owned.map((space) => source.listMembers(space.tenantId)));
   const now = Date.now();
   return members.some((list) => countClientsBlockingDeletion(list, now) > 0);
+}
+
+// Lo que se espera a leer la suscripción: si tarda, la lectura no es concluyente.
+const SUBSCRIPTION_CHECK_MS = 1500;
+
+type SubscriptionCheck = 'live' | 'none' | 'unknown';
+
+async function readSubscription(tenantId: string): Promise<SubscriptionCheck> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const overview = await Promise.race([
+      fetchBillingOverview(tenantId),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), SUBSCRIPTION_CHECK_MS);
+      }),
+    ]);
+    const isPaid = overview.status === 'active' || overview.status === 'past_due';
+    return isPaid && !overview.cancel_at_period_end ? 'live' : 'none';
+  } catch (error) {
+    logger.info('Account: could not read the subscription before deleting', {
+      errorName: errorName(error),
+    });
+    return 'unknown';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * ¿Algún negocio suyo tiene una suscripción de pago viva (sin cancelar para el fin del
+ * periodo)? Se leen todas a la vez. 'unknown': alguna lectura falló o tardó; no decide, y
+ * entonces no se quitan los logos (la base de datos comprueba igual, D-aud2-1).
+ */
+async function checkSubscriptions(owned: readonly Membership[]): Promise<SubscriptionCheck> {
+  const results = await Promise.all(owned.map((space) => readSubscription(space.tenantId)));
+  if (results.includes('live')) {
+    return 'live';
+  }
+  return results.includes('unknown') ? 'unknown' : 'none';
 }
 
 /** Quita el logo de cada negocio suyo antes de borrarlo (D-fase4-9). Si falla, se registra y sigue. */
@@ -69,7 +113,17 @@ export function useDeleteAccount() {
     if (owned.length > 0 && (await hasActiveClients(source, owned))) {
       return 'owner_has_active_clients';
     }
-    await removeLogos(source, owned);
+    const subscriptions = owned.length > 0 ? await checkSubscriptions(owned) : 'none';
+    if (subscriptions === 'live') {
+      return 'owner_has_active_subscription';
+    }
+    // Sin saber si el borrado va a salir, el logo se queda: mejor un archivo huérfano
+    // que un negocio sin logo tras un borrado que se rechaza.
+    if (subscriptions === 'none') {
+      await removeLogos(source, owned);
+    } else {
+      logger.warn('Account: subscription unknown, logos are kept');
+    }
 
     const deleted = await service.deleteMyAccount();
     if (deleted !== 'ok') {

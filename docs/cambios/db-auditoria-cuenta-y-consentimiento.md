@@ -4,7 +4,7 @@ Fecha: 2026-12-21 · Rama `db/auditoria-cuenta-y-consentimiento`
 
 ## Qué cambió
 
-Migración `20261209100000_audit_account_and_consent.sql` (nada se relaja):
+Migración `20261209120000_audit_account_and_consent.sql` (nada se relaja):
 
 1. **`delete_my_account`** lanza `owner_has_active_subscription` si el dueño tiene una suscripción `active` o `past_due` sin `cancel_at_period_end`: borrar el negocio no cancela el cobro en el proveedor. La app (`DeleteAccountSection`) muestra «Cancela tu suscripción en Plan y facturación antes de borrar la cuenta» con enlace a `/coach/billing`. El hook lee antes las suscripciones de todos sus negocios a la vez (espera máxima 1,5 s en total por lectura) para no quitar el logo si el borrado va a fallar; si alguna lectura no es concluyente, no se quitan los logos (mejor un archivo huérfano) y manda la base de datos.
 2. **Quien deja al coach deja de compartir su salud, sin borrar nada.** `has_health_consent`, para el coach, exige además que el cliente esté de alta (`status = 'active'`); `health_consents_read` tampoco le enseña un «consentimiento dado» de quien no está de alta (nueva `is_active_client`, que solo responde a quien ya puede verlo, porque las políticas no leen `tenant_members` directamente). `leave_coach` no cambia.

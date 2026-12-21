@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Auditoría (parte 1): borrar la cuenta con una suscripción de pago viva y
--- consentimiento de salud al dejar al coach. Migración 20261209100000.
+-- consentimiento de salud al dejar al coach. Migración 20261209120000.
 -- I es el coach de "Iron"; A y B, clientes con peso y consentimiento.
 -- =====================================================================
 begin;

@@ -3,6 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { loginPathFor, readNextPath, safeNextPath } from './next-path';
 
 describe('safeNextPath', () => {
+  it('rechaza los caracteres de control (tabulador, salto de línea, DEL, nulo)', () => {
+    for (const value of [
+      '/\t/otra.web',
+      '/\n/otra.web',
+      '/a\rb',
+      '/a\u0000b',
+      '/a\u007fb',
+      '/ruta\u001f',
+    ]) {
+      expect(safeNextPath(value)).toBeNull();
+    }
+    expect(safeNextPath('/coach/clients?x=1')).toBe('/coach/clients?x=1');
+  });
+
   it('acepta rutas de la propia app', () => {
     expect(safeNextPath('/coach/clients')).toBe('/coach/clients');
     expect(safeNextPath('/join?code=IRONLAB1')).toBe('/join?code=IRONLAB1');

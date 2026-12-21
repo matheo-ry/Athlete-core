@@ -1,5 +1,6 @@
 import { QueryClient, dehydrate } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 import { createDeviceStore } from '@/core/native';
 
@@ -86,5 +87,34 @@ describe('query cache persistence', () => {
 
     expect(after.getQueryData(['flags', 'tenant-1', 'member'])).toEqual(['programs', 'workouts']);
     expect(after.getQueryData(['flags', 'tenant-1'])).toBeUndefined();
+  });
+
+  it('una caché guardada con la forma equivocada se descarta sin romper el arranque', async () => {
+    const store = memoryStore();
+    // Pasa el esquema por fuera pero a una consulta le falta su estado.
+    await store.write('query-cache', {
+      savedAt: 1_000,
+      state: { queries: [{ queryKey: ['x'], queryHash: '["x"]' }] },
+    });
+    const client = new QueryClient();
+
+    await expect(restoreQueryCache(client, store, 2_000)).resolves.toBeUndefined();
+    expect(client.getQueryCache().getAll()).toEqual([]);
+  });
+
+  it('si hydrate lanza, se borra la caché guardada y se sigue', async () => {
+    const store = memoryStore();
+    await store.write('query-cache', {
+      savedAt: 1_000,
+      state: { queries: [{ queryKey: ['x'], queryHash: '["x"]', state: { data: 1 } }] },
+    });
+    const client = new QueryClient();
+    vi.spyOn(client.getQueryCache(), 'build').mockImplementation(() => {
+      throw new Error('boom');
+    });
+
+    await expect(restoreQueryCache(client, store, 2_000)).resolves.toBeUndefined();
+
+    expect(await store.read('query-cache', z.unknown())).toBeNull();
   });
 });

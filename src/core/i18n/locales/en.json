@@ -24,7 +24,9 @@
     "errors": {
       "offline": "No connection. Please try again.",
       "rateLimited": "Too many attempts. Try again in a few minutes.",
-      "unexpected": "Something went wrong. Please try again."
+      "unexpected": "Something went wrong. Please try again.",
+      "startFailed": "The app couldn't start. Close it and open it again.",
+      "startReload": "Try again"
     },
     "auth": {
       "errors": {

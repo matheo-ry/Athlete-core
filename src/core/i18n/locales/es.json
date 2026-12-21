@@ -24,7 +24,9 @@
     "errors": {
       "offline": "No hay conexión. Inténtalo de nuevo.",
       "rateLimited": "Demasiados intentos. Vuelve a probar en unos minutos.",
-      "unexpected": "Algo ha salido mal. Inténtalo de nuevo."
+      "unexpected": "Algo ha salido mal. Inténtalo de nuevo.",
+      "startFailed": "La app no ha podido arrancar. Ciérrala y ábrela de nuevo.",
+      "startReload": "Reintentar"
     },
     "auth": {
       "errors": {
